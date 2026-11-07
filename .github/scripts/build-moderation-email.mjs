@@ -13,6 +13,12 @@ if (!entryMatch) throw new Error('No entry JSON found in the issue body.')
 
 const entry = JSON.parse(entryMatch[1])
 const recipient = String(entry.author?.email || '').trim()
+const moderators = JSON.parse(await readFile('src/assets/moderators.json', 'utf8'))
+if (moderators.some((email) => String(email).toLowerCase() === recipient.toLowerCase())) {
+  await appendFile(process.env.GITHUB_OUTPUT, 'skip=true\n')
+  console.log(`Skipping moderation email because ${recipient} is a moderator.`)
+  process.exit(0)
+}
 if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(recipient)) {
   throw new Error('The entry does not contain a valid author.email address.')
 }
@@ -140,10 +146,12 @@ const html = `<!doctype html>
             <table role="presentation" border="0" cellspacing="0" cellpadding="0">
               <tr>
                 <td valign="middle" style="padding-right:16px;">
-                  <img src="${logoUrl}" width="58" height="58" alt="TMD" style="display:block;width:58px;height:58px;border:0;" />
+                  <a href="https://micronationaldirectory.com.ar" style="display:block;text-decoration:none;">
+                    <img src="${logoUrl}" width="58" height="58" alt="TMD" style="display:block;width:58px;height:58px;border:0;" />
+                  </a>
                 </td>
                 <td valign="middle" style="color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;">
-                  The Micronational Directory
+                  <a href="https://micronationaldirectory.com.ar" style="color:#ffffff !important;text-decoration:none;">The Micronational Directory</a>
                 </td>
               </tr>
             </table>
@@ -169,4 +177,4 @@ const html = `<!doctype html>
 
 await mkdir('.github/email', { recursive: true })
 await writeFile('.github/email/moderation-email.html', html, 'utf8')
-await appendFile(process.env.GITHUB_OUTPUT, `recipient=${recipient}\nsubject=${subject}\n`)
+await appendFile(process.env.GITHUB_OUTPUT, `recipient=${recipient}\nsubject=${subject}\nskip=false\n`)
