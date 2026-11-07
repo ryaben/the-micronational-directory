@@ -59677,5 +59677,48 @@
     "createdAt": "2026-11-04T21:21:25Z",
     "isEdit": false,
     "id": "SaXFwgRS3cFwU0QelJtS"
+  },
+  {
+    "name": {
+      "main": "Lizbekistan Virtual Country",
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "Liberté, egalité, virtualité (Liberty, equality, virtuality)",
+    "languages": [
+      "English",
+      "French"
+    ],
+    "contactInfo": [
+      "embassy@lizbekistan.com"
+    ],
+    "websites": [
+      "https://web.archive.org/web/20160330190818/http://listofmicronations.com/lomwiki/index.php/Lizbekistan_Virtual_Country",
+      "https://web.archive.org/web/20160409073506/http://www.lizbekistan.com/index2.htm"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Lizbekistan Virtual Country.png",
+    "type": [
+      "Digital"
+    ],
+    "capital": "",
+    "currency": "Nipple",
+    "memberships": [],
+    "foundationDate": {
+      "_seconds": 836006400
+    },
+    "creationDate": {
+      "_seconds": 1793841678
+    },
+    "createdAt": "2026-11-05T01:21:18Z",
+    "isEdit": false,
+    "id": "NvwOGtSUqvPI0bGYyuJ7"
   }
 ]
