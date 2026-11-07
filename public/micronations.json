@@ -59825,5 +59825,52 @@
     "createdAt": "2026-11-07T20:35:54Z",
     "isEdit": false,
     "id": "6mGKrVCdxZK8pntvEwcx"
+  },
+  {
+    "name": {
+      "main": "Überstadt",
+      "mainAlt": "",
+      "alt": [],
+      "title": "Kingdom of",
+      "titleAlt": ""
+    },
+    "motto": "Pacem et spem",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "https://www.facebook.com/KingdomOfUberstadt/",
+      "kingdom.uberstadt@gmail.com"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Kingdom_of_%C3%9Cberstadt",
+      "https://web.archive.org/web/20200217175519/http://uberstadt.weebly.com/",
+      "https://web.archive.org/web/20130818005510/https://uberstadt.webs.com/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Überstadt.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Rosewood",
+    "currency": "United States dollar",
+    "memberships": [
+      "Union Against Micronational War",
+      "Grand Unified Micronational"
+    ],
+    "foundationDate": {
+      "_seconds": 1267897620
+    },
+    "creationDate": {
+      "_seconds": 1794084490
+    },
+    "createdAt": "2026-11-07T20:48:10Z",
+    "isEdit": false,
+    "id": "IkL7ST1f1UfSkFEoGqC8"
   }
 ]
