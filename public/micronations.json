@@ -60030,5 +60030,56 @@
     "createdAt": "2026-11-07T22:18:16Z",
     "isEdit": false,
     "id": "JLkQZ5jE9v5oyGsdUnWL"
+  },
+  {
+    "name": {
+      "main": "Islonia",
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "Size isn't everything",
+    "languages": [
+      "English",
+      "Gaelic"
+    ],
+    "contactInfo": [
+      "01445 741263",
+      "https://www.facebook.com/islonia/"
+    ],
+    "websites": [
+      "https://web.archive.org/web/20160331181835/http://listofmicronations.com/lomwiki/index.php/Islonia",
+      "https://web.archive.org/web/20160401102920/http://www.islonia.com/index.php",
+      "https://dryisland.co.uk/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [
+      "foundationDate"
+    ],
+    "flag": "/images/flags/Islonia.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Eilean Tioram",
+    "currency": "Crab",
+    "memberships": [],
+    "foundationDate": {
+      "_seconds": 1272672000
+    },
+    "location": {
+      "latitude": 57.701069,
+      "longitude": -5.725207
+    },
+    "creationDate": {
+      "_seconds": 1794091682
+    },
+    "createdAt": "2026-11-07T22:48:02Z",
+    "isEdit": false,
+    "id": "OHCOXgE4DQpA5yVJUFGn"
   }
 ]
