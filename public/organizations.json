@@ -1895,16 +1895,20 @@
   },
   {
     "foundationDate": {
-      "_seconds": 1546024320,
-      "_nanoseconds": 0
+      "seconds": 1542025680,
+      "_seconds": 1542025680
     },
     "languages": [
       "Spanish",
       "English",
-      "Portuguese"
+      "Portuguese",
+      "Monaqués",
+      "Espayugues",
+      "German",
+      "French",
+      "Italian"
     ],
     "contactInfo": [
-      "https://twitter.com/GustavoEssedinG",
       "https://www.facebook.com/p/Organizaci%C3%B3n-de-Micro-Estados-de-Naciones-Unidas-100068987836960",
       "suistemon1.cumeminternazunal@gmail.com"
     ],
@@ -1913,20 +1917,39 @@
       "email": "themicronationaldirectory@gmail.com"
     },
     "name": {
-      "mainAlt": "OMENU",
-      "main": "Organización de Micro Estados de Naciones Unidas"
+      "main": "Organización Transcontinental de Micronaciones Unidas",
+      "mainAlt": "OTMU",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
     },
-    "logo": "/images/logos/Organización de Micro Estados de Naciones Unidas.jpg",
-    "motto": "",
+    "logo": "/images/logos/Organización Transcontinental de Micronaciones Unidas-1793979197025.jpg",
+    "motto": "Un mundo unidos, Organizados e integrados",
     "websites": [
-      "https://gustavoessedin.wixsite.com/omenu"
+      "https://gustavoessedin.wixsite.com/otmu"
     ],
     "creationDate": {
       "_seconds": 1709244996,
       "_nanoseconds": 0
     },
     "approved": true,
-    "id": "daDSdC42FtMIO3uedsr1"
+    "id": "daDSdC42FtMIO3uedsr1",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": {
+          "name": "union angosvria",
+          "email": "union.angosvria@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1794022418
+        }
+      }
+    ],
+    "createdAt": "2026-11-07T03:33:38Z",
+    "isEdit": true,
+    "memberships": []
   },
   {
     "foundationDate": {
