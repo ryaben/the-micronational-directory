@@ -59872,5 +59872,61 @@
     "createdAt": "2026-11-07T20:48:10Z",
     "isEdit": false,
     "id": "IkL7ST1f1UfSkFEoGqC8"
+  },
+  {
+    "name": {
+      "main": "Jupiter",
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Jupiter and Greater Territories",
+          "title": "Kingdom of"
+        }
+      ],
+      "title": "Kingdom of",
+      "titleAlt": ""
+    },
+    "motto": "Be Excellent to Each Other, and Party on Dudes!",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "https://docs.google.com/forms/d/e/1FAIpQLSf6t_ak9qeubEDR4-bO4bZHG9X3fnIE_qNSay-UFk33fTS7Xg/viewform?c=0&w=1",
+      "https://kingdomjupiter.weebly.com/contact.html"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Kingdom_of_Jupiter",
+      "https://kingdomjupiter.weebly.com/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Jupiter.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "",
+    "currency": "USD",
+    "memberships": [
+      "Grand Unified Micronational",
+      "Carolina Confederation",
+      "Royal Association of States"
+    ],
+    "foundationDate": {
+      "_seconds": 1467763200
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1794084910
+    },
+    "createdAt": "2026-11-07T20:55:10Z",
+    "isEdit": false,
+    "id": "PBZZJAdw2W7jK2I89E0m"
   }
 ]
