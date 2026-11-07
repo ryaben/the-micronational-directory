@@ -345,17 +345,10 @@ const emit = defineEmits([
                         /><span>{{ $t('entryForm.externalUrl') }}</span></label
                       >
                     </div>
-                    <input
-                      v-if="flagRadio === 'url'"
-                      id="limitedEntryImage"
-                      v-model="formPlaceholders.newEntryFlag"
-                      name="flagImage"
-                      type="url"
-                      ref="flagURLInput"
-                      @change="displayImage($event.target.value)"
-                      :placeholder="$t('entryForm.imageUrlPlaceholder')"
-                      :required="!limited && !directoryEdit"
-                    />
+                    <div v-if="flagRadio === 'url'" class="image-url-input-wrapper">
+                      <input id="limitedEntryImage" v-model="formPlaceholders.newEntryFlag" name="flagImage" type="url" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!limited && !directoryEdit" />
+                      <span v-if="flagImageLoading" class="image-loading-indicator" role="status" aria-label="Loading image"></span>
+                    </div>
                     <input
                       v-if="flagRadio === 'file'"
                       ref="flagFileInput"
@@ -882,16 +875,10 @@ const emit = defineEmits([
                         <span>{{ $t('entryForm.externalUrl') }}</span>
                       </label>
                     </div>
-                    <input
-                      v-model="formPlaceholders.newEntryFlag"
-                      v-if="flagRadio === 'url'"
-                      name="flagImage"
-                      type="url"
-                      ref="flagURLInput"
-                      @change="displayImage($event.target.value)"
-                      :placeholder="$t('entryForm.imageUrlPlaceholder')"
-                      :required="!directoryEdit"
-                    />
+                    <div v-if="flagRadio === 'url'" class="image-url-input-wrapper">
+                      <input v-model="formPlaceholders.newEntryFlag" name="flagImage" type="url" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!directoryEdit" />
+                      <span v-if="flagImageLoading" class="image-loading-indicator" role="status" aria-label="Loading image"></span>
+                    </div>
                     <input
                       v-if="flagRadio === 'file'"
                       ref="flagFileInput"
@@ -961,14 +948,10 @@ const emit = defineEmits([
                         /><span>{{ $t('entryForm.externalUrl') }}</span></label
                       >
                     </div>
-                    <input
-                      v-if="enhancedFlagRadio === 'url'"
-                      id="newEntryEnhancedFlag"
-                      v-model="formPlaceholders.newEntryEnhancedFlag"
-                      type="url"
-                      @change="previewEnhancedFlagUrl"
-                      :placeholder="$t('entryForm.imageUrlPlaceholder')"
-                    />
+                    <div v-if="enhancedFlagRadio === 'url'" class="image-url-input-wrapper">
+                      <input id="newEntryEnhancedFlag" v-model="formPlaceholders.newEntryEnhancedFlag" type="url" @input="scheduleEnhancedFlagPreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" />
+                      <span v-if="enhancedFlagLoading" class="image-loading-indicator" role="status" aria-label="Loading image"></span>
+                    </div>
                     <input
                       v-else
                       ref="enhancedFlagFileInput"
@@ -1123,7 +1106,11 @@ export default {
       limitedTexts: Array.isArray(entry.texts) ? [...entry.texts] : [],
       editImageValue: entry.flag || entry.logo || '',
       flagRadio: 'file',
+      flagImageLoading: false,
+      flagPreviewTimer: null,
       enhancedFlagRadio: 'file',
+      enhancedFlagLoading: false,
+      enhancedFlagPreviewTimer: null,
       enhancedFlagSource: null,
       enhancedFlagPreview: entry.flagEnhanced || '',
       passedRecaptcha: false,
@@ -2013,16 +2000,22 @@ export default {
       this.flagPreview = this.flagSource ? URL.createObjectURL(this.flagSource) : ''
     },
     clearFlagFile() {
+      clearTimeout(this.flagPreviewTimer)
+      this.flagImageLoading = false
       this.flagSource = null
       this.flagPreview = ''
       if (this.$refs.flagFileInput) this.$refs.flagFileInput.value = ''
     },
     clearEnhancedFlagFile() {
+      clearTimeout(this.enhancedFlagPreviewTimer)
+      this.enhancedFlagLoading = false
       this.enhancedFlagSource = null
       this.enhancedFlagPreview = ''
       if (this.$refs.enhancedFlagFileInput) this.$refs.enhancedFlagFileInput.value = ''
     },
     previewEnhancedFlagFile(event) {
+      clearTimeout(this.enhancedFlagPreviewTimer)
+      this.enhancedFlagLoading = false
       this.enhancedFlagSource = event.target.files?.[0] || null
       this.enhancedFlagPreview = this.enhancedFlagSource
         ? URL.createObjectURL(this.enhancedFlagSource)
@@ -2036,6 +2029,7 @@ export default {
         this.enhancedFlagPreview = ''
         return
       }
+      this.enhancedFlagLoading = true
       try {
         const response = await fetch(url)
         const blob = await response.blob()
@@ -2053,7 +2047,21 @@ export default {
           }). Use a direct image URL that allows downloading, or select a local file.`,
           type: 'error'
         })
+      } finally {
+        this.enhancedFlagLoading = false
       }
+    },
+    scheduleEnhancedFlagPreview(value) {
+      clearTimeout(this.enhancedFlagPreviewTimer)
+      const url = value?.trim()
+      this.enhancedFlagSource = null
+      if (!url) {
+        this.enhancedFlagLoading = false
+        this.enhancedFlagPreview = ''
+        return
+      }
+      this.enhancedFlagLoading = true
+      this.enhancedFlagPreviewTimer = setTimeout(() => this.previewEnhancedFlagUrl(), 350)
     },
     async displayImage(value) {
       if (!value) {
@@ -2061,6 +2069,7 @@ export default {
         this.flagPreview = ''
         return
       }
+      this.flagImageLoading = true
       try {
         const file = await this.getImageFileForSubmission()
         this.flagSource = file
@@ -2074,7 +2083,21 @@ export default {
           }). Use a direct image URL that allows downloading, or select a local file.`,
           type: 'error'
         })
+      } finally {
+        this.flagImageLoading = false
       }
+    },
+    scheduleImagePreview(value) {
+      clearTimeout(this.flagPreviewTimer)
+      const url = value?.trim()
+      this.flagSource = null
+      if (!url) {
+        this.flagImageLoading = false
+        this.flagPreview = ''
+        return
+      }
+      this.flagImageLoading = true
+      this.flagPreviewTimer = setTimeout(() => this.displayImage(url), 350)
     }
   }
 }
@@ -2520,6 +2543,36 @@ div.new-entry-type {
 .new-entry-type label,
 .flag-radio {
   cursor: pointer;
+}
+
+.image-url-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.image-url-input-wrapper > input {
+  box-sizing: border-box;
+  padding-right: 38px;
+  width: 100%;
+}
+
+.image-loading-indicator {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  color: var(--color-primary, #555);
+  animation: image-loading-spin 0.7s linear infinite;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+@keyframes image-loading-spin {
+  to { transform: translateY(-50%) rotate(360deg); }
 }
 
 .new-entry-type input[type='checkbox'] {

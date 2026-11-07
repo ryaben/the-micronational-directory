@@ -1,5 +1,5 @@
 <script setup>
-import { checkHref, getIconFolder } from '../utils/EntrySourceFunctions'
+import { checkHref, getIconPath } from '../utils/EntrySourceFunctions'
 
 const props = defineProps({
   icon: { type: String, default: 'www' },
@@ -14,7 +14,7 @@ const props = defineProps({
 
 const imageSrc = () => props.icon === 'flag'
   ? props.image
-  : `/images/${props.memberStyle ? '' : `${getIconFolder(props.icon)}/`}${props.icon}.png`
+  : props.memberStyle ? `/images/${props.icon}.png` : getIconPath(props.icon)
 </script>
 
 <template>
@@ -29,6 +29,7 @@ const imageSrc = () => props.icon === 'flag'
     :rel="internal || !href ? undefined : 'noopener noreferrer'"
     :aria-label="href ? label : $t('source.unknownMembership')"
     :title="memberStyle ? label : undefined"
+    @click.stop
   >
     <img :src="imageSrc()" :alt="label">
   </component>

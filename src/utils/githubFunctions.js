@@ -326,7 +326,8 @@ export async function updateGitHubIssueEntry(
   issueBody,
   entryData,
   entryType,
-  mediaChange = null
+  mediaChange = null,
+  ownedByCurrentUser = false
 ) {
   const jsonBlock = /(```json\s*\r?\n)[\s\S]*?(\r?\n```)/
   if (!jsonBlock.test(issueBody || '')) {
@@ -368,7 +369,7 @@ export async function updateGitHubIssueEntry(
       .replace(/### Media File Base64\r?\n[\s\S]*?(?=\r?\n### |$)/, '')
       .replace(/\n{3,}/g, '\n\n')
   }
-  return githubServerData('updateIssue', {
+  return githubServerData(ownedByCurrentUser ? 'updateOwnIssue' : 'updateIssue', {
     issueNumber,
     title: `New ${entryType} submission: ${entryData.name?.main || 'Unnamed'}`,
     body
