@@ -59720,5 +59720,63 @@
     "createdAt": "2026-11-05T01:21:18Z",
     "isEdit": false,
     "id": "NvwOGtSUqvPI0bGYyuJ7"
+  },
+  {
+    "name": {
+      "main": "Kolmya Country",
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "The United States of Rk Country",
+          "title": ""
+        },
+        {
+          "main": "Rk Country",
+          "title": ""
+        },
+        {
+          "main": "USRKC",
+          "title": ""
+        }
+      ],
+      "title": "The United States of the Republic of",
+      "titleAlt": ""
+    },
+    "motto": "Peace, Unity, Freedom",
+    "languages": [
+      "English",
+      "Rkianesse"
+    ],
+    "contactInfo": [
+      "usrkc.gov.rkc@tutamail.com"
+    ],
+    "websites": [
+      "https://usrkcgov.framer.website",
+      "https://usrkcgovlaws.framer.website"
+    ],
+    "author": {
+      "name": "Rudra",
+      "email": "usrkc.gov.rkc@tutamail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/USRKC.jpg",
+    "type": [
+      "Digital"
+    ],
+    "capital": "0706 Government Pkwy, Rk City, Rk State, 7777",
+    "currency": "Rkian Dollar ",
+    "memberships": [],
+    "foundationDate": {
+      "seconds": 1750956180,
+      "_seconds": 1750956180
+    },
+    "creationDate": {
+      "_seconds": 1794001694
+    },
+    "location": null,
+    "createdAt": "2026-11-06T21:48:14Z",
+    "isEdit": false,
+    "id": "H4fgzw5TPgyeRbUMnlQh"
   }
 ]
