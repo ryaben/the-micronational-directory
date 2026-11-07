@@ -1340,19 +1340,9 @@ export default {
 
 #entryReject:hover:not(:disabled),
 #entryApprove:hover:not(:disabled) {
-  filter: brightness(0.92);
-  transform: translateY(-1px);
-}
-
-#entryReject:active:not(:disabled),
-#entryApprove:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-#entryReject:focus-visible,
-#entryApprove:focus-visible {
-  outline: 3px solid color-mix(in srgb, currentColor 45%, transparent);
-  outline-offset: 2px;
+  background: var(--login-form-buttons-background-color-active);
+  border-color: var(--login-form-buttons-background-color-active);
+  color: var(--login-form-buttons-text-color-active);
 }
 
 .loading-message {

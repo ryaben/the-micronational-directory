@@ -48,7 +48,7 @@ onMounted(async () => {
       <div class="hero-actions">
         <router-link class="home-action primary" to="/directory">{{ $t('home.explore') }} <span
             aria-hidden="true">→</span></router-link>
-        <router-link class="home-action secondary" to="/global-map">{{ $t('home.viewMap') }}</router-link>
+        <router-link class="home-action secondary" to="/map">{{ $t('home.viewMap') }}</router-link>
       </div>
     </div>
     <div class="home-content-grid">

@@ -32,7 +32,7 @@ function toggleExpanded() {
 </script>
 
 <template>
-  <article class="simple-directory-entry" :class="{ 'is-moderation': moderationLabel, 'collage-mode': viewMode === 'collage', 'info-displayed': showDetails && (info.texts?.length || profileUrl || inlineProfilePreview || showProfileButton) }" :style="{ width: `${width}px` }" @click="toggleExpanded">
+  <article class="simple-directory-entry" :class="{ 'is-moderation': moderationLabel, 'is-interactive': expandable, 'collage-mode': viewMode === 'collage', 'info-displayed': showDetails && (info.texts?.length || profileUrl || inlineProfilePreview || showProfileButton) }" :style="{ width: `${width}px` }" @click="toggleExpanded">
     <ModerationKindChip v-if="moderationLabel && viewMode !== 'collage'" :label="moderationLabel" />
     <img v-if="info.logo" :src="info.logo" class="simple-entry-logo" :style="{ height: `${logoHeight}px` }" :alt="`${info.title} logo`" />
     <h2 v-if="viewMode !== 'collage'" class="simple-entry-title" :class="{ 'simple-entry-title--micronation': info.name }">
@@ -85,8 +85,10 @@ function toggleExpanded() {
   color: var(--directory-entry-text-color);
   align-self: flex-start;
 }
-.simple-directory-entry.is-moderation { cursor: pointer; transition: transform var(--transition-base) ease, background-color var(--transition-base) ease, box-shadow var(--transition-base) ease; }
-.simple-directory-entry.is-moderation:hover { transform: translateY(-4px); background-color: var(--navbar-tab-background-color-hover); box-shadow: var(--shadow-soft); }
+.simple-directory-entry.is-moderation,
+.simple-directory-entry.is-interactive { cursor: pointer; transition: transform var(--transition-base) ease, background-color var(--transition-base) ease, box-shadow var(--transition-base) ease; }
+.simple-directory-entry.is-moderation:hover,
+.simple-directory-entry.is-interactive:hover { transform: translateY(-4px); background-color: var(--navbar-tab-background-color-hover); box-shadow: var(--shadow-soft); }
 .simple-directory-entry.info-displayed { padding: 12px 12px 0; border-color: color-mix(in srgb, var(--color-accent) 24%, var(--color-border)); background: linear-gradient(155deg, color-mix(in srgb, var(--color-accent) 6%, var(--directory-entry-background-color)), var(--directory-entry-background-color) 48%); box-shadow: 0 8px 20px color-mix(in srgb, var(--color-heading) 9%, transparent); }
 .simple-entry-logo { width: 100%; object-fit: fill; }
 .simple-entry-title { margin: 0; color: var(--color-heading); font-size: 16px; text-align: center; overflow-wrap: anywhere; }

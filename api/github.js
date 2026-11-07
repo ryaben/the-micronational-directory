@@ -53,7 +53,7 @@ module.exports = async function handler(req, res) {
     if (!user) return reply(res, 401, { error: 'A verified Firebase session is required.' })
     const input = req.body || {}
     const { action } = input
-    const needsModerator = !['createIssue', 'fetchIssues'].includes(action)
+    const needsModerator = !['createIssue', 'fetchIssues', 'updateOwnIssue'].includes(action)
     if (needsModerator && !user.isModerator) return reply(res, 403, { error: 'Moderator access required.' })
 
     if (action === 'createIssue') {
@@ -103,6 +103,31 @@ module.exports = async function handler(req, res) {
         if (typeof input.title !== 'string' || typeof input.body !== 'string' || input.body.length > 60000) throw new Error('Invalid issue update.')
         result = await github(`issues/${validIssueNumber(input.issueNumber)}`, 'PATCH', { title: input.title, body: input.body })
         break
+      case 'updateOwnIssue': {
+        if (typeof input.title !== 'string' || typeof input.body !== 'string' || input.body.length > 60000) throw new Error('Invalid issue update.')
+        const issueNumber = validIssueNumber(input.issueNumber)
+        const current = await github(`issues/${issueNumber}`)
+        if (current.status >= 400) return reply(res, current.status, current.data)
+        const labels = (current.data.labels || []).map(label => label.name.toLowerCase())
+        let submittedEntry
+        let proposedEntry
+        try {
+          const json = current.data.body?.match(/```json\s*\r?\n([\s\S]*?)\r?\n```/i)?.[1]
+          submittedEntry = json ? JSON.parse(json) : null
+        } catch { submittedEntry = null }
+        try {
+          const json = input.body.match(/```json\s*\r?\n([\s\S]*?)\r?\n```/i)?.[1]
+          proposedEntry = json ? JSON.parse(json) : null
+        } catch { proposedEntry = null }
+        if (current.data.state !== 'open' || labels.some(label => ['approved', 'rejected'].includes(label)) ||
+            !labels.some(label => ['new-entry', 'edit-entry', 'review-required'].includes(label)) ||
+            String(submittedEntry?.author?.email || '').toLowerCase() !== user.email ||
+            String(proposedEntry?.author?.email || '').toLowerCase() !== user.email) {
+          return reply(res, 403, { error: 'Only the author can edit their own open pending submission.' })
+        }
+        result = await github(`issues/${issueNumber}`, 'PATCH', { title: input.title, body: input.body })
+        break
+      }
       case 'getRepoFile':
         result = await github(`contents/${validFilePath(input.path)}`)
         break

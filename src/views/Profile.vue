@@ -16,11 +16,13 @@ import { auth } from '../firebase/auth.js'
 import router from '../router/index'
 import DirectoryEntry from '../components/DirectoryEntry.vue'
 import OrganizationEntry from '../components/OrganizationEntry.vue'
+import LimitedDirectoryCard from '../components/LimitedDirectoryCard.vue'
 import Sectionbar from '../components/Sectionbar.vue'
 import Settingsbar from '../components/Settingsbar.vue'
 import PreferenceControls from '../components/PreferenceControls.vue'
+import NewEntryForm from '../components/NewEntryForm.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
-import { convertIssueToEntry, fetchGitHubIssues } from '../utils/githubFunctions.js'
+import { convertIssueToEntry, fetchGitHubIssues, parseIssueBody, extractFileMetadata, updateGitHubIssueEntry } from '../utils/githubFunctions.js'
 import { language, setLanguage } from '../composables/userSettings.js'
 import { formatDate, translate } from '../i18n.js'
 
@@ -39,6 +41,14 @@ const profileSections = computed(() => [
 const currentUser = ref(auth.currentUser || user.value || {})
 const pagedEntries = ref([])
 const issueSubmissions = ref([])
+const selectedIssueEntry = ref(null)
+const profileDraft = ref(null)
+const profileFormDraft = ref(null)
+const profileSubmissionDraft = ref(null)
+const profileImageMode = ref('url')
+const profileMediaDraft = ref(null)
+const savingIssue = ref(false)
+const profileImageProcessing = ref(false)
 const oldPassword = ref('')
 const newPassword = ref('')
 const repeatNewPassword = ref('')
@@ -71,6 +81,7 @@ const authoredEntries = computed(() => {
     .map((entry) => ({ ...entry, entryType: 'organization' }))
   const issueEntries = issueSubmissions.value
     .map((issue) => {
+      if ((issue.labels || []).some(({ name }) => ['approved', 'rejected'].includes(name?.toLowerCase()))) return null
       const entry = convertIssueToEntry(issue)
       return entry ? { ...entry, creationDate: issue.created_at } : null
     })
@@ -145,6 +156,63 @@ function formatFoundationDate(date) {
 function updatePagedEntries(entries) {
   pagedEntries.value = entries
 }
+
+function openIssueEditor(entry) {
+  if (!entry?.issueNumber || entry.approved || !entry.issueBody) return
+  selectedIssueEntry.value = entry
+  profileDraft.value = JSON.parse(JSON.stringify(entry))
+  profileDraft.value.name ||= { main: '', mainAlt: '', title: '', titleAlt: '' }
+  profileDraft.value.motto ||= ''
+  profileDraft.value.type ||= []
+  for (const field of ['languages', 'memberships', 'contactInfo', 'websites']) profileDraft.value[field] ||= []
+  profileFormDraft.value = {
+    newEntryFlag: profileDraft.value.flag || profileDraft.value.logo || '',
+    newEntryName: profileDraft.value.name.main || '',
+    newEntryNameAlt: profileDraft.value.name.mainAlt || '',
+    newEntryAltNames: profileDraft.value.name.alt || [],
+    newEntryTitle: profileDraft.value.name.title || '',
+    newEntryTitleAlt: profileDraft.value.name.titleAlt || '',
+    newEntryTypePhysical: profileDraft.value.type.includes('Physical'),
+    newEntryTypeDigital: profileDraft.value.type.includes('Digital'),
+    newEntryTypeFictional: profileDraft.value.type.includes('Fictional'),
+    newEntryMotto: profileDraft.value.motto,
+    newEntryCapital: profileDraft.value.capital || '',
+    newEntryCurrency: profileDraft.value.currency || '',
+    newEntryLanguages: [...profileDraft.value.languages],
+    newEntryMemberships: [...profileDraft.value.memberships],
+    newEntryEmails: [...profileDraft.value.contactInfo],
+    newEntryWebsites: [...profileDraft.value.websites]
+  }
+  profileSubmissionDraft.value = parseIssueBody(entry.issueBody)
+  profileImageMode.value = extractFileMetadata(entry.issueBody) ? 'file' : 'url'
+  profileMediaDraft.value = null
+}
+
+function closeIssueEditor() {
+  if (savingIssue.value || profileImageProcessing.value) return
+  selectedIssueEntry.value = null
+  profileDraft.value = null
+}
+
+async function saveIssueEdits(formData) {
+  if (!selectedIssueEntry.value || !formData || savingIssue.value || profileImageProcessing.value) return
+  savingIssue.value = true
+  try {
+    const entry = selectedIssueEntry.value
+    const updatedData = { ...profileSubmissionDraft.value, ...formData }
+    const imageField = entry.entryType === 'micronation' ? 'flag' : 'logo'
+    if (profileMediaDraft.value?.mode === 'upload') updatedData[imageField] = profileMediaDraft.value.path
+    else if (profileMediaDraft.value?.mode === 'url') updatedData[imageField] = profileMediaDraft.value.url
+    await updateGitHubIssueEntry(entry.issueNumber, entry.issueBody, updatedData, entry.entryType, profileMediaDraft.value, true)
+    await loadUserIssueSubmissions()
+    closeIssueEditorAfterSave()
+    notify({ title: translate('moderation.notifications.updatedTitle'), text: translate('moderation.notifications.updatedText'), type: 'success' })
+  } catch (error) {
+    notify({ title: translate('moderation.notifications.updateFailedTitle'), text: error.message || String(error), type: 'error' })
+  } finally { savingIssue.value = false }
+}
+
+function closeIssueEditorAfterSave() { selectedIssueEntry.value = null; profileDraft.value = null }
 
 async function loadUserIssueSubmissions() {
   try {
@@ -478,14 +546,26 @@ onMounted(loadUserIssueSubmissions)
               <span class="entry-status" :class="entry.approved ? 'approved' : 'pending'">{{
                 $t(entry.approved ? 'profile.approvedStatus' : 'profile.pendingStatus')
               }}</span>
+              <LimitedDirectoryCard
+                v-if="entry.limited && entry.issueNumber"
+                :entry-type="entry.entryType"
+                :entry="entry"
+                :width="190"
+                :logo-height="114"
+                :expandable="true"
+                :inline-profile-preview="!!entry.issueNumber"
+                @open-profile="openIssueEditor(entry)"
+              />
               <DirectoryEntry
-                v-if="entry.entryType === 'micronation'"
+                v-else-if="entry.entryType === 'micronation'"
                 :info="entryInfo(entry)"
                 :width="190"
                 :flag-height="114"
                 :micronations-directory="micronationsDirectory"
                 :organizations-directory="organizationsDirectory"
                 :disable-full-profile-button="!entry.approved"
+                :inline-profile-preview="!!entry.issueNumber"
+                @open-profile="openIssueEditor(entry)"
               />
               <OrganizationEntry
                 v-else
@@ -493,9 +573,42 @@ onMounted(loadUserIssueSubmissions)
                 :width="190"
                 :logo-height="114"
                 :micronations-directory="micronationsDirectory"
+                :inline-profile-preview="!!entry.issueNumber"
+                @open-profile="openIssueEditor(entry)"
               />
             </div>
           </div>
+          <Teleport to="body">
+            <div v-if="selectedIssueEntry" class="profile-preview-overlay" role="presentation" @click.self="closeIssueEditor">
+              <section class="selected-entry-details" role="dialog" aria-modal="true">
+                <div class="details-heading">
+                  <div><span>{{ $t('moderation.submissionNumber', { number: selectedIssueEntry.issueNumber }) }}</span><h3>{{ selectedIssueEntry.name.main }}</h3></div>
+                  <div class="details-heading-actions">
+                    <a v-if="userIsModerator && selectedIssueEntry.githubUrl" :href="selectedIssueEntry.githubUrl" target="_blank" rel="noopener noreferrer">{{ $t('moderation.openIssue') }} ↗</a>
+                    <button type="button" class="close-preview-button" :disabled="savingIssue || profileImageProcessing" @click="closeIssueEditor"><span aria-hidden="true">×</span> {{ $t('common.close') }}</button>
+                  </div>
+                </div>
+                <NewEntryForm
+                  v-if="profileDraft && profileFormDraft"
+                  :key="selectedIssueEntry.issueNumber"
+                  :entry-type="selectedIssueEntry.entryType"
+                  :directory-data="selectedIssueEntry.entryType === 'micronation' ? micronationsDirectory : organizationsDirectory"
+                  :form-placeholders="profileFormDraft"
+                  :initial-entry="profileDraft"
+                  :limited="selectedIssueEntry.limited"
+                  :submitted-entry="profileSubmissionDraft"
+                  :initial-image-mode="profileImageMode"
+                  :is-moderation-editor="true"
+                  :saving="savingIssue"
+                  :image-processing="profileImageProcessing"
+                  @save-corrections="saveIssueEdits"
+                  @edit-image-change="profileMediaDraft = $event"
+                  @image-error="notify({ title: translate('moderation.notifications.updateFailedTitle'), text: $event, type: 'error' })"
+                  @image-processing="profileImageProcessing = $event"
+                />
+              </section>
+            </div>
+          </Teleport>
         </div>
       </template>
     </Sectionbar>
@@ -503,6 +616,68 @@ onMounted(loadUserIssueSubmissions)
 </template>
 
 <style scoped>
+.profile-preview-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: #10131bcc;
+}
+
+.selected-entry-details {
+  width: min(100%, 900px);
+  max-height: min(92vh, 1100px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-background, #fff);
+  box-shadow: 0 24px 80px #0005;
+}
+
+.details-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.details-heading h3 { margin: 6px 0 0; }
+
+.details-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.details-heading-actions a { color: var(--color-accent); font-weight: 650; }
+
+.close-preview-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.close-preview-button:hover { color: var(--color-heading); border-color: var(--color-accent); background: var(--color-surface-raised); }
+.close-preview-button:disabled { cursor: wait; opacity: 0.65; }
+.close-preview-button span { font-size: 19px; font-weight: 400; line-height: 1; }
+
 .profile-shell {
   margin-inline: auto;
   padding: clamp(18px, 4vw, 42px);

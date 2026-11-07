@@ -1,5 +1,5 @@
 <script setup>
-import { getIconFolder } from '../utils/EntrySourceFunctions';
+import { getIconPath } from '../utils/EntrySourceFunctions';
 
 defineProps({
     elementText: {
@@ -25,7 +25,7 @@ const emit = defineEmits(['remove-element']);
 
 <template>
     <span class="selected-element">
-        <img v-if="icon" class="element-icon" :src="`/images/${getIconFolder(icon)}/${icon}.png`" alt="" aria-hidden="true">
+        <img v-if="icon" class="element-icon" :src="getIconPath(icon)" alt="" aria-hidden="true">
         <a v-if="href" class="element-text element-link" :class="{ 'element-text-wrap': wrap }" :href="href" target="_blank" rel="noopener noreferrer" :title="elementText">{{ elementText }}</a>
         <span v-else class="element-text" :class="{ 'element-text-wrap': wrap }" :title="elementText">{{ elementText }}</span>
         <button class="remove-element" type="button" :aria-label="`Remove ${elementText}`"

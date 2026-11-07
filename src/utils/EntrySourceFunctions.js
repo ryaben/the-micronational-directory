@@ -15,6 +15,7 @@ const socialMediaDomains = [
 const socialMediaIcons = new Set([
     ...socialMediaDomains.map(([, icon]) => icon),
     'Email',
+    'Phone',
 ]);
 
 const sourcePatterns = [
@@ -61,7 +62,7 @@ export function checkHref(href) {
     if (href.includes('@') && !href.includes('http')) {
         return 'mailto:' + href;
     } else if (!href.includes('@') && !href.includes('http')) {
-        return 'https://api.whatsapp.com/send?phone=' + href;
+        return 'tel:' + href;
     } else {
         return href;
     }
@@ -75,7 +76,7 @@ export function checkIcon(url, micronationName) {
     const socialMediaIcon = getSocialMediaIcon(url);
     if (socialMediaIcon) return socialMediaIcon;
     if (url.includes('@') && !url.includes('http')) return 'Email';
-    if (!url.includes('@') && !url.includes('http')) return 'WhatsApp';
+    if (!url.includes('@') && !url.includes('http')) return 'Phone';
     // if (url.toLowerCase().includes(cleanString(micronationName).replace(/\s+/g, '-')) || url.toLowerCase().includes(cleanString(micronationName).replace(/\s+/g, ''))) {
     //     return 'flag';
     // } 
@@ -88,6 +89,10 @@ export function cleanString(string) {
 
 export function getIconFolder(icon) {
     return socialMediaIcons.has(icon) ? 'social-media' : 'sources';
+}
+
+export function getIconPath(icon) {
+    return `/images/${getIconFolder(icon)}/${icon}.${icon === 'Phone' ? 'svg' : 'png'}`;
 }
 
 export default {checkHref, checkIcon, cleanString, getIconFolder};

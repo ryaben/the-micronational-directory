@@ -22,6 +22,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Send moderation email
+        if: steps.email.outputs.skip != 'true'
         uses: dawidd6/action-send-mail@v23
         with:
           server_address: smtp.zoho.com

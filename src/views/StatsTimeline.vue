@@ -28,6 +28,8 @@ const activeEvent = ref(null)
 const timeline = ref(null)
 const dragging = ref(false)
 const verticalTimeline = ref(false)
+const showMicronations = ref(true)
+const showOrganizations = ref(true)
 let dragStartX = 0
 let dragStartRange = null
 let lastTouchTap = null
@@ -51,8 +53,12 @@ const toDate = (value) => {
 
 const events = computed(() =>
   [
-    ...micronationsApprovedDirectory.value.map((entry) => ({ entry, kind: 'micronation' })),
-    ...organizationsApprovedDirectory.value.map((entry) => ({ entry, kind: 'organization' }))
+    ...(showMicronations.value
+      ? micronationsApprovedDirectory.value.map((entry) => ({ entry, kind: 'micronation' }))
+      : []),
+    ...(showOrganizations.value
+      ? organizationsApprovedDirectory.value.map((entry) => ({ entry, kind: 'organization' }))
+      : [])
   ]
     .flatMap(({ entry, kind }) => {
       const date = toDate(entry.foundationDate)
@@ -457,8 +463,16 @@ onBeforeUnmount(() => {
           />
         </div>
         <footer class="timeline-legend">
-          <span><i class="legend-dot micronation"></i>{{ $t('stats.timelineMicronation') }}</span>
-          <span><i class="legend-dot organization"></i>{{ $t('stats.timelineOrganization') }}</span>
+          <label class="legend-filter">
+            <input v-model="showMicronations" type="checkbox" />
+            <i class="legend-dot micronation" aria-hidden="true"></i>
+            {{ $t('stats.timelineMicronation') }}
+          </label>
+          <label class="legend-filter">
+            <input v-model="showOrganizations" type="checkbox" />
+            <i class="legend-dot organization" aria-hidden="true"></i>
+            {{ $t('stats.timelineOrganization') }}
+          </label>
           <span class="timeline-hint">{{ $t('stats.timelineHint') }}</span>
         </footer>
       </div>
@@ -495,7 +509,21 @@ onBeforeUnmount(() => {
         </Transition>
       </Teleport>
     </template>
-    <p v-else class="timeline-empty">{{ $t('stats.timelineNoEvents') }}</p>
+    <div v-else class="timeline-empty-state">
+      <p class="timeline-empty">{{ $t('stats.timelineNoEvents') }}</p>
+      <footer class="timeline-legend">
+        <label class="legend-filter">
+          <input v-model="showMicronations" type="checkbox" />
+          <i class="legend-dot micronation" aria-hidden="true"></i>
+          {{ $t('stats.timelineMicronation') }}
+        </label>
+        <label class="legend-filter">
+          <input v-model="showOrganizations" type="checkbox" />
+          <i class="legend-dot organization" aria-hidden="true"></i>
+          {{ $t('stats.timelineOrganization') }}
+        </label>
+      </footer>
+    </div>
   </section>
 </template>
 
@@ -522,14 +550,14 @@ onBeforeUnmount(() => {
 .timeline-toolbar {
   display: flex;
   justify-content: center;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
-  margin: 0 auto 4px;
+  box-sizing: border-box;
+  margin: 0 0 -18px;
   padding: 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background: var(--color-background-soft);
-  box-shadow: var(--shadow-soft);
 }
 .timeline-controls {
   display: flex;
@@ -589,7 +617,8 @@ onBeforeUnmount(() => {
 }
 .timeline-panel {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   background: var(--color-background-soft);
 }
 .timeline-canvas {
@@ -857,10 +886,19 @@ onBeforeUnmount(() => {
   cursor: default;
   opacity: 0.5;
 }
-.timeline-legend > span {
+.timeline-legend > .legend-filter,
+.timeline-legend > .timeline-hint {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+}
+.legend-filter {
+  cursor: pointer;
+  white-space: nowrap;
+}
+.legend-filter input {
+  margin: 0;
+  accent-color: var(--color-accent);
 }
 .legend-dot {
   width: 10px;
@@ -875,11 +913,24 @@ onBeforeUnmount(() => {
   margin-left: auto;
 }
 .timeline-empty {
+  margin: 0;
   padding: 32px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
   color: var(--color-muted);
   text-align: center;
+}
+.timeline-empty-state {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--color-background-soft);
+}
+.timeline-toolbar + .timeline-panel,
+.timeline-toolbar + .timeline-empty-state {
+  border-top: 1px solid var(--color-border);
+}
+.timeline-empty-state .timeline-legend {
+  border-top: 1px solid var(--color-border);
 }
 .dragging .timeline-event,
 .dragging .timeline-month-tick {
