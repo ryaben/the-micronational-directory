@@ -59928,5 +59928,53 @@
     "createdAt": "2026-11-07T20:55:10Z",
     "isEdit": false,
     "id": "PBZZJAdw2W7jK2I89E0m"
+  },
+  {
+    "name": {
+      "main": "Star Kingdom",
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "starkingdomgov@gmail.com",
+      "austin11rowe@gmail.com"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Star_Kingdom",
+      "https://starkingdomsk.weebly.com/",
+      "https://starkingdom.rpg-board.net/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Star Kingdom.jpg",
+    "type": [
+      "Physical"
+    ],
+    "capital": "",
+    "currency": "Star Dollar",
+    "memberships": [],
+    "foundationDate": {
+      "_seconds": 1330560000
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1794085745
+    },
+    "createdAt": "2026-11-07T21:09:05Z",
+    "isEdit": false,
+    "id": "zOKWbTPunpMlrtZnPxQW"
   }
 ]
