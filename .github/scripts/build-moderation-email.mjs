@@ -120,11 +120,23 @@ const logoUrl = 'https://the-micronational-directory.vercel.app/images/brand/pla
 
 const html = `<!doctype html>
 <html lang="${locale}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light" />
+    <style>
+      :root { color-scheme: light only; supported-color-schemes: light; }
+      .brand-header, .brand-header td { background-color: #000000 !important; color: #ffffff !important; }
+      @media (prefers-color-scheme: dark) {
+        .brand-header, .brand-header td { background-color: #000000 !important; color: #ffffff !important; }
+      }
+    </style>
+  </head>
   <body style="margin:0;padding:28px 12px;background:#f1f4f9;color:#202a3a;font-family:Arial,Helvetica,sans-serif;">
     <main style="max-width:620px;margin:0 auto;border:1px solid #d7deea;border-radius:12px;overflow:hidden;background:#ffffff;">
-      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#000000" style="width:100%;background-color:#000000;">
+      <table class="brand-header" role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#000000" style="width:100%;background-color:#000000 !important;color:#ffffff !important;">
         <tr>
-          <td align="left" bgcolor="#000000" style="padding:16px 24px;background-color:#000000;color:#ffffff;">
+          <td align="left" bgcolor="#000000" style="padding:16px 24px;background-color:#000000 !important;color:#ffffff !important;">
             <table role="presentation" border="0" cellspacing="0" cellpadding="0">
               <tr>
                 <td valign="middle" style="padding-right:16px;">
@@ -138,7 +150,10 @@ const html = `<!doctype html>
           </td>
         </tr>
       </table>
-      <section style="padding:38px 30px 28px;">
+      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="width:100%;">
+        <tr><td height="20" style="height:20px;line-height:20px;font-size:1px;">&nbsp;</td></tr>
+      </table>
+      <section style="padding:0 30px 28px;">
         <p style="margin-top:0;">${escapeHtml(copy.hello)}${entry.author?.name ? ` ${escapeHtml(entry.author.name)}` : ''},</p>
         ${isDecisionEmail
     ? `<p>${escapeHtml(copy.decisionIntro)} <strong>${escapeHtml(title)}</strong> ${escapeHtml(isApproved ? copy.approvedEnding : copy.rejectedEnding)}</p>`
