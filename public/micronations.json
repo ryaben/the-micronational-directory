@@ -59778,5 +59778,52 @@
     "createdAt": "2026-11-06T21:48:14Z",
     "isEdit": false,
     "id": "H4fgzw5TPgyeRbUMnlQh"
+  },
+  {
+    "name": {
+      "main": "Broslavia",
+      "mainAlt": "",
+      "alt": [],
+      "title": "Grand Duchy of",
+      "titleAlt": ""
+    },
+    "motto": "Fratres Aeternum (Brotherhood Eternal)",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "hmgranddukejf@gmail.com",
+      "broslavianministryofeducation@gmail.com"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Grand_Duchy_of_Broslavia",
+      "https://web.archive.org/web/20210415132837/https://sites.google.com/site/grandduchyofbroslavia/home"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Broslavia.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Feltasia",
+    "currency": "Qrymce",
+    "memberships": [],
+    "foundationDate": {
+      "_seconds": 1406419200
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1794083754
+    },
+    "createdAt": "2026-11-07T20:35:54Z",
+    "isEdit": false,
+    "id": "6mGKrVCdxZK8pntvEwcx"
   }
 ]
