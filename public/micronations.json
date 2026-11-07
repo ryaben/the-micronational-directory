@@ -59976,5 +59976,59 @@
     "createdAt": "2026-11-07T21:09:05Z",
     "isEdit": false,
     "id": "zOKWbTPunpMlrtZnPxQW"
+  },
+  {
+    "name": {
+      "main": "A1",
+      "mainAlt": "",
+      "alt": [],
+      "title": "Federated Republics of",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "Australian English",
+      "Indonesian",
+      "US English",
+      "Classical Greek"
+    ],
+    "contactInfo": [
+      "https://www.youtube.com/user/therepublicofa1",
+      "forum@fra1.net"
+    ],
+    "websites": [
+      "https://web.archive.org/web/20120816032159/http://www.listofmicronations.com/lomwiki/index.php/Federated_Republics_of_A1",
+      "https://micronations.wiki/wiki/Federated_Republics_of_A1",
+      "https://web.archive.org/web/20111230202332/http://fra1.net/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/A1.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Astolbia",
+    "currency": "Australian Dollar, Indonesian Rupiah, United States Dollar",
+    "memberships": [
+      "Organisation of Active Micronations",
+      "Micronational Cartography Society"
+    ],
+    "foundationDate": {
+      "_seconds": 1288828800
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1794089896
+    },
+    "createdAt": "2026-11-07T22:18:16Z",
+    "isEdit": false,
+    "id": "JLkQZ5jE9v5oyGsdUnWL"
   }
 ]
