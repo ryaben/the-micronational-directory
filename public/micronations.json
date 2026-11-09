@@ -3292,7 +3292,8 @@
       "email": "union.angosvria@gmail.com"
     },
     "type": [
-      "Physical"
+      "Physical",
+      "Digital"
     ],
     "currency": "Corona estelares",
     "websites": [
@@ -3301,8 +3302,14 @@
     ],
     "name": {
       "main": "Angosvria",
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Angosvria",
+          "title": "Southern Confederation of"
+        }
+      ],
       "title": "Confederación Austral de",
-      "mainAlt": "Angosvria",
       "titleAlt": "Southern Confederation of"
     },
     "approved": true,
@@ -3321,17 +3328,15 @@
     ],
     "languages": [
       "Spanish",
-      "Yugotanes",
-      "German",
-      "Monaques"
+      "Yugotanés",
+      "Monaqués",
+      "German"
     ],
     "motto": "Libertad, Unión, Igualdad y Progreso (Freedom, Union, Equality and Progress)",
     "foundationDate": {
-      "_seconds": 1601942400,
-      "_nanoseconds": 435000000
+      "_seconds": 1601942400
     },
     "memberships": [
-      "OMENU",
       "OCMIP",
       "OMIC",
       "OEHU",
@@ -3339,9 +3344,25 @@
       "CMLOE",
       "OHM",
       "CMCH",
-      "Angos-Famiran Monarchical League"
+      "Angos-Famiran Monarchical League",
+      "Organización Transcontinental de Micronaciones Unidas"
     ],
-    "id": "haYi98Ye7yIphaJmMQfh"
+    "id": "haYi98Ye7yIphaJmMQfh",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": {
+          "name": "union angosvria",
+          "email": "union.angosvria@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1794199224
+        }
+      }
+    ],
+    "createdAt": "2026-11-09T04:40:24Z",
+    "isEdit": true
   },
   {
     "flag": "/images/flags/Angyalistan.jpg",
