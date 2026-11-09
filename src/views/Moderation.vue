@@ -81,7 +81,7 @@ const findPublishedEntry = (entry) => {
               :expandable="true"
               :inline-profile-preview="true"
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
-              @open-profile="openEntryProfile(item, 'Micronation')"
+              @open-profile="openEntryProfile(item, 'Micronation', findPublishedEntry(item)?.location)"
               @click="selectEntry(item, 'Micronation')"
             />
             <DirectoryEntry
@@ -113,7 +113,7 @@ const findPublishedEntry = (entry) => {
                 approved: item.approved,
                 creationDate: item.creationDate
               }"
-              @open-profile="openEntryProfile(item, 'Micronation')"
+              @open-profile="openEntryProfile(item, 'Micronation', findPublishedEntry(item)?.location)"
               @click="selectEntry(item, 'Micronation')"
             />
             </template>
@@ -126,7 +126,7 @@ const findPublishedEntry = (entry) => {
               :expandable="true"
               :inline-profile-preview="true"
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
-              @open-profile="openEntryProfile(item, 'Organization')"
+              @open-profile="openEntryProfile(item, 'Organization', findPublishedEntry(item)?.location)"
               @click="selectEntry(item, 'Organization')"
             />
             <OrganizationEntry
@@ -152,7 +152,7 @@ const findPublishedEntry = (entry) => {
                 approved: item.approved,
                 creationDate: item.creationDate
               }"
-              @open-profile="openEntryProfile(item, 'Organization')"
+              @open-profile="openEntryProfile(item, 'Organization', findPublishedEntry(item)?.location)"
               @click="selectEntry(item, 'Organization')"
             />
             </template>
@@ -449,11 +449,14 @@ export default {
     formatSubmissionDate(value) {
       return value ? formatDate(value, dateFormats.compact) : ''
     },
-    openEntryProfile(item, type) {
+    openEntryProfile(item, type, publishedLocation = null) {
       if (this.moderationAction) return
       this.selectEntry(item, type)
       this.selectedProfileEntry = this.selectedEntry
       this.profileDraft = JSON.parse(JSON.stringify(this.selectedEntry))
+      if (this.profileDraft.isEdit && this.profileDraft.entryType === 'micronation' && !this.profileDraft.location) {
+        if (publishedLocation) this.profileDraft.location = { ...publishedLocation }
+      }
       this.profileDraft.name ||= { main: '', mainAlt: '', title: '', titleAlt: '' }
       this.profileDraft.motto ||= ''
       this.profileDraft.type ||= []
@@ -489,6 +492,9 @@ export default {
         newEntryWebsites: [...this.profileDraft.websites]
       }
       this.profileSubmissionDraft = parseIssueBody(this.selectedEntry?.issueBody)
+      if (publishedLocation && !this.profileSubmissionDraft?.location) {
+        this.profileSubmissionDraft.location = { ...publishedLocation }
+      }
       this.profileImageMode = extractFileMetadata(this.selectedEntry?.issueBody) ? 'file' : 'url'
       this.profileMediaDraft = null
     },
