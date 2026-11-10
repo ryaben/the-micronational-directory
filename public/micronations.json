@@ -60226,5 +60226,54 @@
     "createdAt": "2026-11-10T00:26:16Z",
     "isEdit": false,
     "id": "JP3rwnqqjGCyhsu6z5jO"
+  },
+  {
+    "name": {
+      "main": "Wirtland",
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "Virtus, non copia vincit (Courage, not multitude, wins)",
+    "languages": [
+      "Bulgarian",
+      "English"
+    ],
+    "contactInfo": [
+      "https://www.facebook.com/Wirtland",
+      "https://x.com/wirtland",
+      "info@wirt.land "
+    ],
+    "websites": [
+      "https://web.archive.org/web/20160330191834/http://listofmicronations.com/lomwiki/index.php/Wirtland",
+      "https://web.archive.org/web/20160411071823/http://en.wikipedia.org/wiki/Wirtland_(micronation)",
+      "https://web.archive.org/web/20160404112927/http://www.wirtland.com/",
+      "https://wirtland.net/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [
+      "languages"
+    ],
+    "flag": "/images/flags/Wirtland.png",
+    "type": [
+      "Digital"
+    ],
+    "capital": "Wirtland",
+    "currency": "International Currency Unit",
+    "memberships": [],
+    "foundationDate": {
+      "_seconds": 1218672000
+    },
+    "creationDate": {
+      "_seconds": 1794271229
+    },
+    "createdAt": "2026-11-10T00:40:29Z",
+    "isEdit": false,
+    "id": "LfwbG4wsDK5XQYunZd8p"
   }
 ]
