@@ -43,9 +43,9 @@ const emit = defineEmits(['update:theme', 'update:language'])
         <XIcon class="footer-x-icon" aria-hidden="true" focusable="false" />
         <span>{{ $t('footer.follow') }} <strong>@the_micro_direc</strong></span>
       </a>
-      <a class="anchor-button" id="sendEmail" href="mailto:themicronationaldirectory@gmail.com">
+      <a class="anchor-button" id="sendEmail" href="mailto:hello@themicronationaldirectory.com.ar">
         <EmailIcon class="footer-email-icon" aria-hidden="true" focusable="false" />
-        <span>themicronationaldirectory@gmail.com</span>
+        <span>hello@themicronationaldirectory.com.ar</span>
       </a>
     </section>
 

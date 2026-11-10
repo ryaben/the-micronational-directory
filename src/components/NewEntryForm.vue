@@ -186,7 +186,7 @@ const emit = defineEmits([
                 :disabled="aiBusy || (!aiSourceText.trim() && !aiSourceFile)"
                 @click="extractEntryWithAI"
               >
-                <span v-if="aiBusy" class="submit-spinner" aria-hidden="true"></span>
+                <span v-if="aiBusy" class="loading-spinner submit-spinner" aria-hidden="true"></span>
                 <span :role="aiBusy ? 'status' : null">{{
                   $t(aiBusy ? 'entryForm.analyzing' : 'entryForm.suggestValues')
                 }}</span>
@@ -987,7 +987,7 @@ const emit = defineEmits([
               >
                 <span
                   v-if="isSubmitting || (isModerationEditor && saving)"
-                  class="submit-spinner"
+                  class="loading-spinner submit-spinner"
                   aria-hidden="true"
                 ></span>
                 <span>{{
@@ -2631,19 +2631,11 @@ div.new-entry-type {
 }
 
 .submit-spinner {
+  display: inline-block;
   width: 17px;
   height: 17px;
   flex: 0 0 17px;
   border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: submit-spin 0.7s linear infinite;
-}
-
-@keyframes submit-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

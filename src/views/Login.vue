@@ -121,7 +121,7 @@ import GoogleIcon from '../components/icons/GoogleIcon.vue'
                 :autocomplete="isSigningUp ? 'new-password' : 'current-password'"
               />
               <button class="login-button color-transition" type="submit" :disabled="isSubmitting">
-                <span v-if="isSubmitting" class="login-spinner" aria-hidden="true"></span>
+                <span v-if="isSubmitting" class="loading-spinner login-spinner" aria-hidden="true"></span>
                 <template v-else
                   >{{ $t(isSigningUp ? 'login.create' : 'login.logIn') }}
                   <span aria-hidden="true">→</span></template
@@ -144,7 +144,7 @@ import GoogleIcon from '../components/icons/GoogleIcon.vue'
               :disabled="isSubmitting"
               @click="loginWithGoogle"
             >
-              <span v-if="isSubmitting" class="login-spinner" aria-hidden="true"></span>
+              <span v-if="isSubmitting" class="loading-spinner login-spinner" aria-hidden="true"></span>
               <GoogleIcon v-else class="google-icon" aria-hidden="true" />
               <span>{{ $t('login.continueGoogle') }}</span>
             </button>
@@ -527,13 +527,10 @@ input.login-input {
 }
 
 .login-spinner {
-  display: inline-block;
   width: 19px;
   height: 19px;
   border: 2px solid rgba(255, 255, 255, 0.42);
   border-top-color: #fff;
-  border-radius: 50%;
-  animation: login-spin 0.7s linear infinite;
 }
 
 .sr-only {
@@ -545,12 +542,6 @@ input.login-input {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   clip-path: inset(50%);
-}
-
-@keyframes login-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .form-footnote {

@@ -227,6 +227,28 @@ footer.site-section {
     border-color var(--transition-base) ease,
     transform var(--transition-base) ease;
 }
+.interactive-card {
+  transition: transform var(--transition-base) ease, background-color var(--transition-base) ease, border-color var(--transition-base) ease, box-shadow var(--transition-base) ease;
+}
+.interactive-card--lift:hover {
+  transform: translateY(-4px);
+  background-color: var(--navbar-tab-background-color-hover);
+  box-shadow: var(--shadow-soft);
+}
+.interactive-card--subtle:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-soft);
+}
+.loading-spinner {
+  display: inline-block;
+  border-radius: 50%;
+  border-right-color: transparent;
+  animation: shared-spinner-rotate 0.7s linear infinite;
+}
+@keyframes shared-spinner-rotate {
+  to { transform: rotate(360deg); }
+}
 .login-button {
   width: min(100%, 360px);
   min-height: 48px;

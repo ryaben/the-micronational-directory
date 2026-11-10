@@ -77,7 +77,7 @@ const emit = defineEmits(['open-profile'])
 </script>
 
 <template>
-    <div class="directory-entry-container"
+    <div class="directory-entry-container interactive-card interactive-card--lift"
         :class="{ 'collage-mode': viewMode === 'collage', 'info-displayed': infoView, 'fixed-height': fixedHeight }" :style="cssProps"
         @click="toggleInfo">
         <ModerationKindChip v-if="moderationLabel" :label="moderationLabel" />
@@ -238,7 +238,6 @@ export default {
     padding: 15px;
     padding-bottom: 15px;
     margin: 0 3px 6px 3px;
-    transition: transform var(--transition-base) ease, background-color var(--transition-base) ease, box-shadow var(--transition-base) ease;
     cursor: pointer;
 }
 
@@ -265,12 +264,6 @@ export default {
     transform: translateY(-2px);
 }
 
-.directory-entry-container:hover {
-    transform: translateY(-4px);
-    background-color: var(--navbar-tab-background-color-hover);
-    box-shadow: var(--shadow-soft);
-}
-
 .directory-entry-container.collage-mode {
     padding: 0;
     margin: 0;
@@ -279,8 +272,7 @@ export default {
     cursor: default;
 }
 
-.directory-entry-container:hover {
-    background-color: var(--navbar-tab-background-color-hover);
+.directory-entry-container.interactive-card--lift:hover {
     color: var(--directory-entry-text-color);
 }
 

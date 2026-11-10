@@ -322,7 +322,7 @@ const findPublishedEntry = (entry) => {
             >
               <span
                 v-if="moderationAction === 'email'"
-                class="action-spinner"
+                class="loading-spinner action-spinner"
                 aria-hidden="true"
               ></span>
               {{ moderationAction === 'email' ? $t('moderation.sendingEmail') : $t('moderation.sendEmail') }}
@@ -335,7 +335,7 @@ const findPublishedEntry = (entry) => {
             >
               <span
                 v-if="moderationAction === 'reject'"
-                class="action-spinner"
+                class="loading-spinner action-spinner"
                 aria-hidden="true"
               ></span>
               {{ moderationAction === 'reject' ? $t('moderation.rejecting') : $t('moderation.reject') }}
@@ -348,7 +348,7 @@ const findPublishedEntry = (entry) => {
             >
               <span
                 v-if="moderationAction === 'approve'"
-                class="action-spinner"
+                class="loading-spinner action-spinner"
                 aria-hidden="true"
               ></span>
               {{ moderationAction === 'approve' ? $t('moderation.approving') : $t('moderation.approve') }}
@@ -1339,21 +1339,12 @@ export default {
 }
 
 .action-spinner {
-  display: inline-block;
   width: 14px;
   height: 14px;
   margin-right: 8px;
   vertical-align: -2px;
   border: 2px solid currentColor;
   border-right-color: transparent;
-  border-radius: 50%;
-  animation: moderation-spinner 0.7s linear infinite;
-}
-
-@keyframes moderation-spinner {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 #entryReject {

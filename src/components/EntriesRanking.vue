@@ -53,12 +53,12 @@ defineProps({
 <template>
     <div class="stats-container">
         <h2 class="container-title">{{ title || $t(titleKey) }}</h2>
-        <div v-if="tmdEntry" class="contributor-entry special">
+        <div v-if="tmdEntry" class="contributor-entry interactive-card interactive-card--subtle special">
             <p class="contributor-name">The Micronational Directory Team</p>
             <p class="contributor-contributions">{{ TMDContributions }}&nbsp;({{ TMDContributionsPercentage }}%)</p>
         </div>
         <div class="scrollable-container contributors-ranking">
-            <div v-for="(contributor, i) in contributorsList.filter(contrib => contrib.contributions > 0)" :key="i" class="contributor-entry"
+            <div v-for="(contributor, i) in contributorsList.filter(contrib => contrib.contributions > 0)" :key="i" class="contributor-entry interactive-card interactive-card--subtle"
                 :class="{ 'current-user': contributor.email === currentUserEmail, 'hidden': contributor.email === 'themicronationaldirectory@gmail.com' }">
                 <p class="contributor-rank" :aria-label="$t('ranking.rank', { rank: i + 1 })">{{ i + 1 }}</p>
                 <p class="contributor-name">{{ contributor.name }}<span
@@ -168,13 +168,6 @@ export default {
     border-radius: var(--radius-md);
     background: var(--color-surface);
     color: var(--color-text);
-    transition: transform var(--transition-fast) ease, border-color var(--transition-fast) ease, box-shadow var(--transition-fast) ease;
-}
-
-.contributor-entry:hover {
-    transform: translateY(-1px);
-    border-color: var(--color-border-hover);
-    box-shadow: var(--shadow-soft);
 }
 
 .contributor-entry.hidden {
