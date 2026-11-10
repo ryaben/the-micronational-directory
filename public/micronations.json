@@ -60102,5 +60102,59 @@
     "createdAt": "2026-11-07T22:48:02Z",
     "isEdit": false,
     "id": "OHCOXgE4DQpA5yVJUFGn"
+  },
+  {
+    "name": {
+      "main": "A1",
+      "mainAlt": "",
+      "alt": [],
+      "title": "Most Glorious People's Republic of",
+      "titleAlt": ""
+    },
+    "motto": "Heil Pprit!",
+    "languages": [
+      "English",
+      "Indonesian"
+    ],
+    "contactInfo": [
+      "chairman@republicofa1.net",
+      "foreignaffairs@republicofa1.net",
+      "communications@republicofa1.net"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Most_Glorious_People%27s_Republic_of_A1",
+      "https://web.archive.org/web/20091205223334/http://www.republicofa1.net/",
+      "https://web.archive.org/web/20100202044826/http://a1ns.wordpress.com/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/A1-Most Glorious People's Republic of.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Ppritville",
+    "currency": "Australian Dollar, Indonesian Rupiah",
+    "memberships": [
+      "Organisation of Active Micronations",
+      "A1"
+    ],
+    "foundationDate": {
+      "seconds": 1199145600,
+      "_seconds": 1199145600
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1794268452
+    },
+    "createdAt": "2026-11-09T23:54:12Z",
+    "isEdit": false,
+    "id": "r8PjDNtIHkWGaVmLjOfh"
   }
 ]
