@@ -456,6 +456,16 @@ export async function fetchRepoFile(path) {
   }
 }
 
+export async function repoFileExists(path) {
+  const response = await githubServerRequest('getRepoFile', { path })
+  if (response.status === 404) return { exists: false }
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}))
+    throw new Error(data.message || data.error || `Could not check repository file (HTTP ${response.status}).`)
+  }
+  return { exists: true }
+}
+
 /**
  * Updates a file in the GitHub repository
  * @param {string} path The file path in the repository

@@ -1129,8 +1129,8 @@ export default {
         Number(location.longitude ?? 0),
         Number(location.latitude ?? 0)
       ],
-      renderedMapboxNewEntry: !!this.isModerationEditor && (entry.type || []).includes('Physical'),
-      physicalType: !!this.isModerationEditor && (entry.type || []).includes('Physical'),
+      renderedMapboxNewEntry: (entry.type || []).includes('Physical'),
+      physicalType: (entry.type || []).includes('Physical'),
       uncertainFields: Array.isArray(entry.uncertain) ? [...entry.uncertain] : [],
       tooltipDisplay: false,
       tooltipPosition: {
@@ -1353,13 +1353,10 @@ export default {
             type: 'error'
           })
         }
-        if (this.searchElement(cleanName)) {
-          return notify({
-            title: this.$t('entryForm.messages.submitError'),
-            text: this.$t('entryForm.messages.duplicateEntry'),
-            type: 'error'
-          })
-        }
+        if (
+          this.searchElement(cleanName) &&
+          !this.confirmDuplicateSubmission()
+        ) return
         this.isSubmitting = true
         try {
           const entryData = {
@@ -1435,10 +1432,9 @@ export default {
         })
       }
 
-      if (
-        this.directoryEdit ||
-        this.searchElement(this.formPlaceholders.newEntryName) === undefined
-      ) {
+      const duplicateEntry =
+        !this.directoryEdit && this.searchElement(this.formPlaceholders.newEntryName)
+      if (!duplicateEntry || this.confirmDuplicateSubmission()) {
         this.isSubmitting = true
         try {
           // Prepare entry data
@@ -1602,12 +1598,6 @@ export default {
         } finally {
           this.isSubmitting = false
         }
-      } else {
-        notify({
-          title: this.$t('entryForm.messages.submitError'),
-          text: this.$t('entryForm.messages.duplicateEntry'),
-          type: 'error'
-        })
       }
     },
     async fileToBase64(file) {
@@ -1799,6 +1789,11 @@ export default {
         }
         return entry.name?.main?.trim().toLocaleLowerCase() === normalizedName
       })
+    },
+    confirmDuplicateSubmission() {
+      return window.confirm(
+        `${this.$t('entryForm.messages.duplicateEntry')}\n\n${this.$t('entryForm.messages.submitDuplicateAnyway')}`
+      )
     },
     matchesWholeWords(existingName, query) {
       return matchWholeNameWords(existingName, query)

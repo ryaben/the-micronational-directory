@@ -51,6 +51,7 @@ const { micronationsDirectory, organizationsDirectory, visibleOrganizations, use
           :key="`${newMicronationView ? 'micronation' : 'organization'}-${componentKey}`"
           class="new-entry-container"
           :directory-data="newMicronationView ? micronationsDirectory : organizationsDirectory"
+          :micronations-directory="micronationsDirectory"
           :limited="limitedView"
           :organizations-directory="organizationsDirectory"
           :visible-organizations="visibleOrganizations"
