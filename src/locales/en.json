@@ -594,6 +594,7 @@
       "missingSource": "At least one information source is required to verify the entry.",
       "missingLanguages": "Add at least one official language. If there are none, add the main language used by the micronation.",
       "duplicateEntry": "This micronation or organization is already in the directory, or a submission for it is still under review.",
+      "submitDuplicateAnyway": "Would you like to submit it anyway for the team to review?",
       "failedSubmit": "Failed to submit the entry. Please try again.",
       "aiAssistant": "AI assistant",
       "imageTooLarge": "Choose an image or PDF smaller than 3 MB.",

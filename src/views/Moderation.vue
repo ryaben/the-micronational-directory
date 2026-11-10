@@ -370,6 +370,7 @@ const findPublishedEntry = (entry) => {
 <script>
 import { formatDate, dateFormats } from '../i18n.js'
 import { language } from '../composables/userSettings.js'
+import { repoFileExists } from '../utils/githubFunctions.js'
 
 export default {
   components: {
@@ -420,6 +421,27 @@ export default {
     }
   },
   methods: {
+    async disambiguatedMediaPath(path, entry) {
+      if (!(await repoFileExists(path)).exists) return path
+
+      const slash = path.lastIndexOf('/')
+      const filename = path.slice(slash + 1)
+      const dot = filename.lastIndexOf('.')
+      const extension = dot >= 0 ? filename.slice(dot) : ''
+      const base = dot >= 0 ? filename.slice(0, dot) : filename
+      const suffix = String(entry?.name?.title || entry?.name?.mainAlt || 'entry')
+        .normalize('NFKC')
+        .replace(/[^\p{L}\p{N}._'&(), -]+/gu, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60) || 'entry'
+      let candidate = `${path.slice(0, slash + 1)}${base}-${suffix}${extension}`
+      let duplicate = 2
+      while ((await repoFileExists(candidate)).exists) {
+        candidate = `${path.slice(0, slash + 1)}${base}-${suffix}-${duplicate}${extension}`
+        duplicate += 1
+      }
+      return candidate
+    },
     async firestoreStyleIdFromIssueNumber(issueNumber) {
       const namespace = '6ba7b8109dad11d180b400c04fd430c8'
       const namespaceBytes = new Uint8Array(
@@ -748,6 +770,7 @@ export default {
         // Restore the original flag/logo path (not the data URL) for JSON file
         if (fileMetadata) {
           if (!base64Image) throw new Error(this.$t('moderation.errors.imageDataMissing'))
+          fileMetadata.path = await this.disambiguatedMediaPath(fileMetadata.path, entryForJson)
           if (isMicronation) {
             entryForJson.flag = getPublicAssetPath(fileMetadata.path)
           } else {
@@ -756,6 +779,7 @@ export default {
         }
         if (enhancedFileMetadata && isMicronation) {
           if (!enhancedBase64Image) throw new Error(this.$t('moderation.errors.imageDataMissing'))
+          enhancedFileMetadata.path = await this.disambiguatedMediaPath(enhancedFileMetadata.path, entryForJson)
           entryForJson.flagEnhanced = getPublicAssetPath(enhancedFileMetadata.path)
         }
 

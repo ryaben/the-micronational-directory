@@ -594,6 +594,7 @@
       "missingSource": "Debes agregar al menos una fuente de información para verificar la entrada.",
       "missingLanguages": "Agrega al menos un idioma oficial. Si no hay ninguno, agrega el idioma principal que se usa en la micronación.",
       "duplicateEntry": "Esta micronación u organización ya está en el directorio, o su envío todavía está en revisión.",
+      "submitDuplicateAnyway": "¿Quieres enviarla de todos modos para que el equipo la revise?",
       "failedSubmit": "No se pudo enviar la entrada. Inténtalo de nuevo.",
       "aiAssistant": "Asistente de IA",
       "imageTooLarge": "Elige una imagen o un PDF de menos de 3 MB.",
