@@ -18,7 +18,7 @@ const emit = defineEmits(['update:theme', 'update:language'])
       <option value="en">{{ $t('language.english') }}</option>
       <option value="es">{{ $t('language.spanish') }}</option>
     </select>
-    <button
+    <button class="u-gap-2"
       type="button"
       :aria-label="$t('theme.switchTo', { mode: $t(theme === 'dark' ? 'theme.light' : 'theme.dark') })"
       @click="emit('update:theme', theme === 'dark' ? 'light' : 'dark')"
@@ -46,7 +46,6 @@ const emit = defineEmits(['update:theme', 'update:language'])
 .preference-controls button {
   display: flex;
   align-items: center;
-  gap: 8px;
   width: 100%;
   min-height: 42px;
   padding: 8px 13px;

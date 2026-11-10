@@ -24,7 +24,7 @@ defineProps({
 <template>
   <section class="help-tooltip" :class="{ 'is-positioned': position.x !== 0 && position.y !== 0 }"
     :style="tooltipStyles" role="dialog" :aria-label="$t('common.helpFor', { title })">
-    <div class="close-container">
+    <div class="close-container u-gap-3">
       <h3 class="tooltip-title">{{ title }}</h3>
       <button class="close-button" type="button" :aria-label="$t('common.close')" @click="closeTooltip">×</button>
     </div>
@@ -89,7 +89,6 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
   min-height: 48px;
   padding: 8px 10px 8px 16px;
   background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface-raised));

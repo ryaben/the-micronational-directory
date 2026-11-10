@@ -3,7 +3,7 @@ defineProps({ variant: { type: String, default: 'directory' } })
 </script>
 
 <template>
-  <div class="profile-data-cell" :class="[`profile-data-cell--${variant}`, variant === 'directory' ? 'data-cell' : 'organization-data-cell']"><slot /></div>
+  <div class="profile-data-cell u-gap-4 u-py-3 u-px-4" :class="[`profile-data-cell--${variant}`, variant === 'directory' ? 'data-cell' : 'organization-data-cell']"><slot /></div>
 </template>
 
 <style scoped>
@@ -11,9 +11,7 @@ defineProps({ variant: { type: String, default: 'directory' } })
   display: grid;
   grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
   align-items: center;
-  gap: 16px;
   min-width: 0;
-  padding: 12px 16px;
   border-bottom: 1px solid var(--color-border);
 }
 

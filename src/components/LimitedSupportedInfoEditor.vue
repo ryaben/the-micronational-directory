@@ -47,8 +47,8 @@ function removeFact(index) {
 
 <template>
   <div class="new-entry-option-container limited-facts-editor">
-    <div class="limited-fact-fields">
-      <div class="limited-source-row">
+    <div class="limited-fact-fields u-gap-2">
+      <div class="limited-source-row u-gap-2">
         <input v-model="draftSource" type="url" :required="modelValue.length === 0"
           :placeholder="$t('newEntry.limitedEntryForm.sourceLink')" />
         <button type="button" class="login-button squared-button color-transition new-entry-option-button"
@@ -57,7 +57,7 @@ function removeFact(index) {
       <textarea id="limitedEntryContent" v-model="draftContent" rows="3"
         :placeholder="$t('newEntry.limitedEntryForm.text')" />
     </div>
-    <div class="selected-elements-container limited-facts-list">
+    <div class="selected-elements-container limited-facts-list u-gap-2">
       <SelectedElement v-for="(item, index) in modelValue" :key="`${item.source}-${index}`"
         :element-text="item.source" :href="item.source" :icon="checkIcon(item.source)"
         @remove-element="removeFact(index)" />
@@ -67,12 +67,12 @@ function removeFact(index) {
 
 <style scoped>
 .limited-facts-editor { align-self: stretch; gap: 10px; }
-.limited-fact-fields { display: grid; gap: 8px; }
+.limited-fact-fields { display: grid; }
 .limited-fact-fields textarea { box-sizing: border-box; width: 100%; min-height: 92px; padding: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-background); color: var(--color-text); font: inherit; resize: vertical; }
-.limited-source-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.limited-source-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .limited-source-row input { box-sizing: border-box; width: 100%; min-width: 0; }
 .limited-source-row .new-entry-option-button { width: auto; min-width: 64px; min-height: 42px; }
-.limited-facts-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.limited-facts-list { display: flex; flex-wrap: wrap; }
 .limited-facts-list:not(:empty) { margin-top: 8px; }
 .limited-facts-list :deep(.selected-element) { box-sizing: border-box; flex: 0 1 auto; width: auto; min-width: 0; max-width: 100%; }
 .limited-facts-list :deep(.element-text) { min-width: 0; }

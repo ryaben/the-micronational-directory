@@ -227,6 +227,11 @@ footer.site-section {
     border-color var(--transition-base) ease,
     transform var(--transition-base) ease;
 }
+.u-gap-2 { gap: 8px; }
+.u-gap-3 { gap: 12px; }
+.u-gap-4 { gap: 16px; }
+.u-px-4 { padding-right: 16px; padding-left: 16px; }
+.u-py-3 { padding-top: 12px; padding-bottom: 12px; }
 .interactive-card {
   transition: transform var(--transition-base) ease, background-color var(--transition-base) ease, border-color var(--transition-base) ease, box-shadow var(--transition-base) ease;
 }
