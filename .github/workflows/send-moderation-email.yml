@@ -9,6 +9,7 @@ jobs:
     if: github.event.label.name == 'approved' || github.event.label.name == 'rejected' || github.event.label.name == 'send-email'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       issues: write
 
     steps:
