@@ -29690,29 +29690,50 @@
       "_seconds": 1719388292,
       "_nanoseconds": 0
     },
-    "memberships": "",
+    "memberships": [],
     "foundationDate": {
-      "_seconds": 967783380,
-      "_nanoseconds": 0
+      "_seconds": 967783380
     },
     "name": {
-      "mainAlt": "FedCom",
-      "titleAlt": "",
       "main": "Malatora",
-      "title": "Federated Commonwealth of"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "FedCom",
+          "title": ""
+        }
+      ],
+      "title": "Federated Commonwealth of",
+      "titleAlt": ""
     },
     "motto": "Ignis Aurum Probat",
     "currency": "",
     "location": {
-      "latitude": 0,
-      "longitude": 0
+      "latitude": -37.79761,
+      "longitude": 145.07539
     },
     "websites": [
       "https://web.archive.org/web/20151105141715/http://fedcom-online.webs.com/",
-      "https://web.archive.org/web/20151105095040/http://malatora.wikia.com/wiki/Malatoran_Wiki"
+      "https://web.archive.org/web/20151105095040/http://malatora.wikia.com/wiki/Malatoran_Wiki",
+      "https://web.archive.org/web/20160330024042/http://www.listofmicronations.com/lomwiki/index.php/Federated_Commonwealth_of_Malatora"
     ],
     "approved": true,
-    "id": "ufhHSoGwB4FeQzbjnDNo"
+    "id": "ufhHSoGwB4FeQzbjnDNo",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1794269808
+        }
+      }
+    ],
+    "createdAt": "2026-11-10T00:16:48Z",
+    "isEdit": true
   },
   {
     "capital": "",
