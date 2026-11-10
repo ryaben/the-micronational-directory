@@ -60177,5 +60177,54 @@
     "createdAt": "2026-11-09T23:54:12Z",
     "isEdit": false,
     "id": "r8PjDNtIHkWGaVmLjOfh"
+  },
+  {
+    "name": {
+      "main": "Robland",
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Robland",
+          "title": "Koninkrijk"
+        }
+      ],
+      "title": "Kingdom of",
+      "titleAlt": ""
+    },
+    "motto": "Sententia suavis sed nemini intellegenda",
+    "languages": [
+      "Dutch"
+    ],
+    "contactInfo": [],
+    "websites": [
+      "https://web.archive.org/web/20160331182340/http://listofmicronations.com/lomwiki/index.php/Kingdom_of_Robland",
+      "https://vexillology.fandom.com/wiki/Robland"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Robland.webp",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Wijgmaal",
+    "currency": "Robbie",
+    "memberships": [],
+    "foundationDate": {
+      "_seconds": 1145491200
+    },
+    "location": {
+      "latitude": 50.916667,
+      "longitude": 4.7
+    },
+    "creationDate": {
+      "_seconds": 1794270376
+    },
+    "createdAt": "2026-11-10T00:26:16Z",
+    "isEdit": false,
+    "id": "JP3rwnqqjGCyhsu6z5jO"
   }
 ]
