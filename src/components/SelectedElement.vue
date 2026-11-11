@@ -6,6 +6,10 @@ defineProps({
         type: String,
         required: true
     },
+    value: {
+        type: String,
+        default: ''
+    },
     icon: {
         type: String,
         default: ''
@@ -29,7 +33,7 @@ const emit = defineEmits(['remove-element']);
         <a v-if="href" class="element-text element-link" :class="{ 'element-text-wrap': wrap }" :href="href" target="_blank" rel="noopener noreferrer" :title="elementText">{{ elementText }}</a>
         <span v-else class="element-text" :class="{ 'element-text-wrap': wrap }" :title="elementText">{{ elementText }}</span>
         <button class="remove-element" type="button" :aria-label="`Remove ${elementText}`"
-            @click="emit('remove-element', elementText)">
+            @click="emit('remove-element', value || elementText)">
             <span aria-hidden="true">×</span>
         </button>
     </span>
