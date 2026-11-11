@@ -1,7 +1,7 @@
 <script setup>
 import store from '../store'
-import EntriesRanking from '../components/EntriesRanking.vue'
-import ContestOverview from '../components/ContestOverview.vue'
+import EntriesRanking from '../components/stats/EntriesRanking.vue'
+import ContestOverview from '../components/stats/ContestOverview.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 
 const { micronationsApprovedDirectory, organizationsApprovedDirectory, user } = useDirectoryData()

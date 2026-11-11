@@ -1,10 +1,10 @@
 <script setup>
-import OrganizationEntry from '../components/OrganizationEntry.vue';
-import LimitedDirectoryCard from '../components/LimitedDirectoryCard.vue';
-import SettingsSubcontainer from '../components/SettingsSubcontainer.vue';
-import SettingsSubcontainerTitle from '../components/SettingsSubcontainerTitle.vue';
-import SettingsSubcontainerParameter from '../components/SettingsSubcontainerParameter.vue';
-import Settingsbar from '../components/Settingsbar.vue';
+import OrganizationEntry from '../components/organizations/OrganizationEntry.vue';
+import LimitedDirectoryCard from '../components/directory/LimitedDirectoryCard.vue';
+import SettingsSubcontainer from '../components/settings/SettingsSubcontainer.vue';
+import SettingsSubcontainerTitle from '../components/settings/SettingsSubcontainerTitle.vue';
+import SettingsSubcontainerParameter from '../components/settings/SettingsSubcontainerParameter.vue';
+import Settingsbar from '../components/settings/Settingsbar.vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 import { animateDirectoryCardEnter, animateDirectoryCardLeave, positionLeavingDirectoryCard } from '../utils/directoryCardTransitions.js';
 

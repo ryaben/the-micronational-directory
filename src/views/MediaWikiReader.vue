@@ -1,9 +1,9 @@
 <script setup>
-import MediaWikiReaderSettings from '../components/MediaWikiReaderSettings.vue';
-import NewEntryForm from '../components/NewEntryForm.vue';
-import DirectoryEntry from '../components/DirectoryEntry.vue';
-import Sectionbar from '../components/Sectionbar.vue';
-import ModerationToolWorkspace from '../components/ModerationToolWorkspace.vue';
+import MediaWikiReaderSettings from '../components/readers/MediaWikiReaderSettings.vue';
+import NewEntryForm from '../components/forms/NewEntryForm.vue';
+import DirectoryEntry from '../components/directory/DirectoryEntry.vue';
+import Sectionbar from '../components/navigation/Sectionbar.vue';
+import ModerationToolWorkspace from '../components/moderation/ModerationToolWorkspace.vue';
 import { Timestamp } from "firebase/firestore";
 import { animateDirectoryCardEnter, animateDirectoryCardLeave, positionLeavingDirectoryCard } from '../utils/directoryCardTransitions.js';
 import axios from 'axios';

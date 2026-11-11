@@ -1,6 +1,6 @@
 <script setup>
-import OrganizationArticle from '../components/OrganizationArticle.vue';
-import LimitedDirectoryArticle from '../components/LimitedDirectoryArticle.vue';
+import OrganizationArticle from '../components/organizations/OrganizationArticle.vue';
+import LimitedDirectoryArticle from '../components/directory/LimitedDirectoryArticle.vue';
 import store from '../store';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 

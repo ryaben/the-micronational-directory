@@ -1,6 +1,6 @@
 <script setup>
-import DirectoryEntry from '../components/DirectoryEntry.vue';
-import XPostCard from '../components/XPostCard.vue';
+import DirectoryEntry from '../components/directory/DirectoryEntry.vue';
+import XPostCard from '../components/shared/XPostCard.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 import DiceIcon from '../components/icons/DiceIcon.vue';
