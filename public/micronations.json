@@ -60335,5 +60335,65 @@
     "createdAt": "2026-11-11T17:45:46Z",
     "isEdit": false,
     "id": "zP2sZfCHJljra0NRjaT2"
+  },
+  {
+    "name": {
+      "main": "Indokistan",
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Indokistan",
+          "title": "Negara Federal"
+        }
+      ],
+      "title": "Federal State of",
+      "titleAlt": ""
+    },
+    "motto": "Bersatu, Berjaya, Berdaulat (United, Victorious, Sovereign)",
+    "languages": [
+      "Bahasa Indonesia",
+      "Javanese",
+      "Sundanese"
+    ],
+    "contactInfo": [
+      "https://www.facebook.com/pages/Federal-State-of-Indokistan/207589789331177"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Federal_State_of_Indokistan",
+      "https://indokistangov.wordpress.com/",
+      "https://indokistannews.wordpress.com/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Indokistan.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Suwarnakarta",
+    "currency": "Indokistani KistanRupiah",
+    "memberships": [
+      "EEsHtLuSiHu7KF55EeZT",
+      "FnEOQFr4BPaGswFwTMM9",
+      "9fxz7or7Kf42fj1ZRLu1",
+      "UYZS7E9s7A5IdoXZMNUg"
+    ],
+    "foundationDate": {
+      "seconds": 1284595200,
+      "_seconds": 1284595200
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1794432978
+    },
+    "createdAt": "2026-11-11T21:36:18Z",
+    "isEdit": false,
+    "id": "Mq0JaEGQ3bZ6ZVC0AwDW"
   }
 ]
