@@ -188,8 +188,9 @@ export default {
             return parsedDate.getUTCFullYear();
         },
         findOrg(name) {
-            const orgQuery = this.visibleOrganizations.find(org => org.name.main === name || org.name.mainAlt === name);
-            const supranationalQuery = this.supranationalMicronations.find(org => org.name.main === name || org.name.mainAlt === name);
+            const orgQuery = this.visibleOrganizations.find(org => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name)
+                || store.getters.organizations.find(org => String(org.id) === String(name));
+            const supranationalQuery = this.supranationalMicronations.find(org => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name);
 
             if (orgQuery === undefined) {
                 if (supranationalQuery === undefined) {

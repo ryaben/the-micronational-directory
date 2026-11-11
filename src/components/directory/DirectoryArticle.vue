@@ -216,7 +216,7 @@ const enhancedFlagSelected = ref(false)
                   :flag-source="findOrg(member).logo"
                   :width="60"
                   :height="40"
-                  :micronation-name="member"
+                  :micronation-name="findOrg(member).name.main"
                   :icon="'flag'"
                 />
               </div>
@@ -351,10 +351,10 @@ export default {
     },
     findOrg(name) {
       const orgQuery = this.visibleOrganizations.find(
-        (org) => org.name.main === name || org.name.mainAlt === name
-      )
+        (org) => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name
+      ) || store.getters.organizations.find((org) => String(org.id) === String(name))
       const supranationalQuery = this.supranationalMicronations.find(
-        (org) => org.name.main === name || org.name.mainAlt === name
+        (org) => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name
       )
       const micronationQuery = this.micronationsDirectory.find(
         (micronation) => micronation.approved && (micronation.name.main === name || micronation.name.mainAlt === name)

@@ -713,7 +713,8 @@ const emit = defineEmits([
                       class="selection margin-top"
                       v-for="(membership, i) in formPlaceholders.newEntryMemberships"
                       :key="i"
-                      :element-text="membership"
+                      :element-text="membershipLabel(membership)"
+                      :value="membership"
                       @remove-element="removeMembership"
                     />
                   </div>
@@ -1144,6 +1145,38 @@ export default {
     }
   },
   watch: {
+    organizationsDirectory: {
+      immediate: true,
+      handler(directory) {
+        if (this.entryType !== 'micronation' || !directory?.length) return
+        const byName = new Map()
+        for (const organization of directory) {
+          for (const name of [organization.name?.main, organization.name?.mainAlt]) {
+            if (name) byName.set(name, [...(byName.get(name) || []), organization.id])
+          }
+        }
+        const otmu = directory.find(organization => organization.name?.main === 'Organización Transcontinental de Micronaciones Unidas')
+        if (otmu) byName.set('OMENU', [otmu.id])
+        const oam = directory.find(organization => organization.name?.main === 'Organisation of Active Micronations')
+        if (oam) byName.set('OAM', [oam.id])
+        const umOrganizations = directory.filter(organization => /^United Micronations \((2004|2015)\)$/.test(organization.name?.main || ''))
+        const entryYear = this.foundationDate instanceof Date && !Number.isNaN(this.foundationDate.getTime())
+          ? this.foundationDate.getUTCFullYear()
+          : null
+        const memberships = this.formPlaceholders.newEntryMemberships.map(value => {
+          const matches = byName.get(value)
+          if (value === 'UM' && entryYear && umOrganizations.length) {
+            return umOrganizations.reduce((closest, organization) => {
+              const year = Number(organization.name.main.match(/\((\d{4})\)$/)?.[1])
+              const closestYear = Number(closest.name.main.match(/\((\d{4})\)$/)?.[1])
+              return Math.abs(year - entryYear) < Math.abs(closestYear - entryYear) ? organization : closest
+            }).id
+          }
+          return matches?.length === 1 ? matches[0] : value
+        })
+        this.formPlaceholders.newEntryMemberships.splice(0, this.formPlaceholders.newEntryMemberships.length, ...new Set(memberships))
+      }
+    },
     limited(newValue, oldValue) {
       if (newValue === oldValue) return
       clearTimeout(this.formModeTransitionTimer)
@@ -1829,15 +1862,17 @@ export default {
       event.target.value = ''
     },
     selectedMembershipNames(directory) {
-      const names = new Set((directory || []).map((entry) => entry?.name?.main).filter(Boolean))
-      return this.formPlaceholders.newEntryMemberships.filter((name) => names.has(name))
+      const isOrganizations = directory === this.organizationsDirectory
+      const values = new Set((directory || []).map((entry) => isOrganizations ? entry?.id : entry?.name?.main).filter(Boolean))
+      return this.formPlaceholders.newEntryMemberships.filter((value) => values.has(value))
     },
     membershipOptions(directory, imageField) {
+      const isOrganizations = directory === this.organizationsDirectory
       return (directory || [])
-        .filter((entry) => entry?.name?.main)
+        .filter((entry) => entry?.name?.main && (!isOrganizations || entry.id))
         .map((entry, index) => ({
           key: `${entry.directoryId || entry.id || index}:${entry.name.main}`,
-          value: entry.name.main,
+          value: isOrganizations ? entry.id : entry.name.main,
           label: entry.name.mainAlt
             ? `${entry.name.main} (${entry.name.mainAlt})`
             : entry.name.main,
@@ -1846,7 +1881,8 @@ export default {
         .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
     },
     setDirectoryMemberships(directory, selected) {
-      const names = new Set((directory || []).map((entry) => entry?.name?.main).filter(Boolean))
+      const isOrganizations = directory === this.organizationsDirectory
+      const names = new Set((directory || []).map((entry) => isOrganizations ? entry?.id : entry?.name?.main).filter(Boolean))
       const memberships = this.formPlaceholders.newEntryMemberships.filter(
         (name) => !names.has(name)
       )
@@ -1856,6 +1892,12 @@ export default {
         ...memberships,
         ...selected
       )
+    },
+    membershipLabel(value) {
+      const organization = (this.organizationsDirectory || []).find((entry) => entry.id === value)
+      return organization?.name?.main
+        ? organization.name.mainAlt ? `${organization.name.main} (${organization.name.mainAlt})` : organization.name.main
+        : value
     },
     addCustomLanguage() {
       const language = this.customLanguage.trim()
