@@ -3162,5 +3162,47 @@
     "isEdit": false,
     "memberships": [],
     "id": "KehC1dZqVAIbuehNPafU"
+  },
+  {
+    "name": {
+      "main": "Southeast Asian Micronational Association",
+      "mainAlt": "SEAMA",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "English",
+      "Malay",
+      "Indonesian",
+      "Thai",
+      "Chinese",
+      "Javanese"
+    ],
+    "contactInfo": [
+      "https://theseama.wordpress.com/join/"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Southeast_Asian_Micronational_Association",
+      "https://theseama.wordpress.com/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "logo": "/images/logos/Southeast Asian Micronational Association.png",
+    "foundationDate": {
+      "_seconds": 1627084800
+    },
+    "creationDate": {
+      "_seconds": 1794434213
+    },
+    "createdAt": "2026-11-11T21:56:53Z",
+    "isEdit": false,
+    "memberships": [],
+    "id": "b8n43p0N9HrKxyxS3Lf5"
   }
 ]
