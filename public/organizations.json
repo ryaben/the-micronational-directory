@@ -3036,5 +3036,90 @@
     "isEdit": false,
     "memberships": [],
     "id": "uUFdFAGFS8iB2t3mZo5u"
+  },
+  {
+    "name": {
+      "main": "Association of Indonesian Micronations",
+      "mainAlt": "AIM",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "Bhinneka Tunggal Ika (Unity in diversity)",
+    "languages": [
+      "Indonesian"
+    ],
+    "contactInfo": [
+      "https://www.facebook.com/groups/associationofindonesianmicronations",
+      "indomicro@hotmail.com",
+      "+6285714569056"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Association_of_Indonesian_Micronations",
+      "https://aimicro.webnode.page/about-us/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "logo": "/images/logos/Association of Indonesian Micronations.png",
+    "foundationDate": {
+      "_seconds": 1310342400
+    },
+    "creationDate": {
+      "_seconds": 1794431982
+    },
+    "createdAt": "2026-11-11T21:19:42Z",
+    "isEdit": false,
+    "memberships": [],
+    "id": "UYZS7E9s7A5IdoXZMNUg"
+  },
+  {
+    "name": {
+      "main": "Micronational Association of Southeast Asia",
+      "mainAlt": "MASA",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "English",
+      "Mandarin",
+      "Indonesian",
+      "Malay",
+      "Burmese",
+      "Khmer",
+      "Tagalog",
+      "Lao",
+      "Portuguese",
+      "Tetum",
+      "Vietnamese",
+      "Thai",
+      "French"
+    ],
+    "contactInfo": [],
+    "websites": [
+      "https://micronations.wiki/wiki/Micronational_Association_of_Southeast_Asia"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "logo": "/images/logos/Micronational Association of Southeast Asia.png",
+    "foundationDate": {
+      "_seconds": 1364840700
+    },
+    "creationDate": {
+      "_seconds": 1794432485
+    },
+    "createdAt": "2026-11-11T21:28:05Z",
+    "isEdit": false,
+    "memberships": [],
+    "id": "9fxz7or7Kf42fj1ZRLu1"
   }
 ]
