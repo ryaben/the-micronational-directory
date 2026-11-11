@@ -3000,5 +3000,41 @@
     "isEdit": false,
     "memberships": [],
     "id": "f8YAs7KqyYqRWrCTpaky"
+  },
+  {
+    "name": {
+      "main": "Comissão Internacional do Tratado de Queluz",
+      "mainAlt": "Grupo de Queluz",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "Portuguese"
+    ],
+    "contactInfo": [
+      "https://grupodequeluz.forumeiros.com/"
+    ],
+    "websites": [
+      "https://micropedia.com.br/index.php/Grupo_de_Queluz"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "logo": "/images/logos/Comissão Internacional do Tratado de Queluz.webp",
+    "foundationDate": {
+      "_seconds": 1587600000
+    },
+    "creationDate": {
+      "_seconds": 1794422782
+    },
+    "createdAt": "2026-11-11T18:46:22Z",
+    "isEdit": false,
+    "memberships": [],
+    "id": "uUFdFAGFS8iB2t3mZo5u"
   }
 ]
