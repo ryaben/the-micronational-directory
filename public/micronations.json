@@ -60275,5 +60275,65 @@
     "createdAt": "2026-11-10T00:40:29Z",
     "isEdit": false,
     "id": "LfwbG4wsDK5XQYunZd8p"
+  },
+  {
+    "name": {
+      "main": "Independent Long Island",
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "ILI",
+          "title": ""
+        },
+        {
+          "main": "Winnecomac",
+          "title": ""
+        }
+      ],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "Ab Normis Discedere (To Deviate from the Norm)",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "https://web.archive.org/web/20121213051506/http://ilination.net/contact.html"
+    ],
+    "websites": [
+      "https://web.archive.org/web/20120928214225/http://ilination.net/",
+      "https://fifthworld.fandom.com/wiki/Independent_Long_Island",
+      "https://en.wikipedia.org/wiki/Long_Island_(proposed_state)",
+      "https://web.archive.org/web/20160127023533/http://winnecomac.com/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Independent Long Island.webp",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Brooklyn",
+    "currency": "",
+    "memberships": [
+      "United Micronations Multi-Oceanic Archipelago"
+    ],
+    "foundationDate": {
+      "seconds": 1187568000,
+      "_seconds": 1187568000
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1794419146
+    },
+    "createdAt": "2026-11-11T17:45:46Z",
+    "isEdit": false,
+    "id": "zP2sZfCHJljra0NRjaT2"
   }
 ]
