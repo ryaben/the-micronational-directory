@@ -60057,7 +60057,8 @@
     "currency": "Australian Dollar, Indonesian Rupiah, United States Dollar",
     "memberships": [
       "6E9Z9sTv8se8pE5PzVC9",
-      "FnEOQFr4BPaGswFwTMM9"
+      "FnEOQFr4BPaGswFwTMM9",
+      "UYZS7E9s7A5IdoXZMNUg"
     ],
     "foundationDate": {
       "_seconds": 1288828800
@@ -60069,9 +60070,21 @@
     "creationDate": {
       "_seconds": 1794089896
     },
-    "createdAt": "2026-11-07T22:18:16Z",
-    "isEdit": false,
-    "id": "JLkQZ5jE9v5oyGsdUnWL"
+    "createdAt": "2026-11-11T21:57:55Z",
+    "isEdit": true,
+    "id": "JLkQZ5jE9v5oyGsdUnWL",
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1794434275
+        }
+      }
+    ]
   },
   {
     "name": {
