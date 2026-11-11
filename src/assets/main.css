@@ -26,6 +26,11 @@ body {
     color 0.2s ease,
     background-color 0.2s ease;
 }
+.dot-grid-canvas {
+  background-color: var(--color-background);
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
 #app {
   width: min(100%, 1600px);
   min-width: 0;

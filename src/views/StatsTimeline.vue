@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
       <div class="timeline-panel">
         <div
           ref="timeline"
-          class="timeline-canvas"
+          class="timeline-canvas dot-grid-canvas"
           :class="{
             dragging,
             'months-visible': monthTicks.length > 0,

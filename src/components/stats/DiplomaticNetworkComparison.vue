@@ -1,0 +1,741 @@
+<script setup>
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { notify } from '@kyvg/vue3-notification'
+import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
+import OrganizationComparisonCard from './OrganizationComparisonCard.vue'
+import { translate } from '../../i18n.js'
+import { createDiplomaticNetworkImage } from '../../utils/diplomaticNetworkExport.js'
+
+const props = defineProps({
+  organizations: { type: Array, default: () => [] },
+  micronations: { type: Array, default: () => [] }
+})
+const canvasIds = ref([])
+const comparisons = ref([])
+const pendingComparisonId = ref('')
+const zoom = ref(1)
+const offset = ref({ x: 28, y: 24 })
+const draggingCanvas = ref(false)
+const canvasPointer = ref({ x: 0, y: 0 })
+const cardDrag = ref(null)
+const cardPositions = ref({})
+const canvasViewport = ref(null)
+const exportingImage = ref(false)
+let comparisonCounter = 0
+const cardWidth = 330
+const comparisonWidth = 390
+const gapX = 370
+const gapY = 280
+const worldWidth = 2050
+const normalize = (value) =>
+  String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+const asList = (value) =>
+  Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+    ? value
+        .split(/[,;\n]/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+    : []
+
+const organizations = computed(() => {
+  const nations = props.micronations
+    .filter((entry) => entry.approved !== false)
+    .map((entry) => ({
+      ...entry,
+      displayName: entry.name?.main || entry.name || '',
+      membershipKeys: asList(entry.memberships).map(normalize)
+    }))
+  return props.organizations
+    .filter((entry) => entry.approved !== false)
+    .map((entry) => {
+      const aliases = new Set(
+        [entry.name?.main, entry.name?.mainAlt, entry.id].filter(Boolean).map(normalize)
+      )
+      const members = nations
+        .filter((nation) => nation.membershipKeys.some((membership) => aliases.has(membership)))
+        .map((nation) => ({
+          id: nation.id,
+          name: nation.displayName,
+          flag: nation.flag,
+          key: String(nation.id || nation.displayName)
+        }))
+      return {
+        ...entry,
+        displayName: entry.name?.main || entry.name || '',
+        key: String(entry.id || entry.name?.main || entry.name),
+        members
+      }
+    })
+    .filter((entry) => entry.members.length)
+})
+const organizationById = computed(
+  () => new Map(organizations.value.map((organization) => [organization.key, organization]))
+)
+const options = computed(() =>
+  organizations.value.map((organization) => ({
+    value: organization.key,
+    key: organization.key,
+    label: organization.displayName,
+    image: organization.logo
+  }))
+)
+const canvasOrganizations = computed(() =>
+  organizations.value.filter((entry) => canvasIds.value.includes(entry.key))
+)
+const canExportCanvas = computed(() => Boolean(canvasViewport.value && canvasOrganizations.value.length))
+const canvasComparisons = computed(() =>
+  comparisons.value
+    .map((comparison) => {
+      const compared = comparison.ids.map((id) => organizationById.value.get(id))
+      if (compared.length < 2 || compared.some((organization) => !organization)) return null
+      const otherMemberKeys = compared
+        .slice(1)
+        .map((organization) => new Set(organization.members.map((member) => member.key)))
+      const shared = compared[0].members.filter((member) =>
+        otherMemberKeys.every((keys) => keys.has(member.key))
+      )
+      return {
+        ...comparison,
+        title: compared.map((organization) => organization.displayName).join(' × '),
+        members: shared
+      }
+    })
+    .filter(Boolean)
+)
+const comparisonSharedKeysByOrganization = computed(() => {
+  const sharedByOrganization = new Map(
+    canvasOrganizations.value.map((organization) => [organization.key, new Set()])
+  )
+  for (const comparison of canvasComparisons.value) {
+    const keys = new Set(comparison.members.map((member) => member.key))
+    for (const id of comparison.ids) {
+      const memberKeys = sharedByOrganization.get(id)
+      keys.forEach((key) => memberKeys?.add(key))
+    }
+  }
+  return sharedByOrganization
+})
+const exclusiveMembersByOrganization = computed(() =>
+  Object.fromEntries(
+    canvasOrganizations.value.map((organization) => {
+      const sharedKeys = comparisonSharedKeysByOrganization.value.get(organization.key) || new Set()
+      return [
+        organization.key,
+        organization.members.filter((member) => !sharedKeys.has(member.key))
+      ]
+    })
+  )
+)
+const worldHeight = computed(() =>
+  Math.max(
+    1100,
+    Math.ceil(canvasOrganizations.value.length / 3) * gapY + 450,
+    canvasComparisons.value.length * 370 + 450
+  )
+)
+const organizationPositions = computed(() =>
+  Object.fromEntries(
+    canvasOrganizations.value.map((organization, index) => [
+      organization.key,
+      cardPositions.value[`org:${organization.key}`] || {
+        x: 34 + (index % 3) * gapX,
+        y: 34 + Math.floor(index / 3) * gapY
+      }
+    ])
+  )
+)
+const comparisonPositions = computed(() =>
+  Object.fromEntries(
+    canvasComparisons.value.map((comparison, index) => [
+      comparison.id,
+      cardPositions.value[`comparison:${comparison.id}`] || { x: 1220, y: 34 + index * 360 }
+    ])
+  )
+)
+const worldStyle = computed(() => ({
+  width: `${worldWidth}px`,
+  height: `${worldHeight.value}px`,
+  transform: `translate(${offset.value.x}px, ${offset.value.y}px) scale(${zoom.value})`
+}))
+const pendingOrganization = computed(() => organizationById.value.get(pendingComparisonId.value))
+
+watch(
+  canvasIds,
+  (ids) => {
+    const signatures = new Set()
+    comparisons.value = comparisons.value
+      .map((comparison) => ({
+        ...comparison,
+        ids: comparison.ids.filter((id) => ids.includes(id))
+      }))
+      .filter((comparison) => comparison.ids.length >= 2)
+      .filter((comparison) => {
+        const signature = [...comparison.ids].sort().join('::')
+        if (signatures.has(signature)) return false
+        signatures.add(signature)
+        return true
+      })
+    if (pendingComparisonId.value && !ids.includes(pendingComparisonId.value))
+      pendingComparisonId.value = ''
+  },
+  { deep: true }
+)
+
+function compareAction(id) {
+  if (!pendingComparisonId.value) {
+    pendingComparisonId.value = id
+    return
+  }
+  if (pendingComparisonId.value === id) {
+    pendingComparisonId.value = ''
+    return
+  }
+  const ids = [pendingComparisonId.value, id].sort()
+  if (
+    !comparisons.value.some(
+      (comparison) =>
+        comparison.ids.length === ids.length &&
+        comparison.ids.every((key, index) => key === ids[index])
+    )
+  ) {
+    comparisons.value.push({ id: `comparison-${++comparisonCounter}`, ids })
+  }
+  pendingComparisonId.value = ''
+}
+function connectToComparison(comparisonId) {
+  const comparison = comparisons.value.find((item) => item.id === comparisonId)
+  const id = pendingComparisonId.value
+  if (!comparison || !id || comparison.ids.includes(id)) return
+  const ids = [...comparison.ids, id].sort()
+  if (
+    !comparisons.value.some(
+      (item) =>
+        item.id !== comparisonId &&
+        item.ids.length === ids.length &&
+        item.ids.every((key, index) => key === ids[index])
+    )
+  ) {
+    comparisons.value = comparisons.value.map((item) =>
+      item.id === comparisonId ? { ...item, ids } : item
+    )
+  }
+  pendingComparisonId.value = ''
+}
+function removeComparison(id) {
+  comparisons.value = comparisons.value.filter((comparison) => comparison.id !== id)
+}
+function clearCanvas() {
+  canvasIds.value = []
+  comparisons.value = []
+  pendingComparisonId.value = ''
+  cardPositions.value = {}
+  offset.value = { x: 28, y: 24 }
+  zoom.value = 1
+}
+function startCanvasPan(event) {
+  if (event.target.closest('[data-canvas-card]') || event.target.closest('button, input')) return
+  draggingCanvas.value = true
+  canvasPointer.value = { x: event.clientX, y: event.clientY }
+  event.currentTarget.setPointerCapture(event.pointerId)
+}
+function startCardDrag(event, id) {
+  if (!event.target.closest('.card-drag-handle') || event.button !== 0) return
+  event.preventDefault()
+  window.getSelection()?.removeAllRanges()
+  document.body.classList.add('network-card-dragging')
+  const position = id.startsWith('org:')
+    ? organizationPositions.value[id.slice(4)]
+    : comparisonPositions.value[id.slice('comparison:'.length)]
+  cardDrag.value = {
+    id,
+    pointerX: event.clientX,
+    pointerY: event.clientY,
+    x: position.x,
+    y: position.y
+  }
+  event.currentTarget.setPointerCapture(event.pointerId)
+}
+function movePointer(event) {
+  if (draggingCanvas.value) {
+    offset.value = {
+      x: offset.value.x + event.clientX - canvasPointer.value.x,
+      y: offset.value.y + event.clientY - canvasPointer.value.y
+    }
+    canvasPointer.value = { x: event.clientX, y: event.clientY }
+    return
+  }
+  if (cardDrag.value) {
+    const dx = (event.clientX - cardDrag.value.pointerX) / zoom.value
+    const dy = (event.clientY - cardDrag.value.pointerY) / zoom.value
+    cardPositions.value = {
+      ...cardPositions.value,
+      [cardDrag.value.id]: { x: cardDrag.value.x + dx, y: cardDrag.value.y + dy }
+    }
+  }
+}
+function endPointer() {
+  draggingCanvas.value = false
+  cardDrag.value = null
+  document.body.classList.remove('network-card-dragging')
+}
+function resetView() {
+  offset.value = { x: 28, y: 24 }
+  zoom.value = 1
+}
+function zoomAt(factor, clientX, clientY) {
+  const bounds = canvasViewport.value?.getBoundingClientRect()
+  if (!bounds) return
+  const anchorX = clientX == null ? bounds.width / 2 : clientX - bounds.left
+  const anchorY = clientY == null ? bounds.height / 2 : clientY - bounds.top
+  const oldZoom = zoom.value
+  const newZoom = Math.min(2.5, Math.max(0.3, oldZoom * factor))
+  const worldX = (anchorX - offset.value.x) / oldZoom
+  const worldY = (anchorY - offset.value.y) / oldZoom
+  offset.value = { x: anchorX - worldX * newZoom, y: anchorY - worldY * newZoom }
+  zoom.value = newZoom
+}
+function wheelZoom(event) {
+  event.preventDefault()
+  const multiplier =
+    event.deltaMode === 1
+      ? 16
+      : event.deltaMode === 2
+      ? canvasViewport.value?.clientHeight || 600
+      : 1
+  const normalizedDelta = event.deltaY * multiplier
+  const factor = Math.exp(Math.max(-0.22, Math.min(0.22, -normalizedDelta * 0.001)))
+  zoomAt(factor, event.clientX, event.clientY)
+}
+function clearCanvasSelection() {
+  window.getSelection()?.removeAllRanges()
+}
+async function exportVisibleCanvas() {
+  if (!canExportCanvas.value || exportingImage.value) return
+  exportingImage.value = true
+  try {
+    const { saveAs } = await import('file-saver')
+    const blob = await createDiplomaticNetworkImage(canvasViewport.value)
+    saveAs(blob, 'diplomatic-network.png')
+    notify({
+      title: translate('stats.networkExportSuccess'),
+      text: translate('stats.networkExportSuccessDescription'),
+      type: 'success'
+    })
+  } catch (error) {
+    console.error('Could not export the diplomatic network:', error)
+    notify({
+      title: translate('stats.networkExportFailed'),
+      text: translate('stats.networkExportFailedDescription'),
+      type: 'error'
+    })
+  } finally {
+    exportingImage.value = false
+  }
+}
+onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
+</script>
+
+<template>
+  <section class="network-workspace" :aria-label="$t('stats.networkTitle')">
+    <div class="network-panel">
+      <div class="network-toolbar">
+        <div class="workspace-toolbar">
+          <label class="dropdown-field">
+            <span>{{ $t('stats.networkDropdownLabel') }}</span>
+            <MultiSelectDropdown
+              :model-value="canvasIds"
+              :options="options"
+              searchable
+              :dropdown-height="320"
+              :placeholder="$t('stats.networkDropdownPlaceholder')"
+              :search-placeholder="$t('stats.networkSearchPlaceholder')"
+              :selected-count-label="$t('stats.networkSelectedCount')"
+              :no-options-label="$t('stats.networkNoResults')"
+              :aria-label="$t('stats.networkDropdownLabel')"
+              @update:model-value="canvasIds = $event"
+            />
+          </label>
+          <div class="workspace-actions">
+        <button
+          class="color-transition zoom-step-button"
+          type="button"
+          :aria-label="$t('stats.networkZoomOut')"
+          @click="zoomAt(1 / 1.12)"
+        >
+          −
+        </button>
+        <span class="zoom-indicator">{{ Math.round(zoom * 100) }}%</span>
+        <button
+          class="color-transition zoom-step-button"
+          type="button"
+          :aria-label="$t('stats.networkZoomIn')"
+          @click="zoomAt(1.12)"
+        >
+          +
+        </button>
+        <span class="controls-divider" aria-hidden="true"></span>
+        <button class="color-transition" type="button" @click="resetView">
+          {{ $t('stats.networkResetView') }}
+        </button>
+        <button
+          class="color-transition"
+          type="button"
+          :disabled="!canExportCanvas || exportingImage"
+          @click="exportVisibleCanvas"
+        >
+          {{ $t(exportingImage ? 'stats.networkExporting' : 'stats.networkExportImage') }}
+        </button>
+        <button
+          v-if="canvasOrganizations.length"
+          class="color-transition"
+          type="button"
+          @click="clearCanvas"
+        >
+          {{ $t('stats.networkClearCanvas') }}
+        </button>
+          </div>
+        </div>
+        <div v-if="pendingOrganization" class="pending-comparison" role="status">
+          {{ $t('stats.networkChooseOther', { name: pendingOrganization.displayName }) }}
+          <button type="button" @click="pendingComparisonId = ''">
+            {{ $t('stats.networkCancel') }}
+          </button>
+        </div>
+    </div>
+
+      <div
+        ref="canvasViewport"
+        class="canvas-viewport dot-grid-canvas"
+      :class="{ dragging: draggingCanvas || !!cardDrag }"
+      @pointerdown.capture="clearCanvasSelection"
+      @pointerdown="startCanvasPan"
+      @pointermove="movePointer"
+      @pointerup="endPointer"
+      @pointercancel="endPointer"
+      @wheel="wheelZoom"
+      @selectstart.prevent
+      @dragstart.prevent
+      >
+      <div class="canvas-world" :style="worldStyle">
+        <svg
+          class="connection-lines"
+          :viewBox="`0 0 ${worldWidth} ${worldHeight}`"
+          aria-hidden="true"
+        >
+          <g v-for="comparison in canvasComparisons" :key="`links-${comparison.id}`">
+            <line
+              v-for="id in comparison.ids"
+              :key="id"
+              :x1="organizationPositions[id].x + cardWidth"
+              :y1="organizationPositions[id].y + 60"
+              :x2="comparisonPositions[comparison.id].x"
+              :y2="comparisonPositions[comparison.id].y + 48"
+            />
+          </g>
+        </svg>
+        <div
+          v-for="organization in canvasOrganizations"
+          :key="organization.key"
+          data-canvas-card
+          class="canvas-card"
+          :class="{ 'is-dragging': cardDrag?.id === `org:${organization.key}` }"
+          :style="{
+            left: `${organizationPositions[organization.key].x}px`,
+            top: `${organizationPositions[organization.key].y}px`,
+            width: `${cardWidth}px`
+          }"
+          @pointerdown="startCardDrag($event, 'org:' + organization.key)"
+        >
+          <OrganizationComparisonCard
+            :title="organization.displayName"
+            :logo="organization.logo"
+            :subtitle="
+              $t('stats.networkExclusiveCount', {
+                count: exclusiveMembersByOrganization[organization.key]?.length || 0
+              })
+            "
+            :members="exclusiveMembersByOrganization[organization.key] || []"
+            :action-label="
+              pendingComparisonId === organization.key
+                ? $t('stats.networkCancel')
+                : pendingComparisonId
+                ? $t('stats.networkConnect')
+                : $t('stats.networkCompare')
+            "
+            :dragging="cardDrag?.id === `org:${organization.key}`"
+            removable
+            @compare="compareAction(organization.key)"
+            @remove="canvasIds = canvasIds.filter((id) => id !== organization.key)"
+          />
+        </div>
+        <div
+          v-for="comparison in canvasComparisons"
+          :key="`comparison-${comparison.id}`"
+          data-canvas-card
+          class="canvas-card comparison-card-position"
+          :class="{ 'is-dragging': cardDrag?.id === `comparison:${comparison.id}` }"
+          :style="{
+            left: `${comparisonPositions[comparison.id].x}px`,
+            top: `${comparisonPositions[comparison.id].y}px`,
+            width: `${comparisonWidth}px`
+          }"
+          @pointerdown="startCardDrag($event, `comparison:${comparison.id}`)"
+        >
+          <OrganizationComparisonCard
+            :title="comparison.title"
+            :subtitle="$t('stats.networkSharedCount', { count: comparison.members.length })"
+            :members="comparison.members"
+            variant="comparison"
+            :dragging="cardDrag?.id === `comparison:${comparison.id}`"
+            :action-label="
+              pendingComparisonId
+                ? comparison.ids.includes(pendingComparisonId)
+                  ? $t('stats.networkAlreadyIncluded')
+                  : $t('stats.networkAddToComparison')
+                : ''
+            "
+            :action-disabled="comparison.ids.includes(pendingComparisonId)"
+            removable
+            @connect="connectToComparison(comparison.id)"
+            @remove="removeComparison(comparison.id)"
+          />
+        </div>
+        <div
+          v-if="!canvasOrganizations.length"
+          class="canvas-empty"
+          :style="{ left: '34px', top: '34px' }"
+        >
+          <strong>{{ $t('stats.networkCanvasEmptyTitle') }}</strong>
+          <span>{{ $t('stats.networkCanvasEmpty') }}</span>
+        </div>
+      </div>
+      </div>
+      <footer class="workspace-help">{{ $t('stats.networkCanvasHelp') }}</footer>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.network-workspace {
+  width: 100%;
+  color: var(--color-text);
+}
+.network-panel {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-background-soft);
+}
+.network-toolbar {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-background-soft);
+}
+.workspace-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dropdown-field {
+  display: grid;
+  width: min(320px, 100%);
+  gap: 5px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.dropdown-field :deep(.multi-select-trigger) {
+  min-height: 38px;
+  font-size: 13px;
+}
+.dropdown-field :deep(.multi-select-dropdown) {
+  font-weight: 400;
+}
+.workspace-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.workspace-actions button,
+.pending-comparison button {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-heading);
+  background: var(--color-surface-raised);
+  font: inherit;
+  cursor: pointer;
+  font-size: 13px;
+}
+.workspace-actions button:disabled {
+  color: var(--color-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.workspace-actions .zoom-step-button {
+  padding: 0;
+  font-size: 20px;
+}
+.zoom-indicator {
+  display: inline-flex;
+  min-width: 46px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-actions button:hover,
+.pending-comparison button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.controls-divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 3px;
+  background: var(--color-border);
+}
+.workspace-help {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 13px 16px;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--color-background-soft);
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: left;
+}
+.pending-comparison {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 9px 12px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  color: var(--color-heading);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+  font-size: 13px;
+}
+.canvas-viewport {
+  position: relative;
+  height: min(72vh, 780px);
+  min-height: 420px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+.canvas-viewport * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.canvas-viewport.dragging {
+  cursor: grabbing;
+}
+.canvas-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+.connection-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.connection-lines line {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+  opacity: 0.72;
+}
+.canvas-card {
+  position: absolute;
+  z-index: 1;
+}
+.canvas-card {
+  animation: canvas-card-in var(--transition-base) ease-out both;
+}
+.canvas-card.is-dragging,
+.canvas-card.is-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+:global(body.network-card-dragging),
+:global(body.network-card-dragging *) {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+.comparison-card-position {
+  z-index: 2;
+}
+.canvas-empty {
+  position: absolute;
+  display: grid;
+  gap: 7px;
+  width: 300px;
+  padding: 18px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-muted);
+  background: var(--color-surface);
+}
+.canvas-empty strong {
+  color: var(--color-heading);
+}
+@keyframes canvas-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-card {
+    animation: none;
+  }
+}
+@media (max-width: 850px) {
+  .network-toolbar { padding: 10px; }
+  .dropdown-field {
+    max-width: 420px;
+  }
+  .workspace-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .workspace-help { padding: 10px; }
+  .canvas-viewport {
+    height: 65vh;
+    min-height: 360px;
+  }
+}
+</style>

@@ -84,8 +84,9 @@ export default {
           icon: 'stats.png',
           route: 'Stats',
           subButtons: [
-            { text: 'nav.rankings', route: 'Stats' },
-            { text: 'nav.timeline', route: 'StatsTimeline' }
+            { text: 'nav.community', route: 'Stats' },
+            { text: 'nav.timeline', route: 'StatsTimeline' },
+            { text: 'nav.diplomaticNetwork', route: 'StatsNetwork' }
           ]
         },
         { text: 'nav.account', icon: 'profile.png', route: 'Account' },
