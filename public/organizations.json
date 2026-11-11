@@ -3121,5 +3121,46 @@
     "isEdit": false,
     "memberships": [],
     "id": "9fxz7or7Kf42fj1ZRLu1"
+  },
+  {
+    "name": {
+      "main": "Association of Southeast Asian Micronations",
+      "mainAlt": "ASEAM",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "Untuk Asia Yang Lebih Maju",
+    "languages": [
+      "Malay",
+      "Tagalog",
+      "English",
+      "Bahasa Indonesia",
+      "Thai"
+    ],
+    "contactInfo": [
+      "aseam.org.gov@gmail.com"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Association_of_Southeast_Asian_Micronations",
+      "https://associationofsoutheast.github.io/asianmicronations/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "logo": "/images/logos/Association of Southeast Asian Micronations.webp",
+    "foundationDate": {
+      "_seconds": 1788566400
+    },
+    "creationDate": {
+      "_seconds": 1794433911
+    },
+    "createdAt": "2026-11-11T21:51:51Z",
+    "isEdit": false,
+    "memberships": [],
+    "id": "KehC1dZqVAIbuehNPafU"
   }
 ]
