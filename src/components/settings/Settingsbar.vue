@@ -126,6 +126,7 @@ defineProps({
                   :border-left="true"
                   :extra-margin-end="true"
                 >
+                  <label>{{ $t('common.pageControl') }}</label>
                   <div class="page-controls" style="display: flex; align-items: center">
                     <button
                       class="page-button login-button color-transition"
@@ -1102,8 +1103,14 @@ export default {
   gap: 4px;
 }
 .settings-panel-pages :deep(.setting-parameter-subcontainer.border-left) {
+  align-items: flex-start;
   align-self: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.settings-panel-pages :deep(.setting-parameter-subcontainer > label) {
+  display: block;
+  line-height: 1.35;
 }
 .settings-panel-pages :deep(#entriesPerPageInput) {
   width: 120px;

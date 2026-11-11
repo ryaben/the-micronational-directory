@@ -233,12 +233,13 @@
     "favorites": "Solo favoritas",
     "cardSize": "Tamaño de tarjeta",
     "fixedHeight": "Altura fija",
-    "matched": "Entradas coincidentes",
+    "matched": "Entradas resultantes",
     "brandHome": "Ir al inicio de The Micronational Directory",
     "mainNavigation": "Navegación principal",
     "toggleMenu": "Mostrar u ocultar el menú principal",
     "today": "Hoy",
-    "helpFor": "Ayuda sobre {title}"
+    "helpFor": "Ayuda sobre {title}",
+    "pageControl": "Control de página"
   },
   "organization": {
     "logoAlt": "Logotipo",
@@ -292,7 +293,7 @@
     "networkSelectedCount": "{count} seleccionadas",
     "networkSearchPlaceholder": "Buscar organizaciones...",
     "networkCanvasCount": "{count} organizaciones en el canvas",
-    "networkCanvasHelp": "Marca organizaciones en la lista para mostrarlas. Pulsa Comparar en una tarjeta y Conectar en otra para crear una comparación; cada tarjeta muestra solo los miembros compartidos por todas sus organizaciones. Para ampliarla, pulsa Comparar en otra organización y luego Añadir a comparación. Arrastra la columna izquierda de una tarjeta para moverla, el fondo para desplazarte y usa la rueda o los botones para acercar.",
+    "networkCanvasHelp": "Selecciona organizaciones de la lista para mostrarlas. Usa el icono de comparación de una tarjeta y luego selecciona otra organización para crear una comparación. Las tarjetas de comparación muestran solo los miembros compartidos por todas las organizaciones incluidas. Para añadir una organización a una comparación existente, usa el icono de comparación de su tarjeta y luego pulsa Añadir a comparación en la tarjeta correspondiente. Arrastra la barra izquierda de una tarjeta para moverla, el fondo para desplazarte y usa la rueda o los botones para ajustar el zoom.",
     "networkCanvasEmptyTitle": "Selecciona organizaciones para empezar",
     "networkCanvasEmpty": "Marca una o más organizaciones en la lista para colocarlas en el canvas.",
     "networkZoomIn": "Acercar el canvas",

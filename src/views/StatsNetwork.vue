@@ -2,6 +2,8 @@
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import DiplomaticNetworkComparison from '../components/stats/DiplomaticNetworkComparison.vue'
 
+defineOptions({ name: 'StatsNetwork' })
+
 const { micronationsApprovedDirectory, organizationsApprovedDirectory } = useDirectoryData()
 </script>
 

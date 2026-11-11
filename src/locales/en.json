@@ -238,7 +238,8 @@
     "mainNavigation": "Main navigation",
     "toggleMenu": "Toggle main menu",
     "today": "Today",
-    "helpFor": "{title} help"
+    "helpFor": "{title} help",
+    "pageControl": "Page control"
   },
   "organization": {
     "logoAlt": "Logo",
@@ -292,7 +293,7 @@
     "networkSelectedCount": "{count} selected",
     "networkSearchPlaceholder": "Search organizations...",
     "networkCanvasCount": "{count} organizations on canvas",
-    "networkCanvasHelp": "Check organizations in the list to show them. Press Compare on one card and Connect on another to create a comparison; each comparison card shows only members shared by all of its organizations. To extend one, press Compare on another organization, then Add to comparison. Drag a card’s left rail to move it, drag the background to pan, and use the wheel or buttons to zoom.",
+    "networkCanvasHelp": "Select organizations from the list to show them. Use the compare icon on an organization card, then select another organization to create a comparison. Comparison cards show only members shared by all listed organizations. To add an organization to an existing comparison, use the compare icon on its card, then choose Add to comparison on the target card. Drag a card by its left rail to move it, drag the background to pan, and use the wheel or buttons to zoom.",
     "networkCanvasEmptyTitle": "Select organizations to get started",
     "networkCanvasEmpty": "Check one or more organizations in the list to place them on the canvas.",
     "networkZoomIn": "Zoom in on canvas",

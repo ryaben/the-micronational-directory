@@ -38,7 +38,8 @@ onMounted(() => {
             'Directory',
             'Organizations',
             'GlobalMap',
-            'NewEntry'
+            'NewEntry',
+            'StatsNetwork'
           ]"
         >
           <component

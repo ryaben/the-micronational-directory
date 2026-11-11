@@ -210,20 +210,23 @@ export async function createDiplomaticNetworkImage(viewport) {
         drawText(dragRail)
       }
 
-      const titleButton = card.querySelector('.card-title-toggle')
-      if (titleButton) {
-        const header = box(titleButton)
-        const headerStyle = getComputedStyle(titleButton)
+      const headerElement = card.querySelector('.card-header') || card.querySelector('.card-title-toggle')
+      if (headerElement) {
+        const header = box(headerElement)
+        const headerStyle = getComputedStyle(headerElement)
         context.fillStyle = paint(headerStyle.backgroundColor, 'rgba(0,0,0,0)')
         context.fillRect(header.x, header.y, header.width, header.height)
-        const logo = titleButton.querySelector('.organization-logo')
+        const logo = card.querySelector('.organization-logo-source') || card.querySelector('.organization-logo')
         if (logo) {
-          roundedBox(box(logo), parseFloat(getComputedStyle(logo).borderRadius) || 5, paint(getComputedStyle(logo).backgroundColor, '#172231'))
-          drawImage(logo, true)
+          const source = logo.classList.contains('source-container') ? logo : logo.querySelector('.source-container') || logo
+          const sourceStyle = getComputedStyle(source)
+          roundedBox(box(source), parseFloat(sourceStyle.borderRadius) || 0, paint(sourceStyle.backgroundColor, '#ffffff'), paint(sourceStyle.borderColor, '#000000'), parseFloat(sourceStyle.borderWidth) || 0)
+          const image = source.tagName === 'IMG' ? source : source.querySelector('img')
+          if (image) drawImage(image, true)
         }
-        drawText(titleButton.querySelector('.card-title'))
-        drawText(titleButton.querySelector('.card-subtitle'))
-        drawText(titleButton.querySelector('.disclosure-indicator'))
+        drawText(card.querySelector('.card-title'))
+        drawText(card.querySelector('.card-subtitle'))
+        drawText(card.querySelector('.disclosure-indicator'))
       }
 
       const members = card.querySelector('.member-grid')

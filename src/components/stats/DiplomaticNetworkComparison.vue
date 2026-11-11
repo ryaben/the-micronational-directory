@@ -22,9 +22,9 @@ const cardPositions = ref({})
 const canvasViewport = ref(null)
 const exportingImage = ref(false)
 let comparisonCounter = 0
-const cardWidth = 330
+const cardWidth = 360
 const comparisonWidth = 390
-const gapX = 370
+const gapX = 400
 const gapY = 280
 const worldWidth = 2050
 const normalize = (value) =>
@@ -81,7 +81,9 @@ const options = computed(() =>
   organizations.value.map((organization) => ({
     value: organization.key,
     key: organization.key,
-    label: organization.displayName,
+    label: organization.name?.mainAlt
+      ? `${organization.displayName} (${organization.name.mainAlt})`
+      : organization.displayName,
     image: organization.logo
   }))
 )
@@ -154,7 +156,7 @@ const comparisonPositions = computed(() =>
   Object.fromEntries(
     canvasComparisons.value.map((comparison, index) => [
       comparison.id,
-      cardPositions.value[`comparison:${comparison.id}`] || { x: 1220, y: 34 + index * 360 }
+      cardPositions.value[`comparison:${comparison.id}`] || { x: 1310, y: 34 + index * 360 }
     ])
   )
 )
@@ -338,6 +340,10 @@ async function exportVisibleCanvas() {
     exportingImage.value = false
   }
 }
+function organizationProfileHref(organization) {
+  const target = organization.id || organization.name?.main || organization.displayName
+  return `/organizations/${encodeURIComponent(target)}`
+}
 onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
 </script>
 
@@ -455,6 +461,7 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
           <OrganizationComparisonCard
             :title="organization.displayName"
             :logo="organization.logo"
+            :profile-href="organizationProfileHref(organization)"
             :subtitle="
               $t('stats.networkExclusiveCount', {
                 count: exclusiveMembersByOrganization[organization.key]?.length || 0
@@ -468,6 +475,7 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
                 ? $t('stats.networkConnect')
                 : $t('stats.networkCompare')
             "
+            :action-icon="!pendingComparisonId ? 'compare' : ''"
             :dragging="cardDrag?.id === `org:${organization.key}`"
             removable
             @compare="compareAction(organization.key)"
