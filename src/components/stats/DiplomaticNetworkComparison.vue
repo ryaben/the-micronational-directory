@@ -5,6 +5,7 @@ import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
 import OrganizationComparisonCard from './OrganizationComparisonCard.vue'
 import { translate } from '../../i18n.js'
 import { createDiplomaticNetworkImage } from '../../utils/diplomaticNetworkExport.js'
+import CompareIcon from '../icons/CompareIcon.vue'
 
 const props = defineProps({
   organizations: { type: Array, default: () => [] },
@@ -90,7 +91,10 @@ const options = computed(() =>
 const canvasOrganizations = computed(() =>
   organizations.value.filter((entry) => canvasIds.value.includes(entry.key))
 )
-const canExportCanvas = computed(() => Boolean(canvasViewport.value && canvasOrganizations.value.length))
+const canExportCanvas = computed(() =>
+  Boolean(canvasViewport.value && canvasOrganizations.value.length)
+)
+const canvasHelpParts = computed(() => translate('stats.networkCanvasHelp').split('{compareIcon}'))
 const canvasComparisons = computed(() =>
   comparisons.value
     .map((comparison) => {
@@ -368,43 +372,43 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
             />
           </label>
           <div class="workspace-actions">
-        <button
-          class="color-transition zoom-step-button"
-          type="button"
-          :aria-label="$t('stats.networkZoomOut')"
-          @click="zoomAt(1 / 1.12)"
-        >
-          −
-        </button>
-        <span class="zoom-indicator">{{ Math.round(zoom * 100) }}%</span>
-        <button
-          class="color-transition zoom-step-button"
-          type="button"
-          :aria-label="$t('stats.networkZoomIn')"
-          @click="zoomAt(1.12)"
-        >
-          +
-        </button>
-        <span class="controls-divider" aria-hidden="true"></span>
-        <button class="color-transition" type="button" @click="resetView">
-          {{ $t('stats.networkResetView') }}
-        </button>
-        <button
-          class="color-transition"
-          type="button"
-          :disabled="!canExportCanvas || exportingImage"
-          @click="exportVisibleCanvas"
-        >
-          {{ $t(exportingImage ? 'stats.networkExporting' : 'stats.networkExportImage') }}
-        </button>
-        <button
-          v-if="canvasOrganizations.length"
-          class="color-transition"
-          type="button"
-          @click="clearCanvas"
-        >
-          {{ $t('stats.networkClearCanvas') }}
-        </button>
+            <button
+              class="color-transition zoom-step-button"
+              type="button"
+              :aria-label="$t('stats.networkZoomOut')"
+              @click="zoomAt(1 / 1.12)"
+            >
+              −
+            </button>
+            <span class="zoom-indicator">{{ Math.round(zoom * 100) }}%</span>
+            <button
+              class="color-transition zoom-step-button"
+              type="button"
+              :aria-label="$t('stats.networkZoomIn')"
+              @click="zoomAt(1.12)"
+            >
+              +
+            </button>
+            <span class="controls-divider" aria-hidden="true"></span>
+            <button class="color-transition" type="button" @click="resetView">
+              {{ $t('stats.networkResetView') }}
+            </button>
+            <button
+              class="color-transition"
+              type="button"
+              :disabled="!canExportCanvas || exportingImage"
+              @click="exportVisibleCanvas"
+            >
+              {{ $t(exportingImage ? 'stats.networkExporting' : 'stats.networkExportImage') }}
+            </button>
+            <button
+              v-if="canvasOrganizations.length"
+              class="color-transition"
+              type="button"
+              @click="clearCanvas"
+            >
+              {{ $t('stats.networkClearCanvas') }}
+            </button>
           </div>
         </div>
         <div v-if="pendingOrganization" class="pending-comparison" role="status">
@@ -413,118 +417,122 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
             {{ $t('stats.networkCancel') }}
           </button>
         </div>
-    </div>
+      </div>
 
       <div
         ref="canvasViewport"
         class="canvas-viewport dot-grid-canvas"
-      :class="{ dragging: draggingCanvas || !!cardDrag }"
-      @pointerdown.capture="clearCanvasSelection"
-      @pointerdown="startCanvasPan"
-      @pointermove="movePointer"
-      @pointerup="endPointer"
-      @pointercancel="endPointer"
-      @wheel="wheelZoom"
-      @selectstart.prevent
-      @dragstart.prevent
+        :class="{ dragging: draggingCanvas || !!cardDrag }"
+        @pointerdown.capture="clearCanvasSelection"
+        @pointerdown="startCanvasPan"
+        @pointermove="movePointer"
+        @pointerup="endPointer"
+        @pointercancel="endPointer"
+        @wheel="wheelZoom"
+        @selectstart.prevent
+        @dragstart.prevent
       >
-      <div class="canvas-world" :style="worldStyle">
-        <svg
-          class="connection-lines"
-          :viewBox="`0 0 ${worldWidth} ${worldHeight}`"
-          aria-hidden="true"
-        >
-          <g v-for="comparison in canvasComparisons" :key="`links-${comparison.id}`">
-            <line
-              v-for="id in comparison.ids"
-              :key="id"
-              :x1="organizationPositions[id].x + cardWidth"
-              :y1="organizationPositions[id].y + 60"
-              :x2="comparisonPositions[comparison.id].x"
-              :y2="comparisonPositions[comparison.id].y + 48"
+        <div class="canvas-world" :style="worldStyle">
+          <svg
+            class="connection-lines"
+            :viewBox="`0 0 ${worldWidth} ${worldHeight}`"
+            aria-hidden="true"
+          >
+            <g v-for="comparison in canvasComparisons" :key="`links-${comparison.id}`">
+              <line
+                v-for="id in comparison.ids"
+                :key="id"
+                :x1="organizationPositions[id].x + cardWidth"
+                :y1="organizationPositions[id].y + 60"
+                :x2="comparisonPositions[comparison.id].x"
+                :y2="comparisonPositions[comparison.id].y + 48"
+              />
+            </g>
+          </svg>
+          <div
+            v-for="organization in canvasOrganizations"
+            :key="organization.key"
+            data-canvas-card
+            class="canvas-card"
+            :class="{ 'is-dragging': cardDrag?.id === `org:${organization.key}` }"
+            :style="{
+              left: `${organizationPositions[organization.key].x}px`,
+              top: `${organizationPositions[organization.key].y}px`,
+              width: `${cardWidth}px`
+            }"
+            @pointerdown="startCardDrag($event, 'org:' + organization.key)"
+          >
+            <OrganizationComparisonCard
+              :title="organization.displayName"
+              :logo="organization.logo"
+              :profile-href="organizationProfileHref(organization)"
+              :subtitle="
+                $t('stats.networkExclusiveCount', {
+                  count: exclusiveMembersByOrganization[organization.key]?.length || 0
+                })
+              "
+              :members="exclusiveMembersByOrganization[organization.key] || []"
+              :action-label="
+                pendingComparisonId === organization.key
+                  ? $t('stats.networkCancel')
+                  : pendingComparisonId
+                  ? $t('stats.networkConnect')
+                  : $t('stats.networkCompare')
+              "
+              :action-icon="!pendingComparisonId ? 'compare' : ''"
+              :dragging="cardDrag?.id === `org:${organization.key}`"
+              removable
+              @compare="compareAction(organization.key)"
+              @remove="canvasIds = canvasIds.filter((id) => id !== organization.key)"
             />
-          </g>
-        </svg>
-        <div
-          v-for="organization in canvasOrganizations"
-          :key="organization.key"
-          data-canvas-card
-          class="canvas-card"
-          :class="{ 'is-dragging': cardDrag?.id === `org:${organization.key}` }"
-          :style="{
-            left: `${organizationPositions[organization.key].x}px`,
-            top: `${organizationPositions[organization.key].y}px`,
-            width: `${cardWidth}px`
-          }"
-          @pointerdown="startCardDrag($event, 'org:' + organization.key)"
-        >
-          <OrganizationComparisonCard
-            :title="organization.displayName"
-            :logo="organization.logo"
-            :profile-href="organizationProfileHref(organization)"
-            :subtitle="
-              $t('stats.networkExclusiveCount', {
-                count: exclusiveMembersByOrganization[organization.key]?.length || 0
-              })
-            "
-            :members="exclusiveMembersByOrganization[organization.key] || []"
-            :action-label="
-              pendingComparisonId === organization.key
-                ? $t('stats.networkCancel')
-                : pendingComparisonId
-                ? $t('stats.networkConnect')
-                : $t('stats.networkCompare')
-            "
-            :action-icon="!pendingComparisonId ? 'compare' : ''"
-            :dragging="cardDrag?.id === `org:${organization.key}`"
-            removable
-            @compare="compareAction(organization.key)"
-            @remove="canvasIds = canvasIds.filter((id) => id !== organization.key)"
-          />
-        </div>
-        <div
-          v-for="comparison in canvasComparisons"
-          :key="`comparison-${comparison.id}`"
-          data-canvas-card
-          class="canvas-card comparison-card-position"
-          :class="{ 'is-dragging': cardDrag?.id === `comparison:${comparison.id}` }"
-          :style="{
-            left: `${comparisonPositions[comparison.id].x}px`,
-            top: `${comparisonPositions[comparison.id].y}px`,
-            width: `${comparisonWidth}px`
-          }"
-          @pointerdown="startCardDrag($event, `comparison:${comparison.id}`)"
-        >
-          <OrganizationComparisonCard
-            :title="comparison.title"
-            :subtitle="$t('stats.networkSharedCount', { count: comparison.members.length })"
-            :members="comparison.members"
-            variant="comparison"
-            :dragging="cardDrag?.id === `comparison:${comparison.id}`"
-            :action-label="
-              pendingComparisonId
-                ? comparison.ids.includes(pendingComparisonId)
-                  ? $t('stats.networkAlreadyIncluded')
-                  : $t('stats.networkAddToComparison')
-                : ''
-            "
-            :action-disabled="comparison.ids.includes(pendingComparisonId)"
-            removable
-            @connect="connectToComparison(comparison.id)"
-            @remove="removeComparison(comparison.id)"
-          />
-        </div>
-        <div
-          v-if="!canvasOrganizations.length"
-          class="canvas-empty"
-          :style="{ left: '34px', top: '34px' }"
-        >
-          <strong>{{ $t('stats.networkCanvasEmptyTitle') }}</strong>
-          <span>{{ $t('stats.networkCanvasEmpty') }}</span>
+          </div>
+          <div
+            v-for="comparison in canvasComparisons"
+            :key="`comparison-${comparison.id}`"
+            data-canvas-card
+            class="canvas-card comparison-card-position"
+            :class="{ 'is-dragging': cardDrag?.id === `comparison:${comparison.id}` }"
+            :style="{
+              left: `${comparisonPositions[comparison.id].x}px`,
+              top: `${comparisonPositions[comparison.id].y}px`,
+              width: `${comparisonWidth}px`
+            }"
+            @pointerdown="startCardDrag($event, `comparison:${comparison.id}`)"
+          >
+            <OrganizationComparisonCard
+              :title="comparison.title"
+              :subtitle="$t('stats.networkSharedCount', { count: comparison.members.length })"
+              :members="comparison.members"
+              variant="comparison"
+              :dragging="cardDrag?.id === `comparison:${comparison.id}`"
+              :action-label="
+                pendingComparisonId
+                  ? comparison.ids.includes(pendingComparisonId)
+                    ? $t('stats.networkAlreadyIncluded')
+                    : $t('stats.networkAddToComparison')
+                  : ''
+              "
+              :action-disabled="comparison.ids.includes(pendingComparisonId)"
+              removable
+              @connect="connectToComparison(comparison.id)"
+              @remove="removeComparison(comparison.id)"
+            />
+          </div>
+          <div
+            v-if="!canvasOrganizations.length"
+            class="canvas-empty"
+            :style="{ left: '34px', top: '34px' }"
+          >
+            <strong>{{ $t('stats.networkCanvasEmptyTitle') }}</strong>
+            <span>{{ $t('stats.networkCanvasEmpty') }}</span>
+          </div>
         </div>
       </div>
-      </div>
-      <footer class="workspace-help">{{ $t('stats.networkCanvasHelp') }}</footer>
+      <footer class="workspace-help">
+        <template v-for="(part, index) in canvasHelpParts" :key="index"
+          ><CompareIcon v-if="index" class="workspace-help-icon" />{{ part }}</template
+        >
+      </footer>
     </div>
   </section>
 </template>
@@ -620,8 +628,7 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   background: var(--color-border);
 }
 .workspace-help {
-  display: flex;
-  justify-content: flex-start;
+  display: block;
   margin: 0;
   padding: 13px 16px;
   border-top: 1px solid var(--color-border);
@@ -630,6 +637,13 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   color: var(--color-muted);
   font-size: 13px;
   text-align: left;
+}
+.workspace-help-icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0 2px;
+  vertical-align: -0.15em;
 }
 .pending-comparison {
   display: flex;
@@ -732,7 +746,9 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   }
 }
 @media (max-width: 850px) {
-  .network-toolbar { padding: 10px; }
+  .network-toolbar {
+    padding: 10px;
+  }
   .dropdown-field {
     max-width: 420px;
   }
@@ -740,7 +756,9 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
     justify-content: center;
     flex-wrap: wrap;
   }
-  .workspace-help { padding: 10px; }
+  .workspace-help {
+    padding: 10px;
+  }
   .canvas-viewport {
     height: 65vh;
     min-height: 360px;
