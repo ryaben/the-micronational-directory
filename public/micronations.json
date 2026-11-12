@@ -60452,5 +60452,52 @@
     "createdAt": "2026-11-11T21:36:18Z",
     "isEdit": false,
     "id": "Mq0JaEGQ3bZ6ZVC0AwDW"
+  },
+  {
+    "name": {
+      "main": "Eranien",
+      "mainAlt": "",
+      "alt": [],
+      "title": "Republik",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "Eranisch",
+      "German"
+    ],
+    "contactInfo": [
+      "https://web.archive.org/web/20080117234044/http://www.eranien.de/forum/"
+    ],
+    "websites": [
+      "https://web.archive.org/web/20110921044812/https://www.mn-wiki.de/index.php?title=Eranien",
+      "https://web.archive.org/web/20080513051256/http://www.eranien.de/wiki2/index.php/Hauptseite",
+      "https://www.mn-wiki.de/index.php?title=Eranien"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [],
+    "flag": "/images/flags/Eranien.png",
+    "type": [
+      "Digital",
+      "Fictional"
+    ],
+    "capital": "Eronopel",
+    "currency": "Eranischer Dollar",
+    "memberships": [
+      "YlaBX5EJF39ecyB32WEJ"
+    ],
+    "foundationDate": {
+      "_seconds": 1177545600
+    },
+    "creationDate": {
+      "_seconds": 1794525069
+    },
+    "createdAt": "2026-11-12T23:11:09Z",
+    "isEdit": false,
+    "id": "NO4utj3MZe6KK6GsGxMQ"
   }
 ]
