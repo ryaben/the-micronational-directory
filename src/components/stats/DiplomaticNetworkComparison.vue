@@ -5,7 +5,11 @@ import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
 import OrganizationComparisonCard from './OrganizationComparisonCard.vue'
 import { translate } from '../../i18n.js'
 import { createDiplomaticNetworkImage } from '../../utils/diplomaticNetworkExport.js'
+import AddIcon from '../icons/AddIcon.vue'
+import CancelIcon from '../icons/CancelIcon.vue'
 import CompareIcon from '../icons/CompareIcon.vue'
+import ConnectIcon from '../icons/ConnectIcon.vue'
+import TrashIcon from '../icons/TrashIcon.vue'
 
 const props = defineProps({
   organizations: { type: Array, default: () => [] },
@@ -94,7 +98,16 @@ const canvasOrganizations = computed(() =>
 const canExportCanvas = computed(() =>
   Boolean(canvasViewport.value && canvasOrganizations.value.length)
 )
-const canvasHelpParts = computed(() => translate('stats.networkCanvasHelp').split('{compareIcon}'))
+const helpIcons = {
+  addIcon: AddIcon,
+  cancelIcon: CancelIcon,
+  compareIcon: CompareIcon,
+  connectIcon: ConnectIcon,
+  trashIcon: TrashIcon
+}
+const canvasHelpSegments = computed(() =>
+  translate('stats.networkCanvasHelp').split(/({\w+Icon})/)
+)
 const canvasComparisons = computed(() =>
   comparisons.value
     .map((comparison) => {
@@ -479,7 +492,13 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
                   ? $t('stats.networkConnect')
                   : $t('stats.networkCompare')
               "
-              :action-icon="!pendingComparisonId ? 'compare' : ''"
+              :action-icon="
+                pendingComparisonId === organization.key
+                  ? 'cancel'
+                  : pendingComparisonId
+                  ? 'connect'
+                  : 'compare'
+              "
               :dragging="cardDrag?.id === `org:${organization.key}`"
               removable
               @compare="compareAction(organization.key)"
@@ -501,7 +520,12 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
           >
             <OrganizationComparisonCard
               :title="comparison.title"
-              :subtitle="$t('stats.networkSharedCount', { count: comparison.members.length })"
+              :subtitle="
+                $t('stats.networkSharedCount', {
+                  count: comparison.members.length,
+                  orgCount: comparison.ids.length
+                })
+              "
               :members="comparison.members"
               variant="comparison"
               :dragging="cardDrag?.id === `comparison:${comparison.id}`"
@@ -510,6 +534,11 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
                   ? comparison.ids.includes(pendingComparisonId)
                     ? $t('stats.networkAlreadyIncluded')
                     : $t('stats.networkAddToComparison')
+                  : ''
+              "
+              :action-icon="
+                pendingComparisonId && !comparison.ids.includes(pendingComparisonId)
+                  ? 'add'
                   : ''
               "
               :action-disabled="comparison.ids.includes(pendingComparisonId)"
@@ -529,8 +558,12 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
         </div>
       </div>
       <footer class="workspace-help">
-        <template v-for="(part, index) in canvasHelpParts" :key="index"
-          ><CompareIcon v-if="index" class="workspace-help-icon" />{{ part }}</template
+        <template v-for="(segment, index) in canvasHelpSegments" :key="index"
+          ><component
+            :is="helpIcons[segment.slice(1, -1)]"
+            v-if="helpIcons[segment.slice(1, -1)]"
+            class="workspace-help-icon"
+          /><template v-else>{{ segment }}</template></template
         >
       </footer>
     </div>

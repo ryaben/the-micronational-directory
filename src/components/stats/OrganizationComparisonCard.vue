@@ -2,7 +2,11 @@
 import { computed, ref } from 'vue'
 import AnimateHeight from 'vue-animate-height'
 import MemberSource from '../directory/MemberSource.vue'
+import AddIcon from '../icons/AddIcon.vue'
+import CancelIcon from '../icons/CancelIcon.vue'
 import CompareIcon from '../icons/CompareIcon.vue'
+import ConnectIcon from '../icons/ConnectIcon.vue'
+import TrashIcon from '../icons/TrashIcon.vue'
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -19,6 +23,13 @@ const props = defineProps({
 })
 const emit = defineEmits(['compare', 'connect', 'remove'])
 const expanded = ref(false)
+
+const actionIcons = {
+  add: AddIcon,
+  cancel: CancelIcon,
+  compare: CompareIcon,
+  connect: ConnectIcon
+}
 
 const resolvedProfileHref = computed(() => {
   if (props.profileHref) return props.profileHref
@@ -108,7 +119,7 @@ function memberHref(member) {
           :title="actionIcon ? actionLabel : undefined"
           @click="variant === 'comparison' ? emit('connect') : emit('compare')"
         >
-          <CompareIcon v-if="actionIcon === 'compare'" class="compare-action-icon" />
+          <component :is="actionIcons[actionIcon]" v-if="actionIcon" class="card-action-icon" />
           <span v-else>{{ actionLabel }}</span>
         </button>
         <button
@@ -125,7 +136,7 @@ function memberHref(member) {
           "
           @click="emit('remove')"
         >
-          {{ variant === 'comparison' ? $t('stats.networkDelete') : '×' }}
+          <TrashIcon class="remove-card-icon" />
         </button>
       </footer>
     </div>
@@ -268,7 +279,7 @@ function memberHref(member) {
   padding: 6px;
   place-items: center;
 }
-.compare-action-icon {
+.card-action-icon {
   display: block;
   width: 17px;
   height: 17px;
@@ -285,13 +296,16 @@ function memberHref(member) {
   opacity: 0.65;
 }
 .remove-card-button {
-  min-width: 32px;
+  display: grid;
+  width: 34px;
+  min-width: 34px;
+  padding: 6px;
+  place-items: center;
   color: var(--color-muted);
-  font-size: 18px;
-  line-height: 1;
 }
-.comparison-card--comparison .remove-card-button {
-  color: var(--color-text);
-  font-size: 12px;
+.remove-card-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 </style>

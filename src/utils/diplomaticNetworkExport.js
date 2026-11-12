@@ -1,55 +1,116 @@
-export async function createDiplomaticNetworkImage(viewport) {
+export async function createDiplomaticNetworkImage(viewport, padding = 36) {
   let colorProbe
   try {
+    const world = viewport.querySelector('.canvas-world')
+    if (!world) throw new Error('Could not find canvas world')
+
     const viewportBounds = viewport.getBoundingClientRect()
-    const width = Math.ceil(viewportBounds.width)
-    const height = Math.ceil(viewportBounds.height)
-    const visibleImages = Array.from(viewport.querySelectorAll('img')).filter((image) => {
+    const transformValue = getComputedStyle(world).transform
+    const transform = new DOMMatrixReadOnly(transformValue === 'none' ? undefined : transformValue)
+    const currentZoom = transform.a || 1
+
+    // 1. Calcular el bounding box de todas las tarjetas en coordenadas del mundo (escala 1:1)
+    const cards = Array.from(viewport.querySelectorAll('.canvas-card'))
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+
+    for (const wrapper of cards) {
+      const target = wrapper.querySelector('.comparison-card') || wrapper
+      const rect = target.getBoundingClientRect()
+      const footer = target.querySelector('.card-actions')
+
+      // En el export ocultás .card-actions, así que usamos esa altura real para el borde inferior
+      const visibleHeight = footer
+        ? Math.max(0, footer.getBoundingClientRect().top - rect.top)
+        : rect.height
+
+      // Convertimos de coordenadas de pantalla a coordenadas del mundo (sin zoom ni pan)
+      const left = (rect.left - viewportBounds.left - transform.e) / currentZoom
+      const top = (rect.top - viewportBounds.top - transform.f) / currentZoom
+      const right = left + rect.width / currentZoom
+      const bottom = top + visibleHeight / currentZoom
+
+      if (left < minX) minX = left
+      if (top < minY) minY = top
+      if (right > maxX) maxX = right
+      if (bottom > maxY) maxY = bottom
+    }
+
+    // Fallback por si no hay tarjetas
+    if (!Number.isFinite(minX)) {
+      minX = 0
+      minY = 0
+      maxX = viewportBounds.width
+      maxY = viewportBounds.height
+    }
+
+    // 2. Aplicar el margen exterior (padding)
+    const originX = minX - padding
+    const originY = minY - padding
+    const width = Math.ceil(maxX - minX + padding * 2)
+    const height = Math.ceil(maxY - minY + padding * 2)
+
+    // 3. Cargar TODAS las imágenes visibles en las tarjetas (sin recortar por viewportBounds)
+    const exportableImages = Array.from(world.querySelectorAll('img')).filter((image) => {
       const bounds = image.getBoundingClientRect()
       const collapse = image.closest('.card-members-collapse')
-      return bounds.width > 0 && bounds.height > 0 && (!collapse || collapse.getBoundingClientRect().height > 0) &&
-        bounds.right > viewportBounds.left && bounds.left < viewportBounds.right &&
-        bounds.bottom > viewportBounds.top && bounds.top < viewportBounds.bottom
+      return (
+        bounds.width > 0 &&
+        bounds.height > 0 &&
+        (!collapse || collapse.getBoundingClientRect().height > 0)
+      )
     })
-    await Promise.all(visibleImages.map((image) => {
-      if (image.complete) return Promise.resolve()
-      return new Promise((resolve) => {
-        image.addEventListener('load', resolve, { once: true })
-        image.addEventListener('error', resolve, { once: true })
-      })
-    }))
-    const imageCache = new Map()
-    await Promise.all(visibleImages.map(async (source) => {
-      try {
-        let dataUrl = source.currentSrc || source.src
-        if (!dataUrl.startsWith('data:')) {
-          const response = await fetch(dataUrl)
-          if (!response.ok) throw new Error(`Could not load ${dataUrl}`)
-          const blob = await response.blob()
-          // SVGs can reference external resources and taint a canvas even when
-          // the outer SVG was fetched successfully. Keep export inputs raster-only.
-          if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'].includes(blob.type)) return
-          dataUrl = await new Promise((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(reader.result)
-            reader.onerror = () => reject(reader.error)
-            reader.readAsDataURL(blob)
-          })
-        } else if (!/^data:image\/(png|jpeg|webp|gif|avif);/i.test(dataUrl)) {
-          return
-        }
-        const image = new Image()
-        await new Promise((resolve, reject) => {
-          image.onload = resolve
-          image.onerror = reject
-          image.src = dataUrl
-        })
-        imageCache.set(source, image)
-      } catch (error) {
-        console.warn('Skipping an image that could not be embedded in the export:', error)
-      }
-    }))
 
+    await Promise.all(
+      exportableImages.map((image) => {
+        if (image.complete) return Promise.resolve()
+        return new Promise((resolve) => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+      })
+    )
+
+    const imageCache = new Map()
+    await Promise.all(
+      exportableImages.map(async (source) => {
+        try {
+          let dataUrl = source.currentSrc || source.src
+          if (!dataUrl.startsWith('data:')) {
+            const response = await fetch(dataUrl)
+            if (!response.ok) throw new Error(`Could not load ${dataUrl}`)
+            const blob = await response.blob()
+            if (
+              !['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'].includes(
+                blob.type
+              )
+            )
+              return
+            dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader()
+              reader.onload = () => resolve(reader.result)
+              reader.onerror = () => reject(reader.error)
+              reader.readAsDataURL(blob)
+            })
+          } else if (!/^data:image\/(png|jpeg|webp|gif|avif);/i.test(dataUrl)) {
+            return
+          }
+          const image = new Image()
+          await new Promise((resolve, reject) => {
+            image.onload = resolve
+            image.onerror = reject
+            image.src = dataUrl
+          })
+          imageCache.set(source, image)
+        } catch (error) {
+          console.warn('Skipping an image that could not be embedded in the export:', error)
+        }
+      })
+    )
+
+    // 4. Configurar el canvas con las dimensiones completas
     const scale = Math.min(3, Math.max(2, window.devicePixelRatio || 1))
     const canvas = document.createElement('canvas')
     canvas.width = Math.ceil(width * scale)
@@ -57,6 +118,7 @@ export async function createDiplomaticNetworkImage(viewport) {
     const context = canvas.getContext('2d')
     if (!context) throw new Error('Could not create the diplomatic network image canvas')
     context.scale(scale, scale)
+
     colorProbe = document.createElement('span')
     document.body.appendChild(colorProbe)
     const paint = (value, fallback) => {
@@ -69,14 +131,30 @@ export async function createDiplomaticNetworkImage(viewport) {
       }
       return context.fillStyle
     }
+
+    // 5. Traducir cualquier elemento del DOM a coordenadas del lienzo exportado (escala 1:1)
     const box = (element) => {
       const rect = element.getBoundingClientRect()
-      return { x: rect.left - viewportBounds.left, y: rect.top - viewportBounds.top, width: rect.width, height: rect.height }
+      const worldX = (rect.left - viewportBounds.left - transform.e) / currentZoom
+      const worldY = (rect.top - viewportBounds.top - transform.f) / currentZoom
+      return {
+        x: worldX - originX,
+        y: worldY - originY,
+        width: rect.width / currentZoom,
+        height: rect.height / currentZoom
+      }
     }
+
     const roundedBox = (rect, radius, fill, stroke, lineWidth = 0) => {
       if (rect.width <= 0 || rect.height <= 0) return
       context.beginPath()
-      context.roundRect(rect.x, rect.y, rect.width, rect.height, Math.min(radius, rect.width / 2, rect.height / 2))
+      context.roundRect(
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        Math.min(radius, rect.width / 2, rect.height / 2)
+      )
       context.fillStyle = fill
       context.fill()
       if (stroke && lineWidth > 0) {
@@ -85,6 +163,7 @@ export async function createDiplomaticNetworkImage(viewport) {
         context.stroke()
       }
     }
+
     const drawText = (element) => {
       if (!element) return
       const text = element.textContent?.trim()
@@ -101,7 +180,10 @@ export async function createDiplomaticNetworkImage(viewport) {
       context.textBaseline = 'top'
       context.textAlign = style.textAlign || 'left'
       const fontSize = parseFloat(style.fontSize) || 13
-      const lineHeight = style.lineHeight === 'normal' ? fontSize * 1.3 : (parseFloat(style.lineHeight) || fontSize * 1.3)
+      const lineHeight =
+        style.lineHeight === 'normal'
+          ? fontSize * 1.3
+          : parseFloat(style.lineHeight) || fontSize * 1.3
       const lines = []
       let current = ''
       for (const word of text.split(/\s+/)) {
@@ -121,25 +203,31 @@ export async function createDiplomaticNetworkImage(viewport) {
         : element.tagName === 'BUTTON'
         ? 'center'
         : 'flex-start'
-      const verticalOffset = verticalAlign === 'center'
-        ? Math.max(0, (rect.height - textHeight) / 2)
-        : verticalAlign === 'flex-end' || verticalAlign === 'end'
-        ? Math.max(0, rect.height - textHeight)
-        : 0
-      const horizontalAlign = flexLayout && style.justifyContent === 'center'
-        ? 'center'
-        : flexLayout && (style.justifyContent === 'flex-end' || style.justifyContent === 'end')
-        ? 'right'
-        : context.textAlign
+      const verticalOffset =
+        verticalAlign === 'center'
+          ? Math.max(0, (rect.height - textHeight) / 2)
+          : verticalAlign === 'flex-end' || verticalAlign === 'end'
+          ? Math.max(0, rect.height - textHeight)
+          : 0
+      const horizontalAlign =
+        flexLayout && style.justifyContent === 'center'
+          ? 'center'
+          : flexLayout && (style.justifyContent === 'flex-end' || style.justifyContent === 'end')
+          ? 'right'
+          : context.textAlign
       context.textAlign = horizontalAlign
-      const textX = horizontalAlign === 'center'
-        ? rect.x + rect.width / 2
-        : horizontalAlign === 'right'
-        ? rect.x + rect.width
-        : rect.x
-      visibleLines.forEach((line, index) => context.fillText(line, textX, rect.y + verticalOffset + index * lineHeight, rect.width))
+      const textX =
+        horizontalAlign === 'center'
+          ? rect.x + rect.width / 2
+          : horizontalAlign === 'right'
+          ? rect.x + rect.width
+          : rect.x
+      visibleLines.forEach((line, index) =>
+        context.fillText(line, textX, rect.y + verticalOffset + index * lineHeight, rect.width)
+      )
       context.restore()
     }
+
     const drawImage = (source, contain = false) => {
       const image = imageCache.get(source)
       if (!image?.naturalWidth || !image.naturalHeight) return
@@ -150,28 +238,30 @@ export async function createDiplomaticNetworkImage(viewport) {
         return
       }
       const factor = Math.min(rect.width / image.naturalWidth, rect.height / image.naturalHeight)
-      const width = image.naturalWidth * factor
-      const height = image.naturalHeight * factor
-      context.drawImage(image, rect.x + (rect.width - width) / 2, rect.y + (rect.height - height) / 2, width, height)
+      const w = image.naturalWidth * factor
+      const h = image.naturalHeight * factor
+      context.drawImage(image, rect.x + (rect.width - w) / 2, rect.y + (rect.height - h) / 2, w, h)
     }
 
+    // 6. Dibujar fondo y grilla de puntos sobre toda el área exportada
     context.fillStyle = paint(getComputedStyle(viewport).backgroundColor, '#101722')
     context.fillRect(0, 0, width, height)
-    context.fillStyle = paint(getComputedStyle(document.documentElement).getPropertyValue('--color-border'), 'rgba(148, 163, 184, 0.18)')
-    for (let x = 12; x < width; x += 24) for (let y = 12; y < height; y += 24) context.fillRect(x, y, 1, 1)
+    context.fillStyle = paint(
+      getComputedStyle(document.documentElement).getPropertyValue('--color-border'),
+      'rgba(148, 163, 184, 0.18)'
+    )
+    for (let x = 12; x < width; x += 24) {
+      for (let y = 12; y < height; y += 24) {
+        context.fillRect(x, y, 1, 1)
+      }
+    }
 
-    const world = viewport.querySelector('.canvas-world')
-    const transformValue = world ? getComputedStyle(world).transform : 'none'
-    const transform = new DOMMatrixReadOnly(transformValue === 'none' ? undefined : transformValue)
+    // 7. Dibujar líneas de conexión usando directamente sus coordenadas del mundo menos el origen
     viewport.querySelectorAll('.connection-lines line').forEach((line) => {
-      const sourceX1 = parseFloat(line.getAttribute('x1'))
-      const sourceY1 = parseFloat(line.getAttribute('y1'))
-      const sourceX2 = parseFloat(line.getAttribute('x2'))
-      const sourceY2 = parseFloat(line.getAttribute('y2'))
-      const x1 = transform.a * sourceX1 + transform.c * sourceY1 + transform.e
-      const y1 = transform.b * sourceX1 + transform.d * sourceY1 + transform.f
-      const x2 = transform.a * sourceX2 + transform.c * sourceY2 + transform.e
-      const y2 = transform.b * sourceX2 + transform.d * sourceY2 + transform.f
+      const x1 = parseFloat(line.getAttribute('x1')) - originX
+      const y1 = parseFloat(line.getAttribute('y1')) - originY
+      const x2 = parseFloat(line.getAttribute('x2')) - originX
+      const y2 = parseFloat(line.getAttribute('y2')) - originY
       const style = getComputedStyle(line)
       context.beginPath()
       context.setLineDash([7, 5])
@@ -183,6 +273,7 @@ export async function createDiplomaticNetworkImage(viewport) {
     })
     context.setLineDash([])
 
+    // 8. Dibujar todas las tarjetas
     viewport.querySelectorAll('.canvas-card').forEach((wrapper) => {
       const card = wrapper.querySelector('.comparison-card')
       if (!card) return
@@ -190,10 +281,22 @@ export async function createDiplomaticNetworkImage(viewport) {
       const footer = card.querySelector('.card-actions')
       if (footer) rect.height = Math.max(0, box(footer).y - rect.y)
       const style = getComputedStyle(card)
-      roundedBox(rect, parseFloat(style.borderRadius) || 10, paint(style.backgroundColor, '#202d3d'), paint(style.borderColor, '#334155'), parseFloat(style.borderWidth) || 1)
+      roundedBox(
+        rect,
+        parseFloat(style.borderRadius) || 10,
+        paint(style.backgroundColor, '#202d3d'),
+        paint(style.borderColor, '#334155'),
+        parseFloat(style.borderWidth) || 1
+      )
       context.save()
       context.beginPath()
-      context.roundRect(rect.x, rect.y, rect.width, rect.height, parseFloat(style.borderRadius) || 10)
+      context.roundRect(
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        parseFloat(style.borderRadius) || 10
+      )
       context.clip()
 
       const dragRail = card.querySelector('.card-drag-handle')
@@ -210,17 +313,28 @@ export async function createDiplomaticNetworkImage(viewport) {
         drawText(dragRail)
       }
 
-      const headerElement = card.querySelector('.card-header') || card.querySelector('.card-title-toggle')
+      const headerElement =
+        card.querySelector('.card-header') || card.querySelector('.card-title-toggle')
       if (headerElement) {
         const header = box(headerElement)
         const headerStyle = getComputedStyle(headerElement)
         context.fillStyle = paint(headerStyle.backgroundColor, 'rgba(0,0,0,0)')
         context.fillRect(header.x, header.y, header.width, header.height)
-        const logo = card.querySelector('.organization-logo-source') || card.querySelector('.organization-logo')
+        const logo =
+          card.querySelector('.organization-logo-source') ||
+          card.querySelector('.organization-logo')
         if (logo) {
-          const source = logo.classList.contains('source-container') ? logo : logo.querySelector('.source-container') || logo
+          const source = logo.classList.contains('source-container')
+            ? logo
+            : logo.querySelector('.source-container') || logo
           const sourceStyle = getComputedStyle(source)
-          roundedBox(box(source), parseFloat(sourceStyle.borderRadius) || 0, paint(sourceStyle.backgroundColor, '#ffffff'), paint(sourceStyle.borderColor, '#000000'), parseFloat(sourceStyle.borderWidth) || 0)
+          roundedBox(
+            box(source),
+            parseFloat(sourceStyle.borderRadius) || 0,
+            paint(sourceStyle.backgroundColor, '#ffffff'),
+            paint(sourceStyle.borderColor, '#000000'),
+            parseFloat(sourceStyle.borderWidth) || 0
+          )
           const image = source.tagName === 'IMG' ? source : source.querySelector('img')
           if (image) drawImage(image, true)
         }
@@ -240,7 +354,13 @@ export async function createDiplomaticNetworkImage(viewport) {
         context.stroke()
         members.querySelectorAll('.source-container').forEach((source) => {
           const sourceStyle = getComputedStyle(source)
-          roundedBox(box(source), parseFloat(sourceStyle.borderRadius) || 0, paint(sourceStyle.backgroundColor, '#ffffff'), paint(sourceStyle.borderColor, '#000000'), parseFloat(sourceStyle.borderWidth) || 0)
+          roundedBox(
+            box(source),
+            parseFloat(sourceStyle.borderRadius) || 0,
+            paint(sourceStyle.backgroundColor, '#ffffff'),
+            paint(sourceStyle.borderColor, '#000000'),
+            parseFloat(sourceStyle.borderWidth) || 0
+          )
           const image = source.querySelector('img')
           if (image) drawImage(image)
         })
@@ -250,6 +370,7 @@ export async function createDiplomaticNetworkImage(viewport) {
 
       context.restore()
     })
+
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
     if (!blob) throw new Error('Could not create the diplomatic network image')
     return blob
