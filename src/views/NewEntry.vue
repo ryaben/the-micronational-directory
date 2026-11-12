@@ -1,6 +1,6 @@
 <script setup>
-import MicronationEntryForm from '../components/MicronationEntryForm.vue'
-import OrganizationEntryForm from '../components/OrganizationEntryForm.vue'
+import MicronationEntryForm from '../components/forms/MicronationEntryForm.vue'
+import OrganizationEntryForm from '../components/forms/OrganizationEntryForm.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import '@vuepic/vue-datepicker/dist/main.css'
 

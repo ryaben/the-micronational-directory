@@ -1,13 +1,13 @@
 <script setup>
 import { computed, defineAsyncComponent } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import Sectionbar from '../components/Sectionbar.vue';
+import Sectionbar from '../components/navigation/Sectionbar.vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 
 const Moderation = defineAsyncComponent(() => import('./Moderation.vue'));
 const MediaWikiReader = defineAsyncComponent(() => import('./MediaWikiReader.vue'));
 const MicronationalMapReader = defineAsyncComponent(() => import('./MicronationalMapReader.vue'));
-const SourceResearchConsole = defineAsyncComponent(() => import('../components/SourceResearchConsole.vue'));
+const SourceResearchConsole = defineAsyncComponent(() => import('../components/moderation/SourceResearchConsole.vue'));
 
 const { userIsModerator } = useDirectoryData();
 

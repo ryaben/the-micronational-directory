@@ -62,14 +62,23 @@ const routes = [
     props: true
   },
   {
-    path: "/stats",
+    path: "/stats/community",
     name: "Stats",
     component: () => import("@/views/Stats.vue")
+  },
+  {
+    path: "/stats",
+    redirect: { name: "Stats" }
   },
   {
     path: "/stats/timeline",
     name: "StatsTimeline",
     component: () => import("@/views/StatsTimeline.vue")
+  },
+  {
+    path: "/stats/network",
+    name: "StatsNetwork",
+    component: () => import("@/views/StatsNetwork.vue")
   },
   {
     path: "/login",

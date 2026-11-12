@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import FlagComparison from '../components/FlagComparison.vue'
+import FlagComparison from '../components/maps/FlagComparison.vue'
 import store from '../store'
 
 const entries = computed(() => store.getters.micronations

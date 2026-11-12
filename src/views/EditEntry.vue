@@ -2,9 +2,9 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { useRouter } from 'vue-router'
-import NewEntryForm from '../components/NewEntryForm.vue'
-import DirectoryArticle from '../components/DirectoryArticle.vue'
-import OrganizationArticle from '../components/OrganizationArticle.vue'
+import NewEntryForm from '../components/forms/NewEntryForm.vue'
+import DirectoryArticle from '../components/directory/DirectoryArticle.vue'
+import OrganizationArticle from '../components/organizations/OrganizationArticle.vue'
 import store from '../store'
 import { auth } from '../firebase/auth.js'
 

@@ -1,6 +1,6 @@
 <script setup>
-import PlacemarkEntry from '../components/PlacemarkEntry.vue';
-import ModerationToolWorkspace from '../components/ModerationToolWorkspace.vue';
+import PlacemarkEntry from '../components/maps/PlacemarkEntry.vue';
+import ModerationToolWorkspace from '../components/moderation/ModerationToolWorkspace.vue';
 import { placemarksDirectory } from '../assets/sources/googleMyMapsSources.js';
 import { notify } from "@kyvg/vue3-notification";
 import $ from 'jquery';

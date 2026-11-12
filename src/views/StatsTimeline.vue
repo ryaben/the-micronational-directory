@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
-import MemberSource from '../components/MemberSource.vue'
+import MemberSource from '../components/directory/MemberSource.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import { translate, useI18n } from '../i18n.js'
 import { theme } from '../composables/userSettings.js'
@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
       <div class="timeline-panel">
         <div
           ref="timeline"
-          class="timeline-canvas"
+          class="timeline-canvas dot-grid-canvas"
           :class="{
             dragging,
             'months-visible': monthTicks.length > 0,

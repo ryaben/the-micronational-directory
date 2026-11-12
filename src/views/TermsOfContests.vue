@@ -24,7 +24,7 @@
             will
             add one (1) entry point to their personal count. Entries submitted before the closure of a contest but approved
             after it will still qualify for the count, as TMD destines a period of time for this precise situation. Counts
-            for each player can be tracked in the <router-link :to="'/stats'">Stats section</router-link> of
+            for each player can be tracked in the <router-link :to="'/stats/community'">Stats section</router-link> of
             our website. This count applies only for the ongoing contest, and will reset after it's over and a new one
             starts, eventually. Additionally, there is also an all-time ranking that counts every entry submitted without
             considering any period of time or contest, and serves a mere statistical reason.

@@ -1,15 +1,32 @@
 <script setup>
-import DirectoryEntry from '../components/DirectoryEntry.vue';
-import XPostCard from '../components/XPostCard.vue';
-import { computed, onMounted, ref } from 'vue';
+import DirectoryEntry from '../components/directory/DirectoryEntry.vue';
+import XPostCard from '../components/shared/XPostCard.vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
+import DiceIcon from '../components/icons/DiceIcon.vue';
+import { animateDirectoryCardEnter, animateDirectoryCardLeave, positionLeavingDirectoryCard } from '../utils/directoryCardTransitions.js';
 
 const props = defineProps({ theme: { type: String, default: 'dark' } });
 const { micronationsDirectory, micronationsApprovedDirectory, organizationsDirectory, visibleOrganizations, supranationalMicronations } = useDirectoryData();
-const randomEntry = computed(() => {
-  const entries = micronationsApprovedDirectory.value;
-  return entries.length ? entries[Math.floor(Math.random() * entries.length)] : undefined;
-});
+const randomEntry = ref(undefined);
+const approvedEntries = computed(() => micronationsApprovedDirectory.value);
+
+function pickRandomEntry(excludeCurrent = false) {
+  const entries = approvedEntries.value;
+  if (!entries.length) {
+    randomEntry.value = undefined;
+    return;
+  }
+
+  const candidates = excludeCurrent && entries.length > 1
+    ? entries.filter(entry => entry.id !== randomEntry.value?.id)
+    : entries;
+  randomEntry.value = candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+watch(approvedEntries, entries => {
+  if (!randomEntry.value || !entries.some(entry => entry.id === randomEntry.value.id)) pickRandomEntry();
+}, { immediate: true });
 
 const posts = ref([]);
 const postsLoading = ref(true);
@@ -69,8 +86,10 @@ onMounted(async () => {
           <h2>{{ $t('home.featured') }}</h2>
         </div>
         <img v-if="randomEntry === undefined" class="loading-image" src="/images/loading.gif" alt="Loading">
-        <DirectoryEntry id="randomEntry" v-if="randomEntry !== undefined" :width="220"
-          :micronations-directory="micronationsDirectory" :organizations-directory="organizationsDirectory"
+        <TransitionGroup v-else tag="div" class="featured-entry-transition" :css="false"
+          @before-leave="positionLeavingDirectoryCard" @enter="animateDirectoryCardEnter" @leave="animateDirectoryCardLeave">
+        <DirectoryEntry v-if="randomEntry !== undefined" :key="randomEntry.id || randomEntry.name.main" :width="220"
+          :micronations-directory="micronationsDirectory" :organizations-directory="organizationsDirectory" :always-expanded="true"
           :visible-organizations="visibleOrganizations" :supranational-micronations="supranationalMicronations" :info="{
             id: randomEntry.id,
             name: randomEntry.name,
@@ -89,8 +108,11 @@ onMounted(async () => {
             approved: randomEntry.approved,
             creationDate: randomEntry.creationDate
           }" />
-        <router-link class="text-link" to="/directory">{{ $t('home.browseAll') }} <span
-            aria-hidden="true">→</span></router-link>
+        </TransitionGroup>
+        <button class="random-entry-button" type="button" @click="pickRandomEntry(true)">
+          <DiceIcon aria-hidden="true" />
+          <span>{{ $t('home.randomEntry') }}</span>
+        </button>
       </aside>
     </div>
   </section>
@@ -252,13 +274,41 @@ onMounted(async () => {
 
 .featured-card .section-heading {
   width: 100%;
+  text-align: center;
 }
 
-.text-link {
+.featured-entry-transition {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.random-entry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background-soft);
+  color: var(--color-text);
+  font: inherit;
   font-size: 14px;
   font-weight: 700;
-  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-base) ease, transform var(--transition-base) ease;
+}
+
+.random-entry-button:hover {
+  background: var(--navbar-tab-background-color-hover);
+  transform: translateY(-1px);
+}
+
+.random-entry-button :deep(svg) {
+  width: 18px;
+  height: 18px;
 }
 
 .social-feed:deep(div:first-of-type .twitter-tweet-rendered) {

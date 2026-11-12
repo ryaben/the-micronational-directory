@@ -26,6 +26,11 @@ body {
     color 0.2s ease,
     background-color 0.2s ease;
 }
+.dot-grid-canvas {
+  background-color: var(--color-background);
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
 #app {
   width: min(100%, 1600px);
   min-width: 0;
@@ -226,6 +231,33 @@ footer.site-section {
     color var(--transition-base) ease,
     border-color var(--transition-base) ease,
     transform var(--transition-base) ease;
+}
+.u-gap-2 { gap: 8px; }
+.u-gap-3 { gap: 12px; }
+.u-gap-4 { gap: 16px; }
+.u-px-4 { padding-right: 16px; padding-left: 16px; }
+.u-py-3 { padding-top: 12px; padding-bottom: 12px; }
+.interactive-card {
+  transition: transform var(--transition-base) ease, background-color var(--transition-base) ease, border-color var(--transition-base) ease, box-shadow var(--transition-base) ease;
+}
+.interactive-card--lift:hover {
+  transform: translateY(-4px);
+  background-color: var(--navbar-tab-background-color-hover);
+  box-shadow: var(--shadow-soft);
+}
+.interactive-card--subtle:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-soft);
+}
+.loading-spinner {
+  display: inline-block;
+  border-radius: 50%;
+  border-right-color: transparent;
+  animation: shared-spinner-rotate 0.7s linear infinite;
+}
+@keyframes shared-spinner-rotate {
+  to { transform: rotate(360deg); }
 }
 .login-button {
   width: min(100%, 360px);

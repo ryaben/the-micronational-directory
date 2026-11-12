@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import LocationPicker from '../components/LocationPicker.vue';
+import LocationPicker from '../components/maps/LocationPicker.vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 
 const { physicalMicronationsDirectory, micronationsApprovedDirectory } = useDirectoryData();

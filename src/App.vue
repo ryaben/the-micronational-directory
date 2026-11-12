@@ -1,9 +1,9 @@
 <script setup>
 import { onAuthStateChanged } from 'firebase/auth'
 import { onMounted, watch } from 'vue'
-import SiteFooter from './components/SiteFooter.vue'
-import SiteHeader from './components/SiteHeader.vue'
-import Navbar from './components/Navbar.vue'
+import SiteFooter from './components/navigation/SiteFooter.vue'
+import SiteHeader from './components/navigation/SiteHeader.vue'
+import Navbar from './components/navigation/Navbar.vue'
 import store from './store'
 import { auth } from './firebase/auth.js'
 import { initializeAnalytics } from './firebase/analytics.js'
@@ -38,7 +38,8 @@ onMounted(() => {
             'Directory',
             'Organizations',
             'GlobalMap',
-            'NewEntry'
+            'NewEntry',
+            'StatsNetwork'
           ]"
         >
           <component
@@ -84,8 +85,9 @@ export default {
           icon: 'stats.png',
           route: 'Stats',
           subButtons: [
-            { text: 'nav.rankings', route: 'Stats' },
-            { text: 'nav.timeline', route: 'StatsTimeline' }
+            { text: 'nav.community', route: 'Stats' },
+            { text: 'nav.timeline', route: 'StatsTimeline' },
+            { text: 'nav.diplomaticNetwork', route: 'StatsNetwork' }
           ]
         },
         { text: 'nav.account', icon: 'profile.png', route: 'Account' },
