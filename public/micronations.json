@@ -2368,16 +2368,21 @@
       "Digital"
     ],
     "foundationDate": {
-      "_seconds": 1218585600,
-      "_nanoseconds": 0
+      "_seconds": 1218585600
     },
     "name": {
-      "mainAlt": "Altaria",
-      "titleAlt": "Confederación de; Imperio de",
       "main": "Altaria",
-      "title": "República de"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Altaria",
+          "title": "Confederación de; Imperio de"
+        }
+      ],
+      "title": "República de",
+      "titleAlt": "Confederación de; Imperio de"
     },
-    "motto": "Paz , Orden y Progreso",
+    "motto": "Paz, Orden y Progreso",
     "currency": "",
     "location": {
       "latitude": 0,
@@ -2398,9 +2403,25 @@
     },
     "memberships": [
       "Z8av0du6b52ym7pR8m55",
-      "MwfnYKES7ZMMX1nu4ZEf"
+      "MwfnYKES7ZMMX1nu4ZEf",
+      "Asgaria"
     ],
-    "id": "mrHlrKcFEdq5LzqYQDBA"
+    "id": "mrHlrKcFEdq5LzqYQDBA",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1794494762
+        }
+      }
+    ],
+    "createdAt": "2026-11-12T14:46:03Z",
+    "isEdit": true
   },
   {
     "capital": "Southport",
