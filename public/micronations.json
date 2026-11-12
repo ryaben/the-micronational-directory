@@ -55559,11 +55559,11 @@
     "capital": "Bayrschstein Capital Territory, Labstadt",
     "currency": "Los Bay Petrosian Ruble, Indonesian Rupiah, Urtas",
     "memberships": [
+      "World Micronational Alliance",
       "FnEOQFr4BPaGswFwTMM9",
       "OV3g03QOojx7rPcjAPjx",
-      "Association of Indonesian Micronations",
-      "World Micronational Alliance",
-      "Micronational Association of Southeast Asia"
+      "UYZS7E9s7A5IdoXZMNUg",
+      "9fxz7or7Kf42fj1ZRLu1"
     ],
     "foundationDate": {
       "_seconds": 1255478400
@@ -55575,9 +55575,21 @@
     "creationDate": {
       "_seconds": 1792938476
     },
-    "createdAt": "2026-10-25T14:27:56Z",
-    "isEdit": false,
-    "id": "3Og2xzBssGDOox9FgFwk"
+    "createdAt": "2026-11-11T21:58:35Z",
+    "isEdit": true,
+    "id": "3Og2xzBssGDOox9FgFwk",
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1794434314
+        }
+      }
+    ]
   },
   {
     "name": {
