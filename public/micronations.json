@@ -60368,19 +60368,30 @@
       "f8YAs7KqyYqRWrCTpaky"
     ],
     "foundationDate": {
-      "seconds": 1187568000,
       "_seconds": 1187568000
     },
     "location": {
-      "latitude": 0,
-      "longitude": 0
+      "latitude": 40.77645139699118,
+      "longitude": -72.91290372130388
     },
     "creationDate": {
       "_seconds": 1794419146
     },
-    "createdAt": "2026-11-11T17:45:46Z",
-    "isEdit": false,
-    "id": "zP2sZfCHJljra0NRjaT2"
+    "createdAt": "2026-11-12T17:42:24Z",
+    "isEdit": true,
+    "id": "zP2sZfCHJljra0NRjaT2",
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1794505344
+        }
+      }
+    ]
   },
   {
     "name": {
