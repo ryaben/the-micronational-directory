@@ -60499,5 +60499,54 @@
     "createdAt": "2026-11-12T23:11:09Z",
     "isEdit": false,
     "id": "NO4utj3MZe6KK6GsGxMQ"
+  },
+  {
+    "name": {
+      "main": "Tir Tairngire",
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "Land der Verheissung (Land of Promise)",
+    "languages": [
+      "German"
+    ],
+    "contactInfo": [
+      "https://web.archive.org/web/20070213040755/http://terrorhash.te.funpic.de/wbblite"
+    ],
+    "websites": [
+      "https://web.archive.org/web/20070404005937/http://terrorhash.te.funpic.de/"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [
+      "foundationDate",
+      "flag",
+      "motto"
+    ],
+    "flag": "/images/flags/Tir Tairngire.gif",
+    "type": [
+      "Digital",
+      "Fictional"
+    ],
+    "capital": "Tir Tairngire",
+    "currency": "Dollar",
+    "memberships": [
+      "YlaBX5EJF39ecyB32WEJ",
+      "PUYREO1Zt2Pwcqkh7TMj"
+    ],
+    "foundationDate": {
+      "_seconds": 1167685020
+    },
+    "creationDate": {
+      "_seconds": 1794528359
+    },
+    "createdAt": "2026-11-13T00:05:59Z",
+    "isEdit": false,
+    "id": "XsuNJg5LN5Cg3ZU3xHep"
   }
 ]
