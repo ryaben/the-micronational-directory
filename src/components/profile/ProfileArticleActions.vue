@@ -18,9 +18,15 @@ const router = useRouter()
 const copied = ref(false)
 const loggedIn = ref(!!auth.currentUser)
 let unsubscribeAuth
-onMounted(() => { unsubscribeAuth = onAuthStateChanged(auth, user => { loggedIn.value = !!user }) })
+onMounted(() => {
+  unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+    loggedIn.value = !!user
+  })
+})
 onUnmounted(() => unsubscribeAuth?.())
-const editRoute = `/${props.entryType === 'organizations' ? 'organizations' : 'directory'}/edit/${encodeURIComponent(props.entryId)}`
+const editRoute = `/${
+  props.entryType === 'organizations' ? 'organizations' : 'directory'
+}/edit/${encodeURIComponent(props.entryId)}`
 function openEdit() {
   router.push(editRoute)
 }
@@ -63,20 +69,34 @@ async function shareProfile() {
 <template>
   <div class="profile-header-actions">
     <FavoriteToggle :entry-id="entryId" :entry-type="entryType" placement="profile" />
-    <button v-if="loggedIn && entryId" class="profile-header-action" type="button" @click="openEdit" :aria-label="$t('actions.suggestEdit')">
-      <EditIcon aria-hidden="true" />
+    <button
+      v-if="loggedIn && entryId"
+      class="profile-header-action"
+      type="button"
+      @click="openEdit"
+      :aria-label="$t('actions.suggestEdit')"
+      :title="$t('actions.suggestEdit')"
+    >
+      <EditIcon />
     </button>
-    <button class="profile-header-action share-profile-action" type="button" @click="shareProfile">
-      <ShareIcon aria-hidden="true" />
+    <button
+      class="profile-header-action share-profile-action"
+      type="button"
+      :aria-label="$t('actions.shareProfile')"
+      :title="$t('actions.shareProfile')"
+      @click="shareProfile"
+    >
+      <ShareIcon />
     </button>
     <button
       class="profile-header-action copy-profile-action"
       type="button"
       @click="copyProfileLink"
       :aria-label="$t(copied ? 'actions.linkCopied' : 'actions.copyProfile')"
+      :title="$t(copied ? 'actions.linkCopied' : 'actions.copyProfile')"
     >
-      <CopyIcon v-if="!copied" aria-hidden="true" />
-      <CheckIcon v-else aria-hidden="true" />
+      <CopyIcon v-if="!copied" />
+      <CheckIcon v-else />
     </button>
   </div>
 </template>

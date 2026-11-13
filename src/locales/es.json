@@ -703,7 +703,8 @@
   "actions": {
     "suggestEdit": "Sugerir una edición",
     "linkCopied": "Enlace copiado",
-    "copyProfile": "Copiar enlace al perfil"
+    "copyProfile": "Copiar enlace al perfil",
+    "shareProfile": "Compartir perfil"
   },
   "favorite": {
     "add": "Agregar a favoritos",
