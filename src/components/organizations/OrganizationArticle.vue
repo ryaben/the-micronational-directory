@@ -49,7 +49,7 @@ defineProps({
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.motto') }}</span>
                         <span class="organization-data-value" v-if="info.motto !== ''"><span class="italicized">"{{ info.motto }}"</span><UncertaintyToggle v-if="info.uncertain?.includes('motto')" :active="true" disabled /></span>
-                        <span class="organization-data-value" v-else>{{ $t('organization.noMotto') }}<UncertaintyToggle v-if="info.uncertain?.includes('motto')" :active="true" disabled /></span>
+                        <span class="organization-data-value" v-else>—<UncertaintyToggle v-if="info.uncertain?.includes('motto')" :active="true" disabled /></span>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.foundation') }}</span>
@@ -62,7 +62,7 @@ defineProps({
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.contact') }}</span>
                         <div class="organization-data-value">
-                            <span v-if="!info.contactInfo.length">{{ $t('organization.na') }}</span>
+                            <span v-if="!info.contactInfo.length">—</span>
                             <div v-else class="sources-container">
                                 <EntrySource class="entry-source" v-for="(contact, i) in info.contactInfo" :key="i"
                                     :href="contact" :flag-source="info.logo" :size="46" :micronation-name="info.name.main"
@@ -74,7 +74,8 @@ defineProps({
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.sources') }}</span>
                         <div class="organization-data-value">
-                            <div class="sources-container">
+                            <span v-if="!info.websites?.length">—</span>
+                            <div v-else class="sources-container">
                                 <EntrySource class="entry-source" v-for="(website, i) in info.websites" :key="i"
                                     :href="website" :flag-source="info.logo" :size="46" :micronation-name="info.name.main"
                                     :icon="checkIcon(website, info.name.main)" />
@@ -101,7 +102,7 @@ defineProps({
                                 :href="'/directory/' + member.name.main" :flag-source="member.flag" :width="60"
                                 :height="40" :micronation-name="member.name.main" :icon="'flag'" />
                         </div>
-                        <div v-else class="organization-empty-members">{{ $t('organization.noMembers') }}</div>
+                        <div v-else class="organization-empty-members">—</div>
                     </div>
                 </div>
             </div>
