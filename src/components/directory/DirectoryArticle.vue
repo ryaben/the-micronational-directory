@@ -5,9 +5,11 @@ import MemberSource from './MemberSource.vue'
 import ProfileArticleActions from '../profile/ProfileArticleActions.vue'
 import ProfileArticleNavigation from '../profile/ProfileArticleNavigation.vue'
 import ProfileDataCell from '../profile/ProfileDataCell.vue'
+import HistoricalTimeline from '../profile/HistoricalTimeline.vue'
 import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
 import store from '../../store'
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { periodsOf } from '../../utils/historicalPeriods.js'
 
 const normalizeBanknoteCatalogName = (name) =>
   (name || '')
@@ -23,22 +25,22 @@ const alternativeNames = (name) =>
     ? [{ main: name.mainAlt || '', title: name.titleAlt || '' }]
     : []
 
-const hasGoogleMapsLocation = (info) => {
-  const latitude = info.location?.latitude
-  const longitude = info.location?.longitude
+const hasGoogleMapsLocation = (entry) => {
+  const latitude = entry.location?.latitude
+  const longitude = entry.location?.longitude
   return (
-    info.type?.includes('Physical') &&
+    entry.type?.includes('Physical') &&
     Number.isFinite(latitude) &&
     Number.isFinite(longitude) &&
     (latitude !== 0 || longitude !== 0)
   )
 }
 
-defineProps({
+const props = defineProps({
   info: {
     type: Object,
     required: true,
-    default: {}
+    default: () => ({})
   },
   visibleOrganizations: {
     type: Array,
@@ -64,47 +66,64 @@ defineProps({
 })
 
 const enhancedFlagSelected = ref(false)
+const viewingPeriod = ref(null)
+const selectedPeriodKey = ref('current')
+const articleInfo = computed(() => viewingPeriod.value || props.info)
+const hasLineage = computed(() => periodsOf(props.info).length > 0)
+
+function onPeriodSelect(payload) {
+  viewingPeriod.value = payload?.isCurrent ? null : payload?.resolved || null
+  selectedPeriodKey.value = payload?.key || ''
+}
+
+watch(
+  () => props.info?.id,
+  () => {
+    viewingPeriod.value = null
+    selectedPeriodKey.value = 'current'
+  }
+)
 </script>
 
 <template>
   <Transition mode="out-in">
-    <div class="directory-article-container" :key="info.name.main">
+    <div class="directory-article-container" :key="articleInfo.name.main">
       <div class="article-title">
         <div class="article-full-name">
           <EntrySource
-            v-if="hasGoogleMapsLocation(info)"
+            v-if="hasGoogleMapsLocation(articleInfo)"
             class="entry-source gmaps"
-            :flag-source="info.flag"
+            :flag-source="articleInfo.flag"
             :size="36"
-            :micronation-name="info.name.main"
+            :micronation-name="articleInfo.name.main"
             :icon="'Google Maps'"
-            :href="googleMapsUrl()"
+            :href="googleMapsUrl(articleInfo)"
           />
           <div class="article-name-group">
             <p class="article-text article-name">
-              <b>{{ info.name.main }}</b
+              <b>{{ articleInfo.name.main }}</b
               ><UncertaintyToggle
-                v-if="info.uncertain?.includes('name.main')"
+                v-if="articleInfo.uncertain?.includes('name.main')"
                 :active="true"
                 disabled
               />
-              <span v-if="info.name.title !== ''">,</span>
-              {{ info.name.title
+              <span v-if="articleInfo.name.title !== ''">,</span>
+              {{ articleInfo.name.title
               }}<UncertaintyToggle
-                v-if="info.uncertain?.includes('name.title')"
+                v-if="articleInfo.uncertain?.includes('name.title')"
                 :active="true"
                 disabled
               />
             </p>
-            <div v-if="alternativeNames(info.name).length" class="article-text article-alt-name">
+            <div v-if="alternativeNames(articleInfo.name).length" class="article-text article-alt-name">
             <span class="article-alt-label">{{ $t('directory.also') }}</span>
               <UncertaintyToggle
-                v-if="info.uncertain?.includes('name.alt')"
+                v-if="articleInfo.uncertain?.includes('name.alt')"
                 :active="true"
                 disabled
               />
               <span
-                v-for="(alt, i) in alternativeNames(info.name)"
+                v-for="(alt, i) in alternativeNames(articleInfo.name)"
                 :key="i"
                 class="article-alt-name-item"
               >
@@ -116,17 +135,17 @@ const enhancedFlagSelected = ref(false)
         </div>
         <ProfileArticleActions
           v-if="!preview"
-          :title="info.name.main"
-          :entry-id="info.id"
+          :title="articleInfo.name.main"
+          :entry-id="articleInfo.id"
           entry-type="micronations"
         />
       </div>
 
       <div class="directory-article-content">
         <div class="article-column flag">
-          <UncertaintyToggle v-if="info.uncertain?.includes('flag')" :active="true" disabled />
-          <img :src="enhancedFlagSelected && info.flagEnhanced ? info.flagEnhanced : info.flag" class="article-flag" alt="Flag" />
-          <template v-if="info.flagEnhanced">
+          <UncertaintyToggle v-if="articleInfo.uncertain?.includes('flag')" :active="true" disabled />
+          <img :src="enhancedFlagSelected && articleInfo.flagEnhanced ? articleInfo.flagEnhanced : articleInfo.flag" class="article-flag" alt="Flag" />
+          <template v-if="articleInfo.flagEnhanced">
             <div class="flag-version-switch" role="group" aria-label="Flag version">
               <button type="button" :class="{ active: !enhancedFlagSelected }" @click="enhancedFlagSelected = false">{{ $t('flagRevival.original') }}</button>
               <button type="button" :class="{ active: enhancedFlagSelected }" @click="enhancedFlagSelected = true">{{ $t('flagRevival.enhanced') }}</button>
@@ -136,15 +155,36 @@ const enhancedFlagSelected = ref(false)
         </div>
 
         <div class="article-data-grid">
+          <div v-if="hasLineage" class="lineage-row">
+            <div class="lineage-label-cell">
+              <span class="data-label lineage-label">{{ $t('directory.lineage') }}</span>
+              <button
+                v-if="viewingPeriod"
+                type="button"
+                class="lineage-reset"
+                @click="viewingPeriod = null; selectedPeriodKey = 'current'"
+              >
+                {{ $t('directory.backToPresent') }}
+              </button>
+            </div>
+            <div class="lineage-content">
+              <HistoricalTimeline
+                :entry="info"
+                entry-type="micronation"
+                :selected-key="selectedPeriodKey"
+                @select="onPeriodSelect"
+              />
+            </div>
+          </div>
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.nationalMotto') }}</span>
-            <span class="data-value" v-if="info.motto !== ''"
-              ><span class="italicized">"{{ info.motto }}"</span
-              ><UncertaintyToggle v-if="info.uncertain?.includes('motto')" :active="true" disabled
+            <span class="data-value" v-if="articleInfo.motto !== ''"
+              ><span class="italicized">"{{ articleInfo.motto }}"</span
+              ><UncertaintyToggle v-if="articleInfo.uncertain?.includes('motto')" :active="true" disabled
             /></span>
             <span class="data-value" v-else
               >{{ $t('directory.noMotto') }}<UncertaintyToggle
-                v-if="info.uncertain?.includes('motto')"
+                v-if="articleInfo.uncertain?.includes('motto')"
                 :active="true"
                 disabled
             /></span>
@@ -152,9 +192,19 @@ const enhancedFlagSelected = ref(false)
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.foundation') }}</span>
             <span class="data-value"
-              >{{ cleanTimestamp(info.foundationDate)
+              >{{ cleanTimestamp(articleInfo.foundationDate)
               }}<UncertaintyToggle
-                v-if="info.uncertain?.includes('foundationDate')"
+                v-if="articleInfo.uncertain?.includes('foundationDate')"
+                :active="true"
+                disabled
+            /></span>
+          </ProfileDataCell>
+          <ProfileDataCell v-if="articleInfo.dissolutionDate" variant="directory">
+            <span class="data-label">{{ $t('directory.dissolution') }}</span>
+            <span class="data-value"
+              >{{ cleanTimestamp(articleInfo.dissolutionDate)
+              }}<UncertaintyToggle
+                v-if="articleInfo.uncertain?.includes('dissolutionDate')"
                 :active="true"
                 disabled
             /></span>
@@ -162,19 +212,19 @@ const enhancedFlagSelected = ref(false)
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.type') }}</span>
             <span class="data-value">
-              <span v-for="(type, i) in info.type" :key="i"
-                >{{ type }}<span v-if="i !== info.type.length - 1">, </span
+              <span v-for="(type, i) in articleInfo.type" :key="i"
+                >{{ type }}<span v-if="i !== articleInfo.type.length - 1">, </span
                 ><span v-else>.</span></span
               >
-              <UncertaintyToggle v-if="info.uncertain?.includes('type')" :active="true" disabled />
+              <UncertaintyToggle v-if="articleInfo.uncertain?.includes('type')" :active="true" disabled />
             </span>
           </ProfileDataCell>
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.capital') }}</span>
             <span class="data-value"
-              >{{ info.capital ? info.capital + '.' : 'None.'
+              >{{ articleInfo.capital ? articleInfo.capital + '.' : 'None.'
               }}<UncertaintyToggle
-                v-if="info.uncertain?.includes('capital')"
+                v-if="articleInfo.uncertain?.includes('capital')"
                 :active="true"
                 disabled
             /></span>
@@ -182,12 +232,12 @@ const enhancedFlagSelected = ref(false)
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.languages') }}</span>
             <span class="data-value">
-              <span v-for="(language, i) in info.languages" :key="i"
-                >{{ language }}<span v-if="i !== info.languages.length - 1">, </span
+              <span v-for="(language, i) in articleInfo.languages" :key="i"
+                >{{ language }}<span v-if="i !== articleInfo.languages.length - 1">, </span
                 ><span v-else>.</span></span
               >
               <UncertaintyToggle
-                v-if="info.uncertain?.includes('languages')"
+                v-if="articleInfo.uncertain?.includes('languages')"
                 :active="true"
                 disabled
               />
@@ -196,9 +246,9 @@ const enhancedFlagSelected = ref(false)
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.currency') }}</span>
             <span class="data-value"
-              >{{ info.currency ? info.currency + '.' : 'None.'
+              >{{ articleInfo.currency ? articleInfo.currency + '.' : 'None.'
               }}<UncertaintyToggle
-                v-if="info.uncertain?.includes('currency')"
+                v-if="articleInfo.uncertain?.includes('currency')"
                 :active="true"
                 disabled
             /></span>
@@ -206,11 +256,11 @@ const enhancedFlagSelected = ref(false)
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.memberships') }}</span>
             <div class="data-value">
-              <span v-if="!info.memberships.length">{{ $t('directory.none') }}</span>
+              <span v-if="!articleInfo.memberships.length">{{ $t('directory.none') }}</span>
               <div v-else class="sources-container">
                 <MemberSource
                   class="member-source"
-                  v-for="(member, i) in info.memberships"
+                  v-for="(member, i) in articleInfo.memberships"
                   :key="i"
                   :href="findOrg(member).href"
                   :flag-source="findOrg(member).logo"
@@ -221,7 +271,7 @@ const enhancedFlagSelected = ref(false)
                 />
               </div>
               <UncertaintyToggle
-                v-if="info.uncertain?.includes('memberships')"
+                v-if="articleInfo.uncertain?.includes('memberships')"
                 :active="true"
                 disabled
               />
@@ -230,21 +280,21 @@ const enhancedFlagSelected = ref(false)
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.contact') }}</span>
             <div class="data-value">
-              <span v-if="!info.contactInfo.length">{{ $t('directory.na') }}</span>
+              <span v-if="!articleInfo.contactInfo.length">{{ $t('directory.na') }}</span>
               <div v-else class="sources-container">
                 <EntrySource
                   class="entry-source"
-                  v-for="(contact, i) in info.contactInfo"
+                  v-for="(contact, i) in articleInfo.contactInfo"
                   :key="i"
                   :href="contact"
-                  :flag-source="info.flag"
+                  :flag-source="articleInfo.flag"
                   :size="46"
-                  :micronation-name="info.name.main"
-                  :icon="checkIcon(contact, info.name.main)"
+                  :micronation-name="articleInfo.name.main"
+                  :icon="checkIcon(contact, articleInfo.name.main)"
                 />
               </div>
               <UncertaintyToggle
-                v-if="info.uncertain?.includes('contactInfo')"
+                v-if="articleInfo.uncertain?.includes('contactInfo')"
                 :active="true"
                 disabled
               />
@@ -256,17 +306,17 @@ const enhancedFlagSelected = ref(false)
               <div class="sources-container">
                 <EntrySource
                   class="entry-source"
-                  v-for="(website, i) in info.websites"
+                  v-for="(website, i) in articleInfo.websites"
                   :key="i"
                   :href="website"
-                  :flag-source="info.flag"
+                  :flag-source="articleInfo.flag"
                   :size="46"
-                  :micronation-name="info.name.main"
-                  :icon="checkIcon(website, info.name.main)"
+                  :micronation-name="articleInfo.name.main"
+                  :icon="checkIcon(website, articleInfo.name.main)"
                 />
               </div>
               <UncertaintyToggle
-                v-if="info.uncertain?.includes('websites')"
+                v-if="articleInfo.uncertain?.includes('websites')"
                 :active="true"
                 disabled
               />
@@ -278,30 +328,30 @@ const enhancedFlagSelected = ref(false)
               <div class="sources-container">
                 <EntrySource
                   class="entry-source"
-                  :flag-source="info.flag"
+                  :flag-source="articleInfo.flag"
                   :size="46"
-                  :micronation-name="info.name.main"
+                  :micronation-name="articleInfo.name.main"
                   :icon="'Micro Flag Archive'"
                   :href="
                     'https://sites.google.com/view/micro-flag-archive/micronational-flags-and-emblems/' +
-                    generateMFALink(info.name.main)
+                    generateMFALink(articleInfo.name.main)
                   "
                 />
                 <EntrySource
                   class="entry-source"
-                  :flag-source="info.flag"
+                  :flag-source="articleInfo.flag"
                   :size="46"
-                  :micronation-name="info.name.main"
+                  :micronation-name="articleInfo.name.main"
                   :icon="'MicroWiki'"
-                  :href="'https://micronations.wiki/wiki/' + info.name.main"
+                  :href="'https://micronations.wiki/wiki/' + articleInfo.name.main"
                 />
                 <EntrySource
                   class="entry-source"
-                  :flag-source="info.flag"
+                  :flag-source="articleInfo.flag"
                   :size="46"
-                  :micronation-name="info.name.main"
+                  :micronation-name="articleInfo.name.main"
                   :icon="'MBM'"
-                  :href="'http://mnbanknotes.neocities.org/catalog/' + normalizeBanknoteCatalogName(info.name.main)"
+                  :href="'http://mnbanknotes.neocities.org/catalog/' + normalizeBanknoteCatalogName(articleInfo.name.main)"
                 />
               </div>
             </div>
@@ -312,11 +362,11 @@ const enhancedFlagSelected = ref(false)
       <ProfileArticleNavigation
         v-if="!preview"
         :route-base="'/directory'"
-        :previous="info.previous"
-        :next="info.next"
-        :author="info.author"
-        :creation-date="info.creationDate"
-        :edit-history="info.editHistory"
+        :previous="articleInfo.previous"
+        :next="articleInfo.next"
+        :author="articleInfo.author"
+        :creation-date="articleInfo.creationDate"
+        :edit-history="articleInfo.editHistory"
       />
     </div>
   </Transition>
@@ -339,14 +389,14 @@ export default {
       const cleanString = micronation.replace(/\s+/g, '-').toLowerCase()
       return cleanString
     },
-    googleMapsUrl() {
-      const latitude = this.info.location?.latitude
-      const longitude = this.info.location?.longitude
+    googleMapsUrl(entry) {
+      const latitude = entry.location?.latitude
+      const longitude = entry.location?.longitude
       const hasCoordinates =
         Number.isFinite(latitude) &&
         Number.isFinite(longitude) &&
         (latitude !== 0 || longitude !== 0)
-      const query = hasCoordinates ? `${latitude},${longitude}` : this.info.name.main
+      const query = hasCoordinates ? `${latitude},${longitude}` : entry.name.main
       return 'https://maps.google.com/?q=' + encodeURIComponent(query)
     },
     findOrg(name) {
@@ -610,6 +660,73 @@ export default {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
+}
+
+.article-data-grid:has(> .lineage-row) .profile-data-cell--directory:nth-child(odd) {
+  border-right: 0;
+}
+.article-data-grid:has(> .lineage-row) .profile-data-cell--directory:nth-child(even) {
+  border-right: 1px solid var(--color-border);
+}
+
+@media (max-width: 600px) {
+  .article-data-grid:has(> .lineage-row) .profile-data-cell--directory:nth-child(even) {
+    border-right: 0;
+  }
+}
+
+.lineage-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.lineage-label-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.lineage-label {
+  color: var(--color-accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lineage-content {
+  min-width: 0;
+}
+
+.lineage-reset {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lineage-reset:hover {
+  border-color: var(--color-accent);
+  background: var(--navbar-tab-background-color-hover);
+}
+
+@media (max-width: 700px) {
+  .lineage-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
 }
 
 .external-container {

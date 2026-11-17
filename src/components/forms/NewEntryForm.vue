@@ -26,8 +26,13 @@ import {
   matchesWholeWords as matchWholeNameWords,
   micronationNameVariants
 } from '../../utils/nameMatching.mjs'
-import imageCompression from 'browser-image-compression'
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
+import HistoricalPeriodEditor from './HistoricalPeriodEditor.vue'
+import {
+  collectReusablePeriods,
+  snapshotHistoricalStage,
+  timestampSeconds
+} from '../../utils/historicalPeriods.js'
 import '@vuepic/vue-datepicker/dist/main.css'
 
 const LocationPicker = defineAsyncComponent(() => import('../maps/LocationPicker.vue'))
@@ -327,46 +332,9 @@ const emit = defineEmits([
                     @image-processing="emit('image-processing', $event)"
                   />
                   <template v-else>
-                    <div style="display: flex; margin-bottom: 5px">
-                      <label class="flag-radio"
-                        ><input
-                          v-model="flagRadio"
-                          type="radio"
-                          name="flagRadio"
-                          value="file"
-                        /><span>{{ $t('entryForm.localFile') }}</span></label
-                      >
-                      <label class="flag-radio"
-                        ><input
-                          v-model="flagRadio"
-                          type="radio"
-                          name="flagRadio"
-                          value="url"
-                        /><span>{{ $t('entryForm.externalUrl') }}</span></label
-                      >
+                    <div class="image-url-input-wrapper">
+                      <input id="limitedEntryImage" v-model="formPlaceholders.newEntryFlag" name="flagImage" type="text" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!limited && !directoryEdit" />
                     </div>
-                    <div v-if="flagRadio === 'url'" class="image-url-input-wrapper">
-                      <input id="limitedEntryImage" v-model="formPlaceholders.newEntryFlag" name="flagImage" type="url" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!limited && !directoryEdit" />
-                      <span v-if="flagImageLoading" class="image-loading-indicator" role="status" aria-label="Loading image"></span>
-                    </div>
-                    <input
-                      v-if="flagRadio === 'file'"
-                      ref="flagFileInput"
-                      type="file"
-                      accept="image/*"
-                      @input="previewImage"
-                      :required="!limited && !directoryEdit"
-                    />
-                    <button
-                      v-if="flagSource"
-                      class="clear-image-button"
-                      type="button"
-                      :aria-label="$t('entryForm.clearImage')"
-                      :title="$t('entryForm.clearImage')"
-                      @click="clearFlagFile"
-                    >
-                      ❌
-                    </button>
                     <label v-if="!limited"
                       >({{ $t('entryForm.imageUnavailable') }}:
                       <a href="/images/missing-flag.png" target="_blank">{{
@@ -607,6 +575,39 @@ const emit = defineEmits([
                   :timezone="'UTC'"
                   :now-button-label="$t('common.today')"
                   :required="true"
+                  :max-date="new Date()"
+                />
+              </div>
+
+              <label class="new-entry-form-text"
+                ><span class="new-entry-label-content"> {{ $t('entryForm.dissolution') }}</span>
+                <img
+                  src="/images/info.png"
+                  :alt="$t('entryForm.info')"
+                  class="tooltip-activator"
+                  @click="activeTooltipIndex === 17 ? '' : activateTooltip(17, 'Dissolution', $event)"
+                />
+              </label>
+              <div
+                class="uncertainty-field-control"
+                :class="{ 'moderation-field-changed': isPublishedFieldChanged('dissolutionDate') }"
+              >
+                <UncertaintyToggle
+                  :active="isUncertain('dissolutionDate')"
+                  @toggle="toggleUncertain('dissolutionDate')"
+                />
+                <VueDatePicker
+                  v-model="dissolutionDate"
+                  :locale="language === 'es' ? 'es-419' : 'en-US'"
+                  :cancel-text="$t('common.cancel')"
+                  :select-text="$t('common.select')"
+                  :enable-time-picker="false"
+                  :dark="theme === 'dark'"
+                  month-name-format="long"
+                  :flow="['year', 'month', 'calendar']"
+                  :utc="'preserve'"
+                  :timezone="'UTC'"
+                  :now-button-label="$t('common.today')"
                   :max-date="new Date()"
                 />
               </div>
@@ -866,38 +867,9 @@ const emit = defineEmits([
                     @image-processing="emit('image-processing', $event)"
                   />
                   <template v-else>
-                    <div style="display: flex; margin-bottom: 5px">
-                      <label class="flag-radio">
-                        <input v-model="flagRadio" type="radio" name="flagRadio" value="file" />
-                        <span>{{ $t('entryForm.localFile') }}</span>
-                      </label>
-                      <label class="flag-radio">
-                        <input v-model="flagRadio" type="radio" name="flagRadio" value="url" />
-                        <span>{{ $t('entryForm.externalUrl') }}</span>
-                      </label>
+                    <div class="image-url-input-wrapper">
+                      <input v-model="formPlaceholders.newEntryFlag" name="flagImage" type="text" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!directoryEdit" />
                     </div>
-                    <div v-if="flagRadio === 'url'" class="image-url-input-wrapper">
-                      <input v-model="formPlaceholders.newEntryFlag" name="flagImage" type="url" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!directoryEdit" />
-                      <span v-if="flagImageLoading" class="image-loading-indicator" role="status" aria-label="Loading image"></span>
-                    </div>
-                    <input
-                      v-if="flagRadio === 'file'"
-                      ref="flagFileInput"
-                      type="file"
-                      @input="previewImage"
-                      accept="image/*"
-                      :required="!directoryEdit"
-                    />
-                    <button
-                      v-if="flagSource"
-                      class="clear-image-button"
-                      type="button"
-                      :aria-label="$t('entryForm.clearImage')"
-                      :title="$t('entryForm.clearImage')"
-                      @click="clearFlagFile"
-                    >
-                      ❌
-                    </button>
                     <label for=""
                       >({{ $t('entryForm.imageUnavailable') }}:
                       <a href="/images/missing-flag.png" target="_blank">{{
@@ -911,7 +883,7 @@ const emit = defineEmits([
 
               <template v-if="entryType === 'micronation' && userIsModerator">
                 <label for="newEntryEnhancedFlag" class="new-entry-form-text">
-                  <span>
+                  <span class="new-entry-label-content">
                     <span>{{ $t('entryForm.flagEnhanced') }}</span>
                     <br />
                     <span
@@ -921,6 +893,12 @@ const emit = defineEmits([
                       >)
                     </span>
                   </span>
+                  <img
+                    src="/images/info.png"
+                    :alt="$t('entryForm.info')"
+                    class="tooltip-activator"
+                    @click="activeTooltipIndex === 18 ? '' : activateTooltip(18, 'Enhanced flag', $event)"
+                  />
                 </label>
                 <div class="uncertainty-field-control flag-input-control">
                   <UncertaintyToggle :active="false" disabled />
@@ -931,49 +909,143 @@ const emit = defineEmits([
                       class="moderation-edit-image-preview"
                       alt="Enhanced flag preview"
                     />
-                    <div style="display: flex; margin-bottom: 5px">
-                      <label class="flag-radio"
-                        ><input
-                          v-model="enhancedFlagRadio"
-                          type="radio"
-                          name="enhancedFlagRadio"
-                          value="file"
-                        /><span>{{ $t('entryForm.localFile') }}</span></label
-                      >
-                      <label class="flag-radio"
-                        ><input
-                          v-model="enhancedFlagRadio"
-                          type="radio"
-                          name="enhancedFlagRadio"
-                          value="url"
-                        /><span>{{ $t('entryForm.externalUrl') }}</span></label
-                      >
+                    <div class="image-url-input-wrapper">
+                      <input id="newEntryEnhancedFlag" v-model="formPlaceholders.newEntryEnhancedFlag" type="text" @input="scheduleEnhancedFlagPreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" />
                     </div>
-                    <div v-if="enhancedFlagRadio === 'url'" class="image-url-input-wrapper">
-                      <input id="newEntryEnhancedFlag" v-model="formPlaceholders.newEntryEnhancedFlag" type="url" @input="scheduleEnhancedFlagPreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" />
-                      <span v-if="enhancedFlagLoading" class="image-loading-indicator" role="status" aria-label="Loading image"></span>
-                    </div>
-                    <input
-                      v-else
-                      ref="enhancedFlagFileInput"
-                      type="file"
-                      accept="image/*"
-                      @change="previewEnhancedFlagFile"
-                    />
-                    <button
-                      v-if="enhancedFlagSource"
-                      class="clear-image-button"
-                      type="button"
-                      :aria-label="$t('entryForm.clearImage')"
-                      :title="$t('entryForm.clearImage')"
-                      @click="clearEnhancedFlagFile"
-                    >
-                      ❌
-                    </button>
                   </div>
                 </div>
               </template>
             </template>
+
+            <section
+              v-if="!isModerationEditor && !limited"
+              class="history-periods"
+              :class="{ 'is-open': historyOpen }"
+            >
+              <button
+                type="button"
+                class="history-periods-toggle"
+                :aria-expanded="historyOpen"
+                @click="historyOpen = !historyOpen"
+              >
+                <span>{{ $t('entryForm.periods.title') }}</span>
+                <ChevronDownIcon
+                  class="history-periods-chevron"
+                  :class="{ 'is-open': historyOpen }"
+                  aria-hidden="true"
+                />
+              </button>
+              <div
+                class="history-periods-body"
+                :class="{ 'is-open': historyOpen }"
+                :aria-hidden="!historyOpen"
+                :inert="!historyOpen"
+              >
+                <div class="history-periods-inner">
+                <p class="history-periods-desc">{{ $t('entryForm.periods.description') }}</p>
+
+                <label v-if="directoryEdit" class="history-new-stage-toggle">
+                  <input v-model="newStageEdit" type="checkbox" />
+                  <span>{{ $t('entryForm.periods.editAsNewStage') }}</span>
+                </label>
+                <p v-if="directoryEdit && newStageEdit" class="history-new-stage-hint">
+                  {{ $t('entryForm.periods.editAsNewStageHint') }}
+                </p>
+
+                <p v-if="!historyPeriods.length" class="history-periods-empty">
+                  {{ $t('entryForm.periods.empty') }}
+                </p>
+
+                <TransitionGroup tag="div" name="history-stage" class="history-periods-list">
+                  <template
+                    v-for="(item, index) in historyPeriods"
+                    :key="Array.isArray(item) ? 'group-' + index : item._key"
+                  >
+                    <div v-if="Array.isArray(item)" class="history-parallel-group">
+                      <span class="history-parallel-label">{{
+                        $t('entryForm.periods.parallel')
+                      }}</span>
+                      <HistoricalPeriodEditor
+                        v-for="(draft, draftIndex) in item"
+                        :key="draft._key"
+                        v-model="item[draftIndex]"
+                        :entry-type="entryType"
+                        :stage-number="stageNumbers.get(draft._key) || 0"
+                        :dark="theme === 'dark'"
+                        :micronations-directory="micronationsDirectory"
+                        :organizations-directory="organizationsDirectory"
+                        @activate-tooltip="activateTooltip"
+                        @remove="removeGroupPeriod(item, draftIndex)"
+                      />
+                      <div class="history-group-actions">
+                        <button
+                          type="button"
+                          class="history-group-add"
+                          @click="addGroupPeriod(item)"
+                        >
+                          {{ $t('entryForm.periods.addGroupStage') }}
+                        </button>
+                        <MultiSelectDropdown
+                          v-if="stageOptionsForGroup(item).length"
+                          :options="stageOptionsForGroup(item)"
+                          :model-value="groupStageRefs(item)"
+                          :placeholder="$t('entryForm.periods.importExisting')"
+                          :searchable="true"
+                          :search-placeholder="$t('entryForm.periods.importExisting')"
+                          :selected-count-label="$t('entryForm.selectedCount')"
+                          :no-options-label="$t('entryForm.noResults')"
+                          :aria-label="$t('entryForm.periods.importExisting')"
+                          class="history-group-import"
+                          @update:model-value="onGroupStageImportChange(item, $event)"
+                        />
+                      </div>
+                    </div>
+                    <HistoricalPeriodEditor
+                      v-else
+                      v-model="historyPeriods[index]"
+                      :entry-type="entryType"
+                      :stage-number="stageNumbers.get(item._key) || 0"
+                      :dark="theme === 'dark'"
+                      :micronations-directory="micronationsDirectory"
+                      :organizations-directory="organizationsDirectory"
+                      @activate-tooltip="activateTooltip"
+                      @remove="removeHistoryPeriod(index)"
+                    />
+                  </template>
+                </TransitionGroup>
+
+                <div class="history-periods-actions">
+                  <button
+                    type="button"
+                    class="login-button short color-transition"
+                    @click="addHistoryPeriod"
+                  >
+                    {{ $t('entryForm.periods.add') }}
+                  </button>
+                  <button
+                    type="button"
+                    class="login-button short color-transition"
+                    @click="addHistoryParallelGroup"
+                  >
+                    {{ $t('entryForm.periods.addParallel') }}
+                  </button>
+                  <MultiSelectDropdown
+                    v-if="reusableStageOptions.length"
+                    :options="reusableStageOptions"
+                    :model-value="importedStageRefs"
+                    :placeholder="$t('entryForm.periods.importExisting')"
+                    :searchable="true"
+                    :search-placeholder="$t('entryForm.periods.importExisting')"
+                    :selected-count-label="$t('entryForm.selectedCount')"
+                    :no-options-label="$t('entryForm.noResults')"
+                    :aria-label="$t('entryForm.periods.importExisting')"
+                    class="history-existing-select"
+                    @update:model-value="onStageImportChange"
+                  />
+                </div>
+                </div>
+              </div>
+            </section>
 
             <div class="wide-row">
               <Recaptcha v-if="!isModerationEditor" @checkbox="checkRecaptcha" />
@@ -1079,6 +1151,129 @@ const emit = defineEmits([
 </template>
 
 <script>
+let periodDraftKey = 0
+
+function nextPeriodDraftKey() {
+  return ++periodDraftKey
+}
+
+function secondsToDate(seconds) {
+  return seconds == null ? null : new Date(seconds * 1000)
+}
+
+function csvToArray(value) {
+  const items = Array.isArray(value) ? value : String(value || '').split(',')
+  return items.map((item) => String(item).trim()).filter(Boolean)
+}
+
+function periodHasAdvancedData(period) {
+  return Boolean(
+    period?.motto ||
+      period?.capital ||
+      period?.currency ||
+      period?.type?.length ||
+      period?.languages?.length ||
+      period?.memberships?.length ||
+      period?.contactInfo?.length ||
+      period?.websites?.length
+  )
+}
+
+function periodToDraft(period) {
+  if (!period || typeof period !== 'object' || Array.isArray(period)) return null
+  const base = {
+    _key: nextPeriodDraftKey(),
+    id: '',
+    ref: '',
+    nameMain: '',
+    nameTitle: '',
+    nameAlt: '',
+    from: null,
+    to: null,
+    flagMode: 'inherit',
+    flagUrl: '',
+    advanced: false,
+    motto: '',
+    capital: '',
+    currency: '',
+    languages: [],
+    memberships: [],
+    contactInfo: [],
+    websites: [],
+    typePhysical: false,
+    typeDigital: false,
+    typeFictional: false
+  }
+  if (period.ref) {
+    return { ...base, ref: period.ref }
+  }
+  const name =
+    period.name && typeof period.name === 'object'
+      ? period.name
+      : typeof period.name === 'string'
+      ? { main: period.name }
+      : {}
+  const image = period.flag || period.logo || ''
+  return {
+    ...base,
+    id: period.id || '',
+    nameMain: name.main || '',
+    nameTitle: name.title || '',
+    nameAlt: name.mainAlt || '',
+    from: secondsToDate(timestampSeconds(period.foundationDate ?? period.from)),
+    to: secondsToDate(timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)),
+    flagMode: image ? 'url' : 'inherit',
+    flagUrl: image,
+    advanced: periodHasAdvancedData(period),
+    motto: period.motto || '',
+    capital: period.capital || '',
+    currency: period.currency || '',
+    languages: Array.isArray(period.languages) ? [...period.languages] : [],
+    memberships: Array.isArray(period.memberships) ? [...period.memberships] : [],
+    contactInfo: Array.isArray(period.contactInfo) ? [...period.contactInfo] : [],
+    websites: Array.isArray(period.websites) ? [...period.websites] : [],
+    typePhysical: (period.type || []).includes('Physical'),
+    typeDigital: (period.type || []).includes('Digital'),
+    typeFictional: (period.type || []).includes('Fictional')
+  }
+}
+
+function blankPeriodDraft() {
+  return {
+    _key: nextPeriodDraftKey(),
+    id: '',
+    ref: '',
+    nameMain: '',
+    nameTitle: '',
+    nameAlt: '',
+    from: null,
+    to: null,
+    flagMode: 'inherit',
+    flagUrl: '',
+    advanced: false,
+    motto: '',
+    capital: '',
+    currency: '',
+    languages: [],
+    memberships: [],
+    contactInfo: [],
+    websites: [],
+    typePhysical: false,
+    typeDigital: false,
+    typeFictional: false
+  }
+}
+
+function periodDraftsFromPeriods(periods) {
+  return (Array.isArray(periods) ? periods : [])
+    .map((item) =>
+      Array.isArray(item)
+        ? item.map(periodToDraft).filter(Boolean)
+        : periodToDraft(item)
+    )
+    .filter((item) => (Array.isArray(item) ? item.length > 0 : item))
+}
+
 export default {
   name: 'NewEntryForm',
   components: {
@@ -1095,6 +1290,8 @@ export default {
     const location = entry.location || {}
     const foundationDate = entry.foundationDate
     const foundationSeconds = foundationDate?._seconds ?? foundationDate?.seconds
+    const dissolutionDate = entry.dissolutionDate
+    const dissolutionSeconds = dissolutionDate?._seconds ?? dissolutionDate?.seconds
     return {
       foundationDate:
         foundationDate == null
@@ -1102,17 +1299,15 @@ export default {
           : foundationSeconds != null
           ? new Date(foundationSeconds * 1000)
           : new Date(foundationDate),
-      flagSource: '',
+      dissolutionDate:
+        dissolutionDate == null
+          ? null
+          : dissolutionSeconds != null
+          ? new Date(dissolutionSeconds * 1000)
+          : new Date(dissolutionDate),
       flagPreview: entry.flag || entry.logo || '',
       limitedTexts: Array.isArray(entry.texts) ? [...entry.texts] : [],
       editImageValue: entry.flag || entry.logo || '',
-      flagRadio: 'file',
-      flagImageLoading: false,
-      flagPreviewTimer: null,
-      enhancedFlagRadio: 'file',
-      enhancedFlagLoading: false,
-      enhancedFlagPreviewTimer: null,
-      enhancedFlagSource: null,
       enhancedFlagPreview: entry.flagEnhanced || '',
       passedRecaptcha: false,
       isSubmitting: false,
@@ -1141,7 +1336,10 @@ export default {
       tooltipTitle: '',
       activeTooltipText: 0,
       formModeTransitioning: false,
-      formModeTransitionTimer: null
+      formModeTransitionTimer: null,
+      historyOpen: false,
+      newStageEdit: false,
+      historyPeriods: periodDraftsFromPeriods(entry.periods)
     }
   },
   watch: {
@@ -1252,6 +1450,55 @@ export default {
           )
         ) || null
       )
+    },
+    stageNumbers() {
+      const numbers = new Map()
+      let count = 0
+      for (const item of this.historyPeriods) {
+        if (Array.isArray(item)) {
+          for (const draft of item) numbers.set(draft._key, ++count)
+        } else {
+          numbers.set(item._key, ++count)
+        }
+      }
+      return numbers
+    },
+    importedStageRefs() {
+      const refs = []
+      const seen = new Set()
+      const add = (ref) => {
+        if (ref && !seen.has(ref)) {
+          seen.add(ref)
+          refs.push(ref)
+        }
+      }
+      for (const item of this.historyPeriods) {
+        if (Array.isArray(item)) {
+          for (const draft of item) add(draft?.ref)
+        } else {
+          add(item?.ref)
+        }
+      }
+      return refs
+    },
+    reusableStageOptions() {
+      const extra = Array.isArray(this.directoryData) ? this.directoryData : []
+      const micronations =
+        this.entryType === 'micronation'
+          ? [...(this.micronationsDirectory || []), ...extra]
+          : this.micronationsDirectory || []
+      const organizations =
+        this.entryType === 'organization'
+          ? [...(this.organizationsDirectory || []), ...extra]
+          : this.organizationsDirectory || []
+      return collectReusablePeriods({ micronations, organizations })
+        .filter((option) => !this.editTargetId || option.ownerId !== this.editTargetId)
+        .map((option) => ({
+          key: option.id,
+          value: option.id,
+          label: option.displayName,
+          image: option.image
+        }))
     }
   },
   methods: {
@@ -1358,7 +1605,13 @@ export default {
           uncertain: [...this.uncertainFields],
           foundationDate: this.foundationDate
             ? { seconds: Math.floor(new Date(this.foundationDate).getTime() / 1000) }
+            : null,
+          dissolutionDate: this.dissolutionDate
+            ? { seconds: Math.floor(new Date(this.dissolutionDate).getTime() / 1000) }
             : null
+        }
+        if (this.initialEntry?.periods) {
+          entryData.periods = JSON.parse(JSON.stringify(this.initialEntry.periods))
         }
         if (this.entryType === 'micronation') {
           entryData.type = this.checkTypes
@@ -1408,29 +1661,15 @@ export default {
             }
           }
           const imageField = this.entryType === 'micronation' ? 'flag' : 'logo'
-          const imageProvided =
-            this.flagRadio === 'url'
-              ? !!this.formPlaceholders.newEntryFlag?.trim()
-              : !!this.flagSource
-          if (imageProvided) {
-            const imageFile = await this.getImageFileForSubmission()
-            if (imageFile) {
-              const options = {
-                maxSizeMB: 0.035,
-                maxWidthOrHeight: 2560,
-                useWebWorker: true,
-                fileType: imageFile.type
-              }
-              const compressedFile =
-                imageFile.size <= 35 * 1024 ? imageFile : await imageCompression(imageFile, options)
-              entryData[this.entryType === 'micronation' ? 'flagFile' : 'logoFile'] = {
-                name: `${cleanName}.${this.getImageExtension(imageFile)}`,
-                data: await this.fileToBase64(compressedFile)
-              }
-            } else {
-              entryData[imageField] = this.formPlaceholders.newEntryFlag.trim()
-            }
+          const imageValue = String(this.formPlaceholders.newEntryFlag || '').trim()
+          if (imageValue && !this.isValidImageUrl(imageValue)) {
+            return notify({
+              title: this.$t('entryForm.messages.submitError'),
+              text: this.$t('entryForm.messages.invalidImageUrl'),
+              type: 'error'
+            })
           }
+          if (imageValue) entryData[imageField] = imageValue
           await createGitHubIssue(entryData, this.entryType, { limited: true })
           this.successNotification()
           this.$emit('submission-success')
@@ -1461,6 +1700,21 @@ export default {
         return notify({
           title: this.$t('entryForm.messages.submitError'),
           text: this.$t('entryForm.messages.missingLanguages'),
+          type: 'error'
+        })
+      }
+
+      const submittedImageUrl = String(this.formPlaceholders.newEntryFlag || '').trim()
+      const submittedEnhancedUrl = String(
+        this.formPlaceholders.newEntryEnhancedFlag || ''
+      ).trim()
+      if (
+        !this.isValidImageUrl(submittedImageUrl) ||
+        !this.isValidImageUrl(submittedEnhancedUrl)
+      ) {
+        return notify({
+          title: this.$t('entryForm.messages.submitError'),
+          text: this.$t('entryForm.messages.invalidImageUrl'),
           type: 'error'
         })
       }
@@ -1496,7 +1750,10 @@ export default {
               email: auth.currentUser.email,
               language: language.value
             },
-            foundationDate: this.foundationDate
+            foundationDate: this.foundationDate,
+            dissolutionDate: this.dissolutionDate
+              ? { seconds: Math.floor(new Date(this.dissolutionDate).getTime() / 1000) }
+              : null
           }
 
           if (this.entryType === 'micronation') {
@@ -1506,24 +1763,6 @@ export default {
             entryData.memberships = this.formPlaceholders.newEntryMemberships
             if (this.userIsModerator) {
               entryData.flagEnhanced = this.formPlaceholders.newEntryEnhancedFlag?.trim() || ''
-              if (this.enhancedFlagRadio === 'file' && this.enhancedFlagSource) {
-                const file = this.enhancedFlagSource
-                const options = {
-                  maxSizeMB: 0.035,
-                  maxWidthOrHeight: 2560,
-                  useWebWorker: true,
-                  fileType: file.type
-                }
-                const compressed =
-                  file.size <= 35 * 1024 ? file : await imageCompression(file, options)
-                entryData.flagEnhancedFile = {
-                  name: `${this.formPlaceholders.newEntryName}-enhanced${
-                    this.directoryEdit ? `-${Date.now()}` : ''
-                  }.${this.getImageExtension(file)}`,
-                  data: await this.fileToBase64(compressed)
-                }
-                entryData.flagEnhanced = `/images/flags/${entryData.flagEnhancedFile.name}`
-              }
             }
 
             entryData.location = this.physicalType
@@ -1533,49 +1772,21 @@ export default {
                 }
               : null
 
-            // Handle flag file
-            const imageFile = await this.getImageFileForSubmission()
-            if (imageFile) {
-              // Preserve more source detail while keeping the encoded image
-              // below githubFunctions' 50,000 character issue-body limit.
-              const options = {
-                maxSizeMB: 0.035,
-                maxWidthOrHeight: 2560,
-                useWebWorker: true,
-                fileType: imageFile.type
-              }
-              const compressedFile =
-                imageFile.size <= 35 * 1024 ? imageFile : await imageCompression(imageFile, options)
-              const base64Data = await this.fileToBase64(compressedFile)
-              entryData.flagFile = {
-                name: `${this.formPlaceholders.newEntryName}${
-                  this.directoryEdit ? `-${Date.now()}` : ''
-                }.${this.getImageExtension(imageFile)}`,
-                data: base64Data
-              }
-            }
+            const flagValue = String(this.formPlaceholders.newEntryFlag || '').trim()
+            if (flagValue) entryData.flag = flagValue
           } else if (this.entryType === 'organization') {
-            // Handle logo file
-            const imageFile = await this.getImageFileForSubmission()
-            if (imageFile) {
-              // Preserve more source detail while keeping the encoded image
-              // below githubFunctions' 50,000 character issue-body limit.
-              const options = {
-                maxSizeMB: 0.035,
-                maxWidthOrHeight: 2560,
-                useWebWorker: true,
-                fileType: imageFile.type
-              }
-              const compressedFile =
-                imageFile.size <= 35 * 1024 ? imageFile : await imageCompression(imageFile, options)
-              const base64Data = await this.fileToBase64(compressedFile)
-              entryData.logoFile = {
-                name: `${this.formPlaceholders.newEntryName}${
-                  this.directoryEdit ? `-${Date.now()}` : ''
-                }.${this.getImageExtension(imageFile)}`,
-                data: base64Data
-              }
-            }
+            const logoValue = String(this.formPlaceholders.newEntryFlag || '').trim()
+            if (logoValue) entryData.logo = logoValue
+          }
+
+          const currentImagePath =
+            String(this.formPlaceholders.newEntryFlag || '').trim() || null
+          const periodsPayload = this.buildPeriodsPayload(currentImagePath)
+          if (
+            periodsPayload.length ||
+            (this.directoryEdit && this.initialEntry?.periods !== undefined)
+          ) {
+            entryData.periods = periodsPayload
           }
 
           // Add an optional AI triage note; it never makes the moderation decision.
@@ -1776,9 +1987,8 @@ export default {
 
         const imageUrl = this.entryType === 'micronation' ? entry.flag : entry.logo
         if (typeof imageUrl === 'string' && imageUrl.trim()) {
-          this.flagRadio = 'url'
           this.formPlaceholders.newEntryFlag = imageUrl.trim()
-          await this.displayImage(imageUrl.trim())
+          this.displayImage(imageUrl.trim())
           populatedFields++
         }
 
@@ -1830,6 +2040,156 @@ export default {
     },
     matchesWholeWords(existingName, query) {
       return matchWholeNameWords(existingName, query)
+    },
+    addHistoryPeriod() {
+      this.historyPeriods.push(blankPeriodDraft())
+    },
+    addHistoryParallelGroup() {
+      this.historyPeriods.push([blankPeriodDraft(), blankPeriodDraft()])
+    },
+    addGroupPeriod(group) {
+      group.push(blankPeriodDraft())
+    },
+    removeHistoryPeriod(index) {
+      this.historyPeriods.splice(index, 1)
+    },
+    removeGroupPeriod(group, groupIndex) {
+      group.splice(groupIndex, 1)
+      const listIndex = this.historyPeriods.indexOf(group)
+      if (listIndex > -1 && group.length === 1) {
+        this.historyPeriods.splice(listIndex, 1, group[0])
+      } else if (listIndex > -1 && group.length === 0) {
+        this.historyPeriods.splice(listIndex, 1)
+      }
+    },
+    onStageImportChange(values) {
+      const next = values || []
+      const previous = this.importedStageRefs
+      for (const id of next.filter((ref) => !previous.includes(ref))) {
+        this.historyPeriods.push({
+          ...blankPeriodDraft(),
+          ref: id
+        })
+      }
+      for (const ref of previous.filter((id) => !next.includes(id))) {
+        this.removeStageRefs(ref)
+      }
+    },
+    groupStageRefs(group) {
+      return group.map((draft) => draft?.ref).filter(Boolean)
+    },
+    stageOptionsForGroup(group) {
+      const memberRefs = new Set(this.groupStageRefs(group))
+      const elsewhere = new Set(
+        this.importedStageRefs.filter((ref) => !memberRefs.has(ref))
+      )
+      return this.reusableStageOptions.filter((option) => !elsewhere.has(option.value))
+    },
+    onGroupStageImportChange(group, values) {
+      const next = values || []
+      const previous = this.groupStageRefs(group)
+      for (const id of next.filter((ref) => !previous.includes(ref))) {
+        group.push({
+          ...blankPeriodDraft(),
+          ref: id
+        })
+      }
+      const removed = previous.filter((ref) => !next.includes(ref))
+      if (!removed.length) return
+      for (const ref of removed) {
+        for (let i = group.length - 1; i >= 0; i--) {
+          if (group[i]?.ref === ref) group.splice(i, 1)
+        }
+      }
+      const listIndex = this.historyPeriods.indexOf(group)
+      if (listIndex > -1) {
+        if (!group.length) this.historyPeriods.splice(listIndex, 1)
+        else if (group.length === 1) this.historyPeriods.splice(listIndex, 1, group[0])
+      }
+    },
+    removeStageRefs(refId) {
+      for (let i = this.historyPeriods.length - 1; i >= 0; i--) {
+        const item = this.historyPeriods[i]
+        if (Array.isArray(item)) {
+          const indexes = item
+            .map((draft, index) => (draft?.ref === refId ? index : -1))
+            .filter((index) => index > -1)
+          for (const index of indexes.reverse()) item.splice(index, 1)
+          if (!item.length) this.historyPeriods.splice(i, 1)
+          else if (item.length === 1) this.historyPeriods.splice(i, 1, item[0])
+        } else if (item?.ref === refId) {
+          this.historyPeriods.splice(i, 1)
+        }
+      }
+    },
+    draftToPeriodPayload(draft, currentImagePath = null) {
+      if (!draft) return null
+      if (draft.ref) return { ref: draft.ref }
+      const period = { id: draft.id || createFirestoreStyleId() }
+      const name = {}
+      if (draft.nameMain?.trim()) name.main = draft.nameMain.trim()
+      if (this.entryType === 'micronation') {
+        if (draft.nameTitle?.trim()) name.title = draft.nameTitle.trim()
+      } else if (draft.nameAlt?.trim()) {
+        name.mainAlt = draft.nameAlt.trim()
+      }
+      if (Object.keys(name).length) period.name = name
+      const fromSeconds = timestampSeconds(draft.from)
+      const toSeconds = timestampSeconds(draft.to)
+      if (fromSeconds != null) period.foundationDate = { _seconds: fromSeconds }
+      if (toSeconds != null) period.dissolutionDate = { _seconds: toSeconds }
+      const imageField = this.entryType === 'micronation' ? 'flag' : 'logo'
+      if (draft.flagMode === 'url' && draft.flagUrl?.trim()) {
+        period[imageField] = draft.flagUrl.trim()
+      } else if (draft.flagMode === 'inherit' && currentImagePath) {
+        // Snapshot the current image path: flag uploads always create a new
+        // timestamped file, so the period keeps pointing at its own copy.
+        period[imageField] = currentImagePath
+      }
+      if (draft.advanced) {
+        if (draft.motto?.trim()) period.motto = draft.motto.trim()
+        if (this.entryType === 'micronation') {
+          if (draft.capital?.trim()) period.capital = draft.capital.trim()
+          if (draft.currency?.trim()) period.currency = draft.currency.trim()
+          const types = []
+          if (draft.typePhysical) types.push('Physical')
+          if (draft.typeDigital) types.push('Digital')
+          if (draft.typeFictional) types.push('Fictional')
+          if (types.length) period.type = types
+        }
+        const languages = csvToArray(draft.languages)
+        if (languages.length) period.languages = languages
+        if (this.entryType === 'micronation') {
+          const memberships = csvToArray(draft.memberships)
+          if (memberships.length) period.memberships = memberships
+        }
+        const contactInfo = csvToArray(draft.contactInfo)
+        if (contactInfo.length) period.contactInfo = contactInfo
+        const websites = csvToArray(draft.websites)
+        if (websites.length) period.websites = websites
+
+      }
+      return period
+    },
+    buildPeriodsPayload(currentImagePath = null) {
+      const payload = []
+      for (const item of this.historyPeriods) {
+        if (Array.isArray(item)) {
+          const group = item.map((draft) => this.draftToPeriodPayload(draft, currentImagePath)).filter(Boolean)
+          if (group.length > 1) payload.push(group)
+          else if (group.length === 1) payload.push(group[0])
+        } else {
+          const period = this.draftToPeriodPayload(item, currentImagePath)
+          if (period) payload.push(period)
+        }
+      }
+      if (this.directoryEdit && this.newStageEdit && this.initialEntry) {
+        const closingSeconds =
+          timestampSeconds(this.foundationDate) ?? Math.floor(Date.now() / 1000)
+        const snapshot = snapshotHistoricalStage(this.initialEntry, closingSeconds)
+        if (snapshot) payload.push(snapshot)
+      }
+      return payload
     },
     async checkRecaptcha(value) {
       this.passedRecaptcha = value
@@ -1998,143 +2358,23 @@ export default {
     updatePhysicalType() {
       this.physicalType = !this.physicalType
     },
-    async getImageFileForSubmission() {
-      if (this.flagRadio !== 'url') return this.flagSource || null
-
-      const url = this.formPlaceholders.newEntryFlag.trim()
-      if (!url) throw new Error(this.$t('entryForm.messages.imageUrlRequired'))
-      let parsedUrl
-      try {
-        parsedUrl = new URL(url)
-      } catch {
-        throw new Error(this.$t('entryForm.messages.invalidImageUrl'))
-      }
-      if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
-        throw new Error(this.$t('entryForm.messages.imageProtocol'))
-      }
-
-      const response = await fetch(parsedUrl.href)
-      if (!response.ok)
-        throw new Error(
-          this.$t('entryForm.messages.imageDownloadFailed', { status: response.status })
-        )
-      const blob = await response.blob()
-      if (!blob.type.startsWith('image/') || !blob.size) {
-        throw new Error(this.$t('entryForm.messages.imageResponseInvalid'))
-      }
-      const extension = blob.type === 'image/jpeg' ? 'jpg' : blob.type.split('/')[1].split('+')[0]
-      return new File([blob], `image.${extension || 'png'}`, { type: blob.type })
-    },
-    getImageExtension(file) {
-      const sourceExtension = file.name?.match(/\.([^.]+)$/)?.[1]?.toLowerCase()
-      if (sourceExtension) return sourceExtension
-
-      const subtype = file.type?.split('/')[1]?.toLowerCase() || 'png'
-      return subtype === 'jpeg' ? 'jpg' : subtype.replace(/\+.*/, '')
-    },
-    previewImage(event) {
-      this.flagSource = event.target.files?.[0] || null
-      this.flagPreview = this.flagSource ? URL.createObjectURL(this.flagSource) : ''
-    },
-    clearFlagFile() {
-      clearTimeout(this.flagPreviewTimer)
-      this.flagImageLoading = false
-      this.flagSource = null
-      this.flagPreview = ''
-      if (this.$refs.flagFileInput) this.$refs.flagFileInput.value = ''
-    },
-    clearEnhancedFlagFile() {
-      clearTimeout(this.enhancedFlagPreviewTimer)
-      this.enhancedFlagLoading = false
-      this.enhancedFlagSource = null
-      this.enhancedFlagPreview = ''
-      if (this.$refs.enhancedFlagFileInput) this.$refs.enhancedFlagFileInput.value = ''
-    },
-    previewEnhancedFlagFile(event) {
-      clearTimeout(this.enhancedFlagPreviewTimer)
-      this.enhancedFlagLoading = false
-      this.enhancedFlagSource = event.target.files?.[0] || null
-      this.enhancedFlagPreview = this.enhancedFlagSource
-        ? URL.createObjectURL(this.enhancedFlagSource)
-        : ''
-      this.formPlaceholders.newEntryEnhancedFlag = ''
-    },
-    async previewEnhancedFlagUrl() {
-      const url = this.formPlaceholders.newEntryEnhancedFlag?.trim()
-      this.enhancedFlagSource = null
-      if (!url) {
-        this.enhancedFlagPreview = ''
-        return
-      }
-      this.enhancedFlagLoading = true
-      try {
-        const response = await fetch(url)
-        const blob = await response.blob()
-        if (!response.ok || !blob.type.startsWith('image/')) throw new Error('Invalid image')
-        this.enhancedFlagSource = new File([blob], `enhanced.${blob.type.split('/')[1]}`, {
-          type: blob.type
-        })
-        this.enhancedFlagPreview = URL.createObjectURL(blob)
-      } catch (error) {
-        this.enhancedFlagPreview = ''
-        notify({
-          title: this.$t('entryForm.messages.submitError'),
-          text: `The enhanced flag image could not be loaded (${
-            error.message || 'network or CORS restriction'
-          }). Use a direct image URL that allows downloading, or select a local file.`,
-          type: 'error'
-        })
-      } finally {
-        this.enhancedFlagLoading = false
-      }
-    },
-    scheduleEnhancedFlagPreview(value) {
-      clearTimeout(this.enhancedFlagPreviewTimer)
-      const url = value?.trim()
-      this.enhancedFlagSource = null
-      if (!url) {
-        this.enhancedFlagLoading = false
-        this.enhancedFlagPreview = ''
-        return
-      }
-      this.enhancedFlagLoading = true
-      this.enhancedFlagPreviewTimer = setTimeout(() => this.previewEnhancedFlagUrl(), 350)
-    },
-    async displayImage(value) {
-      if (!value) {
-        this.flagSource = ''
-        this.flagPreview = ''
-        return
-      }
-      this.flagImageLoading = true
-      try {
-        const file = await this.getImageFileForSubmission()
-        this.flagSource = file
-        this.flagPreview = URL.createObjectURL(file)
-      } catch (error) {
-        this.flagPreview = ''
-        notify({
-          title: this.$t('entryForm.messages.submitError'),
-          text: `The flag image could not be loaded (${
-            error.message || 'network or CORS restriction'
-          }). Use a direct image URL that allows downloading, or select a local file.`,
-          type: 'error'
-        })
-      } finally {
-        this.flagImageLoading = false
-      }
+    displayImage(value) {
+      this.flagPreview = value?.trim() || ''
     },
     scheduleImagePreview(value) {
-      clearTimeout(this.flagPreviewTimer)
+      this.displayImage(value)
+    },
+    scheduleEnhancedFlagPreview(value) {
+      this.enhancedFlagPreview = value?.trim() || ''
+    },
+    isValidImageUrl(value) {
       const url = value?.trim()
-      this.flagSource = null
-      if (!url) {
-        this.flagImageLoading = false
-        this.flagPreview = ''
-        return
+      if (!url || url.startsWith('/')) return true
+      try {
+        return ['http:', 'https:'].includes(new URL(url).protocol)
+      } catch {
+        return false
       }
-      this.flagImageLoading = true
-      this.flagPreviewTimer = setTimeout(() => this.displayImage(url), 350)
     }
   }
 }
@@ -2878,5 +3118,170 @@ div.new-entry-type {
   .new-entry-option-button {
     width: 100%;
   }
+}
+
+.history-periods {
+  grid-column: 1 / -1;
+  margin: 4px 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background-soft);
+}
+
+.history-periods-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--color-heading);
+  font: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-periods-chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--color-muted);
+  transition: transform 220ms ease;
+}
+
+.history-periods-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.history-periods-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 0;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 180ms ease;
+}
+
+.history-periods-body.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.history-periods-body > * {
+  min-height: 0;
+}
+
+.history-periods-inner {
+  padding: 0 16px 14px;
+}
+
+.history-periods-desc,
+.history-new-stage-hint,
+.history-periods-empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.history-periods-inner > .history-periods-desc,
+.history-periods-inner > .history-new-stage-hint,
+.history-periods-inner > .history-periods-empty {
+  margin-bottom: 10px;
+}
+
+.history-new-stage-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-periods-list {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.history-stage-enter-active,
+.history-stage-leave-active,
+.history-stage-move {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.history-stage-enter-from,
+.history-stage-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.history-stage-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
+.history-parallel-group {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px dashed var(--color-border-hover, var(--color-border));
+  border-radius: var(--radius-md);
+}
+
+.history-parallel-label {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.history-group-add {
+  justify-self: start;
+  padding: 4px 12px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.history-group-add:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.history-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-group-import {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.history-periods-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-existing-select {
+  min-width: 220px;
+  flex: 1 1 220px;
 }
 </style>

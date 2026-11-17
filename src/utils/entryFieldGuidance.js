@@ -4,5 +4,5 @@ import { translate } from '../i18n.js'
 export { guidance as ENTRY_FIELD_GUIDANCE }
 
 export function buildTooltipTexts() {
-  return Array.from({ length: 17 }, (_, index) => translate(`entryTooltips.${index}`))
+  return Array.from({ length: 19 }, (_, index) => translate(`entryTooltips.${index}`))
 }

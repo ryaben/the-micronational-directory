@@ -27,6 +27,7 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
             motto: requestedOrganization.info.motto,
             languages: requestedOrganization.info.languages,
             foundationDate: requestedOrganization.info.foundationDate,
+            dissolutionDate: requestedOrganization.info.dissolutionDate,
             contactInfo: requestedOrganization.info.contactInfo,
             websites: requestedOrganization.info.websites,
             uncertain: requestedOrganization.info.uncertain,
@@ -34,6 +35,7 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
             author: requestedOrganization.info.author.name,
             creationDate: requestedOrganization.info.creationDate,
             editHistory: requestedOrganization.info.editHistory,
+            periods: requestedOrganization.info.periods,
             previous: previousOrganization,
             next: nextOrganization
         }" />

@@ -62,11 +62,21 @@ jobs:
             }
             entryData.id = entryData.directoryId || generateFirestoreStyleId();
             delete entryData.directoryId;
+            const editTargetId = entryData.editTargetId || entryData.directoryEntryId || null;
+            delete entryData.editTargetId;
+            delete entryData.directoryEntryId;
 
             // Detectar si es micronation u organization por etiquetas
             const labels = context.payload.issue.labels.map(l => l.name);
             const isMicronation = labels.includes('micronation');
             const targetJsonPath = isMicronation ? 'public/micronations.json' : 'public/organizations.json';
+
+            // Shared image-import helpers (same rules as api/github.js)
+            const {
+              fetchExternalImage,
+              replaceExternalImages,
+              sanitizeImageName
+            } = require(path.join(process.cwd(), 'api', '_external-images.cjs'));
 
             // 2. Extraer y guardar imagen Base64 (si existe)
             const base64Match = issueBody.match(/```base64\n([\s\S]*?)\n```/);
@@ -90,6 +100,26 @@ jobs:
               console.log(`Saved image to ${targetFilePath}`);
             }
 
+            // 2b. Download external image URLs (root fields and historical
+            // periods) into public/images so the JSON only stores local paths.
+            const imageFolder = isMicronation ? 'flags' : 'logos';
+            const entryName = entryData.name?.main || 'entry';
+            let importedCount = 0;
+            await replaceExternalImages(entryData, isMicronation, async (url, meta) => {
+              const { buffer, extension } = await fetchExternalImage(url);
+              const namePart = sanitizeImageName(
+                `${entryName}-${meta.periodId || 'current'}-${meta.field}`
+              );
+              const uniquePart = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+              const repoPath = `public/images/${imageFolder}/${namePart}-${uniquePart}.${extension}`;
+              const fullPath = path.join(process.cwd(), repoPath);
+              fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+              fs.writeFileSync(fullPath, buffer);
+              importedCount += 1;
+              return repoPath.replace(/^public(?=\/)/, '');
+            });
+            if (importedCount) console.log(`Imported ${importedCount} external image(s).`);
+
             // 3. Actualizar el archivo JSON correspondiente
             const jsonFullPath = path.join(process.cwd(), targetJsonPath);
             let currentData = [];
@@ -99,8 +129,26 @@ jobs:
               currentData = JSON.parse(fileContent);
             }
 
-            currentData.push(entryData);
-            fs.writeFileSync(jsonFullPath, JSON.stringify(currentData, null, 2));
+            // Edits merge into the published entry instead of duplicating it.
+            let updatedData;
+            if (editTargetId) {
+              const targetIndex = currentData.findIndex(
+                item => String(item.id) === String(editTargetId)
+              );
+              if (targetIndex < 0) {
+                core.setFailed(`Edit target entry ${editTargetId} was not found in ${targetJsonPath}.`);
+                return;
+              }
+              const publishedEntry = currentData[targetIndex];
+              entryData.id = publishedEntry.id;
+              entryData.creationDate = publishedEntry.creationDate || entryData.creationDate;
+              entryData.author = publishedEntry.author || entryData.author;
+              updatedData = [...currentData];
+              updatedData[targetIndex] = { ...publishedEntry, ...entryData };
+            } else {
+              updatedData = [...currentData, entryData];
+            }
+            fs.writeFileSync(jsonFullPath, JSON.stringify(updatedData, null, 2));
             console.log(`Updated ${targetJsonPath}`);
 
       - name: Commit and Push Changes

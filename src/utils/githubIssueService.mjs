@@ -61,6 +61,7 @@ function formatEntryForJSON(entryData, entryType, options = {}) {
   }
   if (Array.isArray(entryData.uncertain)) formatted.uncertain = entryData.uncertain
   if (Array.isArray(entryData.editHistory)) formatted.editHistory = entryData.editHistory
+  if (Array.isArray(entryData.periods)) formatted.periods = entryData.periods
 
   if (entryType === 'micronation') {
     formatted.flag = entryData.flagFile ? `/images/flags/${entryData.flagFile.name}` : entryData.flag || ''
@@ -84,6 +85,10 @@ function formatEntryForJSON(entryData, entryType, options = {}) {
   } else {
     formatted.logo = entryData.logoFile ? `/images/logos/${entryData.logoFile.name}` : entryData.logo || ''
     formatted.foundationDate = normalizeDate(entryData.foundationDate)
+  }
+
+  if (entryData.dissolutionDate) {
+    formatted.dissolutionDate = normalizeDate(entryData.dissolutionDate)
   }
 
   formatted.creationDate = { _seconds: Math.floor(Date.now() / 1000) }

@@ -1,0 +1,688 @@
+<script setup>
+import { computed, ref } from 'vue'
+import languages from 'language-list'
+import VueDatePicker from '@vuepic/vue-datepicker'
+import '@vuepic/vue-datepicker/dist/main.css'
+import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
+import SelectedElement from './SelectedElement.vue'
+import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
+import { checkIcon } from '../../utils/EntrySourceFunctions'
+import { findPeriodById, periodDisplayName } from '../../utils/historicalPeriods.js'
+import { language } from '../../composables/userSettings.js'
+
+const props = defineProps({
+  modelValue: { type: Object, required: true },
+  entryType: { type: String, default: 'micronation' },
+  removable: { type: Boolean, default: true },
+  stageNumber: { type: Number, default: 0 },
+  dark: { type: Boolean, default: true },
+  micronationsDirectory: { type: Array, default: () => [] },
+  organizationsDirectory: { type: Array, default: () => [] }
+})
+const emit = defineEmits(['update:modelValue', 'remove', 'activate-tooltip'])
+
+const customLanguage = ref('')
+const currentContact = ref('')
+const currentWebsite = ref('')
+
+function update(field, value) {
+  emit('update:modelValue', { ...props.modelValue, [field]: value })
+}
+
+function listOf(field) {
+  const value = props.modelValue[field]
+  return Array.isArray(value) ? value : []
+}
+
+function setList(field, values) {
+  update(field, values.filter((item) => typeof item === 'string' && item.trim()))
+}
+
+function activateTooltip(index, title, event) {
+  emit('activate-tooltip', index, title, event)
+}
+
+const listLanguages = computed(() =>
+  languages()
+    .getLanguageCodes()
+    .sort()
+    .map((code) => ({ code, name: languages().getLanguageName(code) }))
+)
+
+function addLanguage(event) {
+  const lang = event.target.value
+  if (lang === 'custom') {
+    addCustomLanguage()
+  } else if (lang && !listOf('languages').includes(lang)) {
+    setList('languages', [...listOf('languages'), lang])
+  }
+  event.target.value = ''
+}
+
+function addCustomLanguage() {
+  const language = customLanguage.value.trim()
+  if (language && !listOf('languages').includes(language)) {
+    setList('languages', [...listOf('languages'), language])
+  }
+  customLanguage.value = ''
+}
+
+function removeLanguage(value) {
+  setList('languages', listOf('languages').filter((item) => item !== value))
+}
+
+function membershipValues(directory) {
+  const isOrganizations = directory === props.organizationsDirectory
+  const known = new Set((directory || []).map((entry) => (isOrganizations ? entry?.id : entry?.name?.main)).filter(Boolean))
+  return listOf('memberships').filter((value) => known.has(value))
+}
+
+function membershipOptions(directory, imageField) {
+  const isOrganizations = directory === props.organizationsDirectory
+  return (directory || [])
+    .filter((entry) => entry?.name?.main && (!isOrganizations || entry.id))
+    .map((entry, index) => ({
+      key: `${entry.directoryId || entry.id || index}:${entry.name.main}`,
+      value: isOrganizations ? entry.id : entry.name.main,
+      label: entry.name.mainAlt ? `${entry.name.main} (${entry.name.mainAlt})` : entry.name.main,
+      image: entry[imageField] || ''
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
+}
+
+function setDirectoryMemberships(directory, selected) {
+  const isOrganizations = directory === props.organizationsDirectory
+  const known = new Set((directory || []).map((entry) => (isOrganizations ? entry?.id : entry?.name?.main)).filter(Boolean))
+  const kept = listOf('memberships').filter((value) => !known.has(value))
+  setList('memberships', [...kept, ...selected])
+}
+
+function membershipLabel(value) {
+  const organization = (props.organizationsDirectory || []).find((entry) => entry.id === value)
+  if (organization?.name?.main) {
+    return organization.name.mainAlt ? `${organization.name.main} (${organization.name.mainAlt})` : organization.name.main
+  }
+  return value
+}
+
+function removeMembership(value) {
+  setList('memberships', listOf('memberships').filter((item) => item !== value))
+}
+
+function addContact() {
+  const value = currentContact.value.trim()
+  if (value && !listOf('contactInfo').includes(value)) {
+    setList('contactInfo', [...listOf('contactInfo'), value])
+  }
+  currentContact.value = ''
+}
+
+function removeContact(value) {
+  setList('contactInfo', listOf('contactInfo').filter((item) => item !== value))
+}
+
+function addWebsite() {
+  const value = currentWebsite.value.trim()
+  if (value && !listOf('websites').includes(value)) {
+    setList('websites', [...listOf('websites'), value])
+  }
+  currentWebsite.value = ''
+}
+
+function removeWebsite(value) {
+  setList('websites', listOf('websites').filter((item) => item !== value))
+}
+
+const refLabel = computed(() => {
+  if (!props.modelValue.ref) return ''
+  const directories = {
+    micronations: props.micronationsDirectory || [],
+    organizations: props.organizationsDirectory || []
+  }
+  const found = findPeriodById(props.modelValue.ref, null, directories)
+  return found ? periodDisplayName(found.period) : props.modelValue.ref
+})
+</script>
+
+<template>
+  <div class="history-period-card">
+    <div class="history-period-card-head">
+      <span class="history-period-card-title">{{ $t('entryForm.periods.stage') }}{{ stageNumber ? ' ' + stageNumber : '' }}</span>
+      <button v-if="removable" type="button" class="history-period-remove" @click="emit('remove')">
+        {{ $t('entryForm.periods.remove') }}
+      </button>
+    </div>
+
+    <p v-if="modelValue.ref" class="history-period-ref">
+      {{ $t('entryForm.periods.sharedStage') }}: <strong>{{ refLabel }}</strong>
+    </p>
+
+    <div v-else class="history-period-fields">
+      <div class="history-field-pair">
+        <div class="history-field">
+          <label for="periodNameMain" class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.name') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(0, 'Name', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <input :id="'periodNameMain-' + modelValue._key" type="text" :value="modelValue.nameMain"
+              :placeholder="$t(entryType === 'micronation' ? 'entryForm.micronationNamePlaceholder' : 'entryForm.organizationNamePlaceholder')"
+              @input="update('nameMain', $event.target.value)" />
+          </div>
+        </div>
+        <div v-if="entryType === 'micronation'" class="history-field">
+          <label :for="'periodNameTitle-' + modelValue._key" class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.title') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(1, 'Title', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <input :id="'periodNameTitle-' + modelValue._key" type="text" :value="modelValue.nameTitle"
+              :placeholder="$t('entryForm.titlePlaceholder')" @input="update('nameTitle', $event.target.value)" />
+          </div>
+        </div>
+        <div v-else class="history-field">
+          <label :for="'periodNameAlt-' + modelValue._key" class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.acronym') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(2, 'Alternative name', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <input :id="'periodNameAlt-' + modelValue._key" type="text" :value="modelValue.nameAlt"
+              :placeholder="$t('entryForm.acronymPlaceholder')" @input="update('nameAlt', $event.target.value)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="history-field-pair">
+        <div class="history-field">
+          <label :for="'periodFrom-' + modelValue._key" class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.foundation') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(9, 'Foundation', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <VueDatePicker
+              :model-value="modelValue.from"
+              :locale="language === 'es' ? 'es-419' : 'en-US'"
+              :cancel-text="$t('common.cancel')"
+              :select-text="$t('common.select')"
+              :enable-time-picker="false"
+              :dark="dark"
+              month-name-format="long"
+              :flow="['year', 'month', 'calendar']"
+              :utc="'preserve'"
+              :timezone="'UTC'"
+              :now-button-label="$t('common.today')"
+              :max-date="new Date()"
+              @update:model-value="update('from', $event)"
+            />
+          </div>
+        </div>
+        <div class="history-field">
+          <label :for="'periodTo-' + modelValue._key" class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.dissolution') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(17, 'Dissolution', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <VueDatePicker
+              :model-value="modelValue.to"
+              :locale="language === 'es' ? 'es-419' : 'en-US'"
+              :cancel-text="$t('common.cancel')"
+              :select-text="$t('common.select')"
+              :enable-time-picker="false"
+              :dark="dark"
+              month-name-format="long"
+              :flow="['year', 'month', 'calendar']"
+              :utc="'preserve'"
+              :timezone="'UTC'"
+              :now-button-label="$t('common.today')"
+              :max-date="new Date()"
+              @update:model-value="update('to', $event)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="history-field">
+        <label class="new-entry-form-text">
+          <span class="new-entry-label-content">{{ $t(entryType === 'micronation' ? 'entryForm.flag' : 'entryForm.logo') }}</span>
+          <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+            @click="activateTooltip(14, 'Flag', $event)" />
+        </label>
+        <div class="uncertainty-field-control">
+          <div class="new-entry-option-container">
+            <div class="history-flag-modes">
+              <label class="flag-radio">
+                <input type="radio" :name="'periodFlagMode-' + modelValue._key" :checked="modelValue.flagMode === 'inherit'"
+                  @change="update('flagMode', 'inherit')" />
+                <span>{{ $t('entryForm.periods.sameImage') }}</span>
+              </label>
+              <label class="flag-radio">
+                <input type="radio" :name="'periodFlagMode-' + modelValue._key" :checked="modelValue.flagMode === 'url'"
+                  @change="update('flagMode', 'url')" />
+                <span>{{ $t('entryForm.periods.otherImage') }}</span>
+              </label>
+            </div>
+            <input v-if="modelValue.flagMode === 'url'" type="url" :value="modelValue.flagUrl"
+              :placeholder="$t('entryForm.imageUrlPlaceholder')" @input="update('flagUrl', $event.target.value)" />
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="history-advanced-toggle" :aria-expanded="modelValue.advanced"
+        @click="update('advanced', !modelValue.advanced)">
+        <span>{{ $t('entryForm.periods.moreFields') }}</span>
+        <ChevronDownIcon class="history-chevron" :class="{ 'is-open': modelValue.advanced }" aria-hidden="true" />
+      </button>
+
+      <div v-if="modelValue.advanced" class="history-advanced-fields">
+        <div class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.motto') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(4, 'Motto', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <input type="text" :value="modelValue.motto" :placeholder="$t('entryForm.mottoPlaceholder')"
+              @input="update('motto', $event.target.value)" />
+          </div>
+        </div>
+
+        <div v-if="entryType === 'micronation'" class="history-field-pair">
+          <div class="history-field">
+            <label class="new-entry-form-text">
+              <span class="new-entry-label-content">{{ $t('entryForm.capital') }}</span>
+              <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+                @click="activateTooltip(7, 'Capital', $event)" />
+            </label>
+            <div class="uncertainty-field-control">
+              <input type="text" :value="modelValue.capital" :placeholder="$t('entryForm.capitalPlaceholder')"
+                @input="update('capital', $event.target.value)" />
+            </div>
+          </div>
+          <div class="history-field">
+            <label class="new-entry-form-text">
+              <span class="new-entry-label-content">{{ $t('entryForm.currency') }}</span>
+              <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+                @click="activateTooltip(8, 'Currency', $event)" />
+            </label>
+            <div class="uncertainty-field-control">
+              <input type="text" :value="modelValue.currency"
+                @input="update('currency', $event.target.value)" />
+            </div>
+          </div>
+        </div>
+
+        <div v-if="entryType === 'micronation'" class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.type') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(5, 'Type', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <div class="new-entry-type">
+              <input :id="'periodTypePhysical-' + modelValue._key" type="checkbox" :checked="modelValue.typePhysical"
+                @change="update('typePhysical', $event.target.checked)" />
+              <label :for="'periodTypePhysical-' + modelValue._key">{{ $t('entryForm.physical') }}</label>
+              <input :id="'periodTypeDigital-' + modelValue._key" type="checkbox" :checked="modelValue.typeDigital"
+                @change="update('typeDigital', $event.target.checked)" />
+              <label :for="'periodTypeDigital-' + modelValue._key">{{ $t('entryForm.digital') }}</label>
+              <input :id="'periodTypeFictional-' + modelValue._key" type="checkbox" :checked="modelValue.typeFictional"
+                @change="update('typeFictional', $event.target.checked)" />
+              <label :for="'periodTypeFictional-' + modelValue._key">{{ $t('entryForm.fictional') }}</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.languages') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(6, 'Official languages', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <div class="new-entry-option-container">
+              <div class="new-entry-select-controls">
+                <select class="new-entry-option-select" @change="addLanguage">
+                  <option value="" disabled selected>{{ $t('entryForm.selectLanguage') }}</option>
+                  <optgroup>
+                    <option v-for="(language, i) in listLanguages" :key="i" :value="language.name">
+                      {{ language.name }}
+                    </option>
+                  </optgroup>
+                </select>
+                <input type="text" :placeholder="$t('entryForm.customLanguage')" v-model="customLanguage" />
+                <button type="button" class="login-button squared-button color-transition new-entry-option-button"
+                  @click="addCustomLanguage">
+                  {{ $t('entryForm.add') }}
+                </button>
+              </div>
+              <div class="selected-elements-container">
+                <SelectedElement class="selection margin-top" v-for="(language, i) in listOf('languages')" :key="i"
+                  :element-text="language" @remove-element="removeLanguage" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="entryType === 'micronation'" class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.memberships') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(11, 'Memberships', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <div class="new-entry-option-container">
+              <div class="membership-options">
+                <div class="membership-option">
+                  <span class="membership-option__label">{{ $t('entryForm.organizationMembership') }}</span>
+                  <MultiSelectDropdown :options="membershipOptions(organizationsDirectory, 'logo')"
+                    :model-value="membershipValues(organizationsDirectory)"
+                    :placeholder="$t('entryForm.selectOrganization')" :searchable="true"
+                    :search-placeholder="$t('entryForm.selectOrganization')"
+                    :selected-count-label="$t('entryForm.selectedCount')" :no-options-label="$t('entryForm.noResults')"
+                    @update:model-value="setDirectoryMemberships(organizationsDirectory, $event)" />
+                </div>
+                <div class="membership-option">
+                  <span class="membership-option__label">{{ $t('entryForm.constituentMembership') }}</span>
+                  <MultiSelectDropdown :options="membershipOptions(micronationsDirectory, 'flag')"
+                    :model-value="membershipValues(micronationsDirectory)"
+                    :placeholder="$t('entryForm.selectMicronations')" :searchable="true"
+                    :search-placeholder="$t('entryForm.selectMicronations')"
+                    :selected-count-label="$t('entryForm.selectedCount')" :no-options-label="$t('entryForm.noResults')"
+                    @update:model-value="setDirectoryMemberships(micronationsDirectory, $event)" />
+                </div>
+              </div>
+              <div class="selected-elements-container">
+                <SelectedElement class="selection margin-top" v-for="(membership, i) in listOf('memberships')" :key="i"
+                  :element-text="membershipLabel(membership)" :value="membership"
+                  @remove-element="removeMembership" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.contact') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(12, 'Contact media', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <div class="new-entry-option-container">
+              <div class="history-add-row">
+                <input type="text" class="new-entry-option-select" v-model="currentContact"
+                  :placeholder="$t('entryForm.contactPlaceholder')" />
+                <button type="button" class="login-button squared-button color-transition new-entry-option-button"
+                  @click="addContact">
+                  {{ $t('entryForm.add') }}
+                </button>
+              </div>
+              <div class="selected-elements-container">
+                <SelectedElement class="selection margin-top" v-for="(contact, i) in listOf('contactInfo')" :key="i"
+                  :element-text="contact" :icon="checkIcon(contact)" @remove-element="removeContact" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.sources') }}</span>
+            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
+              @click="activateTooltip(13, 'Info sources', $event)" />
+          </label>
+          <div class="uncertainty-field-control">
+            <div class="new-entry-option-container">
+              <div class="history-add-row">
+                <input type="text" class="new-entry-option-select" v-model="currentWebsite"
+                  :placeholder="$t('entryForm.sourcePlaceholder')" />
+                <button type="button" class="login-button squared-button color-transition new-entry-option-button"
+                  @click="addWebsite">
+                  {{ $t('entryForm.add') }}
+                </button>
+              </div>
+              <div class="selected-elements-container">
+                <SelectedElement class="selection margin-top" v-for="(website, i) in listOf('websites')" :key="i"
+                  :element-text="website" :icon="checkIcon(website)" @remove-element="removeWebsite" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.history-period-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.history-period-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.history-period-card-title {
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.history-period-remove {
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.history-period-remove:hover {
+  color: #b3261e;
+  border-color: #b3261e;
+}
+.history-period-ref {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.history-period-ref code {
+  color: var(--color-text);
+}
+.history-period-fields {
+  display: grid;
+  row-gap: 10px;
+}
+.history-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.history-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.new-entry-form-text {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+.new-entry-label-content {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.tooltip-activator {
+  display: inline-block;
+  flex: 0 0 16px;
+  width: 16px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.uncertainty-field-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+.uncertainty-field-control > input,
+.uncertainty-field-control > .new-entry-option-container,
+.uncertainty-field-control > .new-entry-type,
+.uncertainty-field-control > .vue-datepicker,
+.uncertainty-field-control > div {
+  flex: 1;
+  min-width: 0;
+}
+.uncertainty-field-control input[type='text'],
+.uncertainty-field-control input[type='url'],
+.uncertainty-field-control input[type='date'],
+.uncertainty-field-control select,
+.uncertainty-field-control .vue-datepicker {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+}
+.new-entry-option-container {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background-soft);
+}
+.new-entry-select-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.new-entry-select-controls > * {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.new-entry-option-select {
+  width: 100%;
+  min-width: 0;
+  margin-right: 6px;
+}
+.new-entry-option-button {
+  width: auto;
+  min-width: 76px;
+  min-height: 42px;
+}
+.history-add-row {
+  display: flex;
+  gap: 6px;
+}
+.history-add-row > input {
+  flex: 1;
+  min-width: 0;
+}
+.selected-elements-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+.selected-elements-container:not(:empty) {
+  gap: 6px;
+  margin-top: 8px;
+}
+.membership-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.membership-option {
+  min-width: 0;
+}
+.membership-option__label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.history-flag-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.flag-radio {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.new-entry-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+  padding: 8px 0;
+}
+.new-entry-type label {
+  margin-right: 14px;
+  cursor: pointer;
+}
+.new-entry-type input[type='checkbox'] {
+  margin-right: 5px;
+}
+.history-advanced-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.history-chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform 200ms ease;
+}
+.history-chevron.is-open {
+  transform: rotate(180deg);
+}
+.history-advanced-fields {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+}
+@media (max-width: 600px) {
+  .history-field-pair,
+  .membership-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .new-entry-select-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .new-entry-select-controls select {
+    grid-column: 1 / -1;
+  }
+}
+</style>

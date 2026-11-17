@@ -795,6 +795,29 @@ export default {
           entryForJson.flagEnhanced = getPublicAssetPath(imported.path)
         }
 
+        // Import external images referenced by historical periods, including
+        // nested parallel-stage groups. Refs and inherited values are skipped.
+        let periodImageIndex = 0
+        const importPeriodImages = async (periods) => {
+          for (const item of periods || []) {
+            if (Array.isArray(item)) {
+              await importPeriodImages(item)
+              continue
+            }
+            if (!item || typeof item !== 'object' || item.ref) continue
+            const imageFields = isMicronation ? ['flag', 'flagEnhanced'] : ['logo']
+            for (const field of imageFields) {
+              const value = String(item[field] || '').trim()
+              if (!/^https?:\/\//i.test(value)) continue
+              periodImageIndex += 1
+              const safeName = `${entry.name?.main || 'entry'}-${item.id || 'period'}-${field}-${periodImageIndex}`
+              const imported = await importExternalImage(value, entryTypeName, safeName)
+              item[field] = getPublicAssetPath(imported.path)
+            }
+          }
+        }
+        await importPeriodImages(entryForJson.periods)
+
         // Match the JSON representation GitHub will store, excluding undefined fields.
         const persistedEntry = JSON.parse(JSON.stringify(entryForJson))
         const entrySignature = stableStringify(persistedEntry)

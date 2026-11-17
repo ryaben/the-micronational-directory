@@ -29,6 +29,7 @@ const { micronationsDirectory, supranationalMicronations, visibleOrganizations }
             currency: requestedMicronation.info.currency,
             location: requestedMicronation.info.location,
             foundationDate: requestedMicronation.info.foundationDate,
+            dissolutionDate: requestedMicronation.info.dissolutionDate,
             memberships: requestedMicronation.info.memberships,
             contactInfo: requestedMicronation.info.contactInfo,
             websites: requestedMicronation.info.websites,
@@ -37,6 +38,7 @@ const { micronationsDirectory, supranationalMicronations, visibleOrganizations }
             author: requestedMicronation.info.author.name,
             creationDate: requestedMicronation.info.creationDate,
             editHistory: requestedMicronation.info.editHistory,
+            periods: requestedMicronation.info.periods,
             previous: previousMicronation,
             next: nextMicronation
         }" />

@@ -24,6 +24,14 @@ export function getPublicAssetPath(repositoryPath) {
   return repositoryPath?.replace(/^public(?=\/)/, '') || ''
 }
 
+function normalizeDate(value) {
+  if (!value) return { _seconds: 0 }
+  if (value._seconds != null) return { _seconds: Number(value._seconds) }
+  if (value.seconds != null) return { _seconds: Number(value.seconds) }
+  const date = new Date(value)
+  return { _seconds: Number.isFinite(date.getTime()) ? Math.floor(date.getTime() / 1000) : 0 }
+}
+
 export function stableStringify(value) {
   if (Array.isArray(value)) {
     return `[${value.map(stableStringify).join(',')}]`
@@ -271,6 +279,13 @@ export function convertIssueToEntry(issue) {
     }
   } else {
     formatted.foundationDate = { _seconds: 0 }
+  }
+
+  // Normalize optional dissolutionDate (absent while the entry still exists)
+  if (formatted.limited) {
+    delete formatted.dissolutionDate
+  } else if (formatted.dissolutionDate) {
+    formatted.dissolutionDate = normalizeDate(formatted.dissolutionDate)
   }
 
   return formatted

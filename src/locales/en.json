@@ -99,6 +99,7 @@
     "nationalMotto": "National motto",
     "noMotto": "No motto.",
     "foundation": "Foundation",
+    "dissolution": "Dissolution",
     "type": "Territorial claim",
     "capital": "Capital",
     "currency": "Currency",
@@ -108,7 +109,10 @@
     "na": "N/A.",
     "sources": "Info sources",
     "tryMore": "Try more info at",
-    "also": "Also:"
+    "also": "Also:",
+    "lineage": "Historical lineage",
+    "backToPresent": "Back to present",
+    "present": "Present"
   },
   "history": {
     "submitted": "Submitted by",
@@ -245,6 +249,7 @@
     "logoAlt": "Logo",
     "motto": "Organization motto",
     "foundation": "Foundation",
+    "dissolution": "Dissolution",
     "noMotto": "No motto.",
     "languages": "Languages",
     "contact": "Contact media",
@@ -580,6 +585,7 @@
     "capital": "Capital",
     "currency": "Currency",
     "foundation": "Foundation date*",
+    "dissolution": "Dissolution date",
     "micronationNamePlaceholder": "E.g. 'Sealand' (short name only)",
     "organizationNamePlaceholder": "E.g. League of Micronations (full name)",
     "titlePlaceholder": "E.g. 'Principality of' (descriptive part only)",
@@ -626,6 +632,24 @@
     "add": "Add",
     "ask": "Ask any question",
     "templateLink": "download this template or use its URL",
+    "periods": {
+      "title": "Historical lineage (optional)",
+      "description": "Record previous stages of this entry: name changes, flags, capitals, memberships, mergers and splits. Leave any field blank to inherit the current value. Dates use the founding-date format.",
+      "editAsNewStage": "This change starts a new historical stage",
+      "editAsNewStageHint": "The current data will be archived as the previous stage, and your edits become the new current state.",
+      "empty": "No previous stages recorded yet.",
+      "stage": "Stage",
+      "sameImage": "Same image as current",
+      "otherImage": "Different image URL",
+      "moreFields": "More fields for this stage",
+      "parallel": "Parallel stages (merger or split)",
+      "add": "Add stage",
+      "addParallel": "Add parallel stages",
+      "addGroupStage": "Add parallel stage",
+      "importExisting": "Import an existing stage…",
+      "sharedStage": "Shared stage referenced from another entry",
+      "remove": "Remove"
+    },
     "messages": {
       "cannotSave": "Cannot save entry",
       "nameRequired": "The official name is required.",
@@ -804,8 +828,10 @@
     "Select supramicronational organizations this micronation belongs to now or belonged to in the past, regardless of membership status. You can also select other micronations from the directory when this micronation is their constituent state. Both lists support multiple selections.",
     "Any communication media should be added here. This includes email addresses, social media profiles (adding the full URL, not just the username), links to chat or group invitation, forums and other similar platforms.",
     "Complete the field by adding websites that contain relevant info. This should always include official websites (if available), wiki or news articles, and unofficial websites where data was gathered from. If you come across a dead website, check it out using https://web.archive.org/ and if there is a saved snapshot, add its link here instead.",
-    "Upload an image or provide a direct image URL. Images are compressed in their original format to fit within the ~35 KB limit. In the majority of cases, the national flag should be chosen here, but it could be that the State flag or even civil flag is the prevalent one. There is no possibility for adding more than one flag (e.g. co-official flags), so the most prevalent one should be added. Always add the latest and current version.",
+    "Provide a direct image URL (JPG, PNG, WebP, GIF or AVIF). Local file uploads are no longer supported: images are downloaded and stored in the repository during moderation, so if the source doesn't allow direct linking, re-upload the image to a temporary hosting service (e.g. Imgur or Catbox) and paste the direct URL. In the majority of cases, the national flag should be chosen here, but it could be that the State flag or even civil flag is the prevalent one. There is no possibility for adding more than one flag (e.g. co-official flags), so the most prevalent one should be added. Always add the latest and current version.",
     "Add supported facts about the entry and include the direct URL of the source for each one. Use reliable sources and keep each fact concise.",
-    "Normal entries collect detailed information across the full form, including languages, type, location, memberships, contacts, and sources. Limited entries are a shorter submission with the name, an optional image, and concise facts paired with their source links, specially designed for micronations/organizations that barely present data online and it's mostly from third parties. In the majority of cases, you'll create normal entries."
+    "Normal entries collect detailed information across the full form, including languages, type, location, memberships, contacts, and sources. Limited entries are a shorter submission with the name, an optional image, and concise facts paired with their source links, specially designed for micronations/organizations that barely present data online and it's mostly from third parties. In the majority of cases, you'll create normal entries.",
+    "Optional. Only set this when the entry has permanently ceased to exist in its current state (dissolved, disbanded, or defunct). Leave it empty while the entity still exists, even if inactive.",
+    "Optional. A higher-quality or alternate version of the flag, used where supported. Provide a direct image URL — it is imported into the repository during moderation just like the main flag, so use a temporary image host if the source doesn't allow direct linking. See Flag Revival for design guidelines."
   ]
 }

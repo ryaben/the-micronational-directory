@@ -7341,7 +7341,7 @@
       "_seconds": 1717226821,
       "_nanoseconds": 0
     },
-    "memberships": "",
+    "memberships": ["AoVCbkpqcw3ryI091pLv"],
     "foundationDate": {
       "_seconds": 1610446860,
       "_nanoseconds": 0
@@ -7361,9 +7361,39 @@
     "name": {
       "main": "Azuria",
       "title": "Reino de",
-      "mainAlt": "Paglobeclaca",
-      "titleAlt": "Reino de"
+      "mainAlt": "",
+      "titleAlt": ""
     },
+    "periods": [
+      {
+        "id": "Lc737rog3vcK8BuezFjB",
+        "name": {
+          "main": "Paglobeclaca",
+          "title": "Reino de"
+        },
+        "flag": "/images/flags/Paglobeclaca.jpg",
+        "capital": "Santa Carmen",
+        "type": [
+          "Digital"
+        ],
+        "currency": "Galena",
+        "languages": [
+          "Spanish"
+        ],
+        "contactInfo": [
+          "paglobeclaca@gmail.com"
+        ],
+        "websites": [
+          "https://sites.google.com/view/reinodepaglobeclaca/"
+        ],
+        "foundationDate": {
+          "_seconds": 1090017600
+        },
+        "dissolutionDate": {
+          "_seconds": 1610446860
+        }
+      }
+    ],
     "id": "OV737wom3vcRY9uezFjB"
   },
   {
@@ -37714,51 +37744,6 @@
       "_nanoseconds": 0
     },
     "id": "KSBh0pvTgeiZPfPUwT7V"
-  },
-  {
-    "capital": "Santa Carmen",
-    "flag": "/images/flags/Paglobeclaca.jpg",
-    "languages": [
-      "Spanish"
-    ],
-    "contactInfo": [
-      "paglobeclaca@gmail.com"
-    ],
-    "author": {
-      "name": "lflugo",
-      "email": "eldoradogov@hotmail.com"
-    },
-    "type": [
-      "Digital"
-    ],
-    "creationDate": {
-      "_seconds": 1695194823,
-      "_nanoseconds": 0
-    },
-    "memberships": [
-      "AoVCbkpqcw3ryI091pLv"
-    ],
-    "foundationDate": {
-      "_seconds": 1090017600,
-      "_nanoseconds": 0
-    },
-    "name": {
-      "mainAlt": "",
-      "titleAlt": "",
-      "main": "Paglobeclaca",
-      "title": "Reino de"
-    },
-    "motto": "",
-    "currency": "Galena",
-    "location": {
-      "latitude": 0,
-      "longitude": 0
-    },
-    "websites": [
-      "https://sites.google.com/view/reinodepaglobeclaca/"
-    ],
-    "approved": true,
-    "id": "ZMBz72m46xownlo3TMp7"
   },
   {
     "capital": "Paloma City",

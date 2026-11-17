@@ -99,6 +99,7 @@
     "nationalMotto": "Lema nacional",
     "noMotto": "Sin lema.",
     "foundation": "Fundación",
+    "dissolution": "Disolución",
     "type": "Reclamación territorial",
     "capital": "Capital",
     "currency": "Moneda",
@@ -108,7 +109,10 @@
     "na": "No disponible.",
     "sources": "Fuentes de información",
     "tryMore": "Más información en",
-    "also": "También:"
+    "also": "También:",
+    "lineage": "Linaje histórico",
+    "backToPresent": "Volver al presente",
+    "present": "Presente"
   },
   "history": {
     "submitted": "Enviado por",
@@ -245,6 +249,7 @@
     "logoAlt": "Logotipo",
     "motto": "Lema de la organización",
     "foundation": "Fundación",
+    "dissolution": "Disolución",
     "noMotto": "Sin lema.",
     "languages": "Idiomas",
     "contact": "Medios de contacto",
@@ -580,6 +585,7 @@
     "capital": "Capital",
     "currency": "Moneda",
     "foundation": "Fecha de fundación*",
+    "dissolution": "Fecha de disolución",
     "micronationNamePlaceholder": "Por ejemplo, Sealand (solo el nombre breve)",
     "organizationNamePlaceholder": "Por ejemplo, League of Micronations (nombre completo)",
     "titlePlaceholder": "Por ejemplo, Principado de (solo la parte descriptiva)",
@@ -626,6 +632,24 @@
     "add": "Añadir",
     "ask": "Consúltanos cualquier duda",
     "templateLink": "descarga esta plantilla o usa su URL",
+    "periods": {
+      "title": "Linaje histórico (opcional)",
+      "description": "Registra etapas anteriores de esta entrada: cambios de nombre, bandera, capital, membresías, fusiones y escisiones. Deja un campo en blanco para heredar el valor actual. Las fechas usan el formato de la fecha de fundación.",
+      "editAsNewStage": "Este cambio inicia una nueva etapa histórica",
+      "editAsNewStageHint": "Los datos actuales se archivarán como la etapa anterior y tus cambios pasarán a ser el estado vigente.",
+      "empty": "Aún no hay etapas anteriores registradas.",
+      "stage": "Etapa",
+      "sameImage": "Igual que la actual",
+      "otherImage": "URL de imagen distinta",
+      "moreFields": "Más campos para esta etapa",
+      "parallel": "Etapas paralelas (fusión o escisión)",
+      "add": "Añadir etapa",
+      "addParallel": "Añadir etapas paralelas",
+      "addGroupStage": "Añadir etapa paralela",
+      "importExisting": "Importar una etapa existente…",
+      "sharedStage": "Etapa compartida referenciada desde otra entrada",
+      "remove": "Quitar"
+    },
     "messages": {
       "cannotSave": "No se pudo guardar la entrada",
       "nameRequired": "El nombre oficial es obligatorio.",
@@ -804,8 +828,10 @@
     "Selecciona las organizaciones supramicronacionales de las que esta micronación es miembro actualmente o lo fue en el pasado, sin importar su categoría de membresía. También puedes elegir otras micronaciones del directorio cuando esta micronación sea un estado constituyente suyo. Ambas listas permiten selecciones múltiples.",
     "Agrega medios públicos de contacto, como correos, perfiles sociales con la URL completa, foros y enlaces a grupos o chats.",
     "Agrega sitios web con información relevante: sitios oficiales, wikis, noticias y otras fuentes consultadas. Si un sitio dejó de funcionar, busca una copia en https://web.archive.org/ y agrega su enlace si existe.",
-    "Sube una imagen o indica una URL directa. Las imágenes se comprimen hasta el límite aproximado de 35 KB. Normalmente se usa la bandera nacional actual y más representativa; solo se puede agregar una.",
+    "Indica una URL directa a la imagen (JPG, PNG, WebP, GIF o AVIF). La subida de archivos locales ya no está disponible: las imágenes se descargan y guardan en el repositorio durante la moderación, así que si la fuente no permite enlazarla directamente, subila a un servicio temporal de alojamiento (por ejemplo Imgur o Catbox) y pegá la URL directa. Normalmente se usa la bandera nacional actual y más representativa; solo se puede agregar una, así que elegí la más prevalente. Agregá siempre la versión más reciente y actual.",
     "Agrega datos respaldados sobre la entrada e incluye la URL directa de la fuente para cada uno. Usa fuentes confiables y redacta cada dato de forma concisa.",
-    "Las entradas normales recopilan información detallada en todo el formulario, como idiomas, tipo, ubicación, membresías, contactos y fuentes. Las entradas limitadas permiten enviar una versión breve con el nombre, una imagen opcional y datos concisos acompañados por sus enlaces a las fuentes, y están especialmente diseñadas para micronaciones u organizaciones que apenas presentan datos en línea y son principalmente de terceros. En la gran mayoría de los casos, vas a crear entradas normales."
+    "Las entradas normales recopilan información detallada en todo el formulario, como idiomas, tipo, ubicación, membresías, contactos y fuentes. Las entradas limitadas permiten enviar una versión breve con el nombre, una imagen opcional y datos concisos acompañados por sus enlaces a las fuentes, y están especialmente diseñadas para micronaciones u organizaciones que apenas presentan datos en línea y son principalmente de terceros. En la gran mayoría de los casos, vas a crear entradas normales.",
+    "Opcional. Solo completa este campo cuando la entrada haya dejado de existir definitivamente en su estado actual (disuelta, desbandada o extinta). Déjalo vacío mientras la entidad siga existiendo, aunque esté inactiva.",
+    "Opcional. Una versión mejorada o alternativa de la bandera, usada donde se admite. Indicá una URL directa: se importa al repositorio durante la moderación igual que la bandera principal, así que usá un alojamiento temporal si la fuente no permite enlazarla. Consultá Flag Revival para las pautas de diseño."
   ]
 }

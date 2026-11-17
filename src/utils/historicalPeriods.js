@@ -1,0 +1,307 @@
+/**
+ * Historical stages ("periods") helpers.
+ *
+ * An entry keeps its current state at the root. Previous stages live in an
+ * optional `periods` array inside the same entry:
+ *
+ *   periods: [
+ *     { id, name, flag|logo, foundationDate: {_seconds}, dissolutionDate: {_seconds}, ...overrides },
+ *     [ { ...stage A }, { ...stage B } ],   // parallel stages (merges/splits)
+ *     { ref: '<period-id>' }                // shared ancestor owned by another entry
+ *   ]
+ *
+ * Any field omitted inside a period is inherited from the current root state.
+ * `foundationDate` and `dissolutionDate` use the same `{_seconds}` timestamp
+ * format as the root `foundationDate`.
+ *
+ * Conventions:
+ * - `foundationDate` at the root is the start date of the CURRENT stage, not
+ *   the entity's origin. The origin is the `foundationDate` of the earliest
+ *   period. A period's `foundationDate` is its own stage start, so previewing
+ *   a past stage shows that stage's foundation natively.
+ * - A period's `dissolutionDate` is the start date of the following stage; the
+ *   current stage is ongoing unless the ROOT entry defines `dissolutionDate`
+ *   (the entity ceased to exist in its current stage).
+ */
+import store from '../store'
+import { createFirestoreStyleId } from './firestoreStyleId.js'
+
+export const PERIOD_MUTABLE_FIELDS = [
+  'name',
+  'flag',
+  'logo',
+  'motto',
+  'type',
+  'languages',
+  'capital',
+  'currency',
+  'location',
+  'memberships',
+  'contactInfo',
+  'websites',
+  'uncertain',
+  'foundationDate'
+]
+
+export function periodsOf(entry) {
+  return Array.isArray(entry?.periods) ? entry.periods : []
+}
+
+export function isParallelGroup(item) {
+  return Array.isArray(item)
+}
+
+export function isPeriodRef(period) {
+  return (
+    period &&
+    typeof period === 'object' &&
+    !Array.isArray(period) &&
+    typeof period.ref === 'string' &&
+    period.ref.trim() !== '' &&
+    period.name === undefined
+  )
+}
+
+export function periodItems(periods) {
+  const items = []
+  for (const item of periods || []) {
+    if (isParallelGroup(item)) {
+      item.forEach((period, indexInGroup) => items.push({ period, group: item, indexInGroup }))
+    } else {
+      items.push({ period: item, group: null, indexInGroup: 0 })
+    }
+  }
+  return items.filter(({ period }) => period && typeof period === 'object')
+}
+
+export function timestampSeconds(value) {
+  if (value == null || value === '') return null
+  if (value instanceof Date) {
+    const time = value.getTime()
+    return Number.isNaN(time) ? null : Math.floor(time / 1000)
+  }
+  const seconds = value?._seconds ?? value?.seconds
+  if (seconds != null) {
+    const numeric = Number(seconds)
+    return Number.isFinite(numeric) ? numeric : null
+  }
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime()) ? null : Math.floor(parsed.getTime() / 1000)
+}
+
+export function secondsToTimestamp(seconds) {
+  return seconds == null ? null : { _seconds: Math.floor(Number(seconds)) }
+}
+
+export function dateToTimestamp(date) {
+  if (!date) return null
+  const seconds = timestampSeconds(date)
+  return secondsToTimestamp(seconds)
+}
+
+export function periodStart(period) {
+  return period?.foundationDate ?? period?.from
+}
+
+export function periodEnd(period) {
+  return period?.dissolutionDate ?? period?.defunctionDate ?? period?.to
+}
+
+function periodTimeValue(period) {
+  return timestampSeconds(periodEnd(period)) ?? timestampSeconds(periodStart(period)) ?? 0
+}
+
+function groupSortValue(group) {
+  const periods = isParallelGroup(group) ? group : [group]
+  return Math.max(...periods.map(periodTimeValue), 0)
+}
+
+export function sortPeriods(periods) {
+  return [...(periods || [])].sort((a, b) => groupSortValue(a) - groupSortValue(b))
+}
+
+function normalizePeriodName(name) {
+  if (name == null) return undefined
+  if (typeof name === 'string') return name.trim() ? { main: name.trim() } : undefined
+  if (typeof name === 'object') {
+    const normalized = {}
+    for (const key of ['main', 'mainAlt', 'title', 'titleAlt']) {
+      if (typeof name[key] === 'string' && name[key].trim()) normalized[key] = name[key].trim()
+    }
+    if (Array.isArray(name.alt)) {
+      normalized.alt = name.alt
+        .map((item) =>
+          typeof item === 'string' ? { main: item, title: '' } : { main: item?.main || '', title: item?.title || '' }
+        )
+        .filter((item) => item.main.trim())
+    }
+    return Object.keys(normalized).length ? normalized : undefined
+  }
+  return undefined
+}
+
+export function periodDisplayName(period) {
+  const name = normalizePeriodName(period?.name)
+  if (name?.main) return name.title ? `${name.main}, ${name.title}` : name.main
+  if (typeof period?.name === 'string' && period.name.trim()) return period.name.trim()
+  return period?.ref || '—'
+}
+
+export function periodImage(period) {
+  return period?.flag || period?.logo || ''
+}
+
+export function defaultDirectories() {
+  return {
+    micronations: store.getters.micronations || [],
+    organizations: store.getters.organizations || []
+  }
+}
+
+function allDirectoryEntries(directories) {
+  const dirs = directories || defaultDirectories()
+  return [...(dirs.micronations || []), ...(dirs.organizations || [])]
+}
+
+export function findPeriodById(id, selfEntry, directories) {
+  if (!id) return null
+  const dirs = directories || defaultDirectories()
+  const candidates = [selfEntry, ...allDirectoryEntries(dirs)].filter(Boolean)
+  for (const entry of candidates) {
+    for (const { period } of periodItems(periodsOf(entry))) {
+      if (!isPeriodRef(period) && period.id === id) return { period, owner: entry }
+    }
+  }
+  return null
+}
+
+function resolvePeriodObject(entry, period, directories, depth = 0) {
+  if (depth > 4 || !period || typeof period !== 'object') return null
+  if (isPeriodRef(period)) {
+    const found = findPeriodById(period.ref, entry, directories)
+    if (!found) return null
+    return resolvePeriodObject(entry, found.period, directories, depth + 1)
+  }
+  const resolved = { ...entry }
+  for (const field of PERIOD_MUTABLE_FIELDS) {
+    if (period[field] === undefined) continue
+    if (field === 'name') {
+      const periodName = normalizePeriodName(period.name)
+      if (periodName) resolved.name = { ...(entry.name || {}), ...periodName }
+    } else {
+      resolved[field] = period[field]
+    }
+  }
+  // A past stage ends at its own dissolutionDate (or legacy `to`); it must not
+  // inherit the root dissolutionDate, which belongs to the current stage only.
+  const periodEndValue = period.dissolutionDate ?? period.defunctionDate ?? period.to
+  if (periodEndValue !== undefined) resolved.dissolutionDate = periodEndValue
+  else delete resolved.dissolutionDate
+  return resolved
+}
+
+export function resolvePeriod(entry, period, directories) {
+  return resolvePeriodObject(entry, period, directories)
+}
+
+export function buildStages(entry, directories) {
+  const dirs = directories || defaultDirectories()
+  const stages = sortPeriods(periodsOf(entry)).map((item, stageIndex) => {
+    const group = isParallelGroup(item) ? item : [item]
+    return {
+      key: `stage-${stageIndex}`,
+      parallel: group.length > 1,
+      isCurrent: false,
+      cards: group.map((period, cardIndex) => {
+        const resolved = resolvePeriod(entry, period, dirs)
+        const owner = isPeriodRef(period) ? findPeriodById(period.ref, entry, dirs)?.owner : null
+        const resolvedName = resolved?.name?.main
+        return {
+          key: `${stageIndex}-${period.id || period.ref || 'period'}-${cardIndex}`,
+          period,
+          resolved: resolved || { ...entry, name: { ...(entry.name || {}), main: periodDisplayName(period) } },
+          name:
+            isPeriodRef(period) && resolvedName
+              ? resolvedName
+              : periodDisplayName(period),
+          image: periodImage(period) || entry.flag || entry.logo || '',
+          from: timestampSeconds(periodStart(period)),
+          to: timestampSeconds(periodEnd(period)),
+          isRef: isPeriodRef(period),
+          ownerName: owner?.name?.main || ''
+        }
+      })
+    }
+  })
+  stages.push({
+    parallel: false,
+    isCurrent: true,
+    cards: [
+      {
+        key: 'current',
+        period: null,
+        resolved: entry,
+        name: periodDisplayName({ name: entry.name }),
+        image: entry.flag || entry.logo || '',
+        from: timestampSeconds(entry.foundationDate),
+        to: timestampSeconds(entry.dissolutionDate),
+        isRef: false,
+        ownerName: ''
+      }
+    ]
+  })
+  return stages
+}
+
+const SNAPSHOT_FIELDS = [
+  'name',
+  'flag',
+  'logo',
+  'motto',
+  'type',
+  'languages',
+  'capital',
+  'currency',
+  'location',
+  'memberships',
+  'contactInfo',
+  'websites',
+  'uncertain',
+  'foundationDate'
+]
+
+export function snapshotHistoricalStage(entry, closingSeconds) {
+  if (!entry) return null
+  const snapshot = { id: createFirestoreStyleId() }
+  for (const field of SNAPSHOT_FIELDS) {
+    const value = entry[field]
+    if (value === undefined || value === null) continue
+    snapshot[field] = typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value
+  }
+  if (closingSeconds != null) snapshot.dissolutionDate = secondsToTimestamp(closingSeconds)
+  return snapshot
+}
+
+export function collectReusablePeriods(directories) {
+  const dirs = directories || defaultDirectories()
+  const seen = new Set()
+  const options = []
+  for (const entry of allDirectoryEntries(dirs)) {
+    for (const { period } of periodItems(periodsOf(entry))) {
+      if (isPeriodRef(period) || !period.id || seen.has(period.id)) continue
+      seen.add(period.id)
+      options.push({
+        id: period.id,
+        ownerId: entry.id || '',
+        ownerName: entry.name?.main || '',
+        displayName: periodDisplayName(period),
+        image: periodImage(period),
+        label: `${entry.name?.main || '—'} — ${periodDisplayName(period)}`,
+        from: timestampSeconds(periodStart(period)),
+        to: timestampSeconds(periodEnd(period))
+      })
+    }
+  }
+  return options.sort((a, b) => a.label.localeCompare(b.label))
+}
+
