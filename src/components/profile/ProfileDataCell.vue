@@ -12,10 +12,10 @@ defineProps({ variant: { type: String, default: 'directory' } })
   grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
   align-items: center;
   min-width: 0;
-  border-bottom: 1px solid var(--color-border);
 }
 
-.profile-data-cell--directory:nth-child(odd) { border-right: 1px solid var(--color-border); }
+.profile-data-cell--organization { border-bottom: 1px solid var(--color-border); }
+.profile-data-cell--directory { background: var(--color-surface-raised); }
 .profile-data-cell :deep(.data-label), .profile-data-cell :deep(.organization-data-label) { color: var(--color-accent); font-size: 16px; font-weight: 600; overflow-wrap: break-word; }
 .profile-data-cell :deep(.data-value), .profile-data-cell :deep(.organization-data-value) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; color: var(--color-text); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
 .profile-data-cell :deep(.data-value .uncertainty-toggle), .profile-data-cell :deep(.organization-data-value .uncertainty-toggle) { margin: 0; }
@@ -27,6 +27,5 @@ defineProps({ variant: { type: String, default: 'directory' } })
 
 @media (max-width: 600px) {
   .profile-data-cell--directory { gap: 10px; padding: 12px; }
-  .profile-data-cell--directory:nth-child(odd) { border-right: 0; }
 }
 </style>

@@ -106,6 +106,7 @@ onMounted(async () => {
             websites: randomEntry.websites,
             author: randomEntry.author,
             approved: randomEntry.approved,
+            periods: randomEntry.periods,
             creationDate: randomEntry.creationDate
           }" />
         </TransitionGroup>

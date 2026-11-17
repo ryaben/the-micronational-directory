@@ -295,6 +295,30 @@ footer.site-section {
   min-height: 40px;
   margin: 8px 7px 0 0;
 }
+.icon-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.icon-action-button:hover:not(:disabled) {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.icon-action-button--danger:hover:not(:disabled) {
+  color: #b3261e;
+  border-color: #b3261e;
+}
 input.login-input,
 textarea.login-input {
   width: min(100%, 520px);

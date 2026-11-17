@@ -111,6 +111,7 @@ const findPublishedEntry = (entry) => {
                 websites: item.websites,
                 author: item.author,
                 approved: item.approved,
+                periods: item.periods,
                 creationDate: item.creationDate
               }"
               @open-profile="openEntryProfile(item, 'Micronation', findPublishedEntry(item)?.location)"
@@ -150,6 +151,7 @@ const findPublishedEntry = (entry) => {
                 websites: item.websites,
                 author: item.author,
                 approved: item.approved,
+                periods: item.periods,
                 creationDate: item.creationDate
               }"
               @open-profile="openEntryProfile(item, 'Organization', findPublishedEntry(item)?.location)"

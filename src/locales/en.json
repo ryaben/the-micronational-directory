@@ -112,7 +112,9 @@
     "also": "Also:",
     "lineage": "Historical lineage",
     "backToPresent": "Back to present",
-    "present": "Present"
+    "present": "Present",
+    "previousStage": "Previous stage",
+    "nextStage": "Next stage"
   },
   "history": {
     "submitted": "Submitted by",
@@ -260,7 +262,9 @@
     "noMembers": "No historical members.",
     "noContact": "No contact media listed",
     "noSources": "No sources listed",
-    "fullProfile": "See full profile"
+    "fullProfile": "See full profile",
+    "previousStage": "Previous stage",
+    "nextStage": "Next stage"
   },
   "editEntry": {
     "verifyTitle": "Email verification required",
@@ -648,6 +652,10 @@
       "addGroupStage": "Add parallel stage",
       "importExisting": "Import an existing stage…",
       "sharedStage": "Shared stage referenced from another entry",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeGroup": "Remove group",
+      "removeGroupConfirm": "Remove this whole parallel stage group?",
       "remove": "Remove"
     },
     "messages": {
@@ -688,6 +696,7 @@
       "capital": "Capital",
       "currency": "Currency",
       "foundation": "Foundation",
+      "dissolution": "Dissolution",
       "location": "Location",
       "memberships": "Memberships",
       "contact": "Contact media",
@@ -828,7 +837,7 @@
     "Select supramicronational organizations this micronation belongs to now or belonged to in the past, regardless of membership status. You can also select other micronations from the directory when this micronation is their constituent state. Both lists support multiple selections.",
     "Any communication media should be added here. This includes email addresses, social media profiles (adding the full URL, not just the username), links to chat or group invitation, forums and other similar platforms.",
     "Complete the field by adding websites that contain relevant info. This should always include official websites (if available), wiki or news articles, and unofficial websites where data was gathered from. If you come across a dead website, check it out using https://web.archive.org/ and if there is a saved snapshot, add its link here instead.",
-    "Provide a direct image URL (JPG, PNG, WebP, GIF or AVIF). Local file uploads are no longer supported: images are downloaded and stored in the repository during moderation, so if the source doesn't allow direct linking, re-upload the image to a temporary hosting service (e.g. Imgur or Catbox) and paste the direct URL. In the majority of cases, the national flag should be chosen here, but it could be that the State flag or even civil flag is the prevalent one. There is no possibility for adding more than one flag (e.g. co-official flags), so the most prevalent one should be added. Always add the latest and current version.",
+    "Provide a direct image URL (JPG, PNG, WebP, GIF or AVIF). Due to technical limitations, only direct image links are accepted: if the source doesn't allow direct linking, re-upload the image to a temporary hosting service (e.g. Imgur or Catbox) and paste the direct URL. In the majority of cases, the national flag should be chosen here, but it could be that the State flag or even civil flag is the prevalent one. There is no possibility for adding more than one flag (e.g. co-official flags), so the most prevalent one should be added. Always add the latest and current version.",
     "Add supported facts about the entry and include the direct URL of the source for each one. Use reliable sources and keep each fact concise.",
     "Normal entries collect detailed information across the full form, including languages, type, location, memberships, contacts, and sources. Limited entries are a shorter submission with the name, an optional image, and concise facts paired with their source links, specially designed for micronations/organizations that barely present data online and it's mostly from third parties. In the majority of cases, you'll create normal entries.",
     "Optional. Only set this when the entry has permanently ceased to exist in its current state (dissolved, disbanded, or defunct). Leave it empty while the entity still exists, even if inactive.",

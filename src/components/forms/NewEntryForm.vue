@@ -893,12 +893,6 @@ const emit = defineEmits([
                       >)
                     </span>
                   </span>
-                  <img
-                    src="/images/info.png"
-                    :alt="$t('entryForm.info')"
-                    class="tooltip-activator"
-                    @click="activeTooltipIndex === 18 ? '' : activateTooltip(18, 'Enhanced flag', $event)"
-                  />
                 </label>
                 <div class="uncertainty-field-control flag-input-control">
                   <UncertaintyToggle :active="false" disabled />
@@ -957,26 +951,62 @@ const emit = defineEmits([
                 </p>
 
                 <TransitionGroup tag="div" name="history-stage" class="history-periods-list">
-                  <template
-                    v-for="(item, index) in historyPeriods"
-                    :key="Array.isArray(item) ? 'group-' + index : item._key"
-                  >
+                  <template v-for="(item, index) in historyPeriods" :key="item._key || index">
                     <div v-if="Array.isArray(item)" class="history-parallel-group">
-                      <span class="history-parallel-label">{{
-                        $t('entryForm.periods.parallel')
-                      }}</span>
-                      <HistoricalPeriodEditor
-                        v-for="(draft, draftIndex) in item"
-                        :key="draft._key"
-                        v-model="item[draftIndex]"
-                        :entry-type="entryType"
-                        :stage-number="stageNumbers.get(draft._key) || 0"
-                        :dark="theme === 'dark'"
-                        :micronations-directory="micronationsDirectory"
-                        :organizations-directory="organizationsDirectory"
-                        @activate-tooltip="activateTooltip"
-                        @remove="removeGroupPeriod(item, draftIndex)"
-                      />
+                      <div class="history-parallel-group-head">
+                        <span class="history-parallel-label">{{
+                          $t('entryForm.periods.parallel')
+                        }}</span>
+                        <div class="history-parallel-group-controls">
+                          <button
+                            v-if="index > 0"
+                            type="button"
+                            class="icon-action-button color-transition"
+                            :title="$t('entryForm.periods.moveUp')"
+                            :aria-label="$t('entryForm.periods.moveUp')"
+                            @click="moveHistoryItem(index, -1)"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            v-if="index < historyPeriods.length - 1"
+                            type="button"
+                            class="icon-action-button color-transition"
+                            :title="$t('entryForm.periods.moveDown')"
+                            :aria-label="$t('entryForm.periods.moveDown')"
+                            @click="moveHistoryItem(index, 1)"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            class="icon-action-button icon-action-button--danger color-transition"
+                            :title="$t('entryForm.periods.removeGroup')"
+                            :aria-label="$t('entryForm.periods.removeGroup')"
+                            @click="removeHistoryGroup(index)"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+                      <TransitionGroup tag="div" name="history-stage" class="history-parallel-stages">
+                        <HistoricalPeriodEditor
+                          v-for="(draft, draftIndex) in item"
+                          :key="draft._key"
+                          v-model="item[draftIndex]"
+                          :entry-type="entryType"
+                          :stage-number="stageNumbers.get(draft._key) || 0"
+                          :dark="theme === 'dark'"
+                          :micronations-directory="micronationsDirectory"
+                          :organizations-directory="organizationsDirectory"
+                          :can-move-up="draftIndex > 0"
+                          :can-move-down="draftIndex < item.length - 1"
+                          @move-up="moveGroupPeriod(item, draftIndex, -1)"
+                          @move-down="moveGroupPeriod(item, draftIndex, 1)"
+                          @activate-tooltip="activateTooltip"
+                          @remove="removeGroupPeriod(item, draftIndex)"
+                        />
+                      </TransitionGroup>
                       <div class="history-group-actions">
                         <button
                           type="button"
@@ -1008,6 +1038,10 @@ const emit = defineEmits([
                       :dark="theme === 'dark'"
                       :micronations-directory="micronationsDirectory"
                       :organizations-directory="organizationsDirectory"
+                      :can-move-up="index > 0"
+                      :can-move-down="index < historyPeriods.length - 1"
+                      @move-up="moveHistoryItem(index, -1)"
+                      @move-down="moveHistoryItem(index, 1)"
                       @activate-tooltip="activateTooltip"
                       @remove="removeHistoryPeriod(index)"
                     />
@@ -1264,11 +1298,16 @@ function blankPeriodDraft() {
   }
 }
 
+function withPeriodGroupKey(group) {
+  if (!group._key) group._key = nextPeriodDraftKey()
+  return group
+}
+
 function periodDraftsFromPeriods(periods) {
   return (Array.isArray(periods) ? periods : [])
     .map((item) =>
       Array.isArray(item)
-        ? item.map(periodToDraft).filter(Boolean)
+        ? withPeriodGroupKey(item.map(periodToDraft).filter(Boolean))
         : periodToDraft(item)
     )
     .filter((item) => (Array.isArray(item) ? item.length > 0 : item))
@@ -2045,7 +2084,23 @@ export default {
       this.historyPeriods.push(blankPeriodDraft())
     },
     addHistoryParallelGroup() {
-      this.historyPeriods.push([blankPeriodDraft(), blankPeriodDraft()])
+      this.historyPeriods.push(withPeriodGroupKey([blankPeriodDraft(), blankPeriodDraft()]))
+    },
+    moveHistoryItem(index, direction) {
+      const target = index + direction
+      if (target < 0 || target >= this.historyPeriods.length) return
+      const [item] = this.historyPeriods.splice(index, 1)
+      this.historyPeriods.splice(target, 0, item)
+    },
+    moveGroupPeriod(group, index, direction) {
+      const target = index + direction
+      if (target < 0 || target >= group.length) return
+      const [draft] = group.splice(index, 1)
+      group.splice(target, 0, draft)
+    },
+    removeHistoryGroup(index) {
+      if (!window.confirm(this.$t('entryForm.periods.removeGroupConfirm'))) return
+      this.historyPeriods.splice(index, 1)
     },
     addGroupPeriod(group) {
       group.push(blankPeriodDraft())
@@ -2290,6 +2345,7 @@ export default {
         Capital: 'capital',
         Currency: 'currency',
         Foundation: 'foundation',
+        Dissolution: 'dissolution',
         Location: 'location',
         Memberships: 'memberships',
         'Contact media': 'contact',
@@ -3235,6 +3291,53 @@ div.new-entry-type {
   padding: 10px;
   border: 1px dashed var(--color-border-hover, var(--color-border));
   border-radius: var(--radius-md);
+}
+.history-parallel-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.history-parallel-group-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.history-period-move {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.history-period-move:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.history-period-remove {
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.history-period-remove:hover {
+  color: #b3261e;
+  border-color: #b3261e;
+}
+.history-parallel-stages {
+  position: relative;
+  display: grid;
+  gap: 10px;
 }
 
 .history-parallel-label {

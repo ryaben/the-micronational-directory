@@ -190,24 +190,26 @@ watch(
             /></span>
           </ProfileDataCell>
           <ProfileDataCell variant="directory">
-            <span class="data-label">{{ $t('directory.foundation') }}</span>
-            <span class="data-value"
-              >{{ cleanTimestamp(articleInfo.foundationDate)
-              }}<UncertaintyToggle
-                v-if="articleInfo.uncertain?.includes('foundationDate')"
-                :active="true"
-                disabled
-            /></span>
-          </ProfileDataCell>
-          <ProfileDataCell v-if="articleInfo.dissolutionDate" variant="directory">
-            <span class="data-label">{{ $t('directory.dissolution') }}</span>
-            <span class="data-value"
-              >{{ cleanTimestamp(articleInfo.dissolutionDate)
-              }}<UncertaintyToggle
-                v-if="articleInfo.uncertain?.includes('dissolutionDate')"
-                :active="true"
-                disabled
-            /></span>
+            <div class="data-labels">
+              <span class="data-label">{{ $t('directory.foundation') }}</span>
+              <span v-if="articleInfo.dissolutionDate" class="data-label">{{ $t('directory.dissolution') }}</span>
+            </div>
+            <div class="data-values">
+              <span class="data-value"
+                >{{ cleanTimestamp(articleInfo.foundationDate)
+                }}<UncertaintyToggle
+                  v-if="articleInfo.uncertain?.includes('foundationDate')"
+                  :active="true"
+                  disabled
+              /></span>
+              <span v-if="articleInfo.dissolutionDate" class="data-value"
+                >{{ cleanTimestamp(articleInfo.dissolutionDate)
+                }}<UncertaintyToggle
+                  v-if="articleInfo.uncertain?.includes('dissolutionDate')"
+                  :active="true"
+                  disabled
+              /></span>
+            </div>
           </ProfileDataCell>
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.type') }}</span>
@@ -656,23 +658,15 @@ export default {
   align-self: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
-  background: var(--color-surface-raised);
+  gap: 1px;
+  background: var(--color-border);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
-.article-data-grid:has(> .lineage-row) .profile-data-cell--directory:nth-child(odd) {
-  border-right: 0;
-}
-.article-data-grid:has(> .lineage-row) .profile-data-cell--directory:nth-child(even) {
-  border-right: 1px solid var(--color-border);
-}
-
-@media (max-width: 600px) {
-  .article-data-grid:has(> .lineage-row) .profile-data-cell--directory:nth-child(even) {
-    border-right: 0;
-  }
+.lineage-row {
+  background: var(--color-surface-raised);
 }
 
 .lineage-row {
@@ -682,7 +676,6 @@ export default {
   align-items: center;
   gap: 16px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--color-border);
 }
 
 .lineage-label-cell {
@@ -715,6 +708,19 @@ export default {
   font-weight: 650;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.data-labels,
+.data-values {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.data-labels .data-label {
+  line-height: 1.5;
 }
 
 .lineage-reset:hover {

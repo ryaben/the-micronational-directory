@@ -15,11 +15,19 @@ const props = defineProps({
   entryType: { type: String, default: 'micronation' },
   removable: { type: Boolean, default: true },
   stageNumber: { type: Number, default: 0 },
+  canMoveUp: { type: Boolean, default: false },
+  canMoveDown: { type: Boolean, default: false },
   dark: { type: Boolean, default: true },
   micronationsDirectory: { type: Array, default: () => [] },
   organizationsDirectory: { type: Array, default: () => [] }
 })
-const emit = defineEmits(['update:modelValue', 'remove', 'activate-tooltip'])
+const emit = defineEmits([
+  'update:modelValue',
+  'remove',
+  'activate-tooltip',
+  'move-up',
+  'move-down'
+])
 
 const customLanguage = ref('')
 const currentContact = ref('')
@@ -35,7 +43,10 @@ function listOf(field) {
 }
 
 function setList(field, values) {
-  update(field, values.filter((item) => typeof item === 'string' && item.trim()))
+  update(
+    field,
+    values.filter((item) => typeof item === 'string' && item.trim())
+  )
 }
 
 function activateTooltip(index, title, event) {
@@ -68,12 +79,19 @@ function addCustomLanguage() {
 }
 
 function removeLanguage(value) {
-  setList('languages', listOf('languages').filter((item) => item !== value))
+  setList(
+    'languages',
+    listOf('languages').filter((item) => item !== value)
+  )
 }
 
 function membershipValues(directory) {
   const isOrganizations = directory === props.organizationsDirectory
-  const known = new Set((directory || []).map((entry) => (isOrganizations ? entry?.id : entry?.name?.main)).filter(Boolean))
+  const known = new Set(
+    (directory || [])
+      .map((entry) => (isOrganizations ? entry?.id : entry?.name?.main))
+      .filter(Boolean)
+  )
   return listOf('memberships').filter((value) => known.has(value))
 }
 
@@ -92,7 +110,11 @@ function membershipOptions(directory, imageField) {
 
 function setDirectoryMemberships(directory, selected) {
   const isOrganizations = directory === props.organizationsDirectory
-  const known = new Set((directory || []).map((entry) => (isOrganizations ? entry?.id : entry?.name?.main)).filter(Boolean))
+  const known = new Set(
+    (directory || [])
+      .map((entry) => (isOrganizations ? entry?.id : entry?.name?.main))
+      .filter(Boolean)
+  )
   const kept = listOf('memberships').filter((value) => !known.has(value))
   setList('memberships', [...kept, ...selected])
 }
@@ -100,13 +122,18 @@ function setDirectoryMemberships(directory, selected) {
 function membershipLabel(value) {
   const organization = (props.organizationsDirectory || []).find((entry) => entry.id === value)
   if (organization?.name?.main) {
-    return organization.name.mainAlt ? `${organization.name.main} (${organization.name.mainAlt})` : organization.name.main
+    return organization.name.mainAlt
+      ? `${organization.name.main} (${organization.name.mainAlt})`
+      : organization.name.main
   }
   return value
 }
 
 function removeMembership(value) {
-  setList('memberships', listOf('memberships').filter((item) => item !== value))
+  setList(
+    'memberships',
+    listOf('memberships').filter((item) => item !== value)
+  )
 }
 
 function addContact() {
@@ -118,7 +145,10 @@ function addContact() {
 }
 
 function removeContact(value) {
-  setList('contactInfo', listOf('contactInfo').filter((item) => item !== value))
+  setList(
+    'contactInfo',
+    listOf('contactInfo').filter((item) => item !== value)
+  )
 }
 
 function addWebsite() {
@@ -130,7 +160,10 @@ function addWebsite() {
 }
 
 function removeWebsite(value) {
-  setList('websites', listOf('websites').filter((item) => item !== value))
+  setList(
+    'websites',
+    listOf('websites').filter((item) => item !== value)
+  )
 }
 
 const refLabel = computed(() => {
@@ -147,10 +180,41 @@ const refLabel = computed(() => {
 <template>
   <div class="history-period-card">
     <div class="history-period-card-head">
-      <span class="history-period-card-title">{{ $t('entryForm.periods.stage') }}{{ stageNumber ? ' ' + stageNumber : '' }}</span>
-      <button v-if="removable" type="button" class="history-period-remove" @click="emit('remove')">
-        {{ $t('entryForm.periods.remove') }}
-      </button>
+      <span class="history-period-card-title"
+        >{{ $t('entryForm.periods.stage') }}{{ stageNumber ? ' ' + stageNumber : '' }}</span
+      >
+      <div class="history-period-card-actions">
+        <button
+          v-if="canMoveUp"
+          type="button"
+          class="icon-action-button color-transition"
+          :title="$t('entryForm.periods.moveUp')"
+          :aria-label="$t('entryForm.periods.moveUp')"
+          @click="emit('move-up')"
+        >
+          ↑
+        </button>
+        <button
+          v-if="canMoveDown"
+          type="button"
+          class="icon-action-button color-transition"
+          :title="$t('entryForm.periods.moveDown')"
+          :aria-label="$t('entryForm.periods.moveDown')"
+          @click="emit('move-down')"
+        >
+          ↓
+        </button>
+        <button
+          v-if="removable"
+          type="button"
+          class="icon-action-button icon-action-button--danger color-transition"
+          :title="$t('entryForm.periods.remove')"
+          :aria-label="$t('entryForm.periods.remove')"
+          @click="emit('remove')"
+        >
+          ×
+        </button>
+      </div>
     </div>
 
     <p v-if="modelValue.ref" class="history-period-ref">
@@ -162,35 +226,67 @@ const refLabel = computed(() => {
         <div class="history-field">
           <label for="periodNameMain" class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.name') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(0, 'Name', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(0, 'Name', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
-            <input :id="'periodNameMain-' + modelValue._key" type="text" :value="modelValue.nameMain"
-              :placeholder="$t(entryType === 'micronation' ? 'entryForm.micronationNamePlaceholder' : 'entryForm.organizationNamePlaceholder')"
-              @input="update('nameMain', $event.target.value)" />
+            <input
+              :id="'periodNameMain-' + modelValue._key"
+              type="text"
+              :value="modelValue.nameMain"
+              :placeholder="
+                $t(
+                  entryType === 'micronation'
+                    ? 'entryForm.micronationNamePlaceholder'
+                    : 'entryForm.organizationNamePlaceholder'
+                )
+              "
+              @input="update('nameMain', $event.target.value)"
+            />
           </div>
         </div>
         <div v-if="entryType === 'micronation'" class="history-field">
           <label :for="'periodNameTitle-' + modelValue._key" class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.title') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(1, 'Title', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(1, 'Title', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
-            <input :id="'periodNameTitle-' + modelValue._key" type="text" :value="modelValue.nameTitle"
-              :placeholder="$t('entryForm.titlePlaceholder')" @input="update('nameTitle', $event.target.value)" />
+            <input
+              :id="'periodNameTitle-' + modelValue._key"
+              type="text"
+              :value="modelValue.nameTitle"
+              :placeholder="$t('entryForm.titlePlaceholder')"
+              @input="update('nameTitle', $event.target.value)"
+            />
           </div>
         </div>
         <div v-else class="history-field">
           <label :for="'periodNameAlt-' + modelValue._key" class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.acronym') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(2, 'Alternative name', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(2, 'Alternative name', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
-            <input :id="'periodNameAlt-' + modelValue._key" type="text" :value="modelValue.nameAlt"
-              :placeholder="$t('entryForm.acronymPlaceholder')" @input="update('nameAlt', $event.target.value)" />
+            <input
+              :id="'periodNameAlt-' + modelValue._key"
+              type="text"
+              :value="modelValue.nameAlt"
+              :placeholder="$t('entryForm.acronymPlaceholder')"
+              @input="update('nameAlt', $event.target.value)"
+            />
           </div>
         </div>
       </div>
@@ -199,8 +295,12 @@ const refLabel = computed(() => {
         <div class="history-field">
           <label :for="'periodFrom-' + modelValue._key" class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.foundation') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(9, 'Foundation', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(9, 'Foundation', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
             <VueDatePicker
@@ -223,8 +323,12 @@ const refLabel = computed(() => {
         <div class="history-field">
           <label :for="'periodTo-' + modelValue._key" class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.dissolution') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(17, 'Dissolution', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(17, 'Dissolution', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
             <VueDatePicker
@@ -248,46 +352,81 @@ const refLabel = computed(() => {
 
       <div class="history-field">
         <label class="new-entry-form-text">
-          <span class="new-entry-label-content">{{ $t(entryType === 'micronation' ? 'entryForm.flag' : 'entryForm.logo') }}</span>
-          <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-            @click="activateTooltip(14, 'Flag', $event)" />
+          <span class="new-entry-label-content">{{
+            $t(entryType === 'micronation' ? 'entryForm.flag' : 'entryForm.logo')
+          }}</span>
+          <img
+            src="/images/info.png"
+            :alt="$t('entryForm.info')"
+            class="tooltip-activator"
+            @click="activateTooltip(14, 'Flag', $event)"
+          />
         </label>
         <div class="uncertainty-field-control">
           <div class="new-entry-option-container">
             <div class="history-flag-modes">
               <label class="flag-radio">
-                <input type="radio" :name="'periodFlagMode-' + modelValue._key" :checked="modelValue.flagMode === 'inherit'"
-                  @change="update('flagMode', 'inherit')" />
+                <input
+                  type="radio"
+                  :name="'periodFlagMode-' + modelValue._key"
+                  :checked="modelValue.flagMode === 'inherit'"
+                  @change="update('flagMode', 'inherit')"
+                />
                 <span>{{ $t('entryForm.periods.sameImage') }}</span>
               </label>
               <label class="flag-radio">
-                <input type="radio" :name="'periodFlagMode-' + modelValue._key" :checked="modelValue.flagMode === 'url'"
-                  @change="update('flagMode', 'url')" />
+                <input
+                  type="radio"
+                  :name="'periodFlagMode-' + modelValue._key"
+                  :checked="modelValue.flagMode === 'url'"
+                  @change="update('flagMode', 'url')"
+                />
                 <span>{{ $t('entryForm.periods.otherImage') }}</span>
               </label>
             </div>
-            <input v-if="modelValue.flagMode === 'url'" type="url" :value="modelValue.flagUrl"
-              :placeholder="$t('entryForm.imageUrlPlaceholder')" @input="update('flagUrl', $event.target.value)" />
+            <input
+              v-if="modelValue.flagMode === 'url'"
+              type="url"
+              :value="modelValue.flagUrl"
+              :placeholder="$t('entryForm.imageUrlPlaceholder')"
+              @input="update('flagUrl', $event.target.value)"
+            />
           </div>
         </div>
       </div>
 
-      <button type="button" class="history-advanced-toggle" :aria-expanded="modelValue.advanced"
-        @click="update('advanced', !modelValue.advanced)">
+      <button
+        type="button"
+        class="history-advanced-toggle"
+        :aria-expanded="modelValue.advanced"
+        @click="update('advanced', !modelValue.advanced)"
+      >
         <span>{{ $t('entryForm.periods.moreFields') }}</span>
-        <ChevronDownIcon class="history-chevron" :class="{ 'is-open': modelValue.advanced }" aria-hidden="true" />
+        <ChevronDownIcon
+          class="history-chevron"
+          :class="{ 'is-open': modelValue.advanced }"
+          aria-hidden="true"
+        />
       </button>
 
       <div v-if="modelValue.advanced" class="history-advanced-fields">
         <div class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.motto') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(4, 'Motto', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(4, 'Motto', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
-            <input type="text" :value="modelValue.motto" :placeholder="$t('entryForm.mottoPlaceholder')"
-              @input="update('motto', $event.target.value)" />
+            <input
+              type="text"
+              :value="modelValue.motto"
+              :placeholder="$t('entryForm.mottoPlaceholder')"
+              @input="update('motto', $event.target.value)"
+            />
           </div>
         </div>
 
@@ -295,23 +434,38 @@ const refLabel = computed(() => {
           <div class="history-field">
             <label class="new-entry-form-text">
               <span class="new-entry-label-content">{{ $t('entryForm.capital') }}</span>
-              <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-                @click="activateTooltip(7, 'Capital', $event)" />
+              <img
+                src="/images/info.png"
+                :alt="$t('entryForm.info')"
+                class="tooltip-activator"
+                @click="activateTooltip(7, 'Capital', $event)"
+              />
             </label>
             <div class="uncertainty-field-control">
-              <input type="text" :value="modelValue.capital" :placeholder="$t('entryForm.capitalPlaceholder')"
-                @input="update('capital', $event.target.value)" />
+              <input
+                type="text"
+                :value="modelValue.capital"
+                :placeholder="$t('entryForm.capitalPlaceholder')"
+                @input="update('capital', $event.target.value)"
+              />
             </div>
           </div>
           <div class="history-field">
             <label class="new-entry-form-text">
               <span class="new-entry-label-content">{{ $t('entryForm.currency') }}</span>
-              <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-                @click="activateTooltip(8, 'Currency', $event)" />
+              <img
+                src="/images/info.png"
+                :alt="$t('entryForm.info')"
+                class="tooltip-activator"
+                @click="activateTooltip(8, 'Currency', $event)"
+              />
             </label>
             <div class="uncertainty-field-control">
-              <input type="text" :value="modelValue.currency"
-                @input="update('currency', $event.target.value)" />
+              <input
+                type="text"
+                :value="modelValue.currency"
+                @input="update('currency', $event.target.value)"
+              />
             </div>
           </div>
         </div>
@@ -319,20 +473,42 @@ const refLabel = computed(() => {
         <div v-if="entryType === 'micronation'" class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.type') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(5, 'Type', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(5, 'Type', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
             <div class="new-entry-type">
-              <input :id="'periodTypePhysical-' + modelValue._key" type="checkbox" :checked="modelValue.typePhysical"
-                @change="update('typePhysical', $event.target.checked)" />
-              <label :for="'periodTypePhysical-' + modelValue._key">{{ $t('entryForm.physical') }}</label>
-              <input :id="'periodTypeDigital-' + modelValue._key" type="checkbox" :checked="modelValue.typeDigital"
-                @change="update('typeDigital', $event.target.checked)" />
-              <label :for="'periodTypeDigital-' + modelValue._key">{{ $t('entryForm.digital') }}</label>
-              <input :id="'periodTypeFictional-' + modelValue._key" type="checkbox" :checked="modelValue.typeFictional"
-                @change="update('typeFictional', $event.target.checked)" />
-              <label :for="'periodTypeFictional-' + modelValue._key">{{ $t('entryForm.fictional') }}</label>
+              <input
+                :id="'periodTypePhysical-' + modelValue._key"
+                type="checkbox"
+                :checked="modelValue.typePhysical"
+                @change="update('typePhysical', $event.target.checked)"
+              />
+              <label :for="'periodTypePhysical-' + modelValue._key">{{
+                $t('entryForm.physical')
+              }}</label>
+              <input
+                :id="'periodTypeDigital-' + modelValue._key"
+                type="checkbox"
+                :checked="modelValue.typeDigital"
+                @change="update('typeDigital', $event.target.checked)"
+              />
+              <label :for="'periodTypeDigital-' + modelValue._key">{{
+                $t('entryForm.digital')
+              }}</label>
+              <input
+                :id="'periodTypeFictional-' + modelValue._key"
+                type="checkbox"
+                :checked="modelValue.typeFictional"
+                @change="update('typeFictional', $event.target.checked)"
+              />
+              <label :for="'periodTypeFictional-' + modelValue._key">{{
+                $t('entryForm.fictional')
+              }}</label>
             </div>
           </div>
         </div>
@@ -340,8 +516,12 @@ const refLabel = computed(() => {
         <div class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.languages') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(6, 'Official languages', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(6, 'Official languages', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
             <div class="new-entry-option-container">
@@ -354,15 +534,27 @@ const refLabel = computed(() => {
                     </option>
                   </optgroup>
                 </select>
-                <input type="text" :placeholder="$t('entryForm.customLanguage')" v-model="customLanguage" />
-                <button type="button" class="login-button squared-button color-transition new-entry-option-button"
-                  @click="addCustomLanguage">
+                <input
+                  type="text"
+                  :placeholder="$t('entryForm.customLanguage')"
+                  v-model="customLanguage"
+                />
+                <button
+                  type="button"
+                  class="login-button squared-button color-transition new-entry-option-button"
+                  @click="addCustomLanguage"
+                >
                   {{ $t('entryForm.add') }}
                 </button>
               </div>
               <div class="selected-elements-container">
-                <SelectedElement class="selection margin-top" v-for="(language, i) in listOf('languages')" :key="i"
-                  :element-text="language" @remove-element="removeLanguage" />
+                <SelectedElement
+                  class="selection margin-top"
+                  v-for="(language, i) in listOf('languages')"
+                  :key="i"
+                  :element-text="language"
+                  @remove-element="removeLanguage"
+                />
               </div>
             </div>
           </div>
@@ -371,35 +563,56 @@ const refLabel = computed(() => {
         <div v-if="entryType === 'micronation'" class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.memberships') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(11, 'Memberships', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(11, 'Memberships', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
             <div class="new-entry-option-container">
               <div class="membership-options">
                 <div class="membership-option">
-                  <span class="membership-option__label">{{ $t('entryForm.organizationMembership') }}</span>
-                  <MultiSelectDropdown :options="membershipOptions(organizationsDirectory, 'logo')"
+                  <span class="membership-option__label">{{
+                    $t('entryForm.organizationMembership')
+                  }}</span>
+                  <MultiSelectDropdown
+                    :options="membershipOptions(organizationsDirectory, 'logo')"
                     :model-value="membershipValues(organizationsDirectory)"
-                    :placeholder="$t('entryForm.selectOrganization')" :searchable="true"
+                    :placeholder="$t('entryForm.selectOrganization')"
+                    :searchable="true"
                     :search-placeholder="$t('entryForm.selectOrganization')"
-                    :selected-count-label="$t('entryForm.selectedCount')" :no-options-label="$t('entryForm.noResults')"
-                    @update:model-value="setDirectoryMemberships(organizationsDirectory, $event)" />
+                    :selected-count-label="$t('entryForm.selectedCount')"
+                    :no-options-label="$t('entryForm.noResults')"
+                    @update:model-value="setDirectoryMemberships(organizationsDirectory, $event)"
+                  />
                 </div>
                 <div class="membership-option">
-                  <span class="membership-option__label">{{ $t('entryForm.constituentMembership') }}</span>
-                  <MultiSelectDropdown :options="membershipOptions(micronationsDirectory, 'flag')"
+                  <span class="membership-option__label">{{
+                    $t('entryForm.constituentMembership')
+                  }}</span>
+                  <MultiSelectDropdown
+                    :options="membershipOptions(micronationsDirectory, 'flag')"
                     :model-value="membershipValues(micronationsDirectory)"
-                    :placeholder="$t('entryForm.selectMicronations')" :searchable="true"
+                    :placeholder="$t('entryForm.selectMicronations')"
+                    :searchable="true"
                     :search-placeholder="$t('entryForm.selectMicronations')"
-                    :selected-count-label="$t('entryForm.selectedCount')" :no-options-label="$t('entryForm.noResults')"
-                    @update:model-value="setDirectoryMemberships(micronationsDirectory, $event)" />
+                    :selected-count-label="$t('entryForm.selectedCount')"
+                    :no-options-label="$t('entryForm.noResults')"
+                    @update:model-value="setDirectoryMemberships(micronationsDirectory, $event)"
+                  />
                 </div>
               </div>
               <div class="selected-elements-container">
-                <SelectedElement class="selection margin-top" v-for="(membership, i) in listOf('memberships')" :key="i"
-                  :element-text="membershipLabel(membership)" :value="membership"
-                  @remove-element="removeMembership" />
+                <SelectedElement
+                  class="selection margin-top"
+                  v-for="(membership, i) in listOf('memberships')"
+                  :key="i"
+                  :element-text="membershipLabel(membership)"
+                  :value="membership"
+                  @remove-element="removeMembership"
+                />
               </div>
             </div>
           </div>
@@ -408,22 +621,39 @@ const refLabel = computed(() => {
         <div class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.contact') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(12, 'Contact media', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(12, 'Contact media', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
             <div class="new-entry-option-container">
               <div class="history-add-row">
-                <input type="text" class="new-entry-option-select" v-model="currentContact"
-                  :placeholder="$t('entryForm.contactPlaceholder')" />
-                <button type="button" class="login-button squared-button color-transition new-entry-option-button"
-                  @click="addContact">
+                <input
+                  type="text"
+                  class="new-entry-option-select"
+                  v-model="currentContact"
+                  :placeholder="$t('entryForm.contactPlaceholder')"
+                />
+                <button
+                  type="button"
+                  class="login-button squared-button color-transition new-entry-option-button"
+                  @click="addContact"
+                >
                   {{ $t('entryForm.add') }}
                 </button>
               </div>
               <div class="selected-elements-container">
-                <SelectedElement class="selection margin-top" v-for="(contact, i) in listOf('contactInfo')" :key="i"
-                  :element-text="contact" :icon="checkIcon(contact)" @remove-element="removeContact" />
+                <SelectedElement
+                  class="selection margin-top"
+                  v-for="(contact, i) in listOf('contactInfo')"
+                  :key="i"
+                  :element-text="contact"
+                  :icon="checkIcon(contact)"
+                  @remove-element="removeContact"
+                />
               </div>
             </div>
           </div>
@@ -432,22 +662,39 @@ const refLabel = computed(() => {
         <div class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.sources') }}</span>
-            <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
-              @click="activateTooltip(13, 'Info sources', $event)" />
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(13, 'Info sources', $event)"
+            />
           </label>
           <div class="uncertainty-field-control">
             <div class="new-entry-option-container">
               <div class="history-add-row">
-                <input type="text" class="new-entry-option-select" v-model="currentWebsite"
-                  :placeholder="$t('entryForm.sourcePlaceholder')" />
-                <button type="button" class="login-button squared-button color-transition new-entry-option-button"
-                  @click="addWebsite">
+                <input
+                  type="text"
+                  class="new-entry-option-select"
+                  v-model="currentWebsite"
+                  :placeholder="$t('entryForm.sourcePlaceholder')"
+                />
+                <button
+                  type="button"
+                  class="login-button squared-button color-transition new-entry-option-button"
+                  @click="addWebsite"
+                >
                   {{ $t('entryForm.add') }}
                 </button>
               </div>
               <div class="selected-elements-container">
-                <SelectedElement class="selection margin-top" v-for="(website, i) in listOf('websites')" :key="i"
-                  :element-text="website" :icon="checkIcon(website)" @remove-element="removeWebsite" />
+                <SelectedElement
+                  class="selection margin-top"
+                  v-for="(website, i) in listOf('websites')"
+                  :key="i"
+                  :element-text="website"
+                  :icon="checkIcon(website)"
+                  @remove-element="removeWebsite"
+                />
               </div>
             </div>
           </div>
@@ -471,26 +718,17 @@ const refLabel = computed(() => {
   align-items: center;
   justify-content: space-between;
 }
+.history-period-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .history-period-card-title {
   color: var(--color-accent);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-.history-period-remove {
-  padding: 2px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.history-period-remove:hover {
-  color: #b3261e;
-  border-color: #b3261e;
 }
 .history-period-ref {
   margin: 0;

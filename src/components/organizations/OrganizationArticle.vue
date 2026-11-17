@@ -94,12 +94,14 @@ watch(
                         <span class="organization-data-value" v-else>{{ $t('organization.noMotto') }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('motto')" :active="true" disabled /></span>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
-                        <span class="organization-data-label">{{ $t('organization.foundation') }}</span>
-                        <span class="organization-data-value">{{ cleanTimestamp(articleInfo.foundationDate) }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('foundationDate')" :active="true" disabled /></span>
-                    </ProfileDataCell>
-                    <ProfileDataCell v-if="articleInfo.dissolutionDate" variant="organization">
-                        <span class="organization-data-label">{{ $t('organization.dissolution') }}</span>
-                        <span class="organization-data-value">{{ cleanTimestamp(articleInfo.dissolutionDate) }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('dissolutionDate')" :active="true" disabled /></span>
+                        <div class="data-labels">
+                            <span class="organization-data-label">{{ $t('organization.foundation') }}</span>
+                            <span v-if="articleInfo.dissolutionDate" class="organization-data-label">{{ $t('organization.dissolution') }}</span>
+                        </div>
+                        <div class="data-values">
+                            <span class="organization-data-value">{{ cleanTimestamp(articleInfo.foundationDate) }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('foundationDate')" :active="true" disabled /></span>
+                            <span v-if="articleInfo.dissolutionDate" class="organization-data-value">{{ cleanTimestamp(articleInfo.dissolutionDate) }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('dissolutionDate')" :active="true" disabled /></span>
+                        </div>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.languages') }}</span>
@@ -371,6 +373,19 @@ export default {
 .lineage-reset:hover {
     border-color: var(--color-accent);
     background: var(--navbar-tab-background-color-hover);
+}
+
+.data-labels,
+.data-values {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+}
+
+.data-labels .organization-data-label {
+    line-height: 1.5;
 }
 
 @media (max-width: 700px) {
