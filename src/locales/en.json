@@ -637,8 +637,8 @@
     "ask": "Ask any question",
     "templateLink": "download this template or use its URL",
     "periods": {
-      "title": "Historical lineage (optional)",
-      "description": "Record previous stages of this entry: name changes, flags, capitals, memberships, mergers and splits. Leave any field blank to inherit the current value. Dates use the founding-date format.",
+      "title": "Historical lineage",
+      "description": "Record previous stages of this entry: name changes, flags, capitals, memberships, mergers and splits. Additional fields can inherit and preserve the current stage values. Dates use the founding-date format.",
       "editAsNewStage": "This change starts a new historical stage",
       "editAsNewStageHint": "The current data will be archived as the previous stage, and your edits become the new current state.",
       "empty": "No previous stages recorded yet.",
@@ -646,6 +646,7 @@
       "sameImage": "Same image as current",
       "otherImage": "Different image URL",
       "moreFields": "More fields for this stage",
+      "inheritValues": "Inherit from the current stage",
       "parallel": "Parallel stages (merger or split)",
       "add": "Add stage",
       "addParallel": "Add parallel stages",

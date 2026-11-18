@@ -995,6 +995,7 @@ const emit = defineEmits([
                           :key="draft._key"
                           v-model="item[draftIndex]"
                           :entry-type="entryType"
+                          :inherited-values="inheritedPeriodValues"
                           :stage-number="stageNumbers.get(draft._key) || 0"
                           :dark="theme === 'dark'"
                           :micronations-directory="micronationsDirectory"
@@ -1034,6 +1035,7 @@ const emit = defineEmits([
                       v-else
                       v-model="historyPeriods[index]"
                       :entry-type="entryType"
+                      :inherited-values="inheritedPeriodValues"
                       :stage-number="stageNumbers.get(item._key) || 0"
                       :dark="theme === 'dark'"
                       :micronations-directory="micronationsDirectory"
@@ -1213,12 +1215,43 @@ function periodHasAdvancedData(period) {
   )
 }
 
-function periodToDraft(period) {
+const PERIOD_ADDITIONAL_FIELDS = [
+  'motto',
+  'capital',
+  'currency',
+  'type',
+  'languages',
+  'memberships',
+  'contactInfo',
+  'websites'
+]
+
+function inheritedPeriodFields(entry) {
+  return {
+    motto: entry?.motto || '',
+    capital: entry?.capital || '',
+    currency: entry?.currency || '',
+    type: Array.isArray(entry?.type) ? [...entry.type] : [],
+    languages: Array.isArray(entry?.languages) ? [...entry.languages] : [],
+    memberships: Array.isArray(entry?.memberships) ? [...entry.memberships] : [],
+    contactInfo: Array.isArray(entry?.contactInfo) ? [...entry.contactInfo] : [],
+    websites: Array.isArray(entry?.websites) ? [...entry.websites] : [],
+    uncertain: Array.isArray(entry?.uncertain) ? [...entry.uncertain] : []
+  }
+}
+
+function samePeriodValue(first, second) {
+  return JSON.stringify(first) === JSON.stringify(second)
+}
+
+function periodToDraft(period, inherited = {}) {
   if (!period || typeof period !== 'object' || Array.isArray(period)) return null
   const base = {
     _key: nextPeriodDraftKey(),
     id: '',
     ref: '',
+    uncertain: [],
+    inheritAdditional: true,
     nameMain: '',
     nameTitle: '',
     nameAlt: '',
@@ -1248,9 +1281,29 @@ function periodToDraft(period) {
       ? { main: period.name }
       : {}
   const image = period.flag || period.logo || ''
+  const advancedValues = Object.fromEntries(
+    PERIOD_ADDITIONAL_FIELDS.map((field) => [field, period[field] ?? inherited[field] ?? (['type', 'languages', 'memberships', 'contactInfo', 'websites'].includes(field) ? [] : '')])
+  )
+  const hasDifferentAdditionalValues = PERIOD_ADDITIONAL_FIELDS.some(
+    (field) => period[field] !== undefined && !samePeriodValue(period[field], inherited[field])
+  )
+  const inheritedAdvancedUncertainty = (inherited.uncertain || []).filter((field) =>
+    PERIOD_ADDITIONAL_FIELDS.includes(field)
+  )
+  const periodUncertainty = Array.isArray(period.uncertain) ? period.uncertain : []
+  const hasDifferentAdvancedUncertainty =
+    period.uncertain !== undefined &&
+    !samePeriodValue(
+      periodUncertainty.filter((field) => PERIOD_ADDITIONAL_FIELDS.includes(field)).sort(),
+      [...inheritedAdvancedUncertainty].sort()
+    )
+  const uncertain =
+    period.uncertain === undefined ? [...(inherited.uncertain || [])] : [...periodUncertainty]
   return {
     ...base,
     id: period.id || '',
+    uncertain,
+    inheritAdditional: !hasDifferentAdditionalValues && !hasDifferentAdvancedUncertainty,
     nameMain: name.main || '',
     nameTitle: name.title || '',
     nameAlt: name.mainAlt || '',
@@ -1258,25 +1311,30 @@ function periodToDraft(period) {
     to: secondsToDate(timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)),
     flagMode: image ? 'url' : 'inherit',
     flagUrl: image,
-    advanced: periodHasAdvancedData(period),
-    motto: period.motto || '',
-    capital: period.capital || '',
-    currency: period.currency || '',
-    languages: Array.isArray(period.languages) ? [...period.languages] : [],
-    memberships: Array.isArray(period.memberships) ? [...period.memberships] : [],
-    contactInfo: Array.isArray(period.contactInfo) ? [...period.contactInfo] : [],
-    websites: Array.isArray(period.websites) ? [...period.websites] : [],
-    typePhysical: (period.type || []).includes('Physical'),
-    typeDigital: (period.type || []).includes('Digital'),
-    typeFictional: (period.type || []).includes('Fictional')
+    advanced:
+      periodHasAdvancedData(period) ||
+      hasDifferentAdditionalValues ||
+      hasDifferentAdvancedUncertainty,
+    motto: advancedValues.motto,
+    capital: advancedValues.capital,
+    currency: advancedValues.currency,
+    languages: [...advancedValues.languages],
+    memberships: [...advancedValues.memberships],
+    contactInfo: [...advancedValues.contactInfo],
+    websites: [...advancedValues.websites],
+    typePhysical: advancedValues.type.includes('Physical'),
+    typeDigital: advancedValues.type.includes('Digital'),
+    typeFictional: advancedValues.type.includes('Fictional')
   }
 }
 
-function blankPeriodDraft() {
+function blankPeriodDraft(inherited = {}) {
   return {
     _key: nextPeriodDraftKey(),
     id: '',
     ref: '',
+    uncertain: [...(inherited.uncertain || [])],
+    inheritAdditional: true,
     nameMain: '',
     nameTitle: '',
     nameAlt: '',
@@ -1285,16 +1343,16 @@ function blankPeriodDraft() {
     flagMode: 'inherit',
     flagUrl: '',
     advanced: false,
-    motto: '',
-    capital: '',
-    currency: '',
-    languages: [],
-    memberships: [],
-    contactInfo: [],
-    websites: [],
-    typePhysical: false,
-    typeDigital: false,
-    typeFictional: false
+    motto: inherited.motto || '',
+    capital: inherited.capital || '',
+    currency: inherited.currency || '',
+    languages: [...(inherited.languages || [])],
+    memberships: [...(inherited.memberships || [])],
+    contactInfo: [...(inherited.contactInfo || [])],
+    websites: [...(inherited.websites || [])],
+    typePhysical: (inherited.type || []).includes('Physical'),
+    typeDigital: (inherited.type || []).includes('Digital'),
+    typeFictional: (inherited.type || []).includes('Fictional')
   }
 }
 
@@ -1303,12 +1361,12 @@ function withPeriodGroupKey(group) {
   return group
 }
 
-function periodDraftsFromPeriods(periods) {
+function periodDraftsFromPeriods(periods, inherited = {}) {
   return (Array.isArray(periods) ? periods : [])
     .map((item) =>
       Array.isArray(item)
-        ? withPeriodGroupKey(item.map(periodToDraft).filter(Boolean))
-        : periodToDraft(item)
+        ? withPeriodGroupKey(item.map((period) => periodToDraft(period, inherited)).filter(Boolean))
+        : periodToDraft(item, inherited)
     )
     .filter((item) => (Array.isArray(item) ? item.length > 0 : item))
 }
@@ -1378,7 +1436,7 @@ export default {
       formModeTransitionTimer: null,
       historyOpen: false,
       newStageEdit: false,
-      historyPeriods: periodDraftsFromPeriods(entry.periods)
+      historyPeriods: periodDraftsFromPeriods(entry.periods, inheritedPeriodFields(entry))
     }
   },
   watch: {
@@ -1464,6 +1522,19 @@ export default {
       }
 
       return typesArray
+    },
+    inheritedPeriodValues() {
+      return {
+        motto: this.formPlaceholders.newEntryMotto || '',
+        capital: this.formPlaceholders.newEntryCapital || '',
+        currency: this.formPlaceholders.newEntryCurrency || '',
+        type: [...this.checkTypes],
+        languages: [...(this.formPlaceholders.newEntryLanguages || [])],
+        memberships: [...(this.formPlaceholders.newEntryMemberships || [])],
+        contactInfo: [...(this.formPlaceholders.newEntryEmails || [])],
+        websites: [...(this.formPlaceholders.newEntryWebsites || [])],
+        uncertain: this.uncertainFields.filter((field) => PERIOD_ADDITIONAL_FIELDS.includes(field))
+      }
     },
     limitedPreviewEntry() {
       return {
@@ -2081,10 +2152,15 @@ export default {
       return matchWholeNameWords(existingName, query)
     },
     addHistoryPeriod() {
-      this.historyPeriods.push(blankPeriodDraft())
+      this.historyPeriods.push(blankPeriodDraft(this.inheritedPeriodValues))
     },
     addHistoryParallelGroup() {
-      this.historyPeriods.push(withPeriodGroupKey([blankPeriodDraft(), blankPeriodDraft()]))
+      this.historyPeriods.push(
+        withPeriodGroupKey([
+          blankPeriodDraft(this.inheritedPeriodValues),
+          blankPeriodDraft(this.inheritedPeriodValues)
+        ])
+      )
     },
     moveHistoryItem(index, direction) {
       const target = index + direction
@@ -2103,7 +2179,7 @@ export default {
       this.historyPeriods.splice(index, 1)
     },
     addGroupPeriod(group) {
-      group.push(blankPeriodDraft())
+      group.push(blankPeriodDraft(this.inheritedPeriodValues))
     },
     removeHistoryPeriod(index) {
       this.historyPeriods.splice(index, 1)
@@ -2181,6 +2257,16 @@ export default {
       if (!draft) return null
       if (draft.ref) return { ref: draft.ref }
       const period = { id: draft.id || createFirestoreStyleId() }
+      const inheritedAdditional = draft.inheritAdditional ? this.inheritedPeriodValues : null
+      const uncertain = (Array.isArray(draft.uncertain) ? draft.uncertain : []).filter(
+        (field) => !PERIOD_ADDITIONAL_FIELDS.includes(field)
+      )
+      uncertain.push(
+        ...(inheritedAdditional
+          ? inheritedAdditional.uncertain
+          : (draft.uncertain || []).filter((field) => PERIOD_ADDITIONAL_FIELDS.includes(field)))
+      )
+      period.uncertain = [...new Set(uncertain)]
       const name = {}
       if (draft.nameMain?.trim()) name.main = draft.nameMain.trim()
       if (this.entryType === 'micronation') {
@@ -2201,27 +2287,26 @@ export default {
         // timestamped file, so the period keeps pointing at its own copy.
         period[imageField] = currentImagePath
       }
-      if (draft.advanced) {
-        if (draft.motto?.trim()) period.motto = draft.motto.trim()
+      if (draft.advanced || draft.inheritAdditional) {
+        const additional = inheritedAdditional || draft
+        period.motto = String(additional.motto || '').trim()
         if (this.entryType === 'micronation') {
-          if (draft.capital?.trim()) period.capital = draft.capital.trim()
-          if (draft.currency?.trim()) period.currency = draft.currency.trim()
-          const types = []
-          if (draft.typePhysical) types.push('Physical')
-          if (draft.typeDigital) types.push('Digital')
-          if (draft.typeFictional) types.push('Fictional')
-          if (types.length) period.type = types
+          period.capital = String(additional.capital || '').trim()
+          period.currency = String(additional.currency || '').trim()
+          period.type = Array.isArray(additional.type)
+            ? [...additional.type]
+            : [
+                ...(additional.typePhysical ? ['Physical'] : []),
+                ...(additional.typeDigital ? ['Digital'] : []),
+                ...(additional.typeFictional ? ['Fictional'] : [])
+              ]
         }
-        const languages = csvToArray(draft.languages)
-        if (languages.length) period.languages = languages
+        period.languages = csvToArray(additional.languages)
         if (this.entryType === 'micronation') {
-          const memberships = csvToArray(draft.memberships)
-          if (memberships.length) period.memberships = memberships
+          period.memberships = csvToArray(additional.memberships)
         }
-        const contactInfo = csvToArray(draft.contactInfo)
-        if (contactInfo.length) period.contactInfo = contactInfo
-        const websites = csvToArray(draft.websites)
-        if (websites.length) period.websites = websites
+        period.contactInfo = csvToArray(additional.contactInfo)
+        period.websites = csvToArray(additional.websites)
 
       }
       return period

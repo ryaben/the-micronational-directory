@@ -3,9 +3,9 @@ import { computed, ref } from 'vue'
 import languages from 'language-list'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
-import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
 import SelectedElement from './SelectedElement.vue'
 import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
+import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
 import { checkIcon } from '../../utils/EntrySourceFunctions'
 import { findPeriodById, periodDisplayName } from '../../utils/historicalPeriods.js'
 import { language } from '../../composables/userSettings.js'
@@ -19,7 +19,8 @@ const props = defineProps({
   canMoveDown: { type: Boolean, default: false },
   dark: { type: Boolean, default: true },
   micronationsDirectory: { type: Array, default: () => [] },
-  organizationsDirectory: { type: Array, default: () => [] }
+  organizationsDirectory: { type: Array, default: () => [] },
+  inheritedValues: { type: Object, default: () => ({}) }
 })
 const emit = defineEmits([
   'update:modelValue',
@@ -32,14 +33,102 @@ const emit = defineEmits([
 const customLanguage = ref('')
 const currentContact = ref('')
 const currentWebsite = ref('')
+const inheritedFieldKeys = computed(() =>
+  props.entryType === 'micronation'
+    ? ['motto', 'capital', 'currency', 'type', 'languages', 'memberships', 'contact', 'sources']
+    : ['motto', 'languages', 'contact', 'sources']
+)
 
 function update(field, value) {
   emit('update:modelValue', { ...props.modelValue, [field]: value })
 }
 
+const additionalFields = [
+  'motto',
+  'capital',
+  'currency',
+  'type',
+  'languages',
+  'memberships',
+  'contactInfo',
+  'websites'
+]
+
+function isUncertain(field) {
+  if (props.modelValue.inheritAdditional && additionalFields.includes(field)) {
+    return (props.inheritedValues.uncertain || []).includes(field)
+  }
+  return Array.isArray(props.modelValue.uncertain) && props.modelValue.uncertain.includes(field)
+}
+
+function toggleUncertain(field) {
+  const uncertain = Array.isArray(props.modelValue.uncertain) ? props.modelValue.uncertain : []
+  update(
+    'uncertain',
+    uncertain.includes(field) ? uncertain.filter((item) => item !== field) : [...uncertain, field]
+  )
+}
+
 function listOf(field) {
-  const value = props.modelValue[field]
+  const value = fieldValue(field)
   return Array.isArray(value) ? value : []
+}
+
+function fieldValue(field) {
+  return props.modelValue.inheritAdditional
+    ? props.inheritedValues[field] ?? props.modelValue[field]
+    : props.modelValue[field]
+}
+
+function typeIsChecked(type) {
+  return props.modelValue.inheritAdditional
+    ? (props.inheritedValues.type || []).includes(type)
+    : Boolean(props.modelValue[`type${type}`])
+}
+
+function toggleAdditionalInheritance(event) {
+  if (event.target.checked) {
+    emit('update:modelValue', {
+      ...props.modelValue,
+      inheritAdditional: true,
+      advanced: false,
+      motto: props.inheritedValues.motto || '',
+      capital: props.inheritedValues.capital || '',
+      currency: props.inheritedValues.currency || '',
+      typePhysical: (props.inheritedValues.type || []).includes('Physical'),
+      typeDigital: (props.inheritedValues.type || []).includes('Digital'),
+      typeFictional: (props.inheritedValues.type || []).includes('Fictional'),
+      languages: [...(props.inheritedValues.languages || [])],
+      memberships: [...(props.inheritedValues.memberships || [])],
+      contactInfo: [...(props.inheritedValues.contactInfo || [])],
+      websites: [...(props.inheritedValues.websites || [])]
+    })
+    return
+  }
+
+  const type = props.inheritedValues.type || []
+  const uncertain = (props.modelValue.uncertain || []).filter(
+    (field) => !additionalFields.includes(field)
+  )
+  uncertain.push(
+    ...(props.inheritedValues.uncertain || []).filter((field) => additionalFields.includes(field))
+  )
+  emit('update:modelValue', {
+    ...props.modelValue,
+    inheritAdditional: false,
+    advanced: true,
+    motto: props.inheritedValues.motto || '',
+    capital: props.inheritedValues.capital || '',
+    currency: props.inheritedValues.currency || '',
+    typePhysical: type.includes('Physical'),
+    typeDigital: type.includes('Digital'),
+    typeFictional: type.includes('Fictional'),
+    languages: [...(props.inheritedValues.languages || [])],
+    memberships: [...(props.inheritedValues.memberships || [])],
+    contactInfo: [...(props.inheritedValues.contactInfo || [])],
+    websites: [...(props.inheritedValues.websites || [])],
+    uncertain: [...new Set(uncertain)]
+  })
 }
 
 function setList(field, values) {
@@ -234,6 +323,7 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('name.main')" @toggle="toggleUncertain('name.main')" />
             <input
               :id="'periodNameMain-' + modelValue._key"
               type="text"
@@ -260,6 +350,7 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain(entryType === 'micronation' ? 'name.title' : 'name.mainAlt')" @toggle="toggleUncertain(entryType === 'micronation' ? 'name.title' : 'name.mainAlt')" />
             <input
               :id="'periodNameTitle-' + modelValue._key"
               type="text"
@@ -303,6 +394,7 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('foundationDate')" @toggle="toggleUncertain('foundationDate')" />
             <VueDatePicker
               :model-value="modelValue.from"
               :locale="language === 'es' ? 'es-419' : 'en-US'"
@@ -331,6 +423,7 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('dissolutionDate')" @toggle="toggleUncertain('dissolutionDate')" />
             <VueDatePicker
               :model-value="modelValue.to"
               :locale="language === 'es' ? 'es-419' : 'en-US'"
@@ -363,6 +456,7 @@ const refLabel = computed(() => {
           />
         </label>
         <div class="uncertainty-field-control">
+          <UncertaintyToggle :active="isUncertain(entryType === 'micronation' ? 'flag' : 'logo')" @toggle="toggleUncertain(entryType === 'micronation' ? 'flag' : 'logo')" />
           <div class="new-entry-option-container">
             <div class="history-flag-modes">
               <label class="flag-radio">
@@ -395,21 +489,21 @@ const refLabel = computed(() => {
         </div>
       </div>
 
-      <button
-        type="button"
-        class="history-advanced-toggle"
-        :aria-expanded="modelValue.advanced"
-        @click="update('advanced', !modelValue.advanced)"
-      >
-        <span>{{ $t('entryForm.periods.moreFields') }}</span>
-        <ChevronDownIcon
-          class="history-chevron"
-          :class="{ 'is-open': modelValue.advanced }"
-          aria-hidden="true"
+      <label class="history-inherit-toggle">
+        <input
+          type="checkbox"
+          :checked="modelValue.inheritAdditional"
+          @change="toggleAdditionalInheritance"
         />
-      </button>
-
-      <div v-if="modelValue.advanced" class="history-advanced-fields">
+        <span>
+          {{ $t('entryForm.periods.inheritValues') }}:
+          {{ inheritedFieldKeys.map((field) => $t(`entryForm.${field}`)).join(', ') }}
+        </span>
+      </label>
+      <Transition name="grid-expand">
+        <div v-if="!modelValue.inheritAdditional" class="grid-expand-transition">
+          <div class="history-advanced-fields">
+        <fieldset :disabled="modelValue.inheritAdditional">
         <div class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.motto') }}</span>
@@ -421,9 +515,10 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('motto')" @toggle="toggleUncertain('motto')" />
             <input
               type="text"
-              :value="modelValue.motto"
+              :value="fieldValue('motto')"
               :placeholder="$t('entryForm.mottoPlaceholder')"
               @input="update('motto', $event.target.value)"
             />
@@ -442,9 +537,10 @@ const refLabel = computed(() => {
               />
             </label>
             <div class="uncertainty-field-control">
+              <UncertaintyToggle :active="isUncertain('capital')" @toggle="toggleUncertain('capital')" />
               <input
                 type="text"
-                :value="modelValue.capital"
+                :value="fieldValue('capital')"
                 :placeholder="$t('entryForm.capitalPlaceholder')"
                 @input="update('capital', $event.target.value)"
               />
@@ -461,9 +557,10 @@ const refLabel = computed(() => {
               />
             </label>
             <div class="uncertainty-field-control">
+              <UncertaintyToggle :active="isUncertain('currency')" @toggle="toggleUncertain('currency')" />
               <input
                 type="text"
-                :value="modelValue.currency"
+                :value="fieldValue('currency')"
                 @input="update('currency', $event.target.value)"
               />
             </div>
@@ -481,11 +578,12 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('type')" @toggle="toggleUncertain('type')" />
             <div class="new-entry-type">
               <input
                 :id="'periodTypePhysical-' + modelValue._key"
                 type="checkbox"
-                :checked="modelValue.typePhysical"
+                :checked="typeIsChecked('Physical')"
                 @change="update('typePhysical', $event.target.checked)"
               />
               <label :for="'periodTypePhysical-' + modelValue._key">{{
@@ -494,7 +592,7 @@ const refLabel = computed(() => {
               <input
                 :id="'periodTypeDigital-' + modelValue._key"
                 type="checkbox"
-                :checked="modelValue.typeDigital"
+                :checked="typeIsChecked('Digital')"
                 @change="update('typeDigital', $event.target.checked)"
               />
               <label :for="'periodTypeDigital-' + modelValue._key">{{
@@ -503,7 +601,7 @@ const refLabel = computed(() => {
               <input
                 :id="'periodTypeFictional-' + modelValue._key"
                 type="checkbox"
-                :checked="modelValue.typeFictional"
+                :checked="typeIsChecked('Fictional')"
                 @change="update('typeFictional', $event.target.checked)"
               />
               <label :for="'periodTypeFictional-' + modelValue._key">{{
@@ -524,6 +622,7 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('languages')" @toggle="toggleUncertain('languages')" />
             <div class="new-entry-option-container">
               <div class="new-entry-select-controls">
                 <select class="new-entry-option-select" @change="addLanguage">
@@ -571,6 +670,7 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('memberships')" @toggle="toggleUncertain('memberships')" />
             <div class="new-entry-option-container">
               <div class="membership-options">
                 <div class="membership-option">
@@ -629,6 +729,7 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('contactInfo')" @toggle="toggleUncertain('contactInfo')" />
             <div class="new-entry-option-container">
               <div class="history-add-row">
                 <input
@@ -670,6 +771,7 @@ const refLabel = computed(() => {
             />
           </label>
           <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('websites')" @toggle="toggleUncertain('websites')" />
             <div class="new-entry-option-container">
               <div class="history-add-row">
                 <input
@@ -699,7 +801,10 @@ const refLabel = computed(() => {
             </div>
           </div>
         </div>
-      </div>
+        </fieldset>
+          </div>
+        </div>
+      </Transition>
     </div>
   </div>
 </template>
@@ -779,6 +884,9 @@ const refLabel = computed(() => {
   gap: 7px;
   width: 100%;
   min-width: 0;
+}
+.uncertainty-field-control :deep(.uncertainty-toggle) {
+  margin: 0;
 }
 .uncertainty-field-control > input,
 .uncertainty-field-control > .new-entry-option-container,
@@ -883,33 +991,28 @@ const refLabel = computed(() => {
 .new-entry-type input[type='checkbox'] {
   margin-right: 5px;
 }
-.history-advanced-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: start;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.history-chevron {
-  width: 16px;
-  height: 16px;
-  transition: transform 200ms ease;
-}
-.history-chevron.is-open {
-  transform: rotate(180deg);
-}
 .history-advanced-fields {
   display: grid;
   gap: 10px;
   padding-top: 10px;
   border-top: 1px dashed var(--color-border);
+}
+.history-advanced-fields fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.history-inherit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 @media (max-width: 600px) {
   .history-field-pair,

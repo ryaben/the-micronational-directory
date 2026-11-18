@@ -637,8 +637,8 @@
     "ask": "Consúltanos cualquier duda",
     "templateLink": "descarga esta plantilla o usa su URL",
     "periods": {
-      "title": "Linaje histórico (opcional)",
-      "description": "Registra etapas anteriores de esta entrada: cambios de nombre, bandera, capital, membresías, fusiones y escisiones. Deja un campo en blanco para heredar el valor actual. Las fechas usan el formato de la fecha de fundación.",
+      "title": "Linaje histórico",
+      "description": "Registra etapas anteriores de esta entrada: cambios de nombre, bandera, capital, membresías, fusiones y escisiones. Los campos adicionales pueden heredar y fijar los valores del estadío vigente. Las fechas usan el formato de la fecha de fundación.",
       "editAsNewStage": "Este cambio inicia una nueva etapa histórica",
       "editAsNewStageHint": "Los datos actuales se archivarán como la etapa anterior y tus cambios pasarán a ser el estado vigente.",
       "empty": "Aún no hay etapas anteriores registradas.",
@@ -646,6 +646,7 @@
       "sameImage": "Igual que la actual",
       "otherImage": "URL de imagen distinta",
       "moreFields": "Más campos para esta etapa",
+      "inheritValues": "Heredar del estadío vigente",
       "parallel": "Etapas paralelas (fusión o escisión)",
       "add": "Añadir etapa",
       "addParallel": "Añadir etapas paralelas",
