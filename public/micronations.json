@@ -8874,7 +8874,8 @@
     "flag": "/images/flags/Bjørnavik.jpg",
     "contactInfo": [
       "bjornavik-nfb@tutanota.com",
-      "https://twitter.com/bjornavik"
+      "https://twitter.com/bjornavik",
+      "https://bsky.app/profile/bjornavik.bsky.social"
     ],
     "author": {
       "name": "bjornavik",
@@ -8888,10 +8889,9 @@
       "_seconds": 1708268467,
       "_nanoseconds": 0
     },
-    "memberships": "",
+    "memberships": [],
     "foundationDate": {
-      "_seconds": 1611762780,
-      "_nanoseconds": 0
+      "_seconds": 1611762780
     },
     "motto": "There are stones older than men",
     "location": {
@@ -8903,8 +8903,14 @@
     ],
     "name": {
       "main": "Bjørnavik",
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Bjørnavik",
+          "title": "Fédération Nordique de"
+        }
+      ],
       "title": "Nordic Federation of",
-      "mainAlt": "Bjørnavik",
       "titleAlt": "Fédération Nordique de"
     },
     "languages": [
@@ -8915,7 +8921,25 @@
     ],
     "currency": "Bjørnavikan Ꞩkjold",
     "approved": true,
-    "id": "rYpfqU8LlTssG1cYS0tb"
+    "id": "rYpfqU8LlTssG1cYS0tb",
+    "uncertain": [],
+    "dissolutionDate": {
+      "_seconds": 1786730820
+    },
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1794863260
+        }
+      }
+    ],
+    "createdAt": "2026-11-16T21:07:40Z",
+    "isEdit": true
   },
   {
     "capital": "Blackrock Nua City",
