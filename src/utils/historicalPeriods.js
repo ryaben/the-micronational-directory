@@ -107,17 +107,8 @@ export function periodEnd(period) {
   return period?.dissolutionDate ?? period?.defunctionDate ?? period?.to
 }
 
-function periodTimeValue(period) {
-  return timestampSeconds(periodEnd(period)) ?? timestampSeconds(periodStart(period)) ?? 0
-}
-
-function groupSortValue(group) {
-  const periods = isParallelGroup(group) ? group : [group]
-  return Math.max(...periods.map(periodTimeValue), 0)
-}
-
 export function sortPeriods(periods) {
-  return [...(periods || [])].sort((a, b) => groupSortValue(a) - groupSortValue(b))
+  return [...(periods || [])]
 }
 
 function normalizePeriodName(name) {
@@ -206,7 +197,7 @@ export function resolvePeriod(entry, period, directories) {
 
 export function buildStages(entry, directories) {
   const dirs = directories || defaultDirectories()
-  const stages = sortPeriods(periodsOf(entry)).map((item, stageIndex) => {
+  const stages = periodsOf(entry).map((item, stageIndex) => {
     const group = isParallelGroup(item) ? item : [item]
     return {
       key: `stage-${stageIndex}`,

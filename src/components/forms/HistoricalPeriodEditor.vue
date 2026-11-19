@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import languages from 'language-list'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
@@ -9,6 +9,8 @@ import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
 import { checkIcon } from '../../utils/EntrySourceFunctions'
 import { findPeriodById, periodDisplayName } from '../../utils/historicalPeriods.js'
 import { language } from '../../composables/userSettings.js'
+
+const LocationPicker = defineAsyncComponent(() => import('../maps/LocationPicker.vue'))
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
@@ -33,9 +35,10 @@ const emit = defineEmits([
 const customLanguage = ref('')
 const currentContact = ref('')
 const currentWebsite = ref('')
+const flagImageLoading = ref(false)
 const inheritedFieldKeys = computed(() =>
   props.entryType === 'micronation'
-    ? ['motto', 'capital', 'currency', 'type', 'languages', 'memberships', 'contact', 'sources']
+    ? ['motto', 'capital', 'currency', 'type', 'location', 'languages', 'memberships', 'contact', 'sources']
     : ['motto', 'languages', 'contact', 'sources']
 )
 
@@ -43,11 +46,27 @@ function update(field, value) {
   emit('update:modelValue', { ...props.modelValue, [field]: value })
 }
 
+function updateFlagUrl(value) {
+  flagImageLoading.value = Boolean(value.trim())
+  update('flagUrl', value)
+}
+
+function clearFlagUrl() {
+  flagImageLoading.value = false
+  update('flagUrl', '')
+}
+
+function updateLocation(position) {
+  if (!Array.isArray(position) || position.length < 2) return
+  update('location', { longitude: Number(position[0]), latitude: Number(position[1]) })
+}
+
 const additionalFields = [
   'motto',
   'capital',
   'currency',
   'type',
+  'location',
   'languages',
   'memberships',
   'contactInfo',
@@ -95,6 +114,7 @@ function toggleAdditionalInheritance(event) {
       motto: props.inheritedValues.motto || '',
       capital: props.inheritedValues.capital || '',
       currency: props.inheritedValues.currency || '',
+      location: { ...(props.inheritedValues.location || { latitude: 0, longitude: 0 }) },
       typePhysical: (props.inheritedValues.type || []).includes('Physical'),
       typeDigital: (props.inheritedValues.type || []).includes('Digital'),
       typeFictional: (props.inheritedValues.type || []).includes('Fictional'),
@@ -120,6 +140,7 @@ function toggleAdditionalInheritance(event) {
     motto: props.inheritedValues.motto || '',
     capital: props.inheritedValues.capital || '',
     currency: props.inheritedValues.currency || '',
+    location: { ...(props.inheritedValues.location || { latitude: 0, longitude: 0 }) },
     typePhysical: type.includes('Physical'),
     typeDigital: type.includes('Digital'),
     typeFictional: type.includes('Fictional'),
@@ -480,10 +501,22 @@ const refLabel = computed(() => {
             </div>
             <input
               v-if="modelValue.flagMode === 'url'"
-              type="url"
+              class="history-flag-url-input"
+              type="text"
+              inputmode="url"
               :value="modelValue.flagUrl"
               :placeholder="$t('entryForm.imageUrlPlaceholder')"
-              @input="update('flagUrl', $event.target.value)"
+              @input="updateFlagUrl($event.target.value)"
+            />
+            <span v-if="flagImageLoading" class="history-image-loading-indicator" aria-label="Loading image"></span>
+            <button v-if="modelValue.flagMode === 'url' && modelValue.flagUrl" type="button" class="history-clear-image-button" aria-label="Clear image" @click="clearFlagUrl">×</button>
+            <img
+              v-if="modelValue.flagMode === 'url' && modelValue.flagUrl"
+              class="history-flag-preview"
+              :src="modelValue.flagUrl"
+              :alt="$t(entryType === 'micronation' ? 'entryForm.currentFlag' : 'entryForm.currentLogo')"
+              @load="flagImageLoading = false"
+              @error="flagImageLoading = false"
             />
           </div>
         </div>
@@ -607,6 +640,28 @@ const refLabel = computed(() => {
               <label :for="'periodTypeFictional-' + modelValue._key">{{
                 $t('entryForm.fictional')
               }}</label>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="entryType === 'micronation' && typeIsChecked('Physical')" class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.location') }}</span>
+          </label>
+          <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('location')" @toggle="toggleUncertain('location')" />
+            <div class="new-entry-option-container">
+              <p class="new-entry-location-note">{{ $t('entryForm.locationNote') }}</p>
+              <LocationPicker
+                mode="picker"
+                width="100%"
+                height="300px"
+                :initial-position="[
+                  Number(fieldValue('location')?.longitude ?? 0),
+                  Number(fieldValue('location')?.latitude ?? 0)
+                ]"
+                @dragged-marker="updateLocation"
+              />
             </div>
           </div>
         </div>
@@ -906,6 +961,7 @@ const refLabel = computed(() => {
   min-height: 44px;
 }
 .new-entry-option-container {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -972,6 +1028,45 @@ const refLabel = computed(() => {
   flex-wrap: wrap;
   gap: 14px;
 }
+.history-flag-url-input {
+  padding-right: 74px !important;
+}
+.history-image-loading-indicator {
+  position: absolute;
+  right: 48px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  color: var(--color-primary, #555);
+  animation: history-image-spin 0.7s linear infinite;
+  transform: translateY(-50%);
+}
+.history-clear-image-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font: inherit;
+  cursor: pointer;
+}
+.history-flag-preview {
+  display: block;
+  max-width: min(100%, 240px);
+  max-height: 120px;
+  object-fit: contain;
+  align-self: flex-start;
+}
+@keyframes history-image-spin { to { transform: translateY(-50%) rotate(360deg); } }
 .flag-radio {
   display: flex;
   align-items: center;

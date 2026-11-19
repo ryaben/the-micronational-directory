@@ -313,6 +313,8 @@ const emit = defineEmits([
                     v-if="(isModerationEditor && editImageValue) || flagPreview"
                     :src="isModerationEditor ? editImageValue : flagPreview"
                     class="moderation-edit-image-preview"
+                    @load="flagImageLoading = false"
+                    @error="flagImageLoading = false"
                     :alt="
                       $t(
                         entryType === 'micronation'
@@ -324,16 +326,14 @@ const emit = defineEmits([
                   <ModerationImageEditor
                     v-if="isModerationEditor"
                     v-model="editImageValue"
-                    :initial-mode="initialImageMode"
-                    :image-name="formPlaceholders.newEntryName"
                     :asset-type="entryType === 'micronation' ? 'flag' : 'logo'"
                     @image-change="emit('edit-image-change', $event)"
-                    @image-error="emit('image-error', $event)"
-                    @image-processing="emit('image-processing', $event)"
                   />
                   <template v-else>
                     <div class="image-url-input-wrapper">
                       <input id="limitedEntryImage" v-model="formPlaceholders.newEntryFlag" name="flagImage" type="text" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!limited && !directoryEdit" />
+                      <span v-if="flagImageLoading" class="image-loading-indicator" aria-label="Loading image"></span>
+                      <button v-if="formPlaceholders.newEntryFlag" type="button" class="clear-image-button" aria-label="Clear image" @click="clearEntryImage">×</button>
                     </div>
                     <label v-if="!limited"
                       >({{ $t('entryForm.imageUnavailable') }}:
@@ -859,16 +859,14 @@ const emit = defineEmits([
                   <ModerationImageEditor
                     v-if="isModerationEditor"
                     v-model="editImageValue"
-                    :initial-mode="initialImageMode"
-                    :image-name="formPlaceholders.newEntryName"
                     :asset-type="entryType === 'micronation' ? 'flag' : 'logo'"
                     @image-change="emit('edit-image-change', $event)"
-                    @image-error="emit('image-error', $event)"
-                    @image-processing="emit('image-processing', $event)"
                   />
                   <template v-else>
                     <div class="image-url-input-wrapper">
                       <input v-model="formPlaceholders.newEntryFlag" name="flagImage" type="text" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!directoryEdit" />
+                      <span v-if="flagImageLoading" class="image-loading-indicator" aria-label="Loading image"></span>
+                      <button v-if="formPlaceholders.newEntryFlag" type="button" class="clear-image-button" aria-label="Clear image" @click="clearEntryImage">×</button>
                     </div>
                     <label for=""
                       >({{ $t('entryForm.imageUnavailable') }}:
@@ -902,9 +900,13 @@ const emit = defineEmits([
                       :src="enhancedFlagPreview"
                       class="moderation-edit-image-preview"
                       alt="Enhanced flag preview"
+                      @load="enhancedFlagImageLoading = false"
+                      @error="enhancedFlagImageLoading = false"
                     />
                     <div class="image-url-input-wrapper">
                       <input id="newEntryEnhancedFlag" v-model="formPlaceholders.newEntryEnhancedFlag" type="text" @input="scheduleEnhancedFlagPreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" />
+                      <span v-if="enhancedFlagImageLoading" class="image-loading-indicator" aria-label="Loading image"></span>
+                      <button v-if="formPlaceholders.newEntryEnhancedFlag" type="button" class="clear-image-button" aria-label="Clear image" @click="clearEnhancedFlagImage">×</button>
                     </div>
                   </div>
                 </div>
@@ -912,7 +914,7 @@ const emit = defineEmits([
             </template>
 
             <section
-              v-if="!isModerationEditor && !limited"
+              v-if="!limited"
               class="history-periods"
               :class="{ 'is-open': historyOpen }"
             >
@@ -1220,6 +1222,7 @@ const PERIOD_ADDITIONAL_FIELDS = [
   'capital',
   'currency',
   'type',
+  'location',
   'languages',
   'memberships',
   'contactInfo',
@@ -1231,6 +1234,10 @@ function inheritedPeriodFields(entry) {
     motto: entry?.motto || '',
     capital: entry?.capital || '',
     currency: entry?.currency || '',
+    location: {
+      latitude: Number(entry?.location?.latitude ?? 0),
+      longitude: Number(entry?.location?.longitude ?? 0)
+    },
     type: Array.isArray(entry?.type) ? [...entry.type] : [],
     languages: Array.isArray(entry?.languages) ? [...entry.languages] : [],
     memberships: Array.isArray(entry?.memberships) ? [...entry.memberships] : [],
@@ -1263,6 +1270,7 @@ function periodToDraft(period, inherited = {}) {
     motto: '',
     capital: '',
     currency: '',
+    location: { ...(inherited.location || { latitude: 0, longitude: 0 }) },
     languages: [],
     memberships: [],
     contactInfo: [],
@@ -1282,7 +1290,7 @@ function periodToDraft(period, inherited = {}) {
       : {}
   const image = period.flag || period.logo || ''
   const advancedValues = Object.fromEntries(
-    PERIOD_ADDITIONAL_FIELDS.map((field) => [field, period[field] ?? inherited[field] ?? (['type', 'languages', 'memberships', 'contactInfo', 'websites'].includes(field) ? [] : '')])
+    PERIOD_ADDITIONAL_FIELDS.map((field) => [field, period[field] ?? inherited[field] ?? (field === 'location' ? { latitude: 0, longitude: 0 } : ['type', 'languages', 'memberships', 'contactInfo', 'websites'].includes(field) ? [] : '')])
   )
   const hasDifferentAdditionalValues = PERIOD_ADDITIONAL_FIELDS.some(
     (field) => period[field] !== undefined && !samePeriodValue(period[field], inherited[field])
@@ -1318,6 +1326,10 @@ function periodToDraft(period, inherited = {}) {
     motto: advancedValues.motto,
     capital: advancedValues.capital,
     currency: advancedValues.currency,
+    location: {
+      latitude: Number(advancedValues.location?.latitude ?? 0),
+      longitude: Number(advancedValues.location?.longitude ?? 0)
+    },
     languages: [...advancedValues.languages],
     memberships: [...advancedValues.memberships],
     contactInfo: [...advancedValues.contactInfo],
@@ -1346,6 +1358,7 @@ function blankPeriodDraft(inherited = {}) {
     motto: inherited.motto || '',
     capital: inherited.capital || '',
     currency: inherited.currency || '',
+    location: { ...(inherited.location || { latitude: 0, longitude: 0 }) },
     languages: [...(inherited.languages || [])],
     memberships: [...(inherited.memberships || [])],
     contactInfo: [...(inherited.contactInfo || [])],
@@ -1403,6 +1416,8 @@ export default {
           ? new Date(dissolutionSeconds * 1000)
           : new Date(dissolutionDate),
       flagPreview: entry.flag || entry.logo || '',
+      flagImageLoading: false,
+      enhancedFlagImageLoading: false,
       limitedTexts: Array.isArray(entry.texts) ? [...entry.texts] : [],
       editImageValue: entry.flag || entry.logo || '',
       enhancedFlagPreview: entry.flagEnhanced || '',
@@ -1528,6 +1543,10 @@ export default {
         motto: this.formPlaceholders.newEntryMotto || '',
         capital: this.formPlaceholders.newEntryCapital || '',
         currency: this.formPlaceholders.newEntryCurrency || '',
+        location: {
+          latitude: Number(this.locationPickerMarkerPosition?.[1] ?? 0),
+          longitude: Number(this.locationPickerMarkerPosition?.[0] ?? 0)
+        },
         type: [...this.checkTypes],
         languages: [...(this.formPlaceholders.newEntryLanguages || [])],
         memberships: [...(this.formPlaceholders.newEntryMemberships || [])],
@@ -1720,9 +1739,10 @@ export default {
             ? { seconds: Math.floor(new Date(this.dissolutionDate).getTime() / 1000) }
             : null
         }
-        if (this.initialEntry?.periods) {
-          entryData.periods = JSON.parse(JSON.stringify(this.initialEntry.periods))
-        }
+        const currentImagePath = String(
+          (this.isModerationEditor ? this.editImageValue : this.formPlaceholders.newEntryFlag) || ''
+        ).trim() || null
+        entryData.periods = this.buildPeriodsPayload(currentImagePath)
         if (this.entryType === 'micronation') {
           entryData.type = this.checkTypes
           entryData.capital = this.formPlaceholders.newEntryCapital
@@ -2293,6 +2313,10 @@ export default {
         if (this.entryType === 'micronation') {
           period.capital = String(additional.capital || '').trim()
           period.currency = String(additional.currency || '').trim()
+          period.location = {
+            latitude: Number(additional.location?.latitude ?? 0),
+            longitude: Number(additional.location?.longitude ?? 0)
+          }
           period.type = Array.isArray(additional.type)
             ? [...additional.type]
             : [
@@ -2501,12 +2525,24 @@ export default {
     },
     displayImage(value) {
       this.flagPreview = value?.trim() || ''
+      this.flagImageLoading = Boolean(this.flagPreview)
     },
     scheduleImagePreview(value) {
       this.displayImage(value)
     },
     scheduleEnhancedFlagPreview(value) {
       this.enhancedFlagPreview = value?.trim() || ''
+      this.enhancedFlagImageLoading = Boolean(this.enhancedFlagPreview)
+    },
+    clearEntryImage() {
+      this.formPlaceholders.newEntryFlag = ''
+      this.flagPreview = ''
+      this.flagImageLoading = false
+    },
+    clearEnhancedFlagImage() {
+      this.formPlaceholders.newEntryEnhancedFlag = ''
+      this.enhancedFlagPreview = ''
+      this.enhancedFlagImageLoading = false
     },
     isValidImageUrl(value) {
       const url = value?.trim()

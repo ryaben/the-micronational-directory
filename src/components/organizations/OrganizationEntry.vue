@@ -52,6 +52,8 @@ const emit = defineEmits(['open-profile'])
         @click="toggleInfo">
         <ModerationKindChip v-if="moderationLabel" :label="moderationLabel" />
         <FavoriteToggle v-if="info.approved" :entry-id="info.directoryId || info.id || ''" entry-type="organizations" />
+        <Transition name="fade" mode="out-in">
+        <div :key="activeStageIndex" class="stage-content">
         <img :src="displayFlag" class="entry-logo" :style="{ height: logoHeight + 'px' }" :alt="$t('organization.logoAlt')">
 
 
@@ -104,6 +106,8 @@ const emit = defineEmits(['open-profile'])
                 </div>
             </AnimateHeight>
         </div>
+        </div>
+        </Transition>
 
         <div v-if="infoView" class="info-buttons-container">
             <button v-if="inlineProfilePreview" type="button" class="info-button full-width" @click.stop="emit('open-profile')">{{ $t('organization.fullProfile') }}</button>
@@ -354,6 +358,8 @@ export default {
 
 .info-button.full-width {
     width: 100%;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
     border-bottom-left-radius: var(--radius-sm);
     border-bottom-right-radius: var(--radius-sm);
     border-left: none;
@@ -411,5 +417,6 @@ export default {
 .stage-nav-button:disabled {
     opacity: 0.55;
 }
+
 
 </style>

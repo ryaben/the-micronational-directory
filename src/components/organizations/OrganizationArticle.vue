@@ -443,6 +443,7 @@ export default {
 }
 
 .article-title .article-text.article-name {
+    font-size: 24px;
     color: var(--color-text);
 }
 

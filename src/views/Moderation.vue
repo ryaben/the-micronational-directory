@@ -160,11 +160,11 @@ const findPublishedEntry = (entry) => {
             </template>
           </div>
           <Teleport to="body">
+            <Transition name="opacity">
             <div
               v-if="selectedProfileEntry"
               class="profile-preview-overlay"
               role="presentation"
-              @click.self="closeSelectedPreview"
             >
               <section
                 class="selected-entry-details"
@@ -191,7 +191,7 @@ const findPublishedEntry = (entry) => {
                       :disabled="savingProfile || profileImageProcessing"
                       @click="closeSelectedPreview"
                     >
-                      <span aria-hidden="true">×</span> {{ $t('common.close') }}
+                      <span aria-hidden="true">×</span>
                     </button>
                   </div>
                 </div>
@@ -224,6 +224,7 @@ const findPublishedEntry = (entry) => {
                 />
               </section>
             </div>
+            </Transition>
           </Teleport>
         </div>
       </template>
@@ -523,6 +524,7 @@ export default {
       this.profileMediaDraft = null
     },
     closeSelectedPreview() {
+      if (this.savingProfile || this.profileImageProcessing) return
       this.selectedProfileEntry = undefined
       this.profileDraft = null
       this.moderationFormDraft = null
@@ -1331,9 +1333,9 @@ export default {
 }
 
 .close-preview-button:hover {
-  color: var(--color-heading);
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised);
+  color: #b3261e;
+  border-color: #b3261e;
+  background: color-mix(in srgb, #b3261e 8%, var(--color-surface));
 }
 
 .close-preview-button:disabled {
