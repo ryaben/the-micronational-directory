@@ -183,6 +183,9 @@ function resolvePeriodObject(entry, period, directories, depth = 0) {
       resolved[field] = period[field]
     }
   }
+  // Alternative names can change independently between stages. Older period
+  // records without `name.alt` must not inherit the current stage's aliases.
+  if (!Array.isArray(period.name?.alt)) delete resolved.name.alt
   // A past stage ends at its own dissolutionDate (or legacy `to`); it must not
   // inherit the root dissolutionDate, which belongs to the current stage only.
   const periodEndValue = period.dissolutionDate ?? period.defunctionDate ?? period.to
@@ -201,6 +204,7 @@ export function buildStages(entry, directories) {
     const group = isParallelGroup(item) ? item : [item]
     return {
       key: `stage-${stageIndex}`,
+      stageIndex,
       parallel: group.length > 1,
       isCurrent: false,
       cards: group.map((period, cardIndex) => {
@@ -226,6 +230,7 @@ export function buildStages(entry, directories) {
   })
   stages.push({
     parallel: false,
+    stageIndex: null,
     isCurrent: true,
     cards: [
       {

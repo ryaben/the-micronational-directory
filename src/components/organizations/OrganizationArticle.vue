@@ -9,7 +9,8 @@ import HistoricalTimeline from '../profile/HistoricalTimeline.vue';
 import UncertaintyToggle from '../settings/UncertaintyToggle.vue';
 import store from '../../store';
 import { computed, ref, watch } from 'vue';
-import { periodsOf } from '../../utils/historicalPeriods.js';
+import { useRoute, useRouter } from 'vue-router';
+import { buildStages, periodsOf } from '../../utils/historicalPeriods.js';
 
 const props = defineProps({
     info: {
@@ -30,26 +31,65 @@ const props = defineProps({
 
 const viewingPeriod = ref(null);
 const selectedPeriodKey = ref('current');
+const route = useRoute();
+const router = useRouter();
 const articleInfo = computed(() => viewingPeriod.value || props.info);
 const hasLineage = computed(() => periodsOf(props.info).length > 0);
+
+function applyStageFromRoute() {
+    if (props.preview) return;
+    const queryValue = Array.isArray(route.query.stage) ? route.query.stage[0] : route.query.stage;
+    if (queryValue == null || queryValue === '') {
+        viewingPeriod.value = null;
+        selectedPeriodKey.value = 'current';
+        return;
+    }
+
+    const value = String(queryValue);
+    const id = value.startsWith('id:') ? value.slice(3) : null;
+    const indexValue = value.startsWith('index:')
+        ? value.slice(6)
+        : id === null && /^\d+$/.test(value)
+            ? value
+            : null;
+    const stages = buildStages(props.info);
+    const card = id !== null
+        ? stages.flatMap((stage) => stage.cards).find((item) => String(item.period?.id || item.period?.ref || '') === id)
+        : indexValue !== null
+            ? stages.find((stage) => stage.stageIndex === Number(indexValue))?.cards?.[0]
+            : stages.flatMap((stage) => stage.cards).find((item) => String(item.period?.id || item.period?.ref || '') === value);
+
+    viewingPeriod.value = card?.resolved || null;
+    selectedPeriodKey.value = card?.key || 'current';
+}
 
 function onPeriodSelect(payload) {
     viewingPeriod.value = payload?.isCurrent ? null : payload?.resolved || null;
     selectedPeriodKey.value = payload?.key || '';
+    if (!props.preview) {
+        const stage = payload?.isCurrent
+            ? undefined
+            : payload?.stageIndex != null
+                ? `index:${payload.stageIndex}`
+                : undefined;
+        router.replace({ query: { ...route.query, stage } });
+    }
+}
+
+function resetToCurrent() {
+    onPeriodSelect({ isCurrent: true, key: 'current' });
 }
 
 watch(
-    () => props.info?.id,
-    () => {
-        viewingPeriod.value = null;
-        selectedPeriodKey.value = 'current';
-    }
+    () => [props.info?.id, props.info?.periods, route.query.stage],
+    applyStageFromRoute,
+    { immediate: true, deep: true }
 );
 </script>
 
 <template>
     <Transition mode="out-in">
-        <div class="directory-article-container" :key="articleInfo.name.main">
+        <div class="directory-article-container" :key="selectedPeriodKey">
             <div class="article-title">
                 <div class="article-full-name">
                     <p class="article-text article-name">
@@ -74,7 +114,7 @@ watch(
                                 v-if="viewingPeriod"
                                 type="button"
                                 class="lineage-reset"
-                                @click="viewingPeriod = null; selectedPeriodKey = 'current'"
+                                @click="resetToCurrent"
                             >
                             {{ $t('directory.backToPresent') }}
                             </button>
@@ -331,7 +371,7 @@ export default {
 .lineage-row {
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
     gap: 16px;
     padding: 12px 16px;

@@ -1315,6 +1315,9 @@ function periodToDraft(period, inherited = {}) {
     nameMain: name.main || '',
     nameTitle: name.title || '',
     nameAlt: name.mainAlt || '',
+    altNames: Array.isArray(name.alt)
+      ? name.alt.map((item) => ({ main: item?.main || '', title: item?.title || '' }))
+      : [],
     from: secondsToDate(timestampSeconds(period.foundationDate ?? period.from)),
     to: secondsToDate(timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)),
     flagMode: image ? 'url' : 'inherit',
@@ -2295,6 +2298,14 @@ export default {
         name.mainAlt = draft.nameAlt.trim()
       }
       if (Object.keys(name).length) period.name = name
+      if (this.entryType === 'micronation') {
+        const altNames = (Array.isArray(draft.altNames) ? draft.altNames : [])
+          .map((item) => ({ main: String(item?.main || '').trim(), title: String(item?.title || '').trim() }))
+          .filter((item) => item.main)
+        if (altNames.length) {
+          period.name = { ...(period.name || {}), alt: altNames }
+        }
+      }
       const fromSeconds = timestampSeconds(draft.from)
       const toSeconds = timestampSeconds(draft.to)
       if (fromSeconds != null) period.foundationDate = { _seconds: fromSeconds }

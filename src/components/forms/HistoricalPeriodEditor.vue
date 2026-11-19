@@ -33,6 +33,8 @@ const emit = defineEmits([
 ])
 
 const customLanguage = ref('')
+const currentAltNameMain = ref('')
+const currentAltNameTitle = ref('')
 const currentContact = ref('')
 const currentWebsite = ref('')
 const flagImageLoading = ref(false)
@@ -54,6 +56,20 @@ function updateFlagUrl(value) {
 function clearFlagUrl() {
   flagImageLoading.value = false
   update('flagUrl', '')
+}
+
+function addAlternativeName() {
+  const main = currentAltNameMain.value.trim()
+  if (!main) return
+  const names = Array.isArray(props.modelValue.altNames) ? props.modelValue.altNames : []
+  update('altNames', [...names, { main, title: currentAltNameTitle.value.trim() }])
+  currentAltNameMain.value = ''
+  currentAltNameTitle.value = ''
+}
+
+function removeAlternativeName(index) {
+  const names = Array.isArray(props.modelValue.altNames) ? props.modelValue.altNames : []
+  update('altNames', names.filter((_, nameIndex) => nameIndex !== index))
 }
 
 function updateLocation(position) {
@@ -399,6 +415,53 @@ const refLabel = computed(() => {
               :placeholder="$t('entryForm.acronymPlaceholder')"
               @input="update('nameAlt', $event.target.value)"
             />
+          </div>
+        </div>
+      </div>
+
+      <div v-if="entryType === 'micronation'" class="history-field">
+        <label :for="'periodAltNameMain-' + modelValue._key" class="new-entry-form-text">
+          <span class="new-entry-label-content">{{ $t('entryForm.otherNames') }}</span>
+          <img
+            src="/images/info.png"
+            :alt="$t('entryForm.info')"
+            class="tooltip-activator"
+            @click="activateTooltip(2, 'Other names', $event)"
+          />
+        </label>
+        <div class="uncertainty-field-control">
+          <UncertaintyToggle :active="isUncertain('name.alt')" @toggle="toggleUncertain('name.alt')" />
+          <div class="new-entry-option-container history-alternative-name-fields">
+            <div class="history-alternative-name-inputs">
+              <input
+                :id="'periodAltNameMain-' + modelValue._key"
+                type="text"
+                :value="currentAltNameMain"
+                :placeholder="$t('entryForm.alternativeNameInputPlaceholder')"
+                @input="currentAltNameMain = $event.target.value"
+              />
+              <input
+                type="text"
+                :value="currentAltNameTitle"
+                :placeholder="$t('entryForm.alternativeTitlePlaceholder')"
+                @input="currentAltNameTitle = $event.target.value"
+              />
+              <button
+                type="button"
+                class="login-button squared-button color-transition new-entry-option-button"
+                @click="addAlternativeName"
+              >
+                {{ $t('entryForm.add') }}
+              </button>
+            </div>
+            <div class="selected-elements-container">
+              <SelectedElement
+                v-for="(name, index) in modelValue.altNames || []"
+                :key="index"
+                :element-text="name.title ? `${name.main}, ${name.title}` : name.main"
+                @remove-element="removeAlternativeName(index)"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -912,6 +975,28 @@ const refLabel = computed(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+.history-alternative-name-fields {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background-soft);
+}
+.history-alternative-name-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.history-alternative-name-inputs > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
 .new-entry-form-text {
   display: flex;
   width: fit-content;
@@ -1116,6 +1201,9 @@ const refLabel = computed(() => {
   }
   .new-entry-select-controls {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .history-alternative-name-inputs {
+    grid-template-columns: minmax(0, 1fr);
   }
   .new-entry-select-controls select {
     grid-column: 1 / -1;

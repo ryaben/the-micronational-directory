@@ -23,6 +23,8 @@ function selectCard(card, stage) {
     resolved: card.resolved,
     name: card.name,
     key: card.key,
+    stageIndex: stage.stageIndex,
+    stageId: card.period?.id || card.period?.ref || null,
     isCurrent: stage.isCurrent
   })
 }
