@@ -50905,7 +50905,6 @@
       "email": "themicronationaldirectory@gmail.com"
     },
     "type": [
-      "Physical",
       "Digital"
     ],
     "creationDate": {
@@ -50913,30 +50912,259 @@
       "_nanoseconds": 0
     },
     "memberships": [
-      "EACO"
+      "1uFSPMaoBqORYrO0GmUf"
     ],
     "foundationDate": {
-      "_seconds": 1670859660,
-      "_nanoseconds": 0
+      "seconds": 1695224460,
+      "_seconds": 1695224460
     },
     "name": {
-      "mainAlt": "Ceaburg",
-      "titleAlt": "",
       "main": "Vinland",
-      "title": "Republic of"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Vinland",
+          "title": "République du"
+        }
+      ],
+      "title": "Republic of",
+      "titleAlt": ""
     },
     "motto": "Aequalitas, pax, iustitia",
     "currency": "United States Dollar",
-    "location": {
-      "latitude": 0,
-      "longitude": 0
-    },
+    "location": null,
     "websites": [
       "https://sites.google.com/view/vinland-gov/home",
-      "https://www.dovearchives.wiki/wiki/Republic_of_Vinland"
+      "https://www.dovearchives.wiki/wiki/Republic_of_Vinland",
+      "https://www.dovearchives.wiki/wiki/History_of_Vinland"
     ],
     "approved": true,
-    "id": "UWnTa05YzStYVrmkPiEx"
+    "id": "UWnTa05YzStYVrmkPiEx",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1795045478
+        }
+      }
+    ],
+    "dissolutionDate": null,
+    "periods": [
+      {
+        "id": "qjv4Ka6itQTO5Aj6QBZc",
+        "uncertain": [],
+        "name": {
+          "main": "Ceaburg",
+          "title": "Principality of"
+        },
+        "foundationDate": {
+          "_seconds": 1671054300
+        },
+        "dissolutionDate": {
+          "_seconds": 1703627160
+        },
+        "flag": "/images/flags/Vinland-qjv4Ka6itQTO5Aj6QBZc-flag-1-1795052271346-7d3bpm.jpg",
+        "motto": "Aequalitas, pax, iustitia",
+        "capital": "Ceaburg",
+        "currency": "United States Dollar",
+        "location": {
+          "latitude": 0,
+          "longitude": 0
+        },
+        "type": [
+          "Physical",
+          "Digital"
+        ],
+        "languages": [
+          "French",
+          "English"
+        ],
+        "memberships": [
+          "1uFSPMaoBqORYrO0GmUf"
+        ],
+        "contactInfo": [
+          "https://discord.com/invite/kVymaPhMph",
+          "https://twitter.com/Vinland_off"
+        ],
+        "websites": [
+          "https://sites.google.com/view/vinland-gov/home",
+          "https://www.dovearchives.wiki/wiki/History_of_Vinland"
+        ]
+      },
+      {
+        "id": "UzidwniRmNBRQjILCwYl",
+        "uncertain": [],
+        "name": {
+          "main": "Ceaburg",
+          "title": "Chancellery of"
+        },
+        "foundationDate": {
+          "_seconds": 1672091220
+        },
+        "dissolutionDate": {
+          "_seconds": 1672696020
+        },
+        "flag": "/images/flags/Vinland-UzidwniRmNBRQjILCwYl-flag-2-1795052273098-g0sml9.jpg",
+        "motto": "Aequalitas, pax, iustitia",
+        "capital": "Ceaburg",
+        "currency": "United States Dollar",
+        "location": {
+          "latitude": 0,
+          "longitude": 0
+        },
+        "type": [
+          "Physical",
+          "Digital"
+        ],
+        "languages": [
+          "French",
+          "English"
+        ],
+        "memberships": [
+          "1uFSPMaoBqORYrO0GmUf"
+        ],
+        "contactInfo": [
+          "https://discord.com/invite/kVymaPhMph",
+          "https://twitter.com/Vinland_off"
+        ],
+        "websites": [
+          "https://sites.google.com/view/vinland-gov/home",
+          "https://www.dovearchives.wiki/wiki/History_of_Vinland"
+        ]
+      },
+      {
+        "id": "KShRPBJOBGDaVEiKxOrr",
+        "uncertain": [],
+        "name": {
+          "main": "Vinland",
+          "title": "Chancellery of"
+        },
+        "foundationDate": {
+          "_seconds": 1672696080
+        },
+        "dissolutionDate": {
+          "_seconds": 1677448140
+        },
+        "flag": "/images/flags/Vinland-KShRPBJOBGDaVEiKxOrr-flag-3-1795052274654-73088r.jpg",
+        "motto": "Aequalitas, pax, iustitia",
+        "capital": "Ceaburg",
+        "currency": "United States Dollar",
+        "location": {
+          "latitude": 0,
+          "longitude": 0
+        },
+        "type": [
+          "Physical",
+          "Digital"
+        ],
+        "languages": [
+          "French",
+          "English"
+        ],
+        "memberships": [
+          "1uFSPMaoBqORYrO0GmUf"
+        ],
+        "contactInfo": [
+          "https://discord.com/invite/kVymaPhMph",
+          "https://twitter.com/Vinland_off"
+        ],
+        "websites": [
+          "https://sites.google.com/view/vinland-gov/home",
+          "https://www.dovearchives.wiki/wiki/History_of_Vinland"
+        ]
+      },
+      {
+        "id": "ratKM5BazISHRHgUS9Y7",
+        "uncertain": [],
+        "name": {
+          "main": "Vinland",
+          "title": "Principality of"
+        },
+        "foundationDate": {
+          "_seconds": 1677448140
+        },
+        "dissolutionDate": {
+          "_seconds": 1690840140
+        },
+        "flag": "/images/flags/Vinland-ratKM5BazISHRHgUS9Y7-flag-4-1795052277160-ubizmr.png",
+        "motto": "Aequalitas, pax, iustitia",
+        "capital": "Ceaburg",
+        "currency": "United States Dollar",
+        "location": {
+          "latitude": 0,
+          "longitude": 0
+        },
+        "type": [
+          "Physical",
+          "Digital"
+        ],
+        "languages": [
+          "French",
+          "English"
+        ],
+        "memberships": [
+          "1uFSPMaoBqORYrO0GmUf"
+        ],
+        "contactInfo": [
+          "https://discord.com/invite/kVymaPhMph",
+          "https://twitter.com/Vinland_off"
+        ],
+        "websites": [
+          "https://sites.google.com/view/vinland-gov/home",
+          "https://www.dovearchives.wiki/wiki/History_of_Vinland",
+          "https://www.dovearchives.wiki/wiki/Principality_of_Vinland"
+        ]
+      },
+      {
+        "id": "Kn1y5BPJTE8THFsmMcm0",
+        "uncertain": [],
+        "name": {
+          "main": "Vinland",
+          "title": "Socialist Republic of"
+        },
+        "foundationDate": {
+          "_seconds": 1690840260
+        },
+        "dissolutionDate": {
+          "_seconds": 1695246660
+        },
+        "flag": "/images/flags/Vinland.jpg",
+        "motto": "Aequalitas, pax, iustitia",
+        "capital": "Ceaburg",
+        "currency": "United States Dollar",
+        "location": {
+          "latitude": 0,
+          "longitude": 0
+        },
+        "type": [
+          "Physical",
+          "Digital"
+        ],
+        "languages": [
+          "French",
+          "English"
+        ],
+        "memberships": [
+          "1uFSPMaoBqORYrO0GmUf"
+        ],
+        "contactInfo": [
+          "https://discord.com/invite/kVymaPhMph",
+          "https://twitter.com/Vinland_off"
+        ],
+        "websites": [
+          "https://sites.google.com/view/vinland-gov/home",
+          "https://www.dovearchives.wiki/wiki/History_of_Vinland",
+          "https://www.dovearchives.wiki/wiki/Socialist_Republic_of_Vinland"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-18T23:44:37Z",
+    "isEdit": true
   },
   {
     "capital": "Rajagriha",
