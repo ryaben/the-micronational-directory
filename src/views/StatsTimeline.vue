@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 import MemberSource from '../components/directory/MemberSource.vue'
+import CancelIcon from '../components/icons/CancelIcon.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import { translate, useI18n } from '../i18n.js'
 import { theme } from '../composables/userSettings.js'
@@ -476,7 +477,7 @@ onBeforeUnmount(() => {
                   :aria-label="$t('stats.timelineCloseEvent')"
                   @click.stop="closeActiveEvent"
                 >
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+                  <CancelIcon />
                 </button>
                 <div class="event-heading">
                   <div class="event-member">
@@ -553,7 +554,7 @@ onBeforeUnmount(() => {
               :aria-label="$t('stats.timelineCloseEvent')"
               @click.stop="closeActiveEvent"
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+              <CancelIcon />
             </button>
             <div class="event-heading">
               <div class="event-member">
@@ -895,7 +896,7 @@ onBeforeUnmount(() => {
   color: var(--color-muted);
   cursor: pointer;
 }
-.event-close svg {
+.event-close :deep(svg) {
   display: block;
   width: 12px;
   height: 12px;

@@ -10,6 +10,7 @@ import CancelIcon from '../icons/CancelIcon.vue'
 import CompareIcon from '../icons/CompareIcon.vue'
 import ConnectIcon from '../icons/ConnectIcon.vue'
 import TrashIcon from '../icons/TrashIcon.vue'
+import DiplomaticNetworkConnectionsIcon from '../icons/DiplomaticNetworkConnectionsIcon.vue'
 
 const props = defineProps({
   organizations: { type: Array, default: () => [] },
@@ -27,6 +28,8 @@ const cardPositions = ref({})
 const canvasViewport = ref(null)
 const exportingImage = ref(false)
 let comparisonCounter = 0
+let nextOrganizationSlot = 0
+let nextComparisonSlot = 0
 const cardWidth = 360
 const comparisonWidth = 390
 const gapX = 400
@@ -151,13 +154,6 @@ const exclusiveMembersByOrganization = computed(() =>
     })
   )
 )
-const worldHeight = computed(() =>
-  Math.max(
-    1100,
-    Math.ceil(canvasOrganizations.value.length / 3) * gapY + 450,
-    canvasComparisons.value.length * 370 + 450
-  )
-)
 const organizationPositions = computed(() =>
   Object.fromEntries(
     canvasOrganizations.value.map((organization, index) => [
@@ -177,6 +173,14 @@ const comparisonPositions = computed(() =>
     ])
   )
 )
+const worldHeight = computed(() => {
+  const bottomMostPosition = Math.max(
+    0,
+    ...Object.values(organizationPositions.value).map(({ y }) => y),
+    ...Object.values(comparisonPositions.value).map(({ y }) => y)
+  )
+  return Math.max(1100, bottomMostPosition + 450)
+})
 const worldStyle = computed(() => ({
   width: `${worldWidth}px`,
   height: `${worldHeight.value}px`,
@@ -186,7 +190,21 @@ const pendingOrganization = computed(() => organizationById.value.get(pendingCom
 
 watch(
   canvasIds,
-  (ids) => {
+  (ids, previousIds = []) => {
+    const newPositions = {}
+    for (const id of ids) {
+      const key = `org:${id}`
+      if (previousIds.includes(id) || cardPositions.value[key]) continue
+      const slot = nextOrganizationSlot++
+      newPositions[key] = {
+        x: 34 + (slot % 3) * gapX,
+        y: 34 + Math.floor(slot / 3) * gapY
+      }
+    }
+    if (Object.keys(newPositions).length) {
+      cardPositions.value = { ...cardPositions.value, ...newPositions }
+    }
+
     const signatures = new Set()
     comparisons.value = comparisons.value
       .map((comparison) => ({
@@ -203,7 +221,7 @@ watch(
     if (pendingComparisonId.value && !ids.includes(pendingComparisonId.value))
       pendingComparisonId.value = ''
   },
-  { deep: true }
+  { deep: true, flush: 'sync' }
 )
 
 function compareAction(id) {
@@ -223,7 +241,13 @@ function compareAction(id) {
         comparison.ids.every((key, index) => key === ids[index])
     )
   ) {
-    comparisons.value.push({ id: `comparison-${++comparisonCounter}`, ids })
+    const comparisonId = `comparison-${++comparisonCounter}`
+    const slot = nextComparisonSlot++
+    comparisons.value.push({ id: comparisonId, ids })
+    cardPositions.value = {
+      ...cardPositions.value,
+      [`comparison:${comparisonId}`]: { x: 1310, y: 34 + slot * 360 }
+    }
   }
   pendingComparisonId.value = ''
 }
@@ -254,6 +278,8 @@ function clearCanvas() {
   comparisons.value = []
   pendingComparisonId.value = ''
   cardPositions.value = {}
+  nextOrganizationSlot = 0
+  nextComparisonSlot = 0
   offset.value = { x: 28, y: 24 }
   zoom.value = 1
 }
@@ -446,22 +472,14 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
         @dragstart.prevent
       >
         <div class="canvas-world" :style="worldStyle">
-          <svg
-            class="connection-lines"
-            :viewBox="`0 0 ${worldWidth} ${worldHeight}`"
-            aria-hidden="true"
-          >
-            <g v-for="comparison in canvasComparisons" :key="`links-${comparison.id}`">
-              <line
-                v-for="id in comparison.ids"
-                :key="id"
-                :x1="organizationPositions[id].x + cardWidth"
-                :y1="organizationPositions[id].y + 60"
-                :x2="comparisonPositions[comparison.id].x"
-                :y2="comparisonPositions[comparison.id].y + 48"
-              />
-            </g>
-          </svg>
+          <DiplomaticNetworkConnectionsIcon
+            :world-width="worldWidth"
+            :world-height="worldHeight"
+            :comparisons="canvasComparisons"
+            :organization-positions="organizationPositions"
+            :comparison-positions="comparisonPositions"
+            :card-width="cardWidth"
+          />
           <div
             v-for="organization in canvasOrganizations"
             :key="organization.key"
@@ -714,20 +732,6 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   top: 0;
   left: 0;
   transform-origin: top left;
-}
-.connection-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.connection-lines line {
-  stroke: var(--color-accent);
-  stroke-width: 2;
-  stroke-dasharray: 7 5;
-  opacity: 0.72;
 }
 .canvas-card {
   position: absolute;

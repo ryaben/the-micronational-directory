@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, ref } from 'vue'
 import { formatDate } from '../../i18n.js'
+import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
 
 const props = defineProps({
   author: { type: [String, Object], default: '' },
@@ -67,9 +68,10 @@ onBeforeUnmount(() => {
       @click="toggleHistory"
     >
       <span>{{ $t('history.submitted') }} <b>{{ displayAuthor(props.author) }}</b> {{ $t('history.on') }} {{ cleanTimestamp(props.creationDate) }}.</span>
-      <svg class="contribution-history-chevron" :class="{ 'is-open': historyOpen }" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="m3.5 6 4.5 4 4.5-4" />
-      </svg>
+      <ChevronDownIcon
+        class="contribution-history-chevron"
+        :class="{ 'is-open': historyOpen }"
+      />
     </button>
 
     <Teleport to="body">
