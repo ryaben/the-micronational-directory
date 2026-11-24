@@ -35854,7 +35854,8 @@
       "English"
     ],
     "contactInfo": [
-      "https://bgd3.short.gy/NovaTroie-Whatsapp"
+      "https://bgd3.short.gy/NovaTroie-Whatsapp",
+      "https://www.facebook.com/N.Novatroie"
     ],
     "type": [
       "Physical",
@@ -35868,14 +35869,14 @@
       "rlzc2JmD7La14sjdg65Q"
     ],
     "foundationDate": {
-      "_seconds": 1489028400,
-      "_nanoseconds": 0
+      "_seconds": 1489028400
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "NovaTroie",
-      "title": "Independent State of"
+      "mainAlt": "",
+      "alt": [],
+      "title": "Independent State of",
+      "titleAlt": ""
     },
     "motto": "",
     "currency": "Naira",
@@ -35884,14 +35885,29 @@
       "longitude": -5.026678822390295
     },
     "websites": [
-      "https://www.facebook.com/N.Novatroie"
+      "https://novatroie.wixsite.com/novatroie"
     ],
     "author": {
       "email": "republicofzenith@gmail.com",
       "name": "Katniss"
     },
     "approved": true,
-    "id": "MssDvnlBHSlCwI9SXTHj"
+    "id": "MssDvnlBHSlCwI9SXTHj",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1795529456
+        }
+      }
+    ],
+    "createdAt": "2026-11-24T14:10:57Z",
+    "isEdit": true
   },
   {
     "capital": "Virtual Capital, Angevin",
