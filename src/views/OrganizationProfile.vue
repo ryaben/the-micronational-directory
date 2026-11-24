@@ -60,24 +60,24 @@ export default {
         requestedOrganization() {
             const that = this;
             return {
-                info: store.getters.organizations.filter(element => element.approved).find(element => that.entryId
+                info: store.getters.organizations.find(element => that.entryId
                     ? String(element.id) === that.entryId
                     : String(element.id) === that.organizationName || element.name.main === that.organizationName),
-                index: store.getters.organizations.filter(element => element.approved).findIndex(element => that.entryId
+                index: store.getters.organizations.findIndex(element => that.entryId
                     ? String(element.id) === that.entryId
                     : String(element.id) === that.organizationName || element.name.main === that.organizationName)
             }
         },
         previousOrganization() {
             try {
-                return store.getters.organizations.filter(element => element.approved)[this.requestedOrganization.index - 1].name.main;
+                return store.getters.organizations[this.requestedOrganization.index - 1].name.main;
             } catch {
                 return false;
             }
         },
         nextOrganization() {
             try {
-                return store.getters.organizations.filter(element => element.approved)[this.requestedOrganization.index + 1].name.main;
+                return store.getters.organizations[this.requestedOrganization.index + 1].name.main;
             } catch {
                 return false;
             }

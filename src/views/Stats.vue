@@ -153,21 +153,21 @@ export default {
     },
     typeValues() {
       return this.collectDirectoryValues(
-        store.getters.micronations.filter((entry) => entry.approved),
+        store.getters.micronations,
         'type',
         'descending'
       )
     },
     languageValues() {
       return this.collectDirectoryValues(
-        store.getters.micronations.filter((entry) => entry.approved),
+        store.getters.micronations,
         'languages',
         'descending'
       )
     },
     membershipValues() {
       return this.collectDirectoryValues(
-        store.getters.micronations.filter((entry) => entry.approved),
+        store.getters.micronations,
         'memberships',
         'descending'
       )

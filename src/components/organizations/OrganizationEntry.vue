@@ -51,7 +51,7 @@ const emit = defineEmits(['open-profile'])
     <div class="directory-entry-container" :class="{ 'info-displayed': infoView, 'fixed-height': fixedHeight }" :style="cssProps"
         @click="toggleInfo">
         <ModerationKindChip v-if="moderationLabel" :label="moderationLabel" />
-        <FavoriteToggle v-if="info.approved" :entry-id="info.directoryId || info.id || ''" entry-type="organizations" />
+        <FavoriteToggle :entry-id="info.directoryId || info.id || ''" entry-type="organizations" />
         <Transition name="fade" mode="out-in">
         <div :key="activeStageIndex" class="stage-content">
         <img :src="displayFlag" class="entry-logo" :style="{ height: logoHeight + 'px' }" :alt="$t('organization.logoAlt')">
@@ -171,7 +171,7 @@ export default {
     },
     methods: {
         profileRoute(entry) {
-            const matches = store.getters.organizations.filter(item => item.approved && item.name.main === entry.name.main);
+            const matches = store.getters.organizations.filter(item => item.name.main === entry.name.main);
             const identifier = matches.length > 1 ? entry.id : entry.name.main;
             return `/organizations/${encodeURIComponent(identifier)}`;
         },

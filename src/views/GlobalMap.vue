@@ -4,7 +4,7 @@ import LocationPicker from '../components/maps/LocationPicker.vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 
 const { physicalMicronationsDirectory, micronationsApprovedDirectory } = useDirectoryData();
-const locatedMicronations = computed(() => physicalMicronationsDirectory.value.filter(element => element.approved));
+const locatedMicronations = computed(() => physicalMicronationsDirectory.value);
 const locatedShare = computed(() => micronationsApprovedDirectory.value.length
   ? Math.round((locatedMicronations.value.length / micronationsApprovedDirectory.value.length) * 100)
   : 0);

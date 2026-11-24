@@ -23,7 +23,7 @@ onMounted(() => {
 onUnmounted(() => unsubscribe?.())
 
 const directory = computed(() => props.entryType === 'micronation' ? store.getters.micronations : store.getters.organizations)
-const entry = computed(() => directory.value.find(item => String(item.id) === props.entryId && item.approved))
+const entry = computed(() => directory.value.find(item => String(item.id) === props.entryId))
 const initialEntry = computed(() => entry.value ? JSON.parse(JSON.stringify(entry.value)) : null)
 const placeholders = ref(null)
 function setFormValues(item) {
@@ -52,7 +52,7 @@ function setFormValues(item) {
 }
 watch(entry, setFormValues, { immediate: true })
 function onSuccess() {
-  const duplicateNames = directory.value.filter(item => item.approved && item.name.main === entry.value.name.main).length > 1
+  const duplicateNames = directory.value.filter(item => item.name.main === entry.value.name.main).length > 1
   const identifier = duplicateNames ? entry.value.id : entry.value.name.main
   router.push(`/${props.entryType === 'micronation' ? 'directory' : 'organizations'}/${encodeURIComponent(identifier)}`)
 }
@@ -93,7 +93,7 @@ function onSuccess() {
         :form-placeholders="placeholders"
         :directory-data="directory"
         :organizations-directory="store.getters.organizations"
-        :visible-organizations="store.getters.organizations.filter(item => item.approved && item.searchDisplay && item.filterDisplay)"
+        :visible-organizations="store.getters.organizations.filter(item => item.searchDisplay && item.filterDisplay)"
         @submission-success="onSuccess"
       />
     </div>

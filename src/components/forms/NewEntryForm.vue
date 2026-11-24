@@ -99,7 +99,7 @@ defineProps({
     type: Array,
     required: false,
     default: store.getters.organizations.filter(
-      (element) => element.approved && element.searchDisplay && element.filterDisplay
+      (element) => element.searchDisplay && element.filterDisplay
     )
   },
   supranationalMicronations: {
@@ -1159,7 +1159,6 @@ const emit = defineEmits([
             memberships: formPlaceholders.newEntryMemberships,
             contactInfo: formPlaceholders.newEntryEmails,
             websites: formPlaceholders.newEntryWebsites,
-            approved: true
           }"
         />
         <OrganizationEntry
@@ -1180,7 +1179,6 @@ const emit = defineEmits([
             foundationDate: { seconds: Math.floor(new Date(foundationDate).getTime() / 1000) },
             contactInfo: formPlaceholders.newEntryEmails,
             websites: formPlaceholders.newEntryWebsites,
-            approved: true
           }"
         />
       </div>

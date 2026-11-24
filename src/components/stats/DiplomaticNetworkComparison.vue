@@ -53,14 +53,12 @@ const asList = (value) =>
 
 const organizations = computed(() => {
   const nations = props.micronations
-    .filter((entry) => entry.approved !== false)
     .map((entry) => ({
       ...entry,
       displayName: entry.name?.main || entry.name || '',
       membershipKeys: asList(entry.memberships).map(normalize)
     }))
   return props.organizations
-    .filter((entry) => entry.approved !== false)
     .map((entry) => {
       const aliases = new Set(
         [entry.name?.main, entry.name?.mainAlt, entry.id].filter(Boolean).map(normalize)

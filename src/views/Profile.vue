@@ -75,10 +75,10 @@ const authoredEntries = computed(() => {
   if (!email) return []
   const micronations = micronationsDirectory.value
     .filter((entry) => entry.author?.email?.toLowerCase() === email)
-    .map((entry) => ({ ...entry, entryType: 'micronation' }))
+    .map((entry) => ({ ...entry, approved: true, entryType: 'micronation' }))
   const organizations = organizationsDirectory.value
     .filter((entry) => entry.author?.email?.toLowerCase() === email)
-    .map((entry) => ({ ...entry, entryType: 'organization' }))
+    .map((entry) => ({ ...entry, approved: true, entryType: 'organization' }))
   const issueEntries = issueSubmissions.value
     .map((issue) => {
       if ((issue.labels || []).some(({ name }) => ['approved', 'rejected'].includes(name?.toLowerCase()))) return null
@@ -90,10 +90,10 @@ const authoredEntries = computed(() => {
 })
 
 const approvedMicronations = computed(() =>
-  micronationsDirectory.value.filter((entry) => entry.approved)
+  micronationsDirectory.value
 )
 const approvedOrganizations = computed(() =>
-  organizationsDirectory.value.filter((entry) => entry.approved)
+  organizationsDirectory.value
 )
 const userContributions = computed(
   () =>

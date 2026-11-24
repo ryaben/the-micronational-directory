@@ -47,7 +47,7 @@ const props = defineProps({
     type: Array,
     required: false,
     default: store.getters.organizations.filter(
-      (element) => element.approved && element.searchDisplay && element.filterDisplay
+      (element) => element.searchDisplay && element.filterDisplay
     )
   },
   micronationsDirectory: {
@@ -449,7 +449,7 @@ export default {
         (org) => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name
       )
       const micronationQuery = this.micronationsDirectory.find(
-        (micronation) => micronation.approved && (micronation.name.main === name || micronation.name.mainAlt === name)
+        (micronation) => micronation.name.main === name || micronation.name.mainAlt === name
       )
 
       if (orgQuery === undefined) {

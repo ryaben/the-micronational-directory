@@ -76,7 +76,7 @@ Administrators should:
 4. If approved, add the entry to the appropriate JSON file:
    - Micronations → `public/micronations.json`
    - Organizations → `public/organizations.json`
-5. Set `approved: true` in the JSON file
+5. The presence of an entry in the public JSON marks it as approved; no approval field is needed.
 6. Close the GitHub issue
 
 #### Handling Large Files
@@ -131,7 +131,6 @@ iVBORw0KGgoAAAANSUhEUgAA...
   "memberships": ["Organization Name"],
   "contactInfo": ["email@example.com"],
   "websites": ["https://example.com"],
-  "approved": false
 }
 ```
 
@@ -144,7 +143,7 @@ iVBORw0KGgoAAAANSUhEUgAA...
 2. If a file was included, save it to the appropriate folder as instructed above
 3. Verify the information (websites, social media, etc.)
 4. If approved, add the entry to `public/micronations.json`
-5. Set `approved: true` in the JSON file
+5. The presence of an entry in the public JSON marks it as approved; no approval field is needed.
 6. Close this issue
 ```
 
@@ -175,7 +174,6 @@ A new micronation has been submitted for review. Please review the data below an
   "memberships": ["Organization Name"],
   "contactInfo": ["email@example.com"],
   "websites": ["https://example.com"],
-  "approved": false
 }
 ```
 
@@ -188,7 +186,7 @@ A new micronation has been submitted for review. Please review the data below an
 2. If a file was included, save it to the appropriate folder as instructed above
 3. Verify the information (websites, social media, etc.)
 4. If approved, add the entry to `public/micronations.json`
-5. Set `approved: true` in the JSON file
+5. The presence of an entry in the public JSON marks it as approved; no approval field is needed.
 6. Close this issue
 ```
 

@@ -538,7 +538,6 @@ function makeEntry(extracted) {
   entry.foundationDate = { _seconds: seconds }
   entry.creationDate = { _seconds: timestamp }
   entry.author = { name: 'The Micronational Directory', email: 'themicronationaldirectory@gmail.com' }
-  entry.approved = false
   const cleanText = (value, max = 500) => typeof value === 'string'
     ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
     : ''

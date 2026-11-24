@@ -10,19 +10,17 @@ export function useDirectoryData() {
   return {
     micronationsDirectory,
     visibleMicronations: computed(() => micronationsDirectory.value.filter(
-      (entry) => entry.approved && entry.searchDisplay && entry.filterDisplay
+      (entry) => entry.searchDisplay && entry.filterDisplay
     )),
     supranationalMicronations: computed(() => micronationsDirectory.value.filter((entry) => entry.supranational)),
-    micronationsApprovedDirectory: computed(() => micronationsDirectory.value.filter((entry) => entry.approved)),
+    micronationsApprovedDirectory: micronationsDirectory,
     physicalMicronationsDirectory: computed(() => store.getters.physicalMicronations),
     organizationsDirectory,
     visibleOrganizations: computed(() => organizationsDirectory.value.filter(
-      (entry) => entry.approved && entry.searchDisplay && entry.filterDisplay
+      (entry) => entry.searchDisplay && entry.filterDisplay
     )),
-    organizationsModerationDirectory: computed(() => organizationsDirectory.value.filter(
-      (entry) => !entry.approved && entry.searchDisplay && entry.filterDisplay
-    )),
-    organizationsApprovedDirectory: computed(() => organizationsDirectory.value.filter((entry) => entry.approved)),
+    organizationsModerationDirectory: computed(() => []),
+    organizationsApprovedDirectory: organizationsDirectory,
     moderatorsList,
     userIsModerator: computed(() => moderatorsList.value.includes(user.value?.email)),
     user

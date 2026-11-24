@@ -765,7 +765,7 @@ export default {
             entryForJson.location = { latitude, longitude }
           }
         }
-        entryForJson.approved = true
+        delete entryForJson.approved
         const submittedAt = entry.createdAt ? new Date(entry.createdAt) : new Date()
         if (Number.isFinite(submittedAt.getTime())) {
           entryForJson.creationDate = { _seconds: Math.floor(submittedAt.getTime() / 1000) }

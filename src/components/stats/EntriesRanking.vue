@@ -40,12 +40,12 @@ defineProps({
     micronationsApprovedDirectory: {
         type: Array,
         required: false,
-        default: store.getters.micronations.filter(element => element.approved)
+        default: store.getters.micronations
     },
     organizationsApprovedDirectory: {
         type: Array,
         required: false,
-        default: store.getters.organizations.filter(element => element.approved)
+        default: store.getters.organizations
     }
 });
 </script>

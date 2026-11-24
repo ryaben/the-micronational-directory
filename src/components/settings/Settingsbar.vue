@@ -562,7 +562,6 @@ export default {
       }
       return this.workingDirectory.filter(
         (element) =>
-          (this.showUnapproved || element.approved) &&
           element.searchDisplay &&
           element.filterDisplay &&
           this.matchesLanguageFilter(element) &&
@@ -710,14 +709,12 @@ export default {
       array.forEach(function (element) {
         if (that.subPropForFilter) {
           if (
-            (that.showUnapproved || element.approved) &&
             !letters.includes(that.normalizeString(element.name[propName].charAt(0)))
           ) {
             letters.push(that.normalizeString(element.name[propName].charAt(0)))
           }
         } else {
           if (
-            (that.showUnapproved || element.approved) &&
             !letters.includes(that.normalizeString(element.name.charAt(0)))
           ) {
             letters.push(that.normalizeString(element.name.charAt(0)))

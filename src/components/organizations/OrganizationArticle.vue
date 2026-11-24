@@ -211,7 +211,7 @@ export default {
     computed: {
         getMembers() {
             const that = this;
-            return this.micronationsDirectory.filter(element => element.approved && Array.isArray(element.memberships) && element.memberships.some(membership => String(membership) === String(that.info.id)));
+            return this.micronationsDirectory.filter(element => Array.isArray(element.memberships) && element.memberships.some(membership => String(membership) === String(that.info.id)));
         }
     },
     methods: {

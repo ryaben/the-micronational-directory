@@ -59,24 +59,24 @@ export default {
         requestedMicronation() {
             const that = this;
             return {
-                info: store.getters.micronations.filter(element => element.approved).find(element => that.entryId
+                info: store.getters.micronations.find(element => that.entryId
                     ? String(element.id) === that.entryId
                     : String(element.id) === that.micronationName || element.name.main === that.micronationName),
-                index: store.getters.micronations.filter(element => element.approved).findIndex(element => that.entryId
+                index: store.getters.micronations.findIndex(element => that.entryId
                     ? String(element.id) === that.entryId
                     : String(element.id) === that.micronationName || element.name.main === that.micronationName)
             }
         },
         previousMicronation() {
             try {
-                return store.getters.micronations.filter(element => element.approved)[this.requestedMicronation.index - 1].name.main;
+                return store.getters.micronations[this.requestedMicronation.index - 1].name.main;
             } catch {
                 return false;
             }
         },
         nextMicronation() {
             try {
-                return store.getters.micronations.filter(element => element.approved)[this.requestedMicronation.index + 1].name.main;
+                return store.getters.micronations[this.requestedMicronation.index + 1].name.main;
             } catch {
                 return false;
             }

@@ -66,7 +66,7 @@ defineProps({
     visibleOrganizations: {
         type: Array,
         required: false,
-        default: store.getters.organizations.filter(element => element.approved && element.searchDisplay && element.filterDisplay)
+        default: store.getters.organizations.filter(element => element.searchDisplay && element.filterDisplay)
     },
     supranationalMicronations: {
         type: Array,
@@ -82,7 +82,7 @@ const emit = defineEmits(['open-profile'])
         :class="{ 'collage-mode': viewMode === 'collage', 'info-displayed': infoView, 'fixed-height': fixedHeight }" :style="cssProps"
         @click="toggleInfo">
         <ModerationKindChip v-if="moderationLabel" :label="moderationLabel" />
-        <FavoriteToggle v-if="info.approved && viewMode !== 'collage'" :entry-id="info.directoryId || info.id || ''" entry-type="micronations" />
+        <FavoriteToggle v-if="viewMode !== 'collage'" :entry-id="info.directoryId || info.id || ''" entry-type="micronations" />
 
         <Transition name="fade" mode="out-in">
         <div :key="activeStageIndex" class="stage-content">
@@ -218,7 +218,7 @@ export default {
     },
     methods: {
         profileRoute(entry) {
-            const matches = store.getters.micronations.filter(item => item.approved && item.name.main === entry.name.main);
+            const matches = store.getters.micronations.filter(item => item.name.main === entry.name.main);
             const identifier = matches.length > 1 ? entry.id : entry.name.main;
             return `/directory/${encodeURIComponent(identifier)}`;
         },
