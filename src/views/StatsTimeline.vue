@@ -61,21 +61,26 @@ const events = computed(() =>
       : [])
   ]
     .flatMap(({ entry, kind }) => {
-      const date = toDate(entry.foundationDate)
-      if (!date || date.getTime() > todayTimestamp) return []
       const name = entry.name?.main || entry.name?.mainAlt || '—'
+      const image = kind === 'micronation' ? entry.flag : entry.logo
+      const href = `${kind === 'micronation' ? '/directory/' : '/organizations/'}${encodeURIComponent(name)}`
+      const eventsForPeriod = (period, periodId, isCurrent) => [
+        { type: 'founded', value: period.foundationDate },
+        { type: 'dissolved', value: period.dissolutionDate }
+      ].flatMap(({ type, value }) => {
+        const date = toDate(value)
+        if (!date || date.getTime() > todayTimestamp) return []
+        return [{
+          id: `${kind}-${entry.id || name}-${periodId}-${type}`,
+          entry, kind, date, name, image, href, type,
+          periodName: isCurrent ? name : period.name?.main || period.name?.mainAlt || name
+        }]
+      })
       return [
-        {
-          id: `${kind}-${entry.id || name}`,
-          entry,
-          kind,
-          date,
-          name,
-          image: kind === 'micronation' ? entry.flag : entry.logo,
-          href: `${kind === 'micronation' ? '/directory/' : '/organizations/'}${encodeURIComponent(
-            name
-          )}`
-        }
+        ...eventsForPeriod(entry, 'current', true),
+        ...(Array.isArray(entry.periods)
+          ? entry.periods.flatMap((period, index) => eventsForPeriod(period, period.id || index, false))
+          : [])
       ]
     })
     .sort((a, b) => a.date - b.date)
@@ -412,7 +417,7 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="event-marker"
-              :aria-label="$t('stats.timelineFounded', { name: event.name })"
+              :aria-label="$t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}`, { name: event.periodName })"
               :aria-expanded="activeEvent?.id === event.id"
               @click.stop="toggleEvent(event)"
             ></button>
@@ -435,7 +440,7 @@ onBeforeUnmount(() => {
                 >
                   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
                 </button>
-                <strong>{{ $t('stats.timelineFounded', { name: event.name }) }}</strong>
+                <strong>{{ $t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}`, { name: event.periodName }) }}</strong>
                 <time :datetime="event.date.toISOString()">{{ $formatDate(event.date) }}</time>
                 <div class="event-member">
                   <MemberSource
@@ -491,7 +496,7 @@ onBeforeUnmount(() => {
             >
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
             </button>
-            <strong>{{ $t('stats.timelineFounded', { name: activeEvent.name }) }}</strong>
+            <strong>{{ $t(`stats.timeline${activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'}`, { name: activeEvent.periodName }) }}</strong>
             <time :datetime="activeEvent.date.toISOString()">{{
               $formatDate(activeEvent.date)
             }}</time>
