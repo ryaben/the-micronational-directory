@@ -28,8 +28,10 @@ const activeEvent = ref(null)
 const timeline = ref(null)
 const dragging = ref(false)
 const verticalTimeline = ref(false)
-const showMicronations = ref(true)
-const showOrganizations = ref(true)
+const showMicronationFoundations = ref(true)
+const showMicronationDissolutions = ref(true)
+const showOrganizationFoundations = ref(true)
+const showOrganizationDissolutions = ref(true)
 let dragStartX = 0
 let dragStartRange = null
 let lastTouchTap = null
@@ -53,12 +55,8 @@ const toDate = (value) => {
 
 const events = computed(() =>
   [
-    ...(showMicronations.value
-      ? micronationsApprovedDirectory.value.map((entry) => ({ entry, kind: 'micronation' }))
-      : []),
-    ...(showOrganizations.value
-      ? organizationsApprovedDirectory.value.map((entry) => ({ entry, kind: 'organization' }))
-      : [])
+    ...micronationsApprovedDirectory.value.map((entry) => ({ entry, kind: 'micronation' })),
+    ...organizationsApprovedDirectory.value.map((entry) => ({ entry, kind: 'organization' }))
   ]
     .flatMap(({ entry, kind }) => {
       const formatName = (value) => {
@@ -108,6 +106,16 @@ const events = computed(() =>
           })
         })
       ]
+    })
+    .filter(({ kind, type }) => {
+      if (kind === 'micronation') {
+        return type === 'founded'
+          ? showMicronationFoundations.value
+          : showMicronationDissolutions.value
+      }
+      return type === 'founded'
+        ? showOrganizationFoundations.value
+        : showOrganizationDissolutions.value
     })
     .sort((a, b) => a.date - b.date)
 )
@@ -481,11 +489,14 @@ onBeforeUnmount(() => {
                       :height="32"
                     />
                   </div>
-                  <strong>{{ event.periodName }}</strong>
                 </div>
-                <div class="event-description">
-                  {{ $t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}Prefix`) }}
-                  {{ $t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}Suffix`) }}
+                <div class="event-copy">
+                  <strong>{{ event.periodName }}</strong>
+                  <span>{{
+                    $t(
+                      `stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}Suffix`
+                    )
+                  }}</span>
                 </div>
                 <time :datetime="event.date.toISOString()">{{ $formatDate(event.date) }}</time>
               </article>
@@ -503,17 +514,29 @@ onBeforeUnmount(() => {
             @input="onScrollbarInput"
           />
         </div>
-        <footer class="timeline-legend">
-          <label class="legend-filter">
-            <input v-model="showMicronations" type="checkbox" />
-            <i class="legend-dot micronation" aria-hidden="true"></i>
-            {{ $t('stats.timelineMicronation') }}
-          </label>
-          <label class="legend-filter">
-            <input v-model="showOrganizations" type="checkbox" />
-            <i class="legend-dot organization" aria-hidden="true"></i>
-            {{ $t('stats.timelineOrganization') }}
-          </label>
+        <footer class="timeline-footer">
+          <div class="timeline-filter-groups">
+            <div class="timeline-filter-group">
+              <span class="legend-item">
+                <i class="legend-dot micronation" aria-hidden="true"></i>
+                {{ $t('stats.timelineMicronation') }}
+              </span>
+              <div class="timeline-filter-options">
+                <label class="event-filter"><input v-model="showMicronationFoundations" type="checkbox" />{{ $t('stats.timelineFoundations') }}</label>
+                <label class="event-filter"><input v-model="showMicronationDissolutions" type="checkbox" />{{ $t('stats.timelineDissolutions') }}</label>
+              </div>
+            </div>
+            <div class="timeline-filter-group">
+              <span class="legend-item">
+                <i class="legend-dot organization" aria-hidden="true"></i>
+                {{ $t('stats.timelineOrganization') }}
+              </span>
+              <div class="timeline-filter-options">
+                <label class="event-filter"><input v-model="showOrganizationFoundations" type="checkbox" />{{ $t('stats.timelineFoundations') }}</label>
+                <label class="event-filter"><input v-model="showOrganizationDissolutions" type="checkbox" />{{ $t('stats.timelineDissolutions') }}</label>
+              </div>
+            </div>
+          </div>
           <span class="timeline-hint">{{ $t('stats.timelineHint') }}</span>
         </footer>
       </div>
@@ -543,11 +566,16 @@ onBeforeUnmount(() => {
                   :height="32"
                 />
               </div>
-              <strong>{{ activeEvent.periodName }}</strong>
             </div>
-            <div class="event-description">
-              {{ $t(`stats.timeline${activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'}Prefix`) }}
-              {{ $t(`stats.timeline${activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'}Suffix`) }}
+            <div class="event-copy">
+              <strong>{{ activeEvent.periodName }}</strong>
+              <span>{{
+                $t(
+                  `stats.timeline${
+                    activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'
+                  }Suffix`
+                )
+              }}</span>
             </div>
             <time :datetime="activeEvent.date.toISOString()">{{
               $formatDate(activeEvent.date)
@@ -558,17 +586,29 @@ onBeforeUnmount(() => {
     </template>
     <div v-else class="timeline-empty-state">
       <p class="timeline-empty">{{ $t('stats.timelineNoEvents') }}</p>
-      <footer class="timeline-legend">
-        <label class="legend-filter">
-          <input v-model="showMicronations" type="checkbox" />
-          <i class="legend-dot micronation" aria-hidden="true"></i>
-          {{ $t('stats.timelineMicronation') }}
-        </label>
-        <label class="legend-filter">
-          <input v-model="showOrganizations" type="checkbox" />
-          <i class="legend-dot organization" aria-hidden="true"></i>
-          {{ $t('stats.timelineOrganization') }}
-        </label>
+      <footer class="timeline-footer">
+        <div class="timeline-filter-groups">
+          <div class="timeline-filter-group">
+            <span class="legend-item">
+              <i class="legend-dot micronation" aria-hidden="true"></i>
+              {{ $t('stats.timelineMicronation') }}
+            </span>
+            <div class="timeline-filter-options">
+              <label class="event-filter"><input v-model="showMicronationFoundations" type="checkbox" />{{ $t('stats.timelineFoundations') }}</label>
+              <label class="event-filter"><input v-model="showMicronationDissolutions" type="checkbox" />{{ $t('stats.timelineDissolutions') }}</label>
+            </div>
+          </div>
+          <div class="timeline-filter-group">
+            <span class="legend-item">
+              <i class="legend-dot organization" aria-hidden="true"></i>
+              {{ $t('stats.timelineOrganization') }}
+            </span>
+            <div class="timeline-filter-options">
+              <label class="event-filter"><input v-model="showOrganizationFoundations" type="checkbox" />{{ $t('stats.timelineFoundations') }}</label>
+              <label class="event-filter"><input v-model="showOrganizationDissolutions" type="checkbox" />{{ $t('stats.timelineDissolutions') }}</label>
+            </div>
+          </div>
+        </div>
       </footer>
     </div>
   </section>
@@ -900,10 +940,22 @@ onBeforeUnmount(() => {
   font-weight: 700;
   line-height: 1.45;
 }
-.event-description {
+.event-copy {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 32px);
+  gap: 0;
   font-size: 14px;
   font-weight: 400;
   line-height: 1.45;
+}
+.event-copy strong {
+  color: var(--color-heading);
+  font-weight: 700;
+}
+.event-copy > span {
+  display: block;
+  line-height: inherit;
 }
 .event-heading .event-member :deep(.source-container) {
   margin: 0;
@@ -913,14 +965,16 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
 }
-.timeline-legend {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 13px 16px;
+.timeline-footer {
+  padding: 12px 16px 14px;
   border-top: 1px solid var(--color-border);
   color: var(--color-muted);
   font-size: 13px;
+}
+.timeline-filter-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 .timeline-scrollbar {
   padding: 0 16px 12px;
@@ -937,17 +991,34 @@ onBeforeUnmount(() => {
   cursor: default;
   opacity: 0.5;
 }
-.timeline-legend > .legend-filter,
-.timeline-legend > .timeline-hint {
+.legend-item,
+.event-filter,
+.timeline-hint {
   display: inline-flex;
   align-items: center;
   gap: 7px;
 }
-.legend-filter {
+.timeline-filter-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background-soft);
+}
+.timeline-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.event-filter {
   cursor: pointer;
   white-space: nowrap;
 }
-.legend-filter input {
+.event-filter input {
   margin: 0;
   accent-color: var(--color-accent);
 }
@@ -960,8 +1031,8 @@ onBeforeUnmount(() => {
 .legend-dot.organization {
   background: #e8a64c;
 }
-.timeline-legend .timeline-hint {
-  margin-left: auto;
+.timeline-hint {
+  margin-top: 10px;
 }
 .timeline-empty {
   margin: 0;
@@ -978,9 +1049,6 @@ onBeforeUnmount(() => {
 }
 .timeline-toolbar + .timeline-panel,
 .timeline-toolbar + .timeline-empty-state {
-  border-top: 1px solid var(--color-border);
-}
-.timeline-empty-state .timeline-legend {
   border-top: 1px solid var(--color-border);
 }
 .dragging .timeline-event,
@@ -1101,14 +1169,8 @@ onBeforeUnmount(() => {
   .mobile-event-popover.event-card-leave-to {
     transform: translate(-50%, calc(-50% + 7px)) scale(0.98);
   }
-  .timeline-legend {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 10px 18px;
-  }
-  .timeline-legend .timeline-hint {
-    flex-basis: 100%;
-    margin-left: 0;
+  .timeline-filter-groups {
+    grid-template-columns: 1fr;
   }
 }
 </style>
