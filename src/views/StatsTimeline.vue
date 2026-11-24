@@ -61,26 +61,52 @@ const events = computed(() =>
       : [])
   ]
     .flatMap(({ entry, kind }) => {
-      const name = entry.name?.main || entry.name?.mainAlt || '—'
-      const image = kind === 'micronation' ? entry.flag : entry.logo
-      const href = `${kind === 'micronation' ? '/directory/' : '/organizations/'}${encodeURIComponent(name)}`
-      const eventsForPeriod = (period, periodId, isCurrent) => [
-        { type: 'founded', value: period.foundationDate },
-        { type: 'dissolved', value: period.dissolutionDate }
-      ].flatMap(({ type, value }) => {
-        const date = toDate(value)
-        if (!date || date.getTime() > todayTimestamp) return []
-        return [{
-          id: `${kind}-${entry.id || name}-${periodId}-${type}`,
-          entry, kind, date, name, image, href, type,
-          periodName: isCurrent ? name : period.name?.main || period.name?.mainAlt || name
-        }]
-      })
+      const formatName = (value) => {
+        const main = value?.main || value?.mainAlt || '—'
+        return kind === 'micronation' && value?.title ? `${value.title} ${main}` : main
+      }
+      const name = formatName(entry.name)
+      const currentImage = kind === 'micronation' ? entry.flag : entry.logo
+      const profilePath = `${
+        kind === 'micronation' ? '/directory/' : '/organizations/'
+      }${encodeURIComponent(entry.name?.main || entry.name?.mainAlt || '—')}`
+      const eventsForPeriod = (period, periodId, isCurrent) =>
+        [
+          { type: 'founded', value: period.foundationDate },
+          { type: 'dissolved', value: period.dissolutionDate }
+        ].flatMap(({ type, value }) => {
+          const date = toDate(value)
+          if (!date || date.getTime() > todayTimestamp) return []
+          return [
+            {
+              id: `${kind}-${entry.id || name}-${periodId}-${type}`,
+              entry,
+              kind,
+              date,
+              name,
+              image: (kind === 'micronation' ? period.flag : period.logo) || currentImage,
+              href: `${profilePath}${
+                !isCurrent && periodId ? `?stage=${encodeURIComponent(periodId)}` : ''
+              }`,
+              type,
+              periodName: isCurrent ? name : formatName(period.name) || name
+            }
+          ]
+        })
       return [
-        ...eventsForPeriod(entry, 'current', true),
-        ...(Array.isArray(entry.periods)
-          ? entry.periods.flatMap((period, index) => eventsForPeriod(period, period.id || index, false))
-          : [])
+        ...eventsForPeriod(entry, null, true),
+        ...(entry.periods || []).flatMap((stage, stageIndex) => {
+          const periods = Array.isArray(stage) ? stage : [stage]
+          return periods.flatMap((period) => {
+            if (!period || typeof period !== 'object') return []
+            const periodId = period.id || period.ref
+            const stageId = periodId ? `id:${periodId}` : `index:${stageIndex}`
+            return eventsForPeriod(period, stageId, false).map((event) => ({
+              ...event,
+              href: `${profilePath}?stage=${encodeURIComponent(stageId)}`
+            }))
+          })
+        })
       ]
     })
     .sort((a, b) => a.date - b.date)
@@ -417,7 +443,11 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="event-marker"
-              :aria-label="$t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}`, { name: event.periodName })"
+              :aria-label="
+                $t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}`, {
+                  name: event.periodName
+                })
+              "
               :aria-expanded="activeEvent?.id === event.id"
               @click.stop="toggleEvent(event)"
             ></button>
@@ -433,25 +463,31 @@ onBeforeUnmount(() => {
                 @pointerdown.stop
               >
                 <button
-                  class="event-close"
+                  class="icon-action-button icon-action-button--danger color-transition event-close"
                   type="button"
                   :aria-label="$t('stats.timelineCloseEvent')"
                   @click.stop="closeActiveEvent"
                 >
                   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
                 </button>
-                <strong>{{ $t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}`, { name: event.periodName }) }}</strong>
-                <time :datetime="event.date.toISOString()">{{ $formatDate(event.date) }}</time>
-                <div class="event-member">
-                  <MemberSource
-                    icon="flag"
-                    :flag-source="event.image || '/images/missing-flag.png'"
-                    :href="event.href"
-                    :micronation-name="event.name"
-                    :width="46"
-                    :height="32"
-                  />
+                <div class="event-heading">
+                  <div class="event-member">
+                    <MemberSource
+                      icon="flag"
+                      :flag-source="event.image || '/images/missing-flag.png'"
+                      :href="event.href"
+                      :micronation-name="event.periodName"
+                      :width="46"
+                      :height="32"
+                    />
+                  </div>
+                  <strong>{{ event.periodName }}</strong>
                 </div>
+                <div class="event-description">
+                  {{ $t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}Prefix`) }}
+                  {{ $t(`stats.timeline${event.type === 'dissolved' ? 'Dissolved' : 'Founded'}Suffix`) }}
+                </div>
+                <time :datetime="event.date.toISOString()">{{ $formatDate(event.date) }}</time>
               </article>
             </Transition>
           </div>
@@ -489,27 +525,33 @@ onBeforeUnmount(() => {
             @pointerdown.stop
           >
             <button
-              class="event-close"
+              class="icon-action-button icon-action-button--danger color-transition event-close"
               type="button"
               :aria-label="$t('stats.timelineCloseEvent')"
               @click.stop="closeActiveEvent"
             >
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
             </button>
-            <strong>{{ $t(`stats.timeline${activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'}`, { name: activeEvent.periodName }) }}</strong>
+            <div class="event-heading">
+              <div class="event-member">
+                <MemberSource
+                  icon="flag"
+                  :flag-source="activeEvent.image || '/images/missing-flag.png'"
+                  :href="activeEvent.href"
+                  :micronation-name="activeEvent.periodName"
+                  :width="46"
+                  :height="32"
+                />
+              </div>
+              <strong>{{ activeEvent.periodName }}</strong>
+            </div>
+            <div class="event-description">
+              {{ $t(`stats.timeline${activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'}Prefix`) }}
+              {{ $t(`stats.timeline${activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'}Suffix`) }}
+            </div>
             <time :datetime="activeEvent.date.toISOString()">{{
               $formatDate(activeEvent.date)
             }}</time>
-            <div class="event-member">
-              <MemberSource
-                icon="flag"
-                :flag-source="activeEvent.image || '/images/missing-flag.png'"
-                :href="activeEvent.href"
-                :micronation-name="activeEvent.name"
-                :width="46"
-                :height="32"
-              />
-            </div>
           </article>
         </Transition>
       </Teleport>
@@ -575,11 +617,6 @@ onBeforeUnmount(() => {
   width: 205px;
   color: var(--color-muted);
   font-size: 12px;
-  font-weight: 650;
-}
-.date-control :deep(.dp__main),
-.date-control :deep(.dp__input) {
-  color: var(--color-text);
 }
 .zoom-controls {
   display: flex;
@@ -812,15 +849,11 @@ onBeforeUnmount(() => {
   justify-content: center;
   box-sizing: border-box;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--color-border);
   border-radius: 50%;
   background: transparent;
   color: var(--color-muted);
   cursor: pointer;
-  transition:
-    color 160ms ease,
-    background-color 160ms ease,
-    transform 160ms ease;
 }
 .event-close svg {
   display: block;
@@ -833,11 +866,6 @@ onBeforeUnmount(() => {
   stroke: currentColor;
   stroke-linecap: round;
   stroke-width: 1.7;
-}
-.event-close:hover {
-  background: var(--color-background-mute);
-  color: var(--color-heading);
-  transform: rotate(90deg);
 }
 .event-card-enter-active,
 .event-card-leave-active {
@@ -858,9 +886,27 @@ onBeforeUnmount(() => {
   color: var(--color-muted);
   font-size: 12px;
 }
-.event-popover strong {
+.event-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.event-heading > strong {
+  min-width: 0;
+  max-width: calc(100% - 32px);
   color: var(--color-heading);
   font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.event-description {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.event-heading .event-member :deep(.source-container) {
+  margin: 0;
 }
 .event-member {
   display: flex;
