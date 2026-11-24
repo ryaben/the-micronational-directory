@@ -145,7 +145,8 @@ function entryInfo(entry) {
     author: entry.author,
     approved: entry.approved,
     creationDate: entry.creationDate,
-    editHistory: Array.isArray(entry.editHistory) ? entry.editHistory : []
+    editHistory: Array.isArray(entry.editHistory) ? entry.editHistory : [],
+    periods: entry.periods
   }
 }
 
