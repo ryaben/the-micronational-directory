@@ -1,8 +1,6 @@
 const { createPublicKey, verify } = require('node:crypto')
-const moderators = require('../src/assets/moderators.json')
 
 const PROJECT_ID = 'the-micronational-directory'
-const MODERATOR_EMAILS = new Set(moderators.map(email => email.toLowerCase()))
 let signingKeys
 
 async function getSigningKeys() {
@@ -38,7 +36,18 @@ async function verifyFirebaseUser(req) {
   const valid = verify('RSA-SHA256', Buffer.from(`${parts[0]}.${parts[1]}`), createPublicKey({ key, format: 'jwk' }), Buffer.from(parts[2], 'base64url'))
   if (!valid) return null
   const email = String(claims.email || '').toLowerCase()
-  return { email, isModerator: MODERATOR_EMAILS.has(email) }
+  let isModerator = false
+  try {
+    const profileUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(claims.sub)}`
+    const profileResponse = await fetch(profileUrl, { headers: { authorization: `Bearer ${token}` } })
+    if (profileResponse.ok) {
+      const profile = await profileResponse.json()
+      isModerator = profile.fields?.isModerator?.booleanValue === true
+    }
+  } catch (error) {
+    console.error('Could not load Firebase moderator profile:', error)
+  }
+  return { uid: claims.sub, email, isModerator }
 }
 
 module.exports = { verifyFirebaseUser }

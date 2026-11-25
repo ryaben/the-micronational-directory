@@ -72,6 +72,13 @@ export async function fetchGitHubIssues(labels = ['new-entry', 'review-required'
   }
 }
 
+export async function sendModerationEmail(issueNumber, emailType) {
+  if (!['approved', 'rejected', 'manual'].includes(emailType)) {
+    throw new Error('Invalid moderation email type.')
+  }
+  return githubServerData('sendModerationEmail', { issueNumber, emailType })
+}
+
 /**
  * Parses GitHub issue body to extract entry JSON data
  * @param {string} body The issue body
@@ -249,13 +256,7 @@ export function convertIssueToEntry(issue) {
     }
   }
 
-  // Ensure author has the required structure
-  if (!formatted.author || typeof formatted.author !== 'object') {
-    formatted.author = {
-      name: typeof formatted.author === 'string' ? formatted.author : 'Unknown',
-      email: ''
-    }
-  }
+  if (!formatted.author) formatted.author = ''
 
   // Normalize foundationDate
   if (formatted.limited) {
@@ -558,6 +559,7 @@ export function extractFileMetadata(body, enhanced = false) {
 export default {
   createGitHubIssue,
   fetchGitHubIssues,
+  sendModerationEmail,
   parseIssueBody,
   convertIssueToEntry,
   addIssueLabel,

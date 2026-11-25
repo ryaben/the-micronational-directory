@@ -9,6 +9,7 @@ import { useDirectoryData } from '../composables/useDirectoryData.js'
 import { notify } from '@kyvg/vue3-notification'
 import {
   fetchGitHubIssues,
+  sendModerationEmail,
   convertIssueToEntry,
   parseIssueBody,
   addIssueLabel,
@@ -94,6 +95,7 @@ const findPublishedEntry = (entry) => {
               :visible-organizations="visibleOrganizations"
               :supranational-micronations="supranationalMicronations"
               :inline-profile-preview="true"
+              :show-favorite="false"
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
               :info="{
                 id: item.id,
@@ -136,6 +138,7 @@ const findPublishedEntry = (entry) => {
               :flag-height="entryWidth * 0.6"
               :micronations-directory="micronationsDirectory"
               :inline-profile-preview="true"
+              :show-favorite="false"
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
               :info="{
                 id: item.id,
@@ -320,7 +323,7 @@ const findPublishedEntry = (entry) => {
             <button
               id="entrySendEmail"
               class="login-button color-transition"
-              :disabled="selectedEntry === undefined || !selectedEntry.author?.email || moderationAction !== null"
+              :disabled="selectedEntry === undefined || !authorEmail(selectedEntry.author) || moderationAction !== null"
               @click="sendIssueEmail(selectedEntry)"
             >
               <span
@@ -396,6 +399,7 @@ export default {
       profileImageProcessing: false,
       selectedEntryName: '',
       selectedEntryAuthor: '',
+      authorLookupRequest: 0,
       selectedEntryType: undefined,
       rejectionReason: '',
       moderationAction: null,
@@ -464,12 +468,63 @@ export default {
         .map((issue) => convertIssueToEntry(issue))
         .find((entry) => entry && entry.id === item.id)
     },
-    selectEntry(item, type) {
+    authorUser(author) {
+      const uid = typeof author === 'string' ? author : author?.uid || author?.id
+      const storedUser = store.getters.users.find((record) => record.id === uid)
+      if (storedUser) return { ...(typeof author === 'object' ? author : {}), ...storedUser }
+      return author && typeof author === 'object' ? author : null
+    },
+    authorEmail(author) {
+      return this.authorUser(author)?.email || ''
+    },
+    authorLabel(author) {
+      const record = this.authorUser(author)
+      if (!record) return typeof author === 'string' ? author : author?.email || ''
+      const name = record.displayName || record.name || ''
+      const email = record.email || ''
+      if (name && email) return `${name} (${email})`
+      return name || email || (typeof author === 'string' ? author : '')
+    },
+    resolveAuthorId(author) {
+      if (typeof author === 'string' && author) return author
+      if (author?.uid || author?.id) return author.uid || author.id
+      const email = author?.email?.toLowerCase()
+      const user = store.getters.users.find((record) =>
+        (author?.uid && record.id === author.uid) || (author?.id && record.id === author.id) ||
+        (email && record.email?.toLowerCase() === email)
+      )
+      if (!user) throw new Error(`Could not resolve contributor ${email || 'without an ID'} to a Firebase user.`)
+      return user.id
+    },
+    async selectEntry(item, type) {
       if (this.moderationAction) return
-      this.selectedEntry = this.findFullIssueEntry(item) || item
+      const selectedEntry = this.findFullIssueEntry(item) || item
+      const requestId = ++this.authorLookupRequest
+      this.selectedEntry = selectedEntry
       this.selectedEntryName = item.name?.main || this.$t('moderation.selectedEntry')
-      this.selectedEntryAuthor = item.author?.email || ''
       this.selectedEntryType = type
+
+      const authorIds = [...new Set([
+        selectedEntry.author,
+        ...(selectedEntry.editHistory || []).map((edit) => edit.author)
+      ].map((author) => typeof author === 'string' ? author : author?.uid || author?.id).filter(Boolean))]
+      const cachedAuthor = this.authorUser(selectedEntry.author)
+      this.selectedEntryAuthor = cachedAuthor?.displayName && cachedAuthor?.email
+        ? this.authorLabel(selectedEntry.author)
+        : (typeof selectedEntry.author === 'object' ? this.authorLabel(selectedEntry.author) : '')
+      if (!authorIds.length) return
+
+      try {
+        await Promise.all([
+          store.dispatch('getUsers', { ids: authorIds, includePrivate: true })
+        ])
+        if (requestId === this.authorLookupRequest && this.selectedEntry === selectedEntry) {
+          this.selectedEntryAuthor = this.authorLabel(selectedEntry.author)
+          this.forceRerender()
+        }
+      } catch (error) {
+        console.error('Unable to load selected entry author details:', error)
+      }
     },
     formatSubmissionDate(value) {
       return value ? formatDate(value, dateFormats.compact) : ''
@@ -602,6 +657,13 @@ export default {
       try {
         const issues = await fetchGitHubIssues(['new-entry', 'edit-entry', 'review-required'])
         this.githubIssues = issues
+        const authorIds = [...new Set(issues
+          .map((issue) => convertIssueToEntry(issue)?.author)
+          .map((author) => typeof author === 'string' ? author : author?.uid || author?.id)
+          .filter(Boolean))]
+        if (authorIds.length && store.getters.user?.isModerator === true) {
+          await store.dispatch('getUsers', { ids: authorIds, includePrivate: true })
+        }
         this.forceRerender()
       } catch (error) {
         console.error('Error fetching GitHub issues:', error)
@@ -639,7 +701,7 @@ export default {
         // Add 'rejected' label and close the issue
         await addIssueLabel(entry.issueNumber, 'rejected')
         await closeIssue(entry.issueNumber)
-
+        await this.sendDecisionEmail(entry.issueNumber, 'rejected')
 
         // Remove from local list
         this.githubIssues = this.githubIssues.filter((issue) => issue.id !== entry.id)
@@ -668,7 +730,7 @@ export default {
       }
     },
     async sendIssueEmail(entry) {
-      if (!entry || !entry.issueNumber || !entry.author?.email || this.moderationAction) return
+      if (!entry || !entry.issueNumber || !this.authorEmail(entry.author) || this.moderationAction) return
 
       this.moderationAction = 'email'
       try {
@@ -676,11 +738,11 @@ export default {
         const localeMarker = `<!-- TMD_EMAIL_LOCALE:${language.value === 'es' ? 'es' : 'en'} -->`
         const emailComment = [localeMarker, emailNote].filter(Boolean).join('\n\n')
         await addIssueComment(entry.issueNumber, emailComment)
+        await sendModerationEmail(entry.issueNumber, 'manual')
         if (emailNote) this.rejectionReason = ''
-        await addIssueLabel(entry.issueNumber, 'send-email')
         notify({
-          title: this.$t('moderation.notifications.emailQueuedTitle'),
-          text: this.$t('moderation.notifications.emailQueuedText'),
+          title: this.$t('moderation.notifications.emailSentTitle'),
+          text: this.$t('moderation.notifications.emailSentText'),
           type: 'success'
         })
       } catch (error) {
@@ -736,8 +798,12 @@ export default {
         // Prepare the entry data for the JSON file
         const entryForJson = { ...entry }
         if (entryForJson.author) {
-          entryForJson.author = { ...entryForJson.author }
-          delete entryForJson.author.language
+          entryForJson.author = this.resolveAuthorId(entryForJson.author)
+        }
+        if (Array.isArray(entryForJson.editHistory)) {
+          entryForJson.editHistory = entryForJson.editHistory.map((edit) => {
+            return { ...edit, author: this.resolveAuthorId(edit.author) }
+          })
         }
         delete entryForJson.id
         entryForJson.id =
@@ -880,7 +946,7 @@ export default {
         // (which handles manual approvals on open issues) does not add it again.
         await closeIssue(entry.issueNumber)
         await addIssueLabel(entry.issueNumber, 'approved')
-
+        await this.sendDecisionEmail(entry.issueNumber, 'approved')
 
         // Remove from local list
         this.githubIssues = this.githubIssues.filter((issue) => issue.id !== entry.id)
@@ -911,12 +977,36 @@ export default {
     forceRerender() {
       this.componentKey += 1
     },
+    async sendDecisionEmail(issueNumber, decision) {
+      try {
+        await sendModerationEmail(issueNumber, decision)
+      } catch (error) {
+        console.error(`Could not send ${decision} email:`, error)
+        notify({
+          title: this.$t('moderation.notifications.emailRequestFailedTitle'),
+          text: this.$t('moderation.notifications.emailRequestFailedText'),
+          type: 'error'
+        })
+      }
+    },
     scrollToTop() {
       window.scrollTo(0, 0)
     }
   },
   mounted() {
-    this.fetchPendingIssues()
+    if (store.getters.user?.isModerator === true) {
+      this.fetchPendingIssues()
+      return
+    }
+    let stopWatchingModerator = () => {}
+    stopWatchingModerator = this.$watch(
+      () => store.getters.user?.isModerator === true,
+      (isModerator) => {
+        if (!isModerator) return
+        stopWatchingModerator()
+        this.fetchPendingIssues()
+      }
+    )
   }
 }
 </script>

@@ -49,6 +49,10 @@ defineProps({
         type: Boolean,
         default: false
     },
+    showFavorite: {
+        type: Boolean,
+        default: true
+    },
     moderationLabel: {
         type: String,
         default: ''
@@ -82,7 +86,7 @@ const emit = defineEmits(['open-profile'])
         :class="{ 'collage-mode': viewMode === 'collage', 'info-displayed': infoView, 'fixed-height': fixedHeight }" :style="cssProps"
         @click="toggleInfo">
         <ModerationKindChip v-if="moderationLabel" :label="moderationLabel" />
-        <FavoriteToggle v-if="viewMode !== 'collage'" :entry-id="info.directoryId || info.id || ''" entry-type="micronations" />
+        <FavoriteToggle v-if="showFavorite && viewMode !== 'collage'" :entry-id="info.directoryId || info.id || ''" entry-type="micronations" />
 
         <Transition name="fade" mode="out-in">
         <div :key="activeStageIndex" class="stage-content">

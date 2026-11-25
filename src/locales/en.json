@@ -717,6 +717,7 @@
     "entries": "Entries ranking",
     "ongoing": "Ongoing ranking",
     "rank": "Rank {rank}",
+    "loadingContributors": "Loading data…",
     "you": "(you)"
   },
   "settingsTabs": {
@@ -783,7 +784,7 @@
     "reject": "Reject",
     "approving": "Approving…",
     "approve": "Approve",
-    "sendingEmail": "Requesting email…",
+    "sendingEmail": "Sending email…",
     "sendEmail": "Send email",
     "noPrivileges": "You don't have sufficient privileges to moderate pending submissions.",
     "noneSelected": "No submission selected",
@@ -819,8 +820,8 @@
       "decisionTitle": "Entry moderation",
       "rejectSuccess": "The entry was rejected and the GitHub issue was closed.",
       "approveSuccess": "The entry was approved, added to the JSON file, and the GitHub issue was closed.",
-      "emailQueuedTitle": "Email requested",
-      "emailQueuedText": "GitHub Actions will send the comments to the author. The issue remains open.",
+      "emailSentTitle": "Email sent",
+      "emailSentText": "Your message was emailed to the author. The issue remains open.",
       "emailRequestFailedTitle": "Could not request email",
       "decisionFailedTitle": "Error while moderating entry"
     },

@@ -7,6 +7,7 @@ import SettingsFilterIcon from '../icons/SettingsFilterIcon.vue'
 import SettingsSortIcon from '../icons/SettingsSortIcon.vue'
 import SettingsDisplayIcon from '../icons/SettingsDisplayIcon.vue'
 import SettingsFlagsIcon from '../icons/SettingsFlagsIcon.vue'
+import LoadingSpinner from '../icons/LoadingSpinner.vue'
 import MultiSelectDropdown from './MultiSelectDropdown.vue'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
@@ -413,8 +414,8 @@ defineProps({
       </div>
     </div>
 
-    <div v-if="!directoryLoaded" class="loading-image-container">
-      <img class="loading-image" src="/images/loading.gif" alt="Loading" />
+    <div v-if="!directoryLoaded" class="loading-state-container">
+      <LoadingSpinner :size="88" :label="$t('settings.loadingAlt')" />
       <label>{{ $t('settings.loading') }}</label>
     </div>
 

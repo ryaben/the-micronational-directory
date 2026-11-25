@@ -1,7 +1,12 @@
 <script setup>
+import { ref, watch } from 'vue';
 import store from '../../store';
+import LoadingSpinner from '../icons/LoadingSpinner.vue';
 
-defineProps({
+const usersLoading = ref(false);
+const DIRECTORY_TEAM_UID_FOR_LOOKUP = '5JLhb5qx24e7oCXjDZfa9Qj3Au83';
+
+const props = defineProps({
     titleKey: {
         type: String,
         required: false,
@@ -17,7 +22,7 @@ defineProps({
         required: false,
         default: "micronations"
     },
-    currentUserEmail: {
+    currentUserId: {
         type: String,
         required: false,
         default: ""
@@ -48,28 +53,61 @@ defineProps({
         default: store.getters.organizations
     }
 });
+
+watch(
+    () => [
+        props.directory,
+        props.directory === 'organizations'
+            ? props.organizationsApprovedDirectory
+            : props.micronationsApprovedDirectory
+    ],
+    async ([directory, entries]) => {
+        const authorIds = [...new Set(entries
+            .map((entry) => typeof entry.author === 'string' ? entry.author : entry.author?.uid || entry.author?.id)
+            .filter((id) => id && id !== DIRECTORY_TEAM_UID_FOR_LOOKUP))];
+        if (!authorIds.length) return;
+
+        usersLoading.value = true;
+        try {
+            await store.dispatch('getUsers', authorIds);
+        } catch (error) {
+            console.error(`Unable to load ${directory} contributor names:`, error);
+        } finally {
+            usersLoading.value = false;
+        }
+    },
+    { immediate: true }
+);
 </script>
 
 <template>
     <div class="stats-container">
         <h2 class="container-title">{{ title || $t(titleKey) }}</h2>
-        <div v-if="tmdEntry" class="contributor-entry interactive-card interactive-card--subtle special">
-            <p class="contributor-name">The Micronational Directory Team</p>
-            <p class="contributor-contributions">{{ TMDContributions }}&nbsp;({{ TMDContributionsPercentage }}%)</p>
+        <div v-if="usersLoading" class="ranking-loading" role="status" aria-live="polite">
+            <LoadingSpinner :label="$t('ranking.loadingContributors')" />
+            <span>{{ $t('ranking.loadingContributors') }}</span>
         </div>
-        <div class="scrollable-container contributors-ranking">
-            <div v-for="(contributor, i) in contributorsList.filter(contrib => contrib.contributions > 0)" :key="i" class="contributor-entry interactive-card interactive-card--subtle"
-                :class="{ 'current-user': contributor.email === currentUserEmail, 'hidden': contributor.email === 'themicronationaldirectory@gmail.com' }">
-                <p class="contributor-rank" :aria-label="$t('ranking.rank', { rank: i + 1 })">{{ i + 1 }}</p>
-                <p class="contributor-name">{{ contributor.name }}<span
-                        v-if="contributor.email === currentUserEmail">&nbsp;{{ $t('ranking.you') }}</span></p>
-                <p class="contributor-contributions">{{ contributor.contributions }}</p>
+        <template v-else>
+            <div v-if="tmdEntry" class="contributor-entry interactive-card interactive-card--subtle special">
+                <p class="contributor-name">The Micronational Directory Team</p>
+                <p class="contributor-contributions">{{ TMDContributions }}&nbsp;({{ TMDContributionsPercentage }}%)</p>
             </div>
-        </div>
+            <div class="scrollable-container contributors-ranking">
+                <div v-for="(contributor, i) in contributorsList.filter(contrib => contrib.contributions > 0)" :key="i" class="contributor-entry interactive-card interactive-card--subtle"
+                    :class="{ 'current-user': contributor.id === currentUserId }">
+                    <p class="contributor-rank" :aria-label="$t('ranking.rank', { rank: i + 1 })">{{ i + 1 }}</p>
+                    <p class="contributor-name">{{ contributor.name }}<span
+                            v-if="contributor.id === currentUserId">&nbsp;{{ $t('ranking.you') }}</span></p>
+                    <p class="contributor-contributions">{{ contributor.contributions }}</p>
+                </div>
+            </div>
+        </template>
     </div>
 </template>
 
 <script>
+const DIRECTORY_TEAM_UID = '5JLhb5qx24e7oCXjDZfa9Qj3Au83';
+
 export default {
     name: 'EntriesRanking',
     data() {
@@ -82,7 +120,10 @@ export default {
             return this.listContributors(this[`${this.directory}ApprovedDirectory`]);
         },
         TMDContributions() {
-            return this.countContributions(this[`${this.directory}ApprovedDirectory`], "themicronationaldirectory@gmail.com", new Date(this.startTimestamp * 1000), new Date(this.endTimestamp * 1000));
+            const directory = this[`${this.directory}ApprovedDirectory`];
+            const start = new Date(this.startTimestamp * 1000);
+            const end = new Date(this.endTimestamp * 1000);
+            return this.countContributions(directory, DIRECTORY_TEAM_UID, start, end);
         },
         TMDContributionsPercentage() {
             return ((this.TMDContributions * 100) / this[`${this.directory}ApprovedDirectory`].length).toFixed(2);
@@ -97,14 +138,15 @@ export default {
             const that = this;
 
             array.forEach(function (element) {
-                if (!contributors.some(el => el.email === element.author.email)) {
-                    if (element.author.email !== 'themicronationaldirectory@gmail.com') {
-                        contributors.push({
-                            name: element.author.name,
-                            email: element.author.email,
-                            contributions: that.countContributions(array, element.author.email, startDate, endDate)
-                        });
-                    }
+                const authorId = typeof element.author === 'string' ? element.author : element.author?.uid || element.author?.id;
+                if (authorId && !contributors.some(el => el.id === authorId)) {
+                    if (authorId === DIRECTORY_TEAM_UID) return;
+                    const author = store.getters.users.find((item) => item.id === authorId);
+                    contributors.push({
+                        id: authorId,
+                        name: author?.displayName || author?.name || authorId,
+                        contributions: that.countContributions(array, authorId, startDate, endDate)
+                    });
                 }
             });
 
@@ -120,7 +162,8 @@ export default {
             array.forEach(element => {
                 const creationDate = new Date(element.creationDate._seconds * 1000);
 
-                if (element.author.email === value) {
+                const authorId = typeof element.author === 'string' ? element.author : element.author?.uid || element.author?.id;
+                if (authorId === value) {
                     if (creationDate >= startDate && creationDate <= endDate) {
                         count += 1;
                     }
@@ -145,6 +188,15 @@ export default {
 .container-title {
     color: var(--color-heading);
     text-align: left;
+}
+
+.ranking-loading {
+    display: flex;
+    min-height: 150px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--color-muted);
 }
 
 .contributors-ranking {

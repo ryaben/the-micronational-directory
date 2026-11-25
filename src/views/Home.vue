@@ -4,6 +4,7 @@ import XPostCard from '../components/shared/XPostCard.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 import DiceIcon from '../components/icons/DiceIcon.vue';
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue';
 import { animateDirectoryCardEnter, animateDirectoryCardLeave, positionLeavingDirectoryCard } from '../utils/directoryCardTransitions.js';
 
 const props = defineProps({ theme: { type: String, default: 'dark' } });
@@ -67,7 +68,10 @@ onMounted(async () => {
           <h2>{{ $t('home.latestUpdates') }}</h2>
         </div>
         <div class="social-feed">
-          <p v-if="postsLoading" class="posts-status" role="status">{{ $t('home.loadingUpdates') }}</p>
+          <p v-if="postsLoading" class="posts-status posts-status--loading" role="status">
+            <LoadingSpinner :size="18" :label="$t('home.loadingUpdates')" />
+            <span>{{ $t('home.loadingUpdates') }}</span>
+          </p>
           <XPostCard v-for="post in posts" :key="post.id" :post="post" />
           <a v-if="!postsLoading && !posts.length" class="posts-status posts-unavailable"
             href="https://x.com/the_micro_direc" target="_blank" rel="noopener noreferrer">
@@ -85,7 +89,9 @@ onMounted(async () => {
         <div class="section-heading">
           <h2>{{ $t('home.featured') }}</h2>
         </div>
-        <img v-if="randomEntry === undefined" class="loading-image" src="/images/loading.gif" alt="Loading">
+        <div v-if="randomEntry === undefined" class="featured-loading">
+          <LoadingSpinner :size="72" :label="$t('common.loadingDirectory')" />
+        </div>
         <TransitionGroup v-else tag="div" class="featured-entry-transition" :css="false"
           @before-leave="positionLeavingDirectoryCard" @enter="animateDirectoryCardEnter" @leave="animateDirectoryCardLeave">
         <DirectoryEntry v-if="randomEntry !== undefined" :key="randomEntry.id || randomEntry.name.main" :width="220"
@@ -105,7 +111,6 @@ onMounted(async () => {
             contactInfo: randomEntry.contactInfo,
             websites: randomEntry.websites,
             author: randomEntry.author,
-            approved: randomEntry.approved,
             periods: randomEntry.periods,
             creationDate: randomEntry.creationDate
           }" />
@@ -244,6 +249,12 @@ onMounted(async () => {
   font-size: 13px;
 }
 
+.posts-status--loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .section-heading {
   margin-bottom: 16px;
 }
@@ -282,6 +293,12 @@ onMounted(async () => {
   position: relative;
   display: flex;
   justify-content: center;
+}
+
+.featured-loading {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
 }
 
 .random-entry-button {

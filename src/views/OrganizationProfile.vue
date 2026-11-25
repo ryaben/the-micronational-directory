@@ -1,6 +1,7 @@
 <script setup>
 import OrganizationArticle from '../components/organizations/OrganizationArticle.vue';
 import LimitedDirectoryArticle from '../components/directory/LimitedDirectoryArticle.vue';
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue';
 import store from '../store';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 
@@ -10,8 +11,8 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
 
 <template>
     <div class="animation-error-avoider">
-        <div v-show="organizationsDirectory.length === 0" class="loading-image-container">
-            <img class="loading-image" src="/images/loading.gif" alt="Loading">
+        <div v-show="organizationsDirectory.length === 0" class="loading-state-container">
+            <LoadingSpinner :size="72" :label="$t('common.loadingDirectory')" />
             <label>{{ $t('common.loadingDirectory') }}</label>
         </div>
 
@@ -32,7 +33,7 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
             websites: requestedOrganization.info.websites,
             uncertain: requestedOrganization.info.uncertain,
             approved: true,
-            author: requestedOrganization.info.author.name,
+            author: requestedOrganization.info.author,
             creationDate: requestedOrganization.info.creationDate,
             editHistory: requestedOrganization.info.editHistory,
             periods: requestedOrganization.info.periods,

@@ -1,6 +1,5 @@
 <script setup>
 import { defineAsyncComponent } from 'vue'
-import { language } from '../../composables/userSettings.js'
 import { auth } from '../../firebase/auth.js'
 import { notify } from '@kyvg/vue3-notification'
 import { checkHref, checkIcon, cleanString } from '../../utils/EntrySourceFunctions'
@@ -1505,9 +1504,7 @@ export default {
   },
   computed: {
     userIsModerator() {
-      return store.getters.moderators.some(
-        (email) => email.toLowerCase() === auth.currentUser?.email?.toLowerCase()
-      )
+      return store.getters.user?.isModerator === true
     },
     tooltipTexts() {
       return buildTooltipTexts()
@@ -1785,11 +1782,7 @@ export default {
             texts: [...this.limitedTexts],
             limited: true,
             uncertain: [],
-            author: {
-              name: auth.currentUser?.displayName || '',
-              email: auth.currentUser?.email || '',
-              language: language.value
-            }
+            author: auth.currentUser?.uid || ''
           }
           const imageField = this.entryType === 'micronation' ? 'flag' : 'logo'
           const imageValue = String(this.formPlaceholders.newEntryFlag || '').trim()
@@ -1876,11 +1869,7 @@ export default {
             contactInfo: this.formPlaceholders.newEntryEmails,
             websites: this.formPlaceholders.newEntryWebsites,
             uncertain: [...this.uncertainFields],
-            author: {
-              name: auth.currentUser.displayName,
-              email: auth.currentUser.email,
-              language: language.value
-            },
+            author: auth.currentUser.uid,
             foundationDate: this.foundationDate,
             dissolutionDate: this.dissolutionDate
               ? { seconds: Math.floor(new Date(this.dissolutionDate).getTime() / 1000) }

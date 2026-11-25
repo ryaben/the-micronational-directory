@@ -54,7 +54,23 @@ jobs:
               return;
             }
             const entryData = JSON.parse(jsonMatch[1]);
-            if (entryData.author) delete entryData.author.language; // Keep email preference out of public directory data.
+            if (entryData.author && typeof entryData.author === 'object') {
+              if (!entryData.author.uid) {
+                core.setFailed('Submission author is missing its Firebase user ID.');
+                return;
+              }
+              entryData.author = entryData.author.uid;
+            }
+            if (Array.isArray(entryData.editHistory)) {
+              entryData.editHistory = entryData.editHistory.map((edit) => ({
+                ...edit,
+                author: typeof edit.author === 'object' ? edit.author.uid : edit.author
+              }));
+              if (entryData.editHistory.some((edit) => !edit.author)) {
+                core.setFailed('An edit history author is missing its Firebase user ID.');
+                return;
+              }
+            }
             delete entryData.approved;
             const submittedAt = new Date(context.payload.issue.created_at);
             if (Number.isFinite(submittedAt.getTime())) {

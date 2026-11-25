@@ -53,7 +53,7 @@ const { micronationsApprovedDirectory, organizationsApprovedDirectory, user } = 
             directory="micronations"
             :micronations-approved-directory="micronationsApprovedDirectory"
             :organizations-approved-directory="organizationsApprovedDirectory"
-            :current-user-email="user.email"
+            :current-user-id="user.uid"
           />
         </div>
 
@@ -64,7 +64,7 @@ const { micronationsApprovedDirectory, organizationsApprovedDirectory, user } = 
             directory="organizations"
             :micronations-approved-directory="micronationsApprovedDirectory"
             :organizations-approved-directory="organizationsApprovedDirectory"
-            :current-user-email="user.email"
+            :current-user-id="user.uid"
           />
         </div>
       </div>
@@ -126,7 +126,7 @@ const { micronationsApprovedDirectory, organizationsApprovedDirectory, user } = 
               :end-timestamp="selectedContest.endDate.seconds || selectedContest.endDate._seconds"
               :micronations-approved-directory="micronationsApprovedDirectory"
               :organizations-approved-directory="organizationsApprovedDirectory"
-              :current-user-email="user.email"
+              :current-user-id="user.uid"
             />
           </Transition>
           <p v-if="!selectedContest" class="contest-empty-state">{{ $t('stats.selectContest') }}</p>

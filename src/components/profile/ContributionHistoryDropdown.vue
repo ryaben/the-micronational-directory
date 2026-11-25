@@ -1,10 +1,12 @@
 <script setup>
-import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { formatDate } from '../../i18n.js'
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
+import LoadingSpinner from '../icons/LoadingSpinner.vue'
+import store from '../../store.js'
 
 const props = defineProps({
-  author: { type: [String, Object], default: '' },
+  author: { type: String, default: '' },
   creationDate: { type: [Object, String, Number], default: null },
   editHistory: { type: Array, default: () => [] }
 })
@@ -14,11 +16,36 @@ const root = ref(null)
 const trigger = ref(null)
 const popover = ref(null)
 const popoverStyle = ref({})
+const users = computed(() => store.getters.users)
+const authorProfilesReady = ref(false)
+const authorIds = computed(() => [...new Set([props.author, ...props.editHistory.map((edit) => edit.author)])]
+  .filter((author) => typeof author === 'string' && author))
 
 const cleanTimestamp = formatDate
 
+let profileRequestId = 0
+watch(authorIds, async (ids) => {
+  const requestId = ++profileRequestId
+  historyOpen.value = false
+  authorProfilesReady.value = false
+  if (!ids.length) {
+    authorProfilesReady.value = true
+    return
+  }
+
+  try {
+    await store.dispatch('getUsers', ids)
+  } catch (error) {
+    console.error('Unable to load contributor names:', error)
+  } finally {
+    if (requestId === profileRequestId) authorProfilesReady.value = true
+  }
+}, { immediate: true })
+
 function displayAuthor(value) {
-  return typeof value === 'object' ? value?.name || 'Unknown' : value || 'Unknown'
+  if (!value) return 'Unknown'
+  const user = users.value.find((item) => item.id === value)
+  return user?.displayName || user?.name || value
 }
 
 function closeOnOutsideClick(event) {
@@ -38,6 +65,13 @@ function positionPopover() {
 async function toggleHistory() {
   historyOpen.value = !historyOpen.value
   if (historyOpen.value) {
+    if (authorIds.value.length) {
+      try {
+        await store.dispatch('getUsers', authorIds.value)
+      } catch (error) {
+        console.error('Unable to load contributor names:', error)
+      }
+    }
     await nextTick()
     positionPopover()
     document.addEventListener('pointerdown', closeOnOutsideClick)
@@ -59,7 +93,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" class="contribution-history">
+    <LoadingSpinner
+      v-if="!authorProfilesReady"
+      :label="$t('ranking.loadingContributors')"
+      :size="18"
+    />
     <button
+      v-else
       ref="trigger"
       class="article-text contribution-history-trigger"
       type="button"
@@ -77,7 +117,7 @@ onBeforeUnmount(() => {
     <Teleport to="body">
       <Transition name="history-popover">
         <div
-          v-if="historyOpen"
+          v-if="historyOpen && authorProfilesReady"
           ref="popover"
           class="contribution-history-popover"
           :style="popoverStyle"

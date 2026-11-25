@@ -5,7 +5,7 @@ defineProps({
   routeBase: { type: String, required: true },
   previous: { type: String, default: '' },
   next: { type: String, default: '' },
-  author: { type: [String, Object], default: '' },
+  author: { type: String, default: '' },
   creationDate: { type: [Object, String, Number], default: null },
   editHistory: { type: Array, default: () => [] }
 })

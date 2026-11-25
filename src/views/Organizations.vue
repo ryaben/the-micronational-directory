@@ -41,7 +41,6 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
         contactInfo: item.contactInfo,
         websites: item.websites,
         author: item.author,
-        approved: item.approved,
         periods: item.periods,
         creationDate: item.creationDate
       }" />

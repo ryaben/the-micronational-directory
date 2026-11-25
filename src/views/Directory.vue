@@ -46,7 +46,6 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
           contactInfo: item.contactInfo,
           websites: item.websites,
           author: item.author,
-          approved: item.approved,
           periods: item.periods,
           creationDate: item.creationDate
         }" />

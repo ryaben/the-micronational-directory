@@ -4,7 +4,6 @@ import store from '../store'
 export function useDirectoryData() {
   const micronationsDirectory = computed(() => store.getters.micronations)
   const organizationsDirectory = computed(() => store.getters.organizations)
-  const moderatorsList = computed(() => store.getters.moderators)
   const user = computed(() => store.getters.user)
 
   return {
@@ -21,8 +20,7 @@ export function useDirectoryData() {
     )),
     organizationsModerationDirectory: computed(() => []),
     organizationsApprovedDirectory: organizationsDirectory,
-    moderatorsList,
-    userIsModerator: computed(() => moderatorsList.value.includes(user.value?.email)),
+    userIsModerator: computed(() => user.value?.isModerator === true),
     user
   }
 }

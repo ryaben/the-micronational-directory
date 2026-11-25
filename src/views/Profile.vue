@@ -29,7 +29,7 @@ import { formatDate, translate } from '../i18n.js'
 defineProps({
   theme: { type: String, default: 'dark' },
 })
-const { micronationsDirectory, organizationsDirectory, moderatorsList, userIsModerator, user } = useDirectoryData()
+const { micronationsDirectory, organizationsDirectory, userIsModerator, user } = useDirectoryData()
 const emit = defineEmits(['update:theme'])
 
 const activeSection = ref('profile')
@@ -71,13 +71,13 @@ watch(
 )
 
 const authoredEntries = computed(() => {
-  const email = currentUser.value?.email?.toLowerCase()
-  if (!email) return []
+  const uid = currentUser.value?.uid
+  if (!uid) return []
   const micronations = micronationsDirectory.value
-    .filter((entry) => entry.author?.email?.toLowerCase() === email)
+    .filter((entry) => entry.author === uid)
     .map((entry) => ({ ...entry, approved: true, entryType: 'micronation' }))
   const organizations = organizationsDirectory.value
-    .filter((entry) => entry.author?.email?.toLowerCase() === email)
+    .filter((entry) => entry.author === uid)
     .map((entry) => ({ ...entry, approved: true, entryType: 'organization' }))
   const issueEntries = issueSubmissions.value
     .map((issue) => {
@@ -85,7 +85,7 @@ const authoredEntries = computed(() => {
       const entry = convertIssueToEntry(issue)
       return entry ? { ...entry, creationDate: issue.created_at } : null
     })
-    .filter((entry) => entry?.author?.email?.toLowerCase() === email)
+    .filter((entry) => entry?.author === uid)
   return [...micronations, ...organizations, ...issueEntries]
 })
 
@@ -384,19 +384,19 @@ onMounted(loadUserIssueSubmissions)
               <span class="data-label">Role</span>
               <strong
                 :class="
-                  userIsModerator || moderatorsList.includes(currentUser.email)
+                  userIsModerator
                     ? 'verified-text'
                     : 'contributor-text'
                 "
               >
                 {{
-                  userIsModerator || moderatorsList.includes(currentUser.email)
+                  userIsModerator
                     ? $t('profile.moderator')
                     : $t('profile.contributor')
                 }}
               </strong>
               <span>{{
-                userIsModerator || moderatorsList.includes(currentUser.email)
+                userIsModerator
                   ? $t('profile.modDescription')
                   : $t('profile.contributorDescription')
               }}</span>

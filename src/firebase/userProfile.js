@@ -14,23 +14,52 @@ export async function ensureUserDocument(user) {
   if (!user?.uid) throw new Error('A signed-in Firebase user is required.')
 
   const userRef = doc(db, 'users', user.uid)
+  const privateUserRef = doc(db, 'usersPrivate', user.uid)
   await runTransaction(db, async transaction => {
-    const snapshot = await transaction.get(userRef)
-    if (!snapshot.exists()) {
-      transaction.set(userRef, {
-        settings: defaultUserSettings,
-        favorites: defaultUserFavorites
+    const [publicSnapshot, privateSnapshot] = await Promise.all([
+      transaction.get(userRef),
+      transaction.get(privateUserRef)
+    ])
+    const publicData = publicSnapshot.data() || {}
+    const privateData = privateSnapshot.data() || {}
+    const legacySettings = publicData.settings || {}
+    const legacyFavorites = publicData.favorites || {}
+    const settings = {
+      ...defaultUserSettings,
+      ...legacySettings,
+      ...(privateData.settings || {})
+    }
+    const favorites = {
+      ...defaultUserFavorites,
+      ...legacyFavorites,
+      ...(privateData.favorites || {})
+    }
+    const normalizedFavorites = {
+      micronations: Array.isArray(favorites.micronations) ? favorites.micronations : [],
+      organizations: Array.isArray(favorites.organizations) ? favorites.organizations : []
+    }
+    const email = user.email ?? privateData.email ?? publicData.email ?? ''
+    const displayName = user.displayName ?? publicData.displayName ?? ''
+    const privateNeedsUpdate = !privateSnapshot.exists()
+      || privateData.email !== email
+      || JSON.stringify(privateData.settings) !== JSON.stringify(settings)
+      || JSON.stringify(privateData.favorites) !== JSON.stringify(normalizedFavorites)
+    const publicProfile = { displayName, isModerator: publicData.isModerator === true }
+    const publicNeedsUpdate = !publicSnapshot.exists()
+      || publicData.displayName !== displayName
+      || publicData.isModerator !== publicProfile.isModerator
+      || ['email', 'settings', 'favorites'].some(field => Object.hasOwn(publicData, field))
+
+    if (privateNeedsUpdate) {
+      transaction.set(privateUserRef, {
+        email,
+        settings,
+        favorites: normalizedFavorites
       })
-      return
     }
 
-    const data = snapshot.data()
-    const updates = {}
-    if (!data.settings) updates.settings = defaultUserSettings
-    if (!Array.isArray(data.favorites?.micronations)) updates['favorites.micronations'] = []
-    if (!Array.isArray(data.favorites?.organizations)) updates['favorites.organizations'] = []
-    if (Object.keys(updates).length) transaction.update(userRef, updates)
+    if (publicNeedsUpdate) transaction.set(userRef, publicProfile)
   })
 
-  return userRef
+  return privateUserRef
 }

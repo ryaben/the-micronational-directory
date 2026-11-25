@@ -21,6 +21,11 @@ function normalizeDate(value) {
   return { _seconds: Number.isFinite(date.getTime()) ? Math.floor(date.getTime() / 1000) : 0 }
 }
 
+function authorId(author) {
+  if (typeof author === 'string') return author
+  return author?.uid || author?.id || ''
+}
+
 function formatEntryForJSON(entryData, entryType, options = {}) {
   if (entryData.limited === true || options.limited === true) {
     const isMicronation = entryType === 'micronation'
@@ -37,8 +42,7 @@ function formatEntryForJSON(entryData, entryType, options = {}) {
       texts: (Array.isArray(entryData.texts) ? entryData.texts : [])
         .filter((item) => item && typeof item.content === 'string' && typeof item.source === 'string')
         .map(({ content, source }) => ({ content, source })),
-      author: entryData.author || { name: 'Unknown', email: 'Unknown' },
-      approved: false,
+      author: authorId(entryData.author),
       uncertain: [],
       creationDate: { _seconds: Math.floor(Date.now() / 1000) }
     }
@@ -56,11 +60,12 @@ function formatEntryForJSON(entryData, entryType, options = {}) {
     languages: entryData.languages || [],
     contactInfo: entryData.contactInfo || [],
     websites: entryData.websites || [],
-    author: entryData.author || { name: 'Unknown', email: 'Unknown' },
-    approved: false
+    author: authorId(entryData.author)
   }
   if (Array.isArray(entryData.uncertain)) formatted.uncertain = entryData.uncertain
-  if (Array.isArray(entryData.editHistory)) formatted.editHistory = entryData.editHistory
+  if (Array.isArray(entryData.editHistory)) {
+    formatted.editHistory = entryData.editHistory.map((edit) => ({ ...edit, author: authorId(edit.author) }))
+  }
   if (Array.isArray(entryData.periods)) formatted.periods = entryData.periods
 
   if (entryType === 'micronation') {
@@ -127,7 +132,7 @@ export async function createGitHubIssueWithCredentials(entryData, entryType, opt
     const editedAt = new Date()
     const editHistory = Array.isArray(formattedData.editHistory) ? [...formattedData.editHistory] : []
     editHistory.push({
-      author: entryData.author || { name: 'Unknown', email: '' },
+      author: authorId(entryData.author),
       date: { _seconds: Math.floor(editedAt.getTime() / 1000) }
     })
     formattedData.editHistory = editHistory
@@ -156,7 +161,7 @@ export async function createGitHubIssueWithCredentials(entryData, entryType, opt
     body += `\n### AI preliminary review (not a final moderation decision)\n- **Triage:** ${entryData.aiReview.verdict || 'needs_review'}\n- **Summary:** ${entryData.aiReview.summary || 'No summary provided.'}\n\n${(entryData.aiReview.checks || []).map((check) => `- **${check.status || 'uncertain'} — ${check.criterion || 'Criterion'}:** ${check.reason || ''}`).join('\n')}\n\n<!-- AI_REVIEW_JSON\n${JSON.stringify(entryData.aiReview)}\n-->\n`
   }
   body += sourceResearchSection(options.sourceResearch)
-  body += `\n### Submitted By\n- **Name:** ${entryData.author?.name || 'Unknown'}\n- **Email:** ${entryData.author?.email || 'Unknown'}\n\n---\n### ⚙️ Approval Instructions\nAdd the label **\`approved\`** or close this issue with the **\`approved\`** label applied to automatically commit the image and update the JSON file.\n`
+  body += `\n---\n### ⚙️ Approval Instructions\nAdd the label **\`approved\`** or close this issue with the **\`approved\`** label applied to automatically commit the image and update the JSON file.\n`
 
   let response
   try {

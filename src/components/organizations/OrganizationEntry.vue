@@ -35,6 +35,10 @@ defineProps({
         type: Boolean,
         default: false
     },
+    showFavorite: {
+        type: Boolean,
+        default: true
+    },
     moderationLabel: {
         type: String,
         default: ''
@@ -51,7 +55,7 @@ const emit = defineEmits(['open-profile'])
     <div class="directory-entry-container" :class="{ 'info-displayed': infoView, 'fixed-height': fixedHeight }" :style="cssProps"
         @click="toggleInfo">
         <ModerationKindChip v-if="moderationLabel" :label="moderationLabel" />
-        <FavoriteToggle :entry-id="info.directoryId || info.id || ''" entry-type="organizations" />
+        <FavoriteToggle v-if="showFavorite" :entry-id="info.directoryId || info.id || ''" entry-type="organizations" />
         <Transition name="fade" mode="out-in">
         <div :key="activeStageIndex" class="stage-content">
         <img :src="displayFlag" class="entry-logo" :style="{ height: logoHeight + 'px' }" :alt="$t('organization.logoAlt')">

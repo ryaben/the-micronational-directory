@@ -717,6 +717,7 @@
     "entries": "Clasificación de contribuciones",
     "ongoing": "Clasificación actual",
     "rank": "Puesto {rank}",
+    "loadingContributors": "Cargando datos…",
     "you": "(eres tú)"
   },
   "settingsTabs": {
@@ -783,7 +784,7 @@
     "reject": "Rechazar",
     "approving": "Aprobando…",
     "approve": "Aprobar",
-    "sendingEmail": "Enviando solicitud…",
+    "sendingEmail": "Enviando email…",
     "sendEmail": "Enviar email",
     "noPrivileges": "No tienes permisos suficientes para moderar los envíos pendientes.",
     "noneSelected": "No hay ningún envío seleccionado",
@@ -819,8 +820,8 @@
       "decisionTitle": "Moderación de entrada",
       "rejectSuccess": "Se rechazó la entrada y se cerró la incidencia de GitHub.",
       "approveSuccess": "Se aprobó la entrada, se agregó al archivo JSON y se cerró la incidencia de GitHub.",
-      "emailQueuedTitle": "Correo solicitado",
-      "emailQueuedText": "GitHub Actions enviará los comentarios al autor. La incidencia permanece abierta.",
+      "emailSentTitle": "Correo enviado",
+      "emailSentText": "Tu mensaje se envió por correo al autor. La incidencia permanece abierta.",
       "emailRequestFailedTitle": "No se pudo solicitar el correo",
       "decisionFailedTitle": "Error al moderar la entrada"
     },

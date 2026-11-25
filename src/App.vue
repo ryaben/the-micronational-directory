@@ -1,11 +1,13 @@
 <script setup>
-import { onAuthStateChanged } from 'firebase/auth'
+import { onAuthStateChanged, reload } from 'firebase/auth'
 import { onMounted, watch } from 'vue'
 import SiteFooter from './components/navigation/SiteFooter.vue'
 import SiteHeader from './components/navigation/SiteHeader.vue'
 import Navbar from './components/navigation/Navbar.vue'
 import store from './store'
 import { auth } from './firebase/auth.js'
+import { db } from './firebase/firestore.js'
+import { doc, getDoc } from 'firebase/firestore'
 import { initializeAnalytics } from './firebase/analytics.js'
 import { language, loadUserSettings, setLanguage, setTheme, theme } from './composables/userSettings.js'
 
@@ -116,15 +118,32 @@ export default {
       }))
     },
     userIsModerator() {
-      return store.getters.moderators.includes(this.user.email)
+      return store.getters.user?.isModerator === true
     }
   },
   methods: {
     authListener() {
-      onAuthStateChanged(auth, (user) => {
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          try {
+            await reload(user)
+            await user.getIdToken(true)
+          } catch (error) {
+            console.warn('Unable to refresh Firebase profile before syncing it to Firestore:', error)
+          }
+        }
         this.user = user || { emailVerified: false }
+        await loadUserSettings(user)
+        if (user) {
+          try {
+            const profile = await getDoc(doc(db, 'users', user.uid))
+            this.user = { ...user, isModerator: profile.data()?.isModerator === true }
+          } catch (error) {
+            console.warn('Unable to load the signed-in user profile:', error)
+            this.user = { ...user, isModerator: false }
+          }
+        }
         store.commit('SET_USER', this.user)
-        loadUserSettings(user)
       })
     }
   },

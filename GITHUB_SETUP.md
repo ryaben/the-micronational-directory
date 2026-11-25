@@ -35,18 +35,28 @@ After setting up the environment variable, restart your development server:
 npm run dev
 ```
 
+### 4. Configure Firestore user profile access
+
+Public directory JSON stores author UIDs. The app loads `displayName` values from the public-readable `users/{uid}` documents only when a view needs contributor names. Private settings, favorites, and emails live in `usersPrivate/{uid}`. The client store keeps one user record per UID and merges a moderator-only email into that record only when the email is requested. A signed-in user can read and update their own private document; verified moderators can read private user documents.
+
+The user data and author UID migrations are complete.
+
+Moderator permissions are controlled by `users/{uid}.isModerator`; a missing field means `false`. Set or remove the boolean in Firebase Console. Users cannot change the role through the web app. The complete proposed Firestore rules are documented in [FIRESTORE_USER_RULES.md](docs/FIRESTORE_USER_RULES.md); keep the project's other collection rules when updating them in Firebase Console.
+
+The author UID migration is complete; both public JSON files now store Firebase UIDs as authors.
+
 ## How It Works
 
 ### Moderation email notifications
 
-When an issue receives the `approved` or `rejected` label, GitHub Actions reads the submitted entry JSON, uses `author.email` as the recipient, collects the issue comments, and sends a custom HTML email through Zoho SMTP in the author's saved language preference. Entries whose author email is listed in `src/assets/moderators.json` are skipped. Moderators can also choose **Send email** in the moderation panel for other authors; an optional note is added as an issue comment along with a hidden locale marker, then a temporary `send-email` label requests the email. The workflow includes the comments in the email and removes the temporary label without closing or resolving the issue. Submissions created before language was stored with author data use the panel language when the action is initiated from the moderation panel; older issues resolved directly through GitHub default to English.
+Moderation sends emails through the authenticated `/api/github` endpoint. It verifies the moderator's Firebase ID token, then reads the author's display name from `users/{uid}` and email from `usersPrivate/{uid}` using that same moderator token, so Firestore security rules authorize the private read. Approval and rejection emails are sent after the decision is recorded. Manual comment emails use the same endpoint. Legacy issues with an embedded author email remain supported. Email addresses are not copied into public issue comments or directory JSON, and no service account credential is used.
 
-Configure these repository secrets under **Settings → Secrets and variables → Actions** before enabling moderation emails:
+Configure these server-only Vercel environment variables before enabling moderation emails:
 
 - `ZOHO_EMAIL`: the Zoho mailbox used as the sender.
 - `ZOHO_APP_PASSWORD`: an app-specific password for that mailbox.
 
-The workflow uses `smtp.zoho.com` over SSL on port 465. Email delivery depends on the Zoho account's SMTP availability and sending limits. A failed email appears in the GitHub Actions run log; it does not undo the moderation decision.
+For local development, put the same values in `.env.local`; Vite passes them only to its local server API handler. The API uses `smtp.zoho.com` over SSL on port 465. Email delivery depends on the Zoho account's SMTP availability and sending limits. A failed email does not undo a moderation decision.
 
 ### Issue Creation Process
 

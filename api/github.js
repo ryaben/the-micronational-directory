@@ -89,7 +89,7 @@ module.exports = async function handler(req, res) {
       }
       case 'addIssueLabel': {
         const label = String(input.label || '')
-        if (!['approved', 'rejected', 'send-email'].includes(label)) throw new Error('Invalid moderation label.')
+        if (!['approved', 'rejected'].includes(label)) throw new Error('Invalid moderation label.')
         result = await github(`issues/${validIssueNumber(input.issueNumber)}/labels`, 'POST', { labels: [label] })
         break
       }
@@ -100,6 +100,18 @@ module.exports = async function handler(req, res) {
         if (typeof input.comment !== 'string' || input.comment.length > 10000) throw new Error('Invalid issue comment.')
         result = await github(`issues/${validIssueNumber(input.issueNumber)}/comments`, 'POST', { body: input.comment })
         break
+      case 'sendModerationEmail': {
+        const idToken = (req.headers.authorization || '').match(/^Bearer\s+(.+)$/i)?.[1]
+        const { sendModerationEmail } = require('./_moderation-email.js')
+        const emailResult = await sendModerationEmail({
+          issueNumber: validIssueNumber(input.issueNumber),
+          emailType: input.emailType,
+          idToken,
+          user,
+          github
+        })
+        return reply(res, 200, emailResult)
+      }
       case 'updateIssue':
         if (typeof input.title !== 'string' || typeof input.body !== 'string' || input.body.length > 60000) throw new Error('Invalid issue update.')
         result = await github(`issues/${validIssueNumber(input.issueNumber)}`, 'PATCH', { title: input.title, body: input.body })
@@ -120,10 +132,14 @@ module.exports = async function handler(req, res) {
           const json = input.body.match(/```json\s*\r?\n([\s\S]*?)\r?\n```/i)?.[1]
           proposedEntry = json ? JSON.parse(json) : null
         } catch { proposedEntry = null }
+        const isOwnSubmission = author => typeof author === 'string'
+          ? author === user.uid
+          : String(author?.uid || '').length > 0
+            ? author.uid === user.uid
+            : String(author?.email || '').toLowerCase() === user.email
         if (current.data.state !== 'open' || labels.some(label => ['approved', 'rejected'].includes(label)) ||
             !labels.some(label => ['new-entry', 'edit-entry', 'review-required'].includes(label)) ||
-            String(submittedEntry?.author?.email || '').toLowerCase() !== user.email ||
-            String(proposedEntry?.author?.email || '').toLowerCase() !== user.email) {
+            !isOwnSubmission(submittedEntry?.author) || !isOwnSubmission(proposedEntry?.author)) {
           return reply(res, 403, { error: 'Only the author can edit their own open pending submission.' })
         }
         result = await github(`issues/${issueNumber}`, 'PATCH', { title: input.title, body: input.body })
@@ -174,7 +190,7 @@ module.exports = async function handler(req, res) {
     }
     return reply(res, result.status >= 400 ? result.status : 200, result.data)
   } catch (error) {
-    return reply(res, 400, { error: error.message || 'GitHub operation failed.' })
+    return reply(res, error.statusCode || 400, { error: error.message || 'GitHub operation failed.' })
   }
 }
 
