@@ -55675,7 +55675,8 @@
     "capital": "Eronopel",
     "currency": "Eranischer Dollar",
     "memberships": [
-      "YlaBX5EJF39ecyB32WEJ"
+      "YlaBX5EJF39ecyB32WEJ",
+      "PUYREO1Zt2Pwcqkh7TMj"
     ],
     "foundationDate": {
       "_seconds": 1177545600
@@ -55683,9 +55684,21 @@
     "creationDate": {
       "_seconds": 1794525069
     },
-    "createdAt": "2026-11-12T23:11:09Z",
-    "isEdit": false,
-    "id": "NO4utj3MZe6KK6GsGxMQ"
+    "createdAt": "2026-11-24T17:00:45Z",
+    "isEdit": true,
+    "id": "NO4utj3MZe6KK6GsGxMQ",
+    "editHistory": [
+      {
+        "author": {
+          "name": "The Micronational Directory",
+          "email": "themicronationaldirectory@gmail.com",
+          "language": "en"
+        },
+        "date": {
+          "_seconds": 1795539644
+        }
+      }
+    ]
   },
   {
     "name": {
