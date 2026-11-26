@@ -31968,12 +31968,13 @@
   },
   {
     "foundationDate": {
-      "_seconds": 894067200,
-      "_nanoseconds": 0
+      "_seconds": 894067200
     },
     "approved": true,
     "contactInfo": [
-      "info@molossia.org"
+      "info@molossia.org",
+      "https://www.facebook.com/groups/158574041170/",
+      "https://www.youtube.com/user/molossia1"
     ],
     "languages": [
       "English",
@@ -31981,10 +31982,16 @@
       "Spanish"
     ],
     "name": {
-      "mainAlt": "Molossia",
-      "titleAlt": "Respubliko de",
       "main": "Molossia",
-      "title": "Republic of"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Molossia",
+          "title": "Respubliko de"
+        }
+      ],
+      "title": "Republic of",
+      "titleAlt": "Respubliko de"
     },
     "motto": "Nothing Ventured, Nothing Gained",
     "currency": "Valora",
@@ -32012,9 +32019,21 @@
       "https://micronations.wiki/wiki/Republic_of_Molossia"
     ],
     "memberships": [
-      "VNV2dOGWHarN0xzOMNam"
+      "VNV2dOGWHarN0xzOMNam",
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
-    "id": "bxRKPs5EYXZJhQxfE4HS"
+    "id": "bxRKPs5EYXZJhQxfE4HS",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795733904
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T22:58:24Z",
+    "isEdit": true
   },
   {
     "capital": "Mombolcön",
