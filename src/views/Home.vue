@@ -1,58 +1,76 @@
 <script setup>
-import DirectoryEntry from '../components/directory/DirectoryEntry.vue';
-import XPostCard from '../components/shared/XPostCard.vue';
-import { computed, onMounted, ref, watch } from 'vue';
-import { useDirectoryData } from '../composables/useDirectoryData.js';
-import DiceIcon from '../components/icons/DiceIcon.vue';
-import LoadingSpinner from '../components/icons/LoadingSpinner.vue';
-import WorldMapIcon from '../components/icons/WorldMapIcon.vue';
-import TimelineIcon from '../components/icons/TimelineIcon.vue';
-import NetworkIcon from '../components/icons/NetworkIcon.vue';
-import { animateDirectoryCardEnter, animateDirectoryCardLeave, positionLeavingDirectoryCard } from '../utils/directoryCardTransitions.js';
-import { version } from '../../package.json';
+import DirectoryEntry from '../components/directory/DirectoryEntry.vue'
+import XPostCard from '../components/shared/XPostCard.vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useDirectoryData } from '../composables/useDirectoryData.js'
+import DiceIcon from '../components/icons/DiceIcon.vue'
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
+import WorldMapIcon from '../components/icons/WorldMapIcon.vue'
+import TimelineIcon from '../components/icons/TimelineIcon.vue'
+import NetworkIcon from '../components/icons/NetworkIcon.vue'
+import {
+  animateDirectoryCardEnter,
+  animateDirectoryCardLeave,
+  positionLeavingDirectoryCard
+} from '../utils/directoryCardTransitions.js'
+import { version } from '../../package.json'
 
-const props = defineProps({ theme: { type: String, default: 'dark' } });
-const { micronationsDirectory, micronationsApprovedDirectory, organizationsDirectory, visibleOrganizations, supranationalMicronations, directoryCountsLoaded } = useDirectoryData();
+const props = defineProps({ theme: { type: String, default: 'dark' } })
+const {
+  micronationsDirectory,
+  micronationsApprovedDirectory,
+  organizationsDirectory,
+  visibleOrganizations,
+  supranationalMicronations,
+  directoryCountsLoaded
+} = useDirectoryData()
 const directoryCounts = computed(() => ({
   micronations: micronationsDirectory.value.length,
   organizations: organizationsDirectory.value.length
-}));
-const randomEntry = ref(undefined);
-const approvedEntries = computed(() => micronationsApprovedDirectory.value);
+}))
+const randomEntry = ref(undefined)
+const approvedEntries = computed(() => micronationsApprovedDirectory.value)
 
 function pickRandomEntry(excludeCurrent = false) {
-  const entries = approvedEntries.value;
+  const entries = approvedEntries.value
   if (!entries.length) {
-    randomEntry.value = undefined;
-    return;
+    randomEntry.value = undefined
+    return
   }
 
-  const candidates = excludeCurrent && entries.length > 1
-    ? entries.filter(entry => entry.id !== randomEntry.value?.id)
-    : entries;
-  randomEntry.value = candidates[Math.floor(Math.random() * candidates.length)];
+  const candidates =
+    excludeCurrent && entries.length > 1
+      ? entries.filter((entry) => entry.id !== randomEntry.value?.id)
+      : entries
+  randomEntry.value = candidates[Math.floor(Math.random() * candidates.length)]
 }
 
-watch(approvedEntries, entries => {
-  if (!randomEntry.value || !entries.some(entry => entry.id === randomEntry.value.id)) pickRandomEntry();
-}, { immediate: true });
+watch(
+  approvedEntries,
+  (entries) => {
+    if (!randomEntry.value || !entries.some((entry) => entry.id === randomEntry.value.id))
+      pickRandomEntry()
+  },
+  { immediate: true }
+)
 
-const posts = ref([]);
-const postsLoading = ref(true);
+const posts = ref([])
+const postsLoading = ref(true)
 
 onMounted(async () => {
   try {
-    const response = await fetch('/api/x-posts');
-    if (!response.ok) throw new Error('Could not load X posts');
-    const loadedPosts = await response.json();
-    if (!Array.isArray(loadedPosts) || !loadedPosts.length) throw new Error('No X post previews were returned');
-    posts.value = loadedPosts;
+    const response = await fetch('/api/x-posts')
+    if (!response.ok) throw new Error('Could not load X posts')
+    const loadedPosts = await response.json()
+    if (!Array.isArray(loadedPosts) || !loadedPosts.length)
+      throw new Error('No X post previews were returned')
+    posts.value = loadedPosts
   } catch {
-    posts.value = [];
+    posts.value = []
   } finally {
-    postsLoading.value = false;
+    postsLoading.value = false
   }
-});
+})
 </script>
 
 <template>
@@ -60,35 +78,68 @@ onMounted(async () => {
     <div class="home-hero">
       <div class="hero-brand-column">
         <div class="hero-mark">
-          <img :src="props.theme === 'light' ? '/images/brand/plain-logo1-black.png' : '/images/brand/plain-logo1.png'" alt="" width="48" height="47">
-          <span>THE MICRONATIONAL DIRECTORY</span>
+          <img
+            :src="
+              props.theme === 'light'
+                ? '/images/brand/plain-logo1-black.png'
+                : '/images/brand/plain-logo1.png'
+            "
+            alt=""
+            width="48"
+            height="47"
+          />
+          <span>The Micronational Directory</span>
         </div>
-        <p class="hero-copy">{{ $t('home.heroCopy') }} <b>{{ $t('home.heroTagline') }}</b></p>
+        <p class="hero-copy">
+          {{ $t('home.heroCopy') }} <b>{{ $t('home.heroTagline') }}</b>
+        </p>
         <span class="hero-version subtle-depth">{{ $t('home.version', { version }) }}</span>
       </div>
       <div class="hero-navigation-column">
         <div class="hero-directory-actions">
           <div class="hero-directory-action">
             <div class="hero-directory-total">
-              <LoadingSpinner v-if="!directoryCountsLoaded" :size="18" :label="$t('common.loadingDirectory')" />
-              <span v-else class="hero-directory-count-value">{{ directoryCounts.micronations }}</span>
+              <LoadingSpinner
+                v-if="!directoryCountsLoaded"
+                :size="18"
+                :label="$t('common.loadingDirectory')"
+              />
+              <span v-else class="hero-directory-count-value">{{
+                directoryCounts.micronations
+              }}</span>
               <span>{{ $t('home.micronationsCountLabel') }}</span>
             </div>
-            <router-link class="home-action primary" to="/directory">{{ $t('home.exploreMicronations') }} <span aria-hidden="true">→</span></router-link>
+            <router-link class="home-action primary" to="/directory"
+              >{{ $t('home.exploreMicronations') }} <span aria-hidden="true">→</span></router-link
+            >
           </div>
           <div class="hero-directory-action">
             <div class="hero-directory-total">
-              <LoadingSpinner v-if="!directoryCountsLoaded" :size="18" :label="$t('common.loadingDirectory')" />
-              <span v-else class="hero-directory-count-value">{{ directoryCounts.organizations }}</span>
+              <LoadingSpinner
+                v-if="!directoryCountsLoaded"
+                :size="18"
+                :label="$t('common.loadingDirectory')"
+              />
+              <span v-else class="hero-directory-count-value">{{
+                directoryCounts.organizations
+              }}</span>
               <span>{{ $t('home.organizationsCountLabel') }}</span>
             </div>
-            <router-link class="home-action primary" to="/organizations">{{ $t('home.exploreOrganizations') }} <span aria-hidden="true">→</span></router-link>
+            <router-link class="home-action primary" to="/organizations"
+              >{{ $t('home.exploreOrganizations') }} <span aria-hidden="true">→</span></router-link
+            >
           </div>
         </div>
         <div class="hero-tools">
-          <router-link class="home-action secondary" to="/map"><WorldMapIcon />{{ $t('nav.map') }}</router-link>
-          <router-link class="home-action secondary" to="/stats/timeline"><TimelineIcon />{{ $t('nav.timeline') }}</router-link>
-          <router-link class="home-action secondary" to="/stats/network"><NetworkIcon />{{ $t('nav.diplomaticNetwork') }}</router-link>
+          <router-link class="home-action secondary" to="/map"
+            ><WorldMapIcon />{{ $t('nav.map') }}</router-link
+          >
+          <router-link class="home-action secondary" to="/stats/timeline"
+            ><TimelineIcon />{{ $t('nav.timeline') }}</router-link
+          >
+          <router-link class="home-action secondary" to="/stats/network"
+            ><NetworkIcon />{{ $t('nav.diplomaticNetwork') }}</router-link
+          >
         </div>
       </div>
     </div>
@@ -103,8 +154,13 @@ onMounted(async () => {
             <span>{{ $t('home.loadingUpdates') }}</span>
           </p>
           <XPostCard v-for="post in posts" :key="post.id" :post="post" />
-          <a v-if="!postsLoading && !posts.length" class="posts-status posts-unavailable"
-            href="https://x.com/the_micro_direc" target="_blank" rel="noopener noreferrer">
+          <a
+            v-if="!postsLoading && !posts.length"
+            class="posts-status posts-unavailable"
+            href="https://x.com/the_micro_direc"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {{ $t('home.postsUnavailable') }}
           </a>
         </div>
@@ -122,28 +178,43 @@ onMounted(async () => {
         <div v-if="randomEntry === undefined" class="featured-loading">
           <LoadingSpinner :size="72" :label="$t('common.loadingDirectory')" />
         </div>
-        <TransitionGroup v-else tag="div" class="featured-entry-transition" :css="false"
-          @before-leave="positionLeavingDirectoryCard" @enter="animateDirectoryCardEnter" @leave="animateDirectoryCardLeave">
-        <DirectoryEntry v-if="randomEntry !== undefined" :key="randomEntry.id || randomEntry.name.main" :width="220"
-          :micronations-directory="micronationsDirectory" :organizations-directory="organizationsDirectory" :always-expanded="true"
-          :visible-organizations="visibleOrganizations" :supranational-micronations="supranationalMicronations" :info="{
-            id: randomEntry.id,
-            name: randomEntry.name,
-            flag: randomEntry.flag,
-            motto: randomEntry.motto,
-            type: randomEntry.type,
-            languages: randomEntry.languages,
-            capital: randomEntry.capital,
-            currency: randomEntry.currency,
-            foundationDate: randomEntry.foundationDate,
-            location: randomEntry.location,
-            memberships: randomEntry.memberships,
-            contactInfo: randomEntry.contactInfo,
-            websites: randomEntry.websites,
-            author: randomEntry.author,
-            periods: randomEntry.periods,
-            creationDate: randomEntry.creationDate
-          }" />
+        <TransitionGroup
+          v-else
+          tag="div"
+          class="featured-entry-transition"
+          :css="false"
+          @before-leave="positionLeavingDirectoryCard"
+          @enter="animateDirectoryCardEnter"
+          @leave="animateDirectoryCardLeave"
+        >
+          <DirectoryEntry
+            v-if="randomEntry !== undefined"
+            :key="randomEntry.id || randomEntry.name.main"
+            :width="220"
+            :micronations-directory="micronationsDirectory"
+            :organizations-directory="organizationsDirectory"
+            :always-expanded="true"
+            :visible-organizations="visibleOrganizations"
+            :supranational-micronations="supranationalMicronations"
+            :info="{
+              id: randomEntry.id,
+              name: randomEntry.name,
+              flag: randomEntry.flag,
+              motto: randomEntry.motto,
+              type: randomEntry.type,
+              languages: randomEntry.languages,
+              capital: randomEntry.capital,
+              currency: randomEntry.currency,
+              foundationDate: randomEntry.foundationDate,
+              location: randomEntry.location,
+              memberships: randomEntry.memberships,
+              contactInfo: randomEntry.contactInfo,
+              websites: randomEntry.websites,
+              author: randomEntry.author,
+              periods: randomEntry.periods,
+              creationDate: randomEntry.creationDate
+            }"
+          />
         </TransitionGroup>
         <button class="random-entry-button" type="button" @click="pickRandomEntry(true)">
           <DiceIcon aria-hidden="true" />
@@ -164,8 +235,11 @@ onMounted(async () => {
   padding: clamp(24px, 5vw, 48px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
-  background:
-    radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 48%),
+  background: radial-gradient(
+      ellipse at 85% 0%,
+      color-mix(in srgb, var(--color-accent) 18%, transparent),
+      transparent 48%
+    ),
     linear-gradient(135deg, var(--color-background-soft), var(--color-surface));
 }
 
@@ -181,10 +255,8 @@ onMounted(async () => {
   align-items: center;
   gap: 12px;
   margin-bottom: 15px;
-  color: var(--color-muted);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .16em;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .hero-mark img {
@@ -197,7 +269,7 @@ onMounted(async () => {
   max-width: 740px;
   margin: 24px 0 12px;
   font-size: clamp(36px, 6vw, 66px);
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
   line-height: 1.04;
 }
 
@@ -210,13 +282,13 @@ onMounted(async () => {
 
 .hero-version {
   margin-top: auto;
-  padding: 8px 13px;
+  padding: 12px 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .hero-navigation-column {
@@ -327,7 +399,9 @@ onMounted(async () => {
   border-radius: var(--radius-md);
   font-weight: 700;
   text-decoration: none;
-  transition: transform var(--transition-base) ease, background var(--transition-base) ease;
+  transition:
+    transform var(--transition-base) ease,
+    background var(--transition-base) ease;
 }
 
 .home-action:hover {
@@ -356,7 +430,7 @@ onMounted(async () => {
 
 .home-content-grid {
   display: grid;
-  grid-template-columns: minmax(230px, .85fr) minmax(0, 1.65fr) minmax(250px, .9fr);
+  grid-template-columns: minmax(230px, 0.85fr) minmax(0, 1.65fr) minmax(250px, 0.9fr);
   align-items: start;
   gap: 18px;
   margin-top: 20px;
@@ -403,7 +477,7 @@ onMounted(async () => {
 .section-heading h2 {
   margin: 5px 0 0;
   font-size: 21px;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 
 .intro-copy {
@@ -457,7 +531,9 @@ onMounted(async () => {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color var(--transition-base) ease, transform var(--transition-base) ease;
+  transition:
+    background-color var(--transition-base) ease,
+    transform var(--transition-base) ease;
 }
 
 .random-entry-button:hover {
@@ -485,7 +561,7 @@ onMounted(async () => {
 
 @media (max-width: 1200px) {
   .home-content-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(250px, .9fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(250px, 0.9fr);
   }
 
   .social-column {
