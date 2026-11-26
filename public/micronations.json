@@ -48376,14 +48376,14 @@
       "_nanoseconds": 0
     },
     "foundationDate": {
-      "_seconds": 933649200,
-      "_nanoseconds": 0
+      "_seconds": 933649200
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "TorHavn",
-      "title": "Kingdom of"
+      "mainAlt": "",
+      "alt": [],
+      "title": "Kingdom of",
+      "titleAlt": ""
     },
     "motto": "Loyalty Above All Else ... Except Honour.",
     "currency": "Crown",
@@ -48401,9 +48401,21 @@
       "p925vdRRPVqwaEQtt5do",
       "LoM",
       "VNV2dOGWHarN0xzOMNam",
-      "CZ6VXwbHGV18S5KlXWGQ"
+      "CZ6VXwbHGV18S5KlXWGQ",
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
-    "id": "hjejL8UxzudbFrRw2iR3"
+    "id": "hjejL8UxzudbFrRw2iR3",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795734335
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T23:05:34Z",
+    "isEdit": true
   },
   {
     "capital": "",
