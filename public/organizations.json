@@ -3204,5 +3204,74 @@
     "isEdit": false,
     "memberships": [],
     "id": "b8n43p0N9HrKxyxS3Lf5"
+  },
+  {
+    "name": {
+      "main": "Euro-Atlantic Cooperation Organisation",
+      "mainAlt": "EACO",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "https://x.com/EuroAtlanticCO?s=20"
+    ],
+    "websites": [
+      "https://www.dovearchives.wiki/wiki/Euro-Atlantic_Cooperation_Organisation",
+      "https://web.archive.org/web/20250620214012/https://eaco.dovesites.org/home"
+    ],
+    "author": {
+      "name": "The Micronational Directory",
+      "email": "themicronationaldirectory@gmail.com"
+    },
+    "approved": true,
+    "uncertain": [
+      "languages"
+    ],
+    "periods": [
+      {
+        "id": "4pzKEE6oDpFDDdwaBl9c",
+        "uncertain": [
+          "languages"
+        ],
+        "name": {
+          "main": "North-American Cooperation Council",
+          "mainAlt": "NACC"
+        },
+        "foundationDate": {
+          "_seconds": 1680898800
+        },
+        "dissolutionDate": {
+          "_seconds": 1683663600
+        },
+        "logo": "/images/logos/Euro-Atlantic-Cooperation-Organisation-4pzKEE6oDpFDDdwaBl9c-logo-1-1795044940314-8hdmz7.png",
+        "motto": "",
+        "languages": [
+          "English"
+        ],
+        "contactInfo": [
+          "https://x.com/EuroAtlanticCO?s=20"
+        ],
+        "websites": [
+          "https://www.dovearchives.wiki/wiki/Euro-Atlantic_Cooperation_Organisation",
+          "https://web.archive.org/web/20250620214012/https://eaco.dovesites.org/home"
+        ]
+      }
+    ],
+    "logo": "/images/logos/Euro-Atlantic-Cooperation-Organisation-1795044937608-rl63vl.png",
+    "foundationDate": {
+      "_seconds": 1683750120
+    },
+    "creationDate": {
+      "_seconds": 1795044278
+    },
+    "createdAt": "2026-11-18T23:24:38Z",
+    "isEdit": false,
+    "memberships": [],
+    "id": "1uFSPMaoBqORYrO0GmUf"
   }
 ]
