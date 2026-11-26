@@ -131,7 +131,7 @@ watch(
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.motto') }}</span>
                         <span class="organization-data-value" v-if="articleInfo.motto !== ''"><span class="italicized">"{{ articleInfo.motto }}"</span><UncertaintyToggle v-if="articleInfo.uncertain?.includes('motto')" :active="true" disabled /></span>
-                        <span class="organization-data-value" v-else>{{ $t('organization.noMotto') }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('motto')" :active="true" disabled /></span>
+                        <span class="organization-data-value" v-else>—<UncertaintyToggle v-if="articleInfo.uncertain?.includes('motto')" :active="true" disabled /></span>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
                         <div class="data-labels">
@@ -150,7 +150,7 @@ watch(
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.contact') }}</span>
                         <div class="organization-data-value">
-                            <span v-if="!articleInfo.contactInfo.length">{{ $t('organization.na') }}</span>
+                            <span v-if="!articleInfo.contactInfo.length">—</span>
                             <div v-else class="sources-container">
                                 <EntrySource class="entry-source" v-for="(contact, i) in articleInfo.contactInfo" :key="i"
                                     :href="contact" :flag-source="articleInfo.logo" :size="46" :micronation-name="articleInfo.name.main"
@@ -162,7 +162,8 @@ watch(
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.sources') }}</span>
                         <div class="organization-data-value">
-                            <div class="sources-container">
+                            <span v-if="!articleInfo.websites?.length">—</span>
+                            <div v-else class="sources-container">
                                 <EntrySource class="entry-source" v-for="(website, i) in articleInfo.websites" :key="i"
                                     :href="website" :flag-source="articleInfo.logo" :size="46" :micronation-name="articleInfo.name.main"
                                     :icon="checkIcon(website, articleInfo.name.main)" />
@@ -189,7 +190,7 @@ watch(
                                 :href="'/directory/' + member.name.main" :flag-source="member.flag" :width="60"
                                 :height="40" :micronation-name="member.name.main" :icon="'flag'" />
                         </div>
-                        <div v-else class="organization-empty-members">{{ $t('organization.noMembers') }}</div>
+                        <div v-else class="organization-empty-members">—</div>
                     </div>
                 </div>
             </div>

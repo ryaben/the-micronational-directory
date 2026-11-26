@@ -223,7 +223,7 @@ watch(
               ><UncertaintyToggle v-if="articleInfo.uncertain?.includes('motto')" :active="true" disabled
             /></span>
             <span class="data-value" v-else
-              >{{ $t('directory.noMotto') }}<UncertaintyToggle
+              >—<UncertaintyToggle
                 v-if="articleInfo.uncertain?.includes('motto')"
                 :active="true"
                 disabled
@@ -264,7 +264,7 @@ watch(
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.capital') }}</span>
             <span class="data-value"
-              >{{ articleInfo.capital ? articleInfo.capital + '.' : 'None.'
+              >{{ articleInfo.capital ? articleInfo.capital + '.' : '—'
               }}<UncertaintyToggle
                 v-if="articleInfo.uncertain?.includes('capital')"
                 :active="true"
@@ -288,7 +288,7 @@ watch(
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.currency') }}</span>
             <span class="data-value"
-              >{{ articleInfo.currency ? articleInfo.currency + '.' : 'None.'
+              >{{ articleInfo.currency ? articleInfo.currency + '.' : '—'
               }}<UncertaintyToggle
                 v-if="articleInfo.uncertain?.includes('currency')"
                 :active="true"
@@ -298,7 +298,7 @@ watch(
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.memberships') }}</span>
             <div class="data-value">
-              <span v-if="!articleInfo.memberships.length">{{ $t('directory.none') }}</span>
+              <span v-if="!articleInfo.memberships.length">—</span>
               <div v-else class="sources-container">
                 <MemberSource
                   class="member-source"
@@ -322,7 +322,7 @@ watch(
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.contact') }}</span>
             <div class="data-value">
-              <span v-if="!articleInfo.contactInfo.length">{{ $t('directory.na') }}</span>
+              <span v-if="!articleInfo.contactInfo.length">—</span>
               <div v-else class="sources-container">
                 <EntrySource
                   class="entry-source"
@@ -345,7 +345,8 @@ watch(
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.sources') }}</span>
             <div class="data-value">
-              <div class="sources-container">
+              <span v-if="!articleInfo.websites?.length">—</span>
+              <div v-else class="sources-container">
                 <EntrySource
                   class="entry-source"
                   v-for="(website, i) in articleInfo.websites"
