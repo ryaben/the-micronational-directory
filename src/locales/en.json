@@ -192,14 +192,27 @@
     "next": "Next page"
   },
   "home": {
+<<<<<<< Updated upstream
     "explore": "Explore the directory",
     "viewMap": "View the world map",
+=======
+    "explore": "Explore directory",
+    "exploreMicronations": "Explore micronations",
+    "exploreOrganizations": "Explore organizations",
+    "viewMap": "View world map",
+>>>>>>> Stashed changes
     "latestUpdates": "Latest updates",
     "loadingUpdates": "Loading updates…",
     "smallNations": "Small nations. Big stories.",
     "featured": "Featured entry",
     "randomEntry": "Load random",
     "heroCopy": "Discover the micronations and organizations shaping our community, across the world and throughout history.",
+<<<<<<< Updated upstream
+=======
+    "micronationsCountLabel": "micronations",
+    "organizationsCountLabel": "organizations",
+    "version": "Version {version}",
+>>>>>>> Stashed changes
     "heroTagline": "The way it was always meant to be.",
     "postsUnavailable": "Updates couldn't load. View the account on X ↗",
     "introContent": "<p><a href=\"https://en.wikipedia.org/wiki/Micronation\" target=\"_blank\"><b>Micronations</b></a> are particular political phenomena that have existed for decades and, arguably, centuries. They may be founded for many reasons and aspire to a long and active legacy. Some cases are linked to ethnic or social conflicts; others demonstrate political debate and experimentation. There are also fraudulent schemes, exercises of imagination or ambition, and even jokes. Whatever their origin, they share a common root: their founders and citizens <em>\"[...] claim that they belong to an independent nation or sovereign state, but which lacks legal recognition by world governments or major international organizations [...]\"</em>, as Wikipedia describes.</p><p>These small political entities are scattered around the world—not only on Earth, but also in digital spaces, and sometimes with territorial claims over other planets and space. They also span a wide range of time: some were founded in the 19th century, while social media today provide a home for many virtual micronations.</p><p>The goal of <b>The Micronational Directory</b> team is to build <a href=\"/directory\">the most complete and unified list of micronations</a> possible: a shared database that brings entries together regardless of their characteristics or criteria. This site does not aim to debate or describe each case in depth; other established platforms already serve that purpose, such as <a href=\"https://micronations.wiki/wiki/Main_Page\" target=\"_blank\">MicroWiki</a> and <a href=\"https://sites.google.com/view/micro-flag-archive\" target=\"_blank\">Micro Flag Archive</a>. Let's build this together and create the place our community deserves.</p>"
