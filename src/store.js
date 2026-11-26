@@ -11,6 +11,7 @@ const store = createStore({
         usersLoadedIds: [],
         usersLoading: false,
         userEmailsLoadedIds: [],
+        authReady: false,
         user: { emailVerified: false },
     },
     getters: {
@@ -28,6 +29,9 @@ const store = createStore({
         },
         user(state) {
             return state.user;
+        },
+        authReady(state) {
+            return state.authReady;
         },
         users(state) {
             return state.users || [];
@@ -53,6 +57,9 @@ const store = createStore({
                 state.userEmailsLoadedIds = [];
             }
             state.user = nextUser;
+        },
+        SET_AUTH_READY(state, value) {
+            state.authReady = value === true;
         },
         SET_USERS(state, value) {
             const byId = new Map(state.users.map((user) => [user.id, user]));
@@ -145,7 +152,9 @@ const store = createStore({
                             const snapshot = await getDocs(collection(db, 'users'));
                             const users = snapshot.docs.map((userDoc) => ({
                                 id: userDoc.id,
-                                displayName: userDoc.data().displayName || ''
+                                displayName: userDoc.data().displayName || '',
+                                photoURL: userDoc.data().photoURL || '',
+                                createdAt: userDoc.data().createdAt || ''
                             }));
                             context.commit('SET_USERS', users);
                             context.commit('SET_USERS_LOADED_IDS', users.map((user) => user.id));
@@ -182,7 +191,12 @@ const store = createStore({
                         const reads = missingIds.map((uid) => loadUserProfile('users', uid, async () => {
                             const snapshot = await getDoc(doc(db, 'users', uid));
                             return snapshot.exists()
-                                ? { id: snapshot.id, displayName: snapshot.data().displayName || '' }
+                                ? {
+                                    id: snapshot.id,
+                                    displayName: snapshot.data().displayName || '',
+                                    photoURL: snapshot.data().photoURL || '',
+                                    createdAt: snapshot.data().createdAt || ''
+                                }
                                 : null;
                         }));
                         const users = await Promise.all(reads);

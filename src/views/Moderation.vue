@@ -1,9 +1,11 @@
 <script setup>
+import { computed } from 'vue'
 import DirectoryEntry from '../components/directory/DirectoryEntry.vue'
 import OrganizationEntry from '../components/organizations/OrganizationEntry.vue'
 import LimitedDirectoryCard from '../components/directory/LimitedDirectoryCard.vue'
 import NewEntryForm from '../components/forms/NewEntryForm.vue'
 import ModerationToolWorkspace from '../components/moderation/ModerationToolWorkspace.vue'
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
 import store from '../store'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import { notify } from '@kyvg/vue3-notification'
@@ -27,6 +29,7 @@ import {
 } from '../utils/githubFunctions.js'
 
 const { micronationsDirectory, supranationalMicronations, organizationsDirectory, visibleOrganizations, userIsModerator } = useDirectoryData()
+const authReady = computed(() => store.getters.authReady)
 const findPublishedEntry = (entry) => {
   if (!entry?.isEdit) return null
   const directory = entry.entryType === 'micronation' ? micronationsDirectory.value : organizationsDirectory.value
@@ -38,7 +41,11 @@ const findPublishedEntry = (entry) => {
 
 <template>
   <section class="site-section site-section--flush site-section--flat-top">
-    <ModerationToolWorkspace v-if="userIsModerator">
+    <div v-if="!authReady" class="loading-message loading-message--with-spinner" role="status" aria-live="polite">
+      <LoadingSpinner :label="$t('moderation.checkingAccess')" />
+      <span>{{ $t('moderation.checkingAccess') }}</span>
+    </div>
+    <ModerationToolWorkspace v-else-if="userIsModerator">
       <template #description>
         <p class="workspace-description">{{ $t('moderation.description') }}</p>
       </template>
@@ -52,8 +59,9 @@ const findPublishedEntry = (entry) => {
 
       <template #main>
         <div id="moderationMicronationsContainer">
-          <div v-if="loadingIssues" class="loading-message">
-            {{ $t('moderation.loadingPending') }}
+          <div v-if="loadingIssues" class="loading-message loading-message--with-spinner" role="status" aria-live="polite">
+            <LoadingSpinner :label="$t('moderation.loadingPending')" />
+            <span>{{ $t('moderation.loadingPending') }}</span>
           </div>
           <div
             v-else-if="
@@ -365,8 +373,7 @@ const findPublishedEntry = (entry) => {
     </ModerationToolWorkspace>
     <div
       id="notEnoughPrivileges"
-      v-if="!userIsModerator"
-      v-show="micronationsDirectory.length !== 0"
+      v-else-if="micronationsDirectory.length !== 0"
     >
       {{ $t('moderation.noPrivileges') }}
     </div>
@@ -1488,6 +1495,13 @@ export default {
   text-align: center;
   color: var(--text-color);
   font-size: 16px;
+}
+
+.loading-message--with-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .summary-label {

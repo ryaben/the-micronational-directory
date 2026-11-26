@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
           proposedEntry = json ? JSON.parse(json) : null
         } catch { proposedEntry = null }
         const isOwnSubmission = author => typeof author === 'string'
-          ? author === user.uid
+          ? author === user.uid || author.trim().toLowerCase() === user.email
           : String(author?.uid || '').length > 0
             ? author.uid === user.uid
             : String(author?.email || '').toLowerCase() === user.email

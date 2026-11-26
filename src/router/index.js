@@ -91,6 +91,12 @@ const routes = [
     component: () => import("@/views/Profile.vue")
   },
   {
+    path: "/user/:id",
+    name: "UserProfile",
+    component: () => import("@/views/PublicUserProfile.vue"),
+    props: true
+  },
+  {
     path: "/profile",
     redirect: { name: "Account" }
   },

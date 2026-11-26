@@ -12,7 +12,8 @@ import EditIcon from '../icons/EditIcon.vue'
 const props = defineProps({
   title: { type: String, required: true },
   entryId: { type: String, default: '' },
-  entryType: { type: String, required: true }
+  entryType: { type: String, required: true },
+  showFavorite: { type: Boolean, default: true }
 })
 const router = useRouter()
 const copied = ref(false)
@@ -62,7 +63,7 @@ async function shareProfile() {
 
 <template>
   <div class="profile-header-actions">
-    <FavoriteToggle :entry-id="entryId" :entry-type="entryType" placement="profile" />
+    <FavoriteToggle v-if="showFavorite" :entry-id="entryId" :entry-type="entryType" placement="profile" />
     <button v-if="loggedIn && entryId" class="profile-header-action" type="button" @click="openEdit" :aria-label="$t('actions.suggestEdit')">
       <EditIcon aria-hidden="true" />
     </button>
@@ -80,3 +81,11 @@ async function shareProfile() {
     </button>
   </div>
 </template>
+
+<style scoped>
+.profile-header-actions { display: flex; align-items: center; gap: 8px; }
+.profile-header-action { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-heading); cursor: pointer; transition: background-color var(--transition-base) ease, border-color var(--transition-base) ease, color var(--transition-base) ease, transform var(--transition-base) ease; }
+.profile-header-action:hover { border-color: var(--color-accent); background: var(--navbar-tab-background-color-hover); color: var(--color-accent); transform: translateY(-1px); }
+.profile-header-action :deep(svg) { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.profile-header-action:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-accent) 45%, transparent); outline-offset: 2px; }
+</style>

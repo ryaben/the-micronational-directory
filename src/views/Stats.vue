@@ -1,4 +1,6 @@
 <script setup>
+defineOptions({ name: 'Stats' })
+
 import store from '../store'
 import EntriesRanking from '../components/stats/EntriesRanking.vue'
 import ContestOverview from '../components/stats/ContestOverview.vue'

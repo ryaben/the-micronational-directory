@@ -26,6 +26,7 @@ import {
   micronationNameVariants
 } from '../../utils/nameMatching.mjs'
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
+import ImageLoadingInput from './ImageLoadingInput.vue'
 import HistoricalPeriodEditor from './HistoricalPeriodEditor.vue'
 import {
   collectReusablePeriods,
@@ -329,11 +330,19 @@ const emit = defineEmits([
                     @image-change="emit('edit-image-change', $event)"
                   />
                   <template v-else>
-                    <div class="image-url-input-wrapper">
-                      <input id="limitedEntryImage" v-model="formPlaceholders.newEntryFlag" name="flagImage" type="text" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!limited && !directoryEdit" />
-                      <span v-if="flagImageLoading" class="image-loading-indicator" aria-label="Loading image"></span>
-                      <button v-if="formPlaceholders.newEntryFlag" type="button" class="clear-image-button" aria-label="Clear image" @click="clearEntryImage">×</button>
-                    </div>
+                    <ImageLoadingInput
+                      id="limitedEntryImage"
+                      v-model="formPlaceholders.newEntryFlag"
+                      name="flagImage"
+                      wrapper-class="image-url-input-wrapper"
+                      :loading="flagImageLoading"
+                      :placeholder="$t('entryForm.imageUrlPlaceholder')"
+                      :required="!limited && !directoryEdit"
+                      :clear-label="$t('entryForm.clearImageUrl')"
+                      :loading-label="$t('entryForm.processingImage')"
+                      @input="scheduleImagePreview"
+                      @clear="clearEntryImage"
+                    />
                     <label v-if="!limited"
                       >({{ $t('entryForm.imageUnavailable') }}:
                       <a href="/images/missing-flag.png" target="_blank">{{
@@ -862,11 +871,18 @@ const emit = defineEmits([
                     @image-change="emit('edit-image-change', $event)"
                   />
                   <template v-else>
-                    <div class="image-url-input-wrapper">
-                      <input v-model="formPlaceholders.newEntryFlag" name="flagImage" type="text" ref="flagURLInput" @input="scheduleImagePreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" :required="!directoryEdit" />
-                      <span v-if="flagImageLoading" class="image-loading-indicator" aria-label="Loading image"></span>
-                      <button v-if="formPlaceholders.newEntryFlag" type="button" class="clear-image-button" aria-label="Clear image" @click="clearEntryImage">×</button>
-                    </div>
+                    <ImageLoadingInput
+                      v-model="formPlaceholders.newEntryFlag"
+                      name="flagImage"
+                      wrapper-class="image-url-input-wrapper"
+                      :loading="flagImageLoading"
+                      :placeholder="$t('entryForm.imageUrlPlaceholder')"
+                      :required="!directoryEdit"
+                      :clear-label="$t('entryForm.clearImageUrl')"
+                      :loading-label="$t('entryForm.processingImage')"
+                      @input="scheduleImagePreview"
+                      @clear="clearEntryImage"
+                    />
                     <label for=""
                       >({{ $t('entryForm.imageUnavailable') }}:
                       <a href="/images/missing-flag.png" target="_blank">{{
@@ -902,11 +918,17 @@ const emit = defineEmits([
                       @load="enhancedFlagImageLoading = false"
                       @error="enhancedFlagImageLoading = false"
                     />
-                    <div class="image-url-input-wrapper">
-                      <input id="newEntryEnhancedFlag" v-model="formPlaceholders.newEntryEnhancedFlag" type="text" @input="scheduleEnhancedFlagPreview($event.target.value)" :placeholder="$t('entryForm.imageUrlPlaceholder')" />
-                      <span v-if="enhancedFlagImageLoading" class="image-loading-indicator" aria-label="Loading image"></span>
-                      <button v-if="formPlaceholders.newEntryEnhancedFlag" type="button" class="clear-image-button" aria-label="Clear image" @click="clearEnhancedFlagImage">×</button>
-                    </div>
+                    <ImageLoadingInput
+                      id="newEntryEnhancedFlag"
+                      v-model="formPlaceholders.newEntryEnhancedFlag"
+                      wrapper-class="image-url-input-wrapper"
+                      :loading="enhancedFlagImageLoading"
+                      :placeholder="$t('entryForm.imageUrlPlaceholder')"
+                      :clear-label="$t('entryForm.clearImageUrl')"
+                      :loading-label="$t('entryForm.processingImage')"
+                      @input="scheduleEnhancedFlagPreview"
+                      @clear="clearEnhancedFlagImage"
+                    />
                   </div>
                 </div>
               </template>
@@ -3002,31 +3024,6 @@ div.new-entry-type {
   width: 100%;
 }
 
-.image-url-input-wrapper > input {
-  box-sizing: border-box;
-  padding-right: 38px;
-  width: 100%;
-}
-
-.image-loading-indicator {
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  width: 16px;
-  height: 16px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  color: var(--color-primary, #555);
-  animation: image-loading-spin 0.7s linear infinite;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-@keyframes image-loading-spin {
-  to { transform: translateY(-50%) rotate(360deg); }
-}
-
 .new-entry-type input[type='checkbox'] {
   margin-right: 5px;
 }
@@ -3146,67 +3143,6 @@ div.new-entry-type {
   border: 1px dashed var(--color-border-hover);
   border-radius: var(--radius-md);
   background: var(--color-background-soft);
-}
-
-.clear-image-button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-heading);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1;
-  cursor: pointer;
-  animation: clear-image-appear 180ms ease-out both;
-  transition:
-    background-color var(--transition-base) ease,
-    border-color var(--transition-base) ease,
-    color var(--transition-base) ease,
-    transform var(--transition-base) ease;
-}
-
-.clear-image-button:hover {
-  border-color: var(--color-accent);
-  background: var(--navbar-tab-background-color-hover);
-  color: var(--color-accent);
-  transform: translateY(-1px);
-}
-
-.clear-image-button:active {
-  transform: translateY(0);
-}
-
-.clear-image-button:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
-  outline-offset: 2px;
-}
-
-@keyframes clear-image-appear {
-  from {
-    opacity: 0;
-    transform: scale(0.8) translateY(-3px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .clear-image-button {
-    animation: none;
-    transition: none;
-  }
 }
 
 .flag-preview-container > label {

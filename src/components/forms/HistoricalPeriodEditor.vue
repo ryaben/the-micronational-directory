@@ -6,6 +6,7 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import SelectedElement from './SelectedElement.vue'
 import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
 import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
+import ImageLoadingInput from './ImageLoadingInput.vue'
 import { checkIcon } from '../../utils/EntrySourceFunctions'
 import { findPeriodById, periodDisplayName } from '../../utils/historicalPeriods.js'
 import { language } from '../../composables/userSettings.js'
@@ -562,17 +563,18 @@ const refLabel = computed(() => {
                 <span>{{ $t('entryForm.periods.otherImage') }}</span>
               </label>
             </div>
-            <input
+            <ImageLoadingInput
               v-if="modelValue.flagMode === 'url'"
-              class="history-flag-url-input"
+              :model-value="modelValue.flagUrl"
               type="text"
               inputmode="url"
-              :value="modelValue.flagUrl"
               :placeholder="$t('entryForm.imageUrlPlaceholder')"
-              @input="updateFlagUrl($event.target.value)"
+              :loading="flagImageLoading"
+              :clear-label="$t('entryForm.clearImageUrl')"
+              :loading-label="$t('entryForm.processingImage')"
+              @input="updateFlagUrl"
+              @clear="clearFlagUrl"
             />
-            <span v-if="flagImageLoading" class="history-image-loading-indicator" aria-label="Loading image"></span>
-            <button v-if="modelValue.flagMode === 'url' && modelValue.flagUrl" type="button" class="history-clear-image-button" aria-label="Clear image" @click="clearFlagUrl">×</button>
             <img
               v-if="modelValue.flagMode === 'url' && modelValue.flagUrl"
               class="history-flag-preview"
@@ -1113,37 +1115,6 @@ const refLabel = computed(() => {
   flex-wrap: wrap;
   gap: 14px;
 }
-.history-flag-url-input {
-  padding-right: 74px !important;
-}
-.history-image-loading-indicator {
-  position: absolute;
-  right: 48px;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  color: var(--color-primary, #555);
-  animation: history-image-spin 0.7s linear infinite;
-  transform: translateY(-50%);
-}
-.history-clear-image-button {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-heading);
-  font: inherit;
-  cursor: pointer;
-}
 .history-flag-preview {
   display: block;
   max-width: min(100%, 240px);
@@ -1151,7 +1122,6 @@ const refLabel = computed(() => {
   object-fit: contain;
   align-self: flex-start;
 }
-@keyframes history-image-spin { to { transform: translateY(-50%) rotate(360deg); } }
 .flag-radio {
   display: flex;
   align-items: center;

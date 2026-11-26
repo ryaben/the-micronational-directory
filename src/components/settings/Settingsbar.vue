@@ -454,7 +454,7 @@ export default {
       searchDebounce: null,
       initialFilter: [],
       languageFilter: [],
-      entryTypeFilter: ['normal'],
+      entryTypeFilter: this.showUnapproved ? ['normal', 'limited'] : ['normal'],
       favoritesFilter: true,
       nonFavoritesFilter: true,
       foundationDateFrom: null,
