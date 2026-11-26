@@ -11191,37 +11191,48 @@
       "email": "themicronationaldirectory@gmail.com"
     },
     "type": [
-      "Physical",
-      "Digital"
+      "Physical"
     ],
     "memberships": [
-      "LSN"
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
     "foundationDate": {
-      "_seconds": 998870400,
-      "_nanoseconds": 0
+      "_seconds": 998870400
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "Caux",
-      "title": "The Sovereign Barony of"
+      "mainAlt": "",
+      "alt": [],
+      "title": "The Sovereign Barony of",
+      "titleAlt": ""
     },
     "motto": "",
-    "currency": "",
+    "currency": "Dollar",
     "location": {
       "latitude": 43.6506829059345,
       "longitude": -79.38019726399237
     },
     "websites": [
-      "http://web.archive.org/web/20061005112257/http://baronyofcaux.com:80/index.htm"
+      "http://web.archive.org/web/20061005112257/http://baronyofcaux.com:80/index.htm",
+      "https://web.archive.org/web/20201015071354/https://sites.google.com/site/sovereignbaronyofcaux/"
     ],
     "approved": true,
     "creationDate": {
       "_seconds": 1693450800,
       "_nanoseconds": 0
     },
-    "id": "WorNZotCYdoZ7g0eRKJp"
+    "id": "WorNZotCYdoZ7g0eRKJp",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795733749
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T22:55:48Z",
+    "isEdit": true
   },
   {
     "capital": "Cavlan City",
