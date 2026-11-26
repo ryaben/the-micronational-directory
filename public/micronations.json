@@ -35380,17 +35380,18 @@
       "_nanoseconds": 0
     },
     "memberships": [
-      "wP2jmF3hiCMYtVrTLWdD"
+      "wP2jmF3hiCMYtVrTLWdD",
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
     "foundationDate": {
-      "_seconds": 906346800,
-      "_nanoseconds": 0
+      "_seconds": 906346800
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "Northern Forest Archipelago",
-      "title": ""
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
     },
     "motto": "Ad Augusta Per Angusta",
     "currency": "Sweat Equity Buck",
@@ -35402,7 +35403,18 @@
       "latitude": 44.367551,
       "longitude": -74.231958
     },
-    "id": "MX83yJwmRbwXSVikKqGY"
+    "id": "MX83yJwmRbwXSVikKqGY",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795734296
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T23:04:55Z",
+    "isEdit": true
   },
   {
     "capital": "Duikienin",
