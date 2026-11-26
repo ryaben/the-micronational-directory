@@ -189,7 +189,7 @@ watch(
                                 :href="'/directory/' + member.name.main" :flag-source="member.flag" :width="60"
                                 :height="40" :micronation-name="member.name.main" :icon="'flag'" />
                         </div>
-                        <div v-else class="organization-empty-members">{{ $t('organization.noMembers') }}</div>
+                        <div v-else class="organization-empty-members">—</div>
                     </div>
                 </div>
             </div>

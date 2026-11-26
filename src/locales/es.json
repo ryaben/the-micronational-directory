@@ -97,16 +97,13 @@
     "noSources": "No hay fuentes disponibles",
     "fullProfile": "Ver perfil completo",
     "nationalMotto": "Lema nacional",
-    "noMotto": "Sin lema.",
     "foundation": "Fundación",
     "dissolution": "Disolución",
     "type": "Reclamación territorial",
     "capital": "Capital",
     "currency": "Moneda",
     "memberships": "Membresías históricas",
-    "none": "Ninguna.",
     "contact": "Medios de contacto",
-    "na": "No disponible.",
     "sources": "Fuentes de información",
     "tryMore": "Más información en",
     "also": "También:",
@@ -201,16 +198,27 @@
     "next": "Página siguiente"
   },
   "home": {
+<<<<<<< Updated upstream
+    "explore": "Explorar el directorio",
+    "viewMap": "Ver el mapa mundial",
+=======
     "explore": "Explorar directorio",
+    "exploreMicronations": "Explorar micronaciones",
+    "exploreOrganizations": "Explorar organizaciones",
     "viewMap": "Ver mapa mundial",
+>>>>>>> Stashed changes
     "latestUpdates": "Últimas novedades",
     "loadingUpdates": "Cargando novedades…",
     "smallNations": "Naciones pequeñas. Grandes historias.",
     "featured": "Entrada destacada",
     "randomEntry": "Cargado aleatorio",
     "heroCopy": "Descubre las micronaciones y organizaciones que dan forma a nuestra comunidad, en todo el mundo y a lo largo de la historia.",
+<<<<<<< Updated upstream
+=======
     "micronationsCountLabel": "micronaciones",
     "organizationsCountLabel": "organizaciones",
+    "version": "Versión {version}",
+>>>>>>> Stashed changes
     "heroTagline": "De la forma que siempre debió ser.",
     "postsUnavailable": "No se pudieron cargar las novedades. Ver la cuenta en X ↗",
     "introContent": "<p>Las <a href=\"https://en.wikipedia.org/wiki/Micronation\" target=\"_blank\"><b>micronaciones</b></a> son fenómenos políticos particulares que existen desde hace décadas y, posiblemente, siglos. Pueden fundarse por muchos motivos y aspirar a tener una actividad duradera y un legado. Algunos casos se relacionan con conflictos étnicos o sociales; otros expresan debates y experimentación política. También existen estafas, ejercicios de imaginación o ambición, e incluso bromas. Sin importar su origen, comparten una raíz: sus fundadores y ciudadanos <em>\"[...] afirman pertenecer a una nación independiente o un Estado soberano, pero carecen del reconocimiento legal de gobiernos u organizaciones internacionales importantes [...]\"</em>, según Wikipedia.</p><p>Estas pequeñas entidades políticas están dispersas por todo el mundo: no solo en la Tierra, sino también en espacios digitales y, a veces, con pretensiones territoriales sobre otros planetas y el espacio. También abarcan distintas épocas: algunas se fundaron en el siglo XIX, mientras que hoy las redes sociales dan lugar a numerosas micronaciones virtuales.</p><p>El objetivo del equipo de <b>The Micronational Directory</b> es construir <a href=\"/directory\">la lista de micronaciones más completa y unificada posible</a>: una base de datos común que reúna entradas sin importar sus características o criterios. Este sitio no busca profundizar en debates ni describir cada caso; ya existen otras plataformas reconocidas para eso, como <a href=\"https://micronations.wiki/wiki/Main_Page\" target=\"_blank\">MicroWiki</a> y <a href=\"https://sites.google.com/view/micro-flag-archive\" target=\"_blank\">Micro Flag Archive</a>. Construyamos esto en conjunto y creemos el espacio que nuestra comunidad merece.</p>"
@@ -253,15 +261,11 @@
     "logoAlt": "Logotipo",
     "motto": "Lema de la organización",
     "foundation": "Fundación",
-    "dissolution": "Disolución",
-    "noMotto": "Sin lema.",
     "languages": "Idiomas",
     "contact": "Medios de contacto",
-    "na": "No disponible.",
     "sources": "Fuentes de información",
     "tryMore": "Más información en",
     "members": "Miembros históricos",
-    "noMembers": "No hay miembros históricos.",
     "noContact": "No hay medios de contacto",
     "noSources": "No hay fuentes disponibles",
     "fullProfile": "Ver perfil completo",
@@ -781,7 +785,8 @@
   "actions": {
     "suggestEdit": "Sugerir una edición",
     "linkCopied": "Enlace copiado",
-    "copyProfile": "Copiar enlace al perfil"
+    "copyProfile": "Copiar enlace al perfil",
+    "shareProfile": "Compartir perfil"
   },
   "favorite": {
     "add": "Agregar a favoritos",

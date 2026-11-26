@@ -23,8 +23,8 @@ const alternativeNames = (name) =>
   name?.alt?.length
     ? name.alt
     : name?.mainAlt || name?.titleAlt
-    ? [{ main: name.mainAlt || '', title: name.titleAlt || '' }]
-    : []
+      ? [{ main: name.mainAlt || '', title: name.titleAlt || '' }]
+      : []
 
 const hasGoogleMapsLocation = (entry) => {
   const latitude = entry.location?.latitude
@@ -187,10 +187,14 @@ watch(
           <img :src="enhancedFlagSelected && articleInfo.flagEnhanced ? articleInfo.flagEnhanced : articleInfo.flag" class="article-flag" alt="Flag" />
           <template v-if="articleInfo.flagEnhanced">
             <div class="flag-version-switch" role="group" aria-label="Flag version">
-              <button type="button" :class="{ active: !enhancedFlagSelected }" @click="enhancedFlagSelected = false">{{ $t('flagRevival.original') }}</button>
-              <button type="button" :class="{ active: enhancedFlagSelected }" @click="enhancedFlagSelected = true">{{ $t('flagRevival.enhanced') }}</button>
+              <button type="button" :class="{ active: !enhancedFlagSelected }" @click="enhancedFlagSelected = false">{{
+                $t('flagRevival.original') }}</button>
+              <button type="button" :class="{ active: enhancedFlagSelected }" @click="enhancedFlagSelected = true">{{
+                $t('flagRevival.enhanced') }}</button>
             </div>
-            <p class="enhanced-flag-note">{{ $t('flagRevival.profileNoteBefore') }} <router-link :to="{ name: 'FlagRevival' }">{{ $t('flagRevival.title') }}</router-link>{{ $t('flagRevival.profileNoteAfter') }}</p>
+            <p class="enhanced-flag-note">{{ $t('flagRevival.profileNoteBefore') }} <router-link
+                :to="{ name: 'FlagRevival' }">{{ $t('flagRevival.title') }}</router-link>{{
+                  $t('flagRevival.profileNoteAfter') }}</p>
           </template>
         </div>
 
@@ -489,11 +493,9 @@ export default {
 
 <style>
 .directory-article-container {
-  background: linear-gradient(
-    135deg,
-    var(--directory-entry-background-color) 0%,
-    var(--color-background-mute) 100%
-  );
+  background: linear-gradient(135deg,
+      var(--directory-entry-background-color) 0%,
+      var(--color-background-mute) 100%);
   color: var(--directory-entry-text-color);
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
@@ -597,7 +599,7 @@ export default {
   row-gap: 2px;
 }
 
-.article-alt-name-item + .article-alt-name-item::before {
+.article-alt-name-item+.article-alt-name-item::before {
   content: '·';
   margin-right: 8px;
 }
@@ -657,6 +659,7 @@ export default {
   object-fit: contain;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
+
 .flag-version-switch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -667,6 +670,7 @@ export default {
   border-radius: var(--radius-md);
   background: var(--color-background-soft);
 }
+
 .flag-version-switch button {
   min-width: 0;
   min-height: 28px;
@@ -677,11 +681,13 @@ export default {
   cursor: pointer;
   transition: color 180ms ease, background-color 180ms ease, font-weight 180ms ease;
 }
+
 .flag-version-switch button.active {
   color: var(--color-navbar-text-color-active, var(--color-text));
   background: var(--navbar-tab-background-color-hover);
   font-weight: 700;
 }
+
 .enhanced-flag-note {
   align-self: stretch;
   max-width: none;
@@ -691,7 +697,10 @@ export default {
   line-height: 1.3;
   text-align: center;
 }
-.enhanced-flag-note a { color: var(--color-link); }
+
+.enhanced-flag-note a {
+  color: var(--color-link);
+}
 
 .article-data-grid {
   display: grid;
