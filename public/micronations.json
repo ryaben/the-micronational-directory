@@ -10272,36 +10272,47 @@
     ],
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
     "type": [
-      "Physical",
-      "Digital"
+      "Physical"
     ],
     "memberships": [
-      "LSN"
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
     "foundationDate": {
-      "_seconds": 998870400,
-      "_nanoseconds": 0
+      "_seconds": 998870400
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "Caux",
-      "title": "The Sovereign Barony of"
+      "mainAlt": "",
+      "alt": [],
+      "title": "The Sovereign Barony of",
+      "titleAlt": ""
     },
     "motto": "",
-    "currency": "",
+    "currency": "Dollar",
     "location": {
       "latitude": 43.6506829059345,
       "longitude": -79.38019726399237
     },
     "websites": [
-      "http://web.archive.org/web/20061005112257/http://baronyofcaux.com:80/index.htm"
+      "http://web.archive.org/web/20061005112257/http://baronyofcaux.com:80/index.htm",
+      "https://web.archive.org/web/20201015071354/https://sites.google.com/site/sovereignbaronyofcaux/"
     ],
     "creationDate": {
       "_seconds": 1693450800,
       "_nanoseconds": 0
     },
-    "id": "WorNZotCYdoZ7g0eRKJp"
+    "id": "WorNZotCYdoZ7g0eRKJp",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795733749
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T22:55:48Z",
+    "isEdit": true
   },
   {
     "capital": "Cavlan City",
@@ -12477,14 +12488,14 @@
       "_nanoseconds": 0
     },
     "foundationDate": {
-      "_seconds": 1009854000,
-      "_nanoseconds": 0
+      "_seconds": 1009854000
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "DeWaCo Estates",
-      "title": "Imperium of"
+      "mainAlt": "",
+      "alt": [],
+      "title": "Imperium of",
+      "titleAlt": ""
     },
     "motto": "Peace and Prosperity",
     "currency": "Imperium Marx",
@@ -12499,9 +12510,21 @@
     ],
     "memberships": [
       "ICON",
-      "Ux2aO6CimETm9BFmahCv"
+      "Ux2aO6CimETm9BFmahCv",
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
-    "id": "oPoZOv2VNwOFRsEJu6dk"
+    "id": "oPoZOv2VNwOFRsEJu6dk",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795734070
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T23:01:10Z",
+    "isEdit": true
   },
   {
     "capital": "Stella Whalers",
@@ -29291,11 +29314,12 @@
   },
   {
     "foundationDate": {
-      "_seconds": 894067200,
-      "_nanoseconds": 0
+      "_seconds": 894067200
     },
     "contactInfo": [
-      "info@molossia.org"
+      "info@molossia.org",
+      "https://www.facebook.com/groups/158574041170/",
+      "https://www.youtube.com/user/molossia1"
     ],
     "languages": [
       "English",
@@ -29303,10 +29327,16 @@
       "Spanish"
     ],
     "name": {
-      "mainAlt": "Molossia",
-      "titleAlt": "Respubliko de",
       "main": "Molossia",
-      "title": "Republic of"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Molossia",
+          "title": "Respubliko de"
+        }
+      ],
+      "title": "Republic of",
+      "titleAlt": "Respubliko de"
     },
     "motto": "Nothing Ventured, Nothing Gained",
     "currency": "Valora",
@@ -29331,9 +29361,21 @@
       "https://micronations.wiki/wiki/Republic_of_Molossia"
     ],
     "memberships": [
-      "VNV2dOGWHarN0xzOMNam"
+      "VNV2dOGWHarN0xzOMNam",
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
-    "id": "bxRKPs5EYXZJhQxfE4HS"
+    "id": "bxRKPs5EYXZJhQxfE4HS",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795733904
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T22:58:24Z",
+    "isEdit": true
   },
   {
     "capital": "Mombolcön",
@@ -32389,17 +32431,18 @@
       "_nanoseconds": 0
     },
     "memberships": [
-      "wP2jmF3hiCMYtVrTLWdD"
+      "wP2jmF3hiCMYtVrTLWdD",
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
     "foundationDate": {
-      "_seconds": 906346800,
-      "_nanoseconds": 0
+      "_seconds": 906346800
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "Northern Forest Archipelago",
-      "title": ""
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
     },
     "motto": "Ad Augusta Per Angusta",
     "currency": "Sweat Equity Buck",
@@ -32410,7 +32453,18 @@
       "latitude": 44.367551,
       "longitude": -74.231958
     },
-    "id": "MX83yJwmRbwXSVikKqGY"
+    "id": "MX83yJwmRbwXSVikKqGY",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795734296
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T23:04:55Z",
+    "isEdit": true
   },
   {
     "capital": "Duikienin",
@@ -44242,14 +44296,14 @@
       "_nanoseconds": 0
     },
     "foundationDate": {
-      "_seconds": 933649200,
-      "_nanoseconds": 0
+      "_seconds": 933649200
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "TorHavn",
-      "title": "Kingdom of"
+      "mainAlt": "",
+      "alt": [],
+      "title": "Kingdom of",
+      "titleAlt": ""
     },
     "motto": "Loyalty Above All Else ... Except Honour.",
     "currency": "Crown",
@@ -44266,9 +44320,21 @@
       "p925vdRRPVqwaEQtt5do",
       "LoM",
       "VNV2dOGWHarN0xzOMNam",
-      "CZ6VXwbHGV18S5KlXWGQ"
+      "CZ6VXwbHGV18S5KlXWGQ",
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
-    "id": "hjejL8UxzudbFrRw2iR3"
+    "id": "hjejL8UxzudbFrRw2iR3",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795734335
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T23:05:34Z",
+    "isEdit": true
   },
   {
     "capital": "",
