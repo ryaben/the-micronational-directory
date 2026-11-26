@@ -2890,5 +2890,44 @@
     "isEdit": false,
     "memberships": [],
     "id": "1uFSPMaoBqORYrO0GmUf"
+  },
+  {
+    "name": {
+      "main": "League of Small Nations",
+      "mainAlt": "LSN",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "john@corcomm.ca",
+      "lsn@molossia.org"
+    ],
+    "websites": [
+      "https://web.archive.org/web/20160402142209/http://www.molossia.org/lsn/index.html"
+    ],
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "uncertain": [
+      "languages",
+      "foundationDate"
+    ],
+    "logo": "/images/logos/League-of-Small-Nations-1795733597912-idz7h1.jpg",
+    "foundationDate": {
+      "seconds": 1103831280,
+      "_seconds": 1103831280
+    },
+    "creationDate": {
+      "_seconds": 1795733301
+    },
+    "dissolutionDate": null,
+    "periods": [],
+    "createdAt": "2026-11-26T22:48:21Z",
+    "isEdit": false,
+    "memberships": [],
+    "id": "BP8ccBdY2EbqBDa1CYD4"
   }
 ]
