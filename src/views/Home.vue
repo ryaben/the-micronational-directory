@@ -4,15 +4,8 @@ import XPostCard from '../components/shared/XPostCard.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 import DiceIcon from '../components/icons/DiceIcon.vue';
-<<<<<<< Updated upstream
-=======
 import LoadingSpinner from '../components/icons/LoadingSpinner.vue';
-import WorldMapIcon from '../components/icons/WorldMapIcon.vue';
-import TimelineIcon from '../components/icons/TimelineIcon.vue';
-import NetworkIcon from '../components/icons/NetworkIcon.vue';
->>>>>>> Stashed changes
 import { animateDirectoryCardEnter, animateDirectoryCardLeave, positionLeavingDirectoryCard } from '../utils/directoryCardTransitions.js';
-import { version } from '../../package.json';
 
 const props = defineProps({ theme: { type: String, default: 'dark' } });
 const { micronationsDirectory, micronationsApprovedDirectory, organizationsDirectory, visibleOrganizations, supranationalMicronations, directoryCountsLoaded } = useDirectoryData();
@@ -61,15 +54,11 @@ onMounted(async () => {
 <template>
   <section class="site-section">
     <div class="home-hero">
-      <div class="hero-brand-column">
-        <div class="hero-brand">
-          <img :src="props.theme === 'light' ? '/images/brand/plain-logo1-black.png' : '/images/brand/plain-logo1.png'" alt="" width="48" height="47">
-          <span>The Micronational Directory</span>
-        </div>
-        <p class="hero-copy">{{ $t('home.heroCopy') }} <b>{{ $t('home.heroTagline') }}</b></p>
-        <span class="hero-version subtle-depth">{{ $t('home.version', { version }) }}</span>
+      <div class="hero-mark">
+        <img :src="props.theme === 'light' ? '/images/brand/plain-logo1-black.png' : '/images/brand/plain-logo1.png'" alt="" width="48"
+          height="47">
+        <span>THE MICRONATIONAL DIRECTORY</span>
       </div>
-<<<<<<< Updated upstream
       <p class="hero-copy">{{ $t('home.heroCopy') }} <b>{{ $t('home.heroTagline') }}</b></p>
       <div class="hero-directory-counts">
         <span class="hero-directory-count-item">
@@ -88,32 +77,6 @@ onMounted(async () => {
         <router-link class="home-action primary" to="/directory">{{ $t('home.explore') }} <span
             aria-hidden="true">→</span></router-link>
         <router-link class="home-action secondary" to="/map">{{ $t('home.viewMap') }}</router-link>
-=======
-      <div class="hero-navigation-column">
-        <div class="hero-directory-actions">
-          <div class="hero-directory-action">
-            <div class="hero-directory-total">
-              <LoadingSpinner v-if="!directoryCountsLoaded" :size="18" :label="$t('common.loadingDirectory')" />
-              <span v-else class="hero-directory-count-value">{{ directoryCounts.micronations }}</span>
-              <span>{{ $t('home.micronationsCountLabel') }}</span>
-            </div>
-            <router-link class="home-action primary" to="/directory">{{ $t('home.exploreMicronations') }} <span aria-hidden="true">→</span></router-link>
-          </div>
-          <div class="hero-directory-action">
-            <div class="hero-directory-total">
-              <LoadingSpinner v-if="!directoryCountsLoaded" :size="18" :label="$t('common.loadingDirectory')" />
-              <span v-else class="hero-directory-count-value">{{ directoryCounts.organizations }}</span>
-              <span>{{ $t('home.organizationsCountLabel') }}</span>
-            </div>
-            <router-link class="home-action primary" to="/organizations">{{ $t('home.exploreOrganizations') }} <span aria-hidden="true">→</span></router-link>
-          </div>
-        </div>
-        <div class="hero-tools">
-          <router-link class="home-action secondary" to="/map"><WorldMapIcon />{{ $t('nav.map') }}</router-link>
-          <router-link class="home-action secondary" to="/stats/timeline"><TimelineIcon />{{ $t('nav.timeline') }}</router-link>
-          <router-link class="home-action secondary" to="/stats/network"><NetworkIcon />{{ $t('nav.diplomaticNetwork') }}</router-link>
-        </div>
->>>>>>> Stashed changes
       </div>
     </div>
     <div class="home-content-grid">
@@ -180,9 +143,8 @@ onMounted(async () => {
 
 <style scoped>
 .home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
+  position: relative;
+  overflow: hidden;
   padding: clamp(24px, 5vw, 48px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
@@ -191,24 +153,18 @@ onMounted(async () => {
     linear-gradient(135deg, var(--color-background-soft), var(--color-surface));
 }
 
-.hero-brand-column {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding-right: clamp(20px, 3vw, 36px);
-}
-
-.hero-brand {
+.hero-mark {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--color-heading);
-  font-size: clamp(17px, 2vw, 21px);
-  font-weight: 750;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  margin-bottom: 15px;
 }
 
-.hero-brand img {
-  flex: 0 0 auto;
+.hero-mark img {
   width: 38px;
   height: 38px;
   object-fit: contain;
@@ -223,126 +179,48 @@ onMounted(async () => {
 }
 
 .hero-copy {
-  max-width: 560px;
-  margin: 18px 0 0;
+  max-width: 800px;
+  margin: 0;
   color: var(--color-muted);
   font-size: clamp(16px, 2vw, 19px);
 }
 
-<<<<<<< Updated upstream
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 26px;
-=======
-.hero-version {
-  margin-top: auto;
-  padding: 8px 13px;
+.hero-directory-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 7px 11px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+}
+
+.hero-directory-count-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
   color: var(--color-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.hero-navigation-column {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-  margin-left: 0;
-  padding: 8px 0 8px clamp(20px, 3vw, 36px);
-  border-left: 1px solid var(--color-border);
-}
-
-.hero-directory-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.hero-directory-action {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.hero-directory-total {
-  display: flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 7px;
-  color: var(--color-muted);
   font-size: 14px;
 }
 
 .hero-directory-count-value {
   color: var(--color-heading);
-  font-size: 22px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
-.hero-tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-border);
-}
-
-.hero-tools .home-action {
-  width: 100%;
-  min-width: 0;
-  padding-inline: 10px;
-  text-align: center;
-}
-
-.hero-tools :deep(svg) {
-  width: 18px;
+.hero-directory-count-divider {
+  width: 1px;
   height: 18px;
-  flex: 0 0 auto;
+  background: var(--color-border);
 }
 
-@media (max-width: 760px) {
-  .home-hero {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    padding: 26px 20px;
-  }
-
-  .hero-brand-column {
-    padding-right: 0;
-  }
-
-  .hero-version {
-    margin-top: 18px;
-  }
-
-  .hero-navigation-column {
-    margin-left: 0;
-    padding: 22px 0 0;
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
-  }
-}
-
-@media (max-width: 420px) {
-  .hero-directory-actions {
-    gap: 10px;
-  }
-
-  .hero-directory-action .home-action {
-    min-height: 48px;
-    padding-inline: 8px;
-    font-size: 13px;
-  }
->>>>>>> Stashed changes
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
 }
 
 .home-action {
