@@ -8,6 +8,7 @@ export function useDirectoryData() {
 
   return {
     micronationsDirectory,
+    directoryCountsLoaded: computed(() => store.getters.micronationsLoaded && store.getters.organizationsLoaded),
     visibleMicronations: computed(() => micronationsDirectory.value.filter(
       (entry) => entry.searchDisplay && entry.filterDisplay
     )),

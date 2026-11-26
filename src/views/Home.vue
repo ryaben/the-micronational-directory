@@ -8,7 +8,11 @@ import LoadingSpinner from '../components/icons/LoadingSpinner.vue';
 import { animateDirectoryCardEnter, animateDirectoryCardLeave, positionLeavingDirectoryCard } from '../utils/directoryCardTransitions.js';
 
 const props = defineProps({ theme: { type: String, default: 'dark' } });
-const { micronationsDirectory, micronationsApprovedDirectory, organizationsDirectory, visibleOrganizations, supranationalMicronations } = useDirectoryData();
+const { micronationsDirectory, micronationsApprovedDirectory, organizationsDirectory, visibleOrganizations, supranationalMicronations, directoryCountsLoaded } = useDirectoryData();
+const directoryCounts = computed(() => ({
+  micronations: micronationsDirectory.value.length,
+  organizations: organizationsDirectory.value.length
+}));
 const randomEntry = ref(undefined);
 const approvedEntries = computed(() => micronationsApprovedDirectory.value);
 
@@ -56,6 +60,19 @@ onMounted(async () => {
         <span>THE MICRONATIONAL DIRECTORY</span>
       </div>
       <p class="hero-copy">{{ $t('home.heroCopy') }} <b>{{ $t('home.heroTagline') }}</b></p>
+      <div class="hero-directory-counts">
+        <span class="hero-directory-count-item">
+          <LoadingSpinner v-if="!directoryCountsLoaded" :size="14" :label="$t('common.loadingDirectory')" />
+          <span v-else class="hero-directory-count-value">{{ directoryCounts.micronations }}</span>
+          <span>{{ $t('home.micronationsCountLabel') }}</span>
+        </span>
+        <span class="hero-directory-count-divider" aria-hidden="true"></span>
+        <span class="hero-directory-count-item">
+          <LoadingSpinner v-if="!directoryCountsLoaded" :size="14" :label="$t('common.loadingDirectory')" />
+          <span v-else class="hero-directory-count-value">{{ directoryCounts.organizations }}</span>
+          <span>{{ $t('home.organizationsCountLabel') }}</span>
+        </span>
+      </div>
       <div class="hero-actions">
         <router-link class="home-action primary" to="/directory">{{ $t('home.explore') }} <span
             aria-hidden="true">→</span></router-link>
@@ -166,6 +183,37 @@ onMounted(async () => {
   margin: 0;
   color: var(--color-muted);
   font-size: clamp(16px, 2vw, 19px);
+}
+
+.hero-directory-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 7px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+}
+
+.hero-directory-count-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.hero-directory-count-value {
+  color: var(--color-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.hero-directory-count-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--color-border);
 }
 
 .hero-actions {

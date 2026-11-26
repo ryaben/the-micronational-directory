@@ -1106,9 +1106,9 @@ export default {
 }
 
 .selection-kind.is-edit {
-  border-color: color-mix(in srgb, #a15ac4 35%, var(--color-border));
-  color: color-mix(in srgb, #a15ac4 82%, var(--color-heading));
-  background: color-mix(in srgb, #a15ac4 9%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-moderation-edit) 35%, var(--color-border));
+  color: color-mix(in srgb, var(--color-moderation-edit) 82%, var(--color-heading));
+  background: color-mix(in srgb, var(--color-moderation-edit) 9%, var(--color-surface));
 }
 
 .selection-kicker {

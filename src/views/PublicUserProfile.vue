@@ -2,6 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import UserAvatarIcon from '../components/icons/UserAvatarIcon.vue'
+import EditIcon from '../components/icons/EditIcon.vue'
+import AddIcon from '../components/icons/AddIcon.vue'
 import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
 import ProfileArticleActions from '../components/profile/ProfileArticleActions.vue'
 import { formatDate, translate } from '../i18n.js'
@@ -13,41 +15,57 @@ const profileLoading = ref(true)
 const profileError = ref(false)
 const request = ref(0)
 
-watch(() => props.id, async (uid) => {
-  const currentRequest = ++request.value
-  profileLoading.value = true
-  profileError.value = false
-  profile.value = null
-  try {
-    const users = await import('../store.js')
-    const store = users.default
-    await store.dispatch('getUsers', [uid])
-    if (request.value === currentRequest) {
-      profile.value = store.getters.users.find((user) => user.id === uid) || null
+watch(
+  () => props.id,
+  async (uid) => {
+    const currentRequest = ++request.value
+    profileLoading.value = true
+    profileError.value = false
+    profile.value = null
+    try {
+      const users = await import('../store.js')
+      const store = users.default
+      await store.dispatch('getUsers', [uid])
+      if (request.value === currentRequest) {
+        profile.value = store.getters.users.find((user) => user.id === uid) || null
+      }
+    } catch (error) {
+      console.error('Unable to load public user profile:', error)
+      if (request.value === currentRequest) profileError.value = true
+    } finally {
+      if (request.value === currentRequest) profileLoading.value = false
     }
-  } catch (error) {
-    console.error('Unable to load public user profile:', error)
-    if (request.value === currentRequest) profileError.value = true
-  } finally {
-    if (request.value === currentRequest) profileLoading.value = false
-  }
-}, { immediate: true })
+  },
+  { immediate: true }
+)
 
 const entries = computed(() => [
   ...micronationsDirectory.value.map((entry) => ({ ...entry, entryType: 'micronation' })),
   ...organizationsDirectory.value.map((entry) => ({ ...entry, entryType: 'organization' }))
 ])
-const authoredEntries = computed(() => entries.value
-  .filter((entry) => authorId(entry.author) === props.id)
-  .map((entry) => ({ ...entry, contributionType: 'entry' })))
-const edits = computed(() => entries.value.flatMap((entry) =>
-  (Array.isArray(entry.editHistory) ? entry.editHistory : [])
-    .filter((edit) => authorId(edit?.author) === props.id)
-    .map((edit, index) => ({ ...edit, parentEntry: entry, key: `${entry.id || entry.name?.main}-${index}` }))
-))
+const authoredEntries = computed(() =>
+  entries.value
+    .filter((entry) => authorId(entry.author) === props.id)
+    .map((entry) => ({ ...entry, contributionType: 'entry' }))
+)
+const edits = computed(() =>
+  entries.value.flatMap((entry) =>
+    (Array.isArray(entry.editHistory) ? entry.editHistory : [])
+      .filter((edit) => authorId(edit?.author) === props.id)
+      .map((edit, index) => ({
+        ...edit,
+        parentEntry: entry,
+        key: `${entry.id || entry.name?.main}-${index}`
+      }))
+  )
+)
 const contributionCount = computed(() => authoredEntries.value.length + edits.value.length)
-const displayName = computed(() => profile.value?.displayName || translate('profile.anonymousContributor'))
-const joinedDate = computed(() => profile.value?.createdAt ? formatDate(profile.value.createdAt) : '')
+const displayName = computed(
+  () => profile.value?.displayName || translate('profile.anonymousContributor')
+)
+const joinedDate = computed(() =>
+  profile.value?.createdAt ? formatDate(profile.value.createdAt) : ''
+)
 function authorId(author) {
   return typeof author === 'string' ? author : author?.uid || author?.id || ''
 }
@@ -76,13 +94,16 @@ function dateLabel(value) {
         <header class="article-title">
           <div class="article-full-name">
             <div class="avatar">
-              <img v-if="profile.photoURL" :src="profile.photoURL"
-                :alt="$t('profile.avatarAlt', { name: displayName })" />
+              <img
+                v-if="profile.photoURL"
+                :src="profile.photoURL"
+                :alt="$t('profile.avatarAlt', { name: displayName })"
+              />
               <UserAvatarIcon v-else />
             </div>
             <div class="identity">
               <h1>{{ displayName }}</h1>
-              <p>{{ joinedDate ? $t('profile.since', { date: joinedDate }) : $t('profile.publicTitle') }}</p>
+              <!-- <p>{{ $t('profile.publicTitle') }}</p> -->
             </div>
           </div>
           <ProfileArticleActions :title="displayName" entry-type="user" :show-favorite="false" />
@@ -90,14 +111,32 @@ function dateLabel(value) {
         <div class="article-content">
           <aside class="profile-summary">
             <h2>{{ $t('profile.personalData') }}</h2>
+            <div class="profile-details">
+              <div v-if="joinedDate" class="profile-detail">
+                <span>{{ $t('profile.joined') }}</span>
+                <strong>{{ joinedDate }}</strong>
+              </div>
+              <div class="profile-detail">
+                <span>{{ $t('profile.role') }}</span>
+                <strong>{{
+                  profile.isModerator ? $t('profile.moderator') : $t('profile.contributor')
+                }}</strong>
+              </div>
+            </div>
             <div class="contribution-total">
-              <div class="contribution-total-copy">
+              <div class="contribution-total-copy subtle-depth">
                 <strong>{{ contributionCount }}</strong>
                 <span>{{ $t('profile.contributions') }}</span>
               </div>
               <div class="contribution-breakdown">
-                <span><b>{{ authoredEntries.length }}</b>{{ $t('profile.entryCreations') }}</span>
-                <span><b>{{ edits.length }}</b>{{ $t('profile.editsMade') }}</span>
+                <span class="creation-breakdown subtle-depth"
+                  ><b>{{ authoredEntries.length }}</b
+                  >{{ $t('profile.entryCreations') }}</span
+                >
+                <span class="edit-breakdown subtle-depth"
+                  ><b>{{ edits.length }}</b
+                  >{{ $t('profile.editsMade') }}</span
+                >
               </div>
             </div>
           </aside>
@@ -108,28 +147,56 @@ function dateLabel(value) {
               <p>{{ $t('profile.noPublicContributionsDescription') }}</p>
             </div>
             <div v-else class="contribution-list" tabindex="0">
-              <a v-for="entry in authoredEntries" :key="`entry-${entry.entryType}-${entry.id}`"
-                class="contribution-card" :href="entryUrl(entry)">
-                <span class="type-icon">＋</span>
+              <a
+                v-for="entry in authoredEntries"
+                :key="`entry-${entry.entryType}-${entry.id}`"
+                class="contribution-card"
+                :href="entryUrl(entry)"
+              >
+                <span class="type-icon"><AddIcon aria-hidden="true" /></span>
                 <span class="contribution-copy">
-                  <span class="contribution-label">{{ $t('profile.entryCreated') }} · {{ $t(`profile.${entry.entryType
-                    === 'micronation' ? 'micronations' : 'organizations'}`) }}</span>
+                  <span class="contribution-label"
+                    >{{ $t('profile.entryCreated') }} ·
+                    {{
+                      $t(
+                        `profile.${
+                          entry.entryType === 'micronation' ? 'micronations' : 'organizations'
+                        }`
+                      )
+                    }}</span
+                  >
                   <strong>{{ entry.name?.main || $t('profile.untitledEntry') }}</strong>
                 </span>
-                <time v-if="dateLabel(entry.creationDate)" class="date">{{ dateLabel(entry.creationDate) }}</time>
+                <time v-if="dateLabel(entry.creationDate)" class="date">{{
+                  dateLabel(entry.creationDate)
+                }}</time>
                 <span class="arrow" aria-hidden="true">↗</span>
               </a>
-              <a v-for="edit in edits" :key="`edit-${edit.key}`" class="contribution-card"
-                :href="entryUrl(edit.parentEntry)">
-                <span class="type-icon edit-icon">↗</span>
+              <a
+                v-for="edit in edits"
+                :key="`edit-${edit.key}`"
+                class="contribution-card"
+                :href="entryUrl(edit.parentEntry)"
+              >
+                <span class="type-icon edit-icon"><EditIcon aria-hidden="true" /></span>
                 <span class="contribution-copy">
-                  <span class="contribution-label">{{ $t('profile.entryEdited') }} · {{
-                    $t(`profile.${edit.parentEntry.entryType === 'micronation' ? 'micronations' : 'organizations'}`)
-                    }}</span>
+                  <span class="contribution-label"
+                    >{{ $t('profile.entryEdited') }} ·
+                    {{
+                      $t(
+                        `profile.${
+                          edit.parentEntry.entryType === 'micronation'
+                            ? 'micronations'
+                            : 'organizations'
+                        }`
+                      )
+                    }}</span
+                  >
                   <strong>{{ edit.parentEntry.name?.main || $t('profile.untitledEntry') }}</strong>
                 </span>
-                <time v-if="dateLabel(edit.date || edit.creationDate)" class="date">{{ dateLabel(edit.date ||
-                  edit.creationDate) }}</time>
+                <time v-if="dateLabel(edit.date || edit.creationDate)" class="date">{{
+                  dateLabel(edit.date || edit.creationDate)
+                }}</time>
                 <span class="arrow" aria-hidden="true">↗</span>
               </a>
             </div>
@@ -152,7 +219,11 @@ function dateLabel(value) {
   margin: 0 3px 6px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, var(--directory-entry-background-color) 0%, var(--color-background-mute) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--directory-entry-background-color) 0%,
+    var(--color-background-mute) 100%
+  );
   box-shadow: var(--shadow-soft);
 }
 
@@ -182,7 +253,7 @@ function dateLabel(value) {
   overflow: hidden;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--color-heading) 8%, transparent);
   color: var(--color-heading);
 }
@@ -217,12 +288,12 @@ h3 {
 .identity p {
   margin: 0;
   color: var(--color-muted);
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .contribution-total {
   display: grid;
-  grid-template-columns: minmax(112px, .8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(112px, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
   gap: 14px;
   min-width: 0;
@@ -236,6 +307,9 @@ h3 {
   justify-items: center;
   align-content: center;
   gap: 8px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-heading) 7%, transparent);
 }
 
 .contribution-total strong {
@@ -244,7 +318,7 @@ h3 {
 }
 
 .contribution-total span {
-  font-size: .78rem;
+  font-size: 0.78rem;
 }
 
 .contribution-breakdown {
@@ -258,10 +332,18 @@ h3 {
   gap: 9px;
   min-width: 0;
   padding: 11px 14px;
-  border-radius: var(--radius-full);
+  border-radius: 16px;
   background: color-mix(in srgb, var(--color-heading) 7%, transparent);
-  font-size: .8rem;
+  font-size: 0.8rem;
   white-space: nowrap;
+}
+
+.contribution-breakdown .creation-breakdown {
+  background: color-mix(in srgb, #55a782 30%, transparent);
+}
+
+.contribution-breakdown .edit-breakdown {
+  background: color-mix(in srgb, var(--color-moderation-edit) 30%, var(--color-surface));
 }
 
 .contribution-breakdown b {
@@ -270,7 +352,7 @@ h3 {
 
 .article-content {
   display: grid;
-  grid-template-columns: minmax(250px, .75fr) minmax(0, 2fr);
+  grid-template-columns: minmax(250px, 0.75fr) minmax(0, 2fr);
   align-items: stretch;
   gap: 26px;
   padding: 24px 28px 28px;
@@ -279,6 +361,31 @@ h3 {
 .profile-summary {
   display: grid;
   gap: 12px;
+}
+
+.profile-details {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-heading) 6%, transparent);
+}
+
+.profile-detail {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.profile-detail span {
+  color: var(--color-muted);
+}
+
+.profile-detail strong {
+  color: var(--color-heading);
+  text-align: right;
 }
 
 .profile-summary {
@@ -338,7 +445,10 @@ h3 {
   background: var(--color-surface-raised);
   color: inherit;
   text-decoration: none;
-  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
 }
 
 .contribution-card:hover {
@@ -359,9 +469,14 @@ h3 {
   font-size: 1.25rem;
 }
 
+.type-icon :deep(svg) {
+  width: 17px;
+  height: 17px;
+}
+
 .edit-icon {
-  background: color-mix(in srgb, #6685dc 15%, transparent);
-  color: #6685dc;
+  background: color-mix(in srgb, var(--color-moderation-edit) 10%, var(--color-surface));
+  color: color-mix(in srgb, var(--color-moderation-edit) 82%, var(--color-heading));
 }
 
 .contribution-copy {
@@ -380,14 +495,14 @@ h3 {
 
 .contribution-label,
 .date {
-  font-size: .78rem;
+  font-size: 0.78rem;
   color: var(--color-text);
-  opacity: .78;
+  opacity: 0.78;
 }
 
 .arrow {
   color: var(--color-text);
-  opacity: .55;
+  opacity: 0.55;
 }
 
 .empty-card,
@@ -396,7 +511,7 @@ h3 {
   justify-items: center;
   gap: 8px;
   padding: 44px 24px;
-  border: 1px solid var(--color-border, rgba(127, 145, 168, .2));
+  border: 1px solid var(--color-border, rgba(127, 145, 168, 0.2));
   border-radius: 20px;
   text-align: center;
 }
@@ -445,21 +560,22 @@ h3 {
 @media (max-width: 600px) {
   .article-title {
     align-items: flex-start;
-    flex-direction: row;
+    flex-direction: column;
+    gap: 16px;
     padding: 18px;
   }
 
-  .profile-header-actions {
+  .article-title :deep(.profile-header-actions) {
     flex: 0 0 auto;
   }
 
-  .profile-header-action {
+  .article-title :deep(.profile-header-action) {
     width: 38px;
     height: 38px;
   }
 
   .contribution-total {
-    grid-template-columns: minmax(78px, .7fr) minmax(0, 1.3fr);
+    grid-template-columns: minmax(78px, 0.7fr) minmax(0, 1.3fr);
     gap: 8px;
     min-height: 124px;
     padding: 10px;
@@ -468,7 +584,7 @@ h3 {
   .contribution-breakdown span {
     min-width: 0;
     padding: 8px 10px;
-    font-size: .72rem;
+    font-size: 0.72rem;
   }
 
   .avatar {

@@ -3,9 +3,11 @@ import { createStore } from 'vuex';
 const store = createStore({
     state: {
         micronations: [],
+        micronationsLoaded: false,
         physicalMicronations: [],
         contests: [],
         organizations: [],
+        organizationsLoaded: false,
         users: [],
         usersLoaded: false,
         usersLoadedIds: [],
@@ -18,6 +20,9 @@ const store = createStore({
         micronations(state) {
             return state.micronations;
         },
+        micronationsLoaded(state) {
+            return state.micronationsLoaded;
+        },
         physicalMicronations(state) {
             return state.physicalMicronations;
         },
@@ -26,6 +31,9 @@ const store = createStore({
         },
         organizations(state) {
             return state.organizations;
+        },
+        organizationsLoaded(state) {
+            return state.organizationsLoaded;
         },
         user(state) {
             return state.user;
@@ -41,6 +49,9 @@ const store = createStore({
         SET_MICRONATIONS(state, value) {
             state.micronations = value;
         },
+        SET_MICRONATIONS_LOADED(state) {
+            state.micronationsLoaded = true;
+        },
         SET_CONTESTS(state, value) {
             state.contests = value;
         },
@@ -49,6 +60,9 @@ const store = createStore({
         },
         SET_ORGANIZATIONS(state, value) {
             state.organizations = value;
+        },
+        SET_ORGANIZATIONS_LOADED(state) {
+            state.organizationsLoaded = true;
         },
         SET_USER(state, value) {
             const nextUser = value || { emailVerified: false };
@@ -99,6 +113,8 @@ const store = createStore({
                 context.commit('SET_PHYSICAL_MICRONATIONS', physicalMicronationsList);
             } catch (error) {
                 console.error('Error fetching micronations:', error);
+            } finally {
+                context.commit('SET_MICRONATIONS_LOADED');
             }
         },
         async getOrganizations(context) {
@@ -114,6 +130,8 @@ const store = createStore({
                 context.commit('SET_ORGANIZATIONS', organizationsList);
             } catch (error) {
                 console.error('Error fetching organizations:', error);
+            } finally {
+                context.commit('SET_ORGANIZATIONS_LOADED');
             }
         },
         async getContests(context) {
@@ -154,7 +172,8 @@ const store = createStore({
                                 id: userDoc.id,
                                 displayName: userDoc.data().displayName || '',
                                 photoURL: userDoc.data().photoURL || '',
-                                createdAt: userDoc.data().createdAt || ''
+                                createdAt: userDoc.data().createdAt || '',
+                                isModerator: userDoc.data().isModerator === true
                             }));
                             context.commit('SET_USERS', users);
                             context.commit('SET_USERS_LOADED_IDS', users.map((user) => user.id));
@@ -195,7 +214,8 @@ const store = createStore({
                                     id: snapshot.id,
                                     displayName: snapshot.data().displayName || '',
                                     photoURL: snapshot.data().photoURL || '',
-                                    createdAt: snapshot.data().createdAt || ''
+                                    createdAt: snapshot.data().createdAt || '',
+                                    isModerator: snapshot.data().isModerator === true
                                 }
                                 : null;
                         }));
