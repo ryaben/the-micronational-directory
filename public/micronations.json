@@ -13607,14 +13607,14 @@
       "_nanoseconds": 0
     },
     "foundationDate": {
-      "_seconds": 1009854000,
-      "_nanoseconds": 0
+      "_seconds": 1009854000
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "DeWaCo Estates",
-      "title": "Imperium of"
+      "mainAlt": "",
+      "alt": [],
+      "title": "Imperium of",
+      "titleAlt": ""
     },
     "motto": "Peace and Prosperity",
     "currency": "Imperium Marx",
@@ -13630,9 +13630,21 @@
     "approved": true,
     "memberships": [
       "ICON",
-      "Ux2aO6CimETm9BFmahCv"
+      "Ux2aO6CimETm9BFmahCv",
+      "BP8ccBdY2EbqBDa1CYD4"
     ],
-    "id": "oPoZOv2VNwOFRsEJu6dk"
+    "id": "oPoZOv2VNwOFRsEJu6dk",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795734070
+        }
+      }
+    ],
+    "createdAt": "2026-11-26T23:01:10Z",
+    "isEdit": true
   },
   {
     "capital": "Stella Whalers",
