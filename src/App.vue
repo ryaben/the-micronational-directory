@@ -1,11 +1,13 @@
 <script setup>
-import { onAuthStateChanged } from 'firebase/auth'
+import { onAuthStateChanged, reload } from 'firebase/auth'
 import { onMounted, watch } from 'vue'
 import SiteFooter from './components/navigation/SiteFooter.vue'
 import SiteHeader from './components/navigation/SiteHeader.vue'
 import Navbar from './components/navigation/Navbar.vue'
 import store from './store'
 import { auth } from './firebase/auth.js'
+import { db } from './firebase/firestore.js'
+import { doc, getDocFromServer } from 'firebase/firestore'
 import { initializeAnalytics } from './firebase/analytics.js'
 import { language, loadUserSettings, setLanguage, setTheme, theme } from './composables/userSettings.js'
 
@@ -39,6 +41,7 @@ onMounted(() => {
             'Organizations',
             'GlobalMap',
             'NewEntry',
+            'Stats',
             'StatsNetwork'
           ]"
         >
@@ -66,6 +69,7 @@ export default {
   data() {
     return {
       user: {},
+      authEventVersion: 0,
       navigationButtons: [
         { text: 'nav.home', icon: 'home.png', route: 'Home' },
         {
@@ -116,19 +120,53 @@ export default {
       }))
     },
     userIsModerator() {
-      return store.getters.moderators.includes(this.user.email)
+      return store.getters.user?.isModerator === true
     }
   },
   methods: {
     authListener() {
-      onAuthStateChanged(auth, (user) => {
+      onAuthStateChanged(auth, async (user) => {
+        const eventVersion = ++this.authEventVersion
+        store.commit('SET_AUTH_READY', false)
+        if (user) {
+          try {
+            await reload(user)
+            await user.getIdToken(true)
+          } catch (error) {
+            console.warn('Unable to refresh Firebase profile before syncing it to Firestore:', error)
+          }
+        }
         this.user = user || { emailVerified: false }
+        await loadUserSettings(user)
+        if (user) {
+          let isModerator = false
+          for (let attempt = 0; attempt < 3; attempt += 1) {
+            try {
+              const profile = await getDocFromServer(doc(db, 'users', user.uid))
+              isModerator = profile.data()?.isModerator === true
+              break
+            } catch (error) {
+              if (attempt === 2) {
+                console.warn('Unable to load the signed-in user profile from Firebase:', error)
+              } else {
+                await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)))
+              }
+            }
+          }
+          this.user = { ...user, isModerator }
+        }
+        if (eventVersion !== this.authEventVersion) return
         store.commit('SET_USER', this.user)
-        loadUserSettings(user)
+        store.commit('SET_AUTH_READY', true)
       })
     }
   },
   async mounted() {
+    try {
+      await auth.authStateReady()
+    } catch (error) {
+      console.warn('Unable to wait for Firebase auth initialization:', error)
+    }
     this.authListener()
     await store.dispatch('getMicronations')
     await store.dispatch('getOrganizations')

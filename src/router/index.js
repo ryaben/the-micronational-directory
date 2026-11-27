@@ -91,6 +91,12 @@ const routes = [
     component: () => import("@/views/Profile.vue")
   },
   {
+    path: "/user/:id",
+    name: "UserProfile",
+    component: () => import("@/views/PublicUserProfile.vue"),
+    props: true
+  },
+  {
     path: "/profile",
     redirect: { name: "Account" }
   },
@@ -124,6 +130,11 @@ const routes = [
     path: "/googlemymaps-reader",
     name: "MicronationalMapReader",
     redirect: { name: "ModerationHub", query: { section: "google-maps" } }
+  },
+  {
+    path: "/:pathMatch(.*)*",
+    name: "NotFound",
+    component: () => import("@/views/NotFound.vue")
   }
 ];
 

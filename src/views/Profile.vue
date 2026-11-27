@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
@@ -8,18 +8,26 @@ import {
   sendEmailVerification,
   signOut,
   updatePassword,
+  updateProfile,
   linkWithCredential,
   linkWithPopup
 } from 'firebase/auth'
+import { doc, setDoc } from 'firebase/firestore'
 import { notify } from '@kyvg/vue3-notification'
 import { auth } from '../firebase/auth.js'
+import { db } from '../firebase/firestore.js'
 import router from '../router/index'
+import { useRoute } from 'vue-router'
 import DirectoryEntry from '../components/directory/DirectoryEntry.vue'
 import OrganizationEntry from '../components/organizations/OrganizationEntry.vue'
 import LimitedDirectoryCard from '../components/directory/LimitedDirectoryCard.vue'
 import Sectionbar from '../components/navigation/Sectionbar.vue'
 import Settingsbar from '../components/settings/Settingsbar.vue'
 import PreferenceControls from '../components/settings/PreferenceControls.vue'
+import UserAvatarIcon from '../components/icons/UserAvatarIcon.vue'
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
+import ImageLoadingInput from '../components/forms/ImageLoadingInput.vue'
+import HelpTooltip from '../components/shared/HelpTooltip.vue'
 import NewEntryForm from '../components/forms/NewEntryForm.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import { convertIssueToEntry, fetchGitHubIssues, parseIssueBody, extractFileMetadata, updateGitHubIssueEntry } from '../utils/githubFunctions.js'
@@ -29,10 +37,19 @@ import { formatDate, translate } from '../i18n.js'
 defineProps({
   theme: { type: String, default: 'dark' },
 })
-const { micronationsDirectory, organizationsDirectory, moderatorsList, userIsModerator, user } = useDirectoryData()
+const { micronationsDirectory, organizationsDirectory, userIsModerator, user } = useDirectoryData()
 const emit = defineEmits(['update:theme'])
 
-const activeSection = ref('profile')
+const route = useRoute()
+const profileTabTargets = new Set(['profile', 'password', 'contributions'])
+const activeSection = computed(() => profileTabTargets.has(route.query.section) ? route.query.section : 'profile')
+const displayNameDraft = ref('')
+const photoUrlDraft = ref('')
+const photoImageLoading = ref(false)
+let photoImageRequest = 0
+const photoTooltip = ref(null)
+const photoTooltipPosition = ref({ x: 0, y: 0 })
+const savingProfile = ref(false)
 const profileSections = computed(() => [
   { text: translate('profile.accountData'), target: 'profile', display: true },
   { text: translate('profile.updatePassword'), target: 'password', display: true },
@@ -41,6 +58,9 @@ const profileSections = computed(() => [
 const currentUser = ref(auth.currentUser || user.value || {})
 const pagedEntries = ref([])
 const issueSubmissions = ref([])
+const loadingIssueSubmissions = ref(false)
+const submissionsNeedVerification = ref(false)
+const issueSubmissionsLoadError = ref(false)
 const selectedIssueEntry = ref(null)
 const profileDraft = ref(null)
 const profileFormDraft = ref(null)
@@ -62,6 +82,17 @@ const hasGoogleProvider = computed(
     false
 )
 
+function isCurrentUserAuthor(author) {
+  const uid = currentUser.value?.uid
+  const email = currentUser.value?.email?.trim().toLowerCase()
+  if (typeof author === 'string') {
+    const value = author.trim()
+    return value === uid || (!!email && value.toLowerCase() === email)
+  }
+  if (!author || typeof author !== 'object') return false
+  return author.uid === uid || author.id === uid || (!!email && author.email?.trim().toLowerCase() === email)
+}
+
 watch(
   user,
   (currentUserValue) => {
@@ -70,30 +101,78 @@ watch(
   { immediate: true }
 )
 
+watch(() => [currentUser.value?.displayName, currentUser.value?.photoURL], ([name, photoURL]) => {
+  displayNameDraft.value = name || ''
+  photoUrlDraft.value = photoURL || ''
+}, { immediate: true })
+
+function processPhotoUrl(value) {
+  photoUrlDraft.value = value
+  const requestId = ++photoImageRequest
+  if (!value.trim()) {
+    photoImageLoading.value = false
+    return
+  }
+  photoImageLoading.value = true
+  const image = new Image()
+  image.onload = image.onerror = () => {
+    if (requestId === photoImageRequest) photoImageLoading.value = false
+  }
+  image.src = value.trim()
+}
+
+function openPhotoTooltip(event) {
+  photoTooltip.value = true
+  photoTooltipPosition.value = {
+    x: Math.max(12, Math.min(event.clientX + 12, window.innerWidth - 352)),
+    y: Math.max(12, Math.min(event.clientY + 12, window.innerHeight * 0.3))
+  }
+}
+
+function navigateToSection(target) {
+  router.replace({ query: { ...route.query, section: target === 'profile' ? undefined : target } })
+}
+
+async function saveProfile() {
+  const authUser = auth.currentUser
+  const displayName = displayNameDraft.value.trim()
+  const photoURL = photoUrlDraft.value.trim()
+  if (!authUser || !displayName || savingProfile.value) return
+  savingProfile.value = true
+  try {
+    await updateProfile(authUser, { displayName, photoURL })
+    await setDoc(doc(db, 'users', authUser.uid), { displayName, photoURL }, { merge: true })
+    currentUser.value = authUser
+    notify({ title: translate('profile.messages.profileUpdated'), text: translate('profile.messages.profileUpdatedText'), type: 'success' })
+  } catch (error) {
+    notify({ title: translate('profile.messages.profileUpdateFailed'), text: error.message || String(error), type: 'error' })
+  } finally { savingProfile.value = false }
+}
+
 const authoredEntries = computed(() => {
-  const email = currentUser.value?.email?.toLowerCase()
-  if (!email) return []
+  const uid = currentUser.value?.uid
+  if (!uid) return []
   const micronations = micronationsDirectory.value
-    .filter((entry) => entry.author?.email?.toLowerCase() === email)
-    .map((entry) => ({ ...entry, entryType: 'micronation' }))
+    .filter((entry) => entry.author === uid)
+    .map((entry) => ({ ...entry, approved: true, entryType: 'micronation' }))
   const organizations = organizationsDirectory.value
-    .filter((entry) => entry.author?.email?.toLowerCase() === email)
-    .map((entry) => ({ ...entry, entryType: 'organization' }))
+    .filter((entry) => entry.author === uid)
+    .map((entry) => ({ ...entry, approved: true, entryType: 'organization' }))
   const issueEntries = issueSubmissions.value
     .map((issue) => {
       if ((issue.labels || []).some(({ name }) => ['approved', 'rejected'].includes(name?.toLowerCase()))) return null
       const entry = convertIssueToEntry(issue)
       return entry ? { ...entry, creationDate: issue.created_at } : null
     })
-    .filter((entry) => entry?.author?.email?.toLowerCase() === email)
+    .filter((entry) => isCurrentUserAuthor(entry?.author))
   return [...micronations, ...organizations, ...issueEntries]
 })
 
 const approvedMicronations = computed(() =>
-  micronationsDirectory.value.filter((entry) => entry.approved)
+  micronationsDirectory.value
 )
 const approvedOrganizations = computed(() =>
-  organizationsDirectory.value.filter((entry) => entry.approved)
+  organizationsDirectory.value
 )
 const userContributions = computed(
   () =>
@@ -145,7 +224,8 @@ function entryInfo(entry) {
     author: entry.author,
     approved: entry.approved,
     creationDate: entry.creationDate,
-    editHistory: Array.isArray(entry.editHistory) ? entry.editHistory : []
+    editHistory: Array.isArray(entry.editHistory) ? entry.editHistory : [],
+    periods: entry.periods
   }
 }
 
@@ -215,10 +295,26 @@ async function saveIssueEdits(formData) {
 function closeIssueEditorAfterSave() { selectedIssueEntry.value = null; profileDraft.value = null }
 
 async function loadUserIssueSubmissions() {
+  const authUser = auth.currentUser
+  if (!authUser) return
+  loadingIssueSubmissions.value = true
+  submissionsNeedVerification.value = false
+  issueSubmissionsLoadError.value = false
   try {
+    await authUser.reload()
+    if (!authUser.emailVerified) {
+      submissionsNeedVerification.value = true
+      issueSubmissions.value = []
+      return
+    }
+    await authUser.getIdToken(true)
     issueSubmissions.value = await fetchGitHubIssues(['new-entry', 'edit-entry', 'review-required'])
   } catch (error) {
+    if (!auth.currentUser?.emailVerified) submissionsNeedVerification.value = true
+    else issueSubmissionsLoadError.value = true
     console.error('Unable to load the current user’s GitHub submissions:', error)
+  } finally {
+    loadingIssueSubmissions.value = false
   }
 }
 
@@ -322,20 +418,30 @@ async function signOutCall() {
   router.push('/login')
 }
 
-onAuthStateChanged(auth, (authUser) => {
-  if (authUser) currentUser.value = authUser
+onAuthStateChanged(auth, async (authUser) => {
+  if (authUser) {
+    currentUser.value = authUser
+    await loadUserIssueSubmissions()
+  }
   else if (!user.value?.email && localStorage.getItem('firebase-auth-user') === null)
     router.push('/login')
 })
 
-onMounted(loadUserIssueSubmissions)
 </script>
 
 <template>
   <section class="site-section profile-shell">
+    <HelpTooltip
+      v-if="photoTooltip"
+      :title="$t('profile.photoHelpTitle')"
+      :help-text="$t('profile.photoHelp')"
+      :position="photoTooltipPosition"
+      @closed-tooltip="photoTooltip = null"
+    />
     <div class="profile-heading">
       <div class="profile-avatar" aria-hidden="true">
-        {{ (currentUser.displayName || currentUser.email || 'U').slice(0, 1).toUpperCase() }}
+        <img v-if="currentUser.photoURL" :src="currentUser.photoURL" alt="" />
+        <UserAvatarIcon v-else />
       </div>
       <div>
         <h1>{{ $t('profile.hello', { name: currentUser.displayName || $t('profile.there') }) }}</h1>
@@ -343,64 +449,86 @@ onMounted(loadUserIssueSubmissions)
       </div>
     </div>
 
-    <Sectionbar
-      :sections="profileSections"
-      :initial-selected-section="activeSection"
-      @section-change="activeSection = $event"
-    >
+    <Sectionbar :sections="profileSections" :initial-selected-section="activeSection"
+      @section-change="navigateToSection">
       <template #profile>
         <div class="section-content profile-data">
-          <div class="panel-heading">
-            <div>
-              <h2>{{ $t('profile.yourData') }}</h2>
+          <form @submit.prevent="saveProfile">
+            <div class="panel-heading">
+              <div>
+                <h2>{{ $t('profile.yourData') }}</h2>
+              </div>
             </div>
-          </div>
-          <div class="data-grid">
-            <div class="data-card">
-              <span class="data-label">{{ $t('profile.displayName') }}</span
-              ><strong>{{ currentUser.displayName || $t('profile.notSet') }}</strong>
+            <div class="data-card account-data-card">
+              <div class="account-columns">
+                <div class="account-editable-column">
+                <label>
+                  <span class="profile-photo-label">
+                    <span class="data-label">{{ $t('profile.photo') }}</span>
+                    <button
+                      class="profile-photo-help tooltip-activator"
+                      type="button"
+                      :aria-label="$t('profile.photoHelpTitle')"
+                      @click="openPhotoTooltip"
+                    ><img src="/images/info.png" alt="" /></button>
+                  </span>
+                  <ImageLoadingInput
+                    v-model="photoUrlDraft"
+                    type="url"
+                    autocomplete="url"
+                    input-class="login-input"
+                    :loading="photoImageLoading"
+                    :clear-label="$t('profile.clearPhoto')"
+                    :loading-label="$t('profile.processingPhoto')"
+                    @input="processPhotoUrl"
+                    @clear="processPhotoUrl('')"
+                  />
+                  </label>
+                  <label><span class="data-label">{{ $t('profile.displayName') }}</span>
+                    <input v-model="displayNameDraft" class="login-input" type="text" maxlength="80" required
+                      autocomplete="name" />
+                  </label>
+                  <label><span class="data-label">{{ $t('profile.email') }}</span>
+                    <input class="login-input" type="email" :value="currentUser.email || ''" disabled />
+                  </label>
+                </div>
+                <div class="account-readonly-column">
+                  <div class="account-status-row">
+                    <span class="data-label">{{ $t('profile.accountStatus') }}</span><span class="status-pill"
+                      :class="currentUser.emailVerified ? 'verified' : 'unverified'">{{ $t(currentUser.emailVerified ?
+                        'profile.verified' : 'profile.notVerified') }}</span><button v-if="!currentUser.emailVerified"
+                      class="text-action" type="button" @click="resendVerification">
+                      {{ $t('profile.resend') }}
+                    </button>
+                  </div>
+                  <div class="moderator-card">
+                    <span class="data-label">{{ $t('profile.role') }}</span>
+                    <strong :class="userIsModerator
+                        ? 'verified-text'
+                        : 'contributor-text'
+                      ">
+                      {{
+                        userIsModerator
+                          ? $t('profile.moderator')
+                          : $t('profile.contributor')
+                      }}
+                    </strong>
+                    <span>{{
+                      userIsModerator
+                        ? $t('profile.modDescription')
+                        : $t('profile.contributorDescription')
+                      }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="data-card email-data-card">
-              <span class="data-label">{{ $t('profile.email') }}</span>
-              <strong>{{ currentUser.email || $t('settings.loading') }}</strong>
-            </div>
-            <div class="data-card">
-              <span class="data-label">{{ $t('profile.accountStatus') }}</span
-              ><span
-                class="status-pill"
-                :class="currentUser.emailVerified ? 'verified' : 'unverified'"
-                >{{ $t(currentUser.emailVerified ? 'profile.verified' : 'profile.notVerified') }}</span
-              ><button
-                v-if="!currentUser.emailVerified"
-                class="text-action"
-                type="button"
-                @click="resendVerification"
-              >
-                {{ $t('profile.resend') }}
+            <div class="profile-save-row">
+              <button class="primary-action" type="submit" :disabled="savingProfile || !displayNameDraft.trim()">
+                <LoadingSpinner v-if="savingProfile" :label="$t('profile.messages.savingProfile')" :size="18" />
+                {{ $t(savingProfile ? 'profile.messages.savingProfile' : 'profile.messages.saveProfile') }}
               </button>
             </div>
-            <div class="data-card moderator-card">
-              <span class="data-label">Role</span>
-              <strong
-                :class="
-                  userIsModerator || moderatorsList.includes(currentUser.email)
-                    ? 'verified-text'
-                    : 'contributor-text'
-                "
-              >
-                {{
-                  userIsModerator || moderatorsList.includes(currentUser.email)
-                    ? $t('profile.moderator')
-                    : $t('profile.contributor')
-                }}
-              </strong>
-              <span>{{
-                userIsModerator || moderatorsList.includes(currentUser.email)
-                  ? $t('profile.modDescription')
-                  : $t('profile.contributorDescription')
-              }}</span>
-            </div>
-          </div>
+          </form>
           <section class="profile-settings" aria-labelledby="profileSettingsTitle">
             <h3 id="profileSettingsTitle">{{ $t('profile.settings') }}</h3>
             <div class="profile-settings-grid">
@@ -409,28 +537,18 @@ onMounted(loadUserIssueSubmissions)
                   <span class="data-label">{{ $t('profile.google') }}</span>
                   <strong>{{ $t(hasGoogleProvider ? 'profile.connected' : 'profile.notConnected') }}</strong>
                 </div>
-                <button
-                  v-if="!hasGoogleProvider"
-                  class="text-action"
-                  type="button"
-                  @click="linkGoogleAccount"
-                >
+                <button v-if="!hasGoogleProvider" class="text-action" type="button" @click="linkGoogleAccount">
                   {{ $t('profile.connectGoogle') }}
                 </button>
               </div>
               <div class="settings-card settings-preferences">
-                <PreferenceControls
-                  :theme="theme"
-                  :language="language"
-                  @update:theme="emit('update:theme', $event)"
-                  @update:language="setLanguage"
-                />
+                <PreferenceControls :theme="theme" :language="language" @update:theme="emit('update:theme', $event)"
+                  @update:language="setLanguage" />
               </div>
             </div>
           </section>
           <div class="profile-footer">
-            <span>{{ $t('profile.signOut') }}</span
-            ><button class="logout-button" type="button" @click="signOutCall">
+            <span>{{ $t('profile.signOut') }}</span><button class="logout-button" type="button" @click="signOutCall">
               {{ $t('profile.logout') }} <span aria-hidden="true">↗</span>
             </button>
           </div>
@@ -452,37 +570,15 @@ onMounted(loadUserIssueSubmissions)
                   : $t('profile.addPasswordDescription')
               }}
             </p>
-            <label v-if="hasPasswordProvider"
-              >{{ $t('profile.currentPassword') }}<input
-                v-model="oldPassword"
-                class="login-input"
-                type="password"
-                autocomplete="current-password"
-                required
-                :placeholder="$t('profile.enterCurrent')"
-            /></label>
-            <label
-              >{{ hasPasswordProvider ? $t('profile.newPassword') : $t('login.password')
-              }}<input
-                v-model="newPassword"
-                class="login-input"
-                type="password"
-                autocomplete="new-password"
-                required
-                minlength="6"
-                :placeholder="$t('profile.minPassword')"
-            /></label>
-            <label
-              >{{ hasPasswordProvider ? $t('profile.confirmNewPassword') : $t('profile.confirmPassword')
-              }}<input
-                v-model="repeatNewPassword"
-                class="login-input"
-                type="password"
-                autocomplete="new-password"
-                required
-                minlength="6"
-                :placeholder="$t('profile.reenter')"
-            /></label>
+            <label v-if="hasPasswordProvider">{{ $t('profile.currentPassword') }}<input v-model="oldPassword"
+                class="login-input" type="password" autocomplete="current-password" required
+                :placeholder="$t('profile.enterCurrent')" /></label>
+            <label>{{ hasPasswordProvider ? $t('profile.newPassword') : $t('login.password')
+            }}<input v-model="newPassword" class="login-input" type="password" autocomplete="new-password" required
+                minlength="6" :placeholder="$t('profile.minPassword')" /></label>
+            <label>{{ hasPasswordProvider ? $t('profile.confirmNewPassword') : $t('profile.confirmPassword')
+            }}<input v-model="repeatNewPassword" class="login-input" type="password" autocomplete="new-password"
+                required minlength="6" :placeholder="$t('profile.reenter')" /></label>
             <button class="primary-action" type="submit">
               {{ hasPasswordProvider ? $t('profile.savePassword') : $t('profile.addPassword') }}
             </button>
@@ -502,18 +598,16 @@ onMounted(loadUserIssueSubmissions)
           </div>
           <div class="stats-grid">
             <article class="stat-card">
-              <span>{{ $t('profile.micronations') }}</span><strong>{{ userContributions }}</strong
-              ><small>{{ percentageContributions }}{{ $t('profile.approvedPercent') }}</small>
+              <span>{{ $t('profile.micronations') }}</span><strong>{{ userContributions }}</strong><small>{{
+                percentageContributions }}{{ $t('profile.approvedPercent') }}</small>
             </article>
             <article class="stat-card">
-              <span>{{ $t('profile.organizations') }}</span><strong>{{ userOrganizationContributions }}</strong
-              ><small>{{ percentageOrganizationContributions }}{{ $t('profile.approvedPercent') }}</small>
+              <span>{{ $t('profile.organizations') }}</span><strong>{{ userOrganizationContributions
+                }}</strong><small>{{ percentageOrganizationContributions }}{{ $t('profile.approvedPercent') }}</small>
             </article>
             <article class="stat-card total-stat">
-              <span>{{ $t('profile.total') }}</span><strong>{{ authoredEntries.length }}</strong
-              ><small
-                >{{ authoredEntries.filter((entry) => !entry.approved).length }} {{ $t('profile.awaiting') }}</small
-              >
+              <span>{{ $t('profile.total') }}</span><strong>{{ authoredEntries.length }}</strong><small>{{
+                authoredEntries.filter((entry) => !entry.approved).length }} {{ $t('profile.awaiting') }}</small>
             </article>
           </div>
 
@@ -522,90 +616,69 @@ onMounted(loadUserIssueSubmissions)
               <h3>{{ $t('profile.entries') }}</h3>
             </div>
           </div>
-          <Settingsbar
-            v-if="authoredEntries.length"
-            view-mode="micronations"
-            store-getter="micronations"
-            :elements-directory="settingsEntries"
-            :show-unapproved="true"
-            :hidden-subcontainers="['Display', 'Flags']"
-            @loaded-directory="updatePagedEntries"
-          />
-          <p v-if="!authoredEntries.length" class="empty-state">
+          <Settingsbar v-if="authoredEntries.length" view-mode="micronations" store-getter="micronations"
+            :elements-directory="settingsEntries" :show-unapproved="true" :hidden-subcontainers="['Display', 'Flags']"
+            @loaded-directory="updatePagedEntries" />
+          <p v-if="loadingIssueSubmissions && !authoredEntries.length" class="empty-state" role="status">
+            <LoadingSpinner :label="$t('profile.loadingEntries')" />
+            {{ $t('profile.loadingEntries') }}
+          </p>
+          <p v-if="submissionsNeedVerification" class="empty-state">
+            {{ $t('profile.verifyToSeeEntries') }}
+          </p>
+          <p v-if="issueSubmissionsLoadError" class="empty-state">
+            {{ $t('profile.entriesLoadFailed') }}
+          </p>
+          <p v-if="!loadingIssueSubmissions && !submissionsNeedVerification && !issueSubmissionsLoadError && !authoredEntries.length"
+            class="empty-state">
             {{ $t('profile.noEntries') }}
           </p>
-          <p v-else-if="!pagedEntries.length" class="empty-state">
+          <p v-if="authoredEntries.length && !pagedEntries.length" class="empty-state">
             {{ $t('profile.noMatch') }}
           </p>
-          <div v-else class="entries-list">
-            <div
-              v-for="entry in pagedEntries"
-              :key="`${entry.entryType}-${entry.id || entry.name.main}`"
-              class="entry-wrapper"
-            >
+          <div v-if="authoredEntries.length && pagedEntries.length" class="entries-list">
+            <div v-for="entry in pagedEntries" :key="`${entry.entryType}-${entry.id || entry.name.main}`"
+              class="entry-wrapper">
               <span class="entry-status" :class="entry.approved ? 'approved' : 'pending'">{{
                 $t(entry.approved ? 'profile.approvedStatus' : 'profile.pendingStatus')
               }}</span>
-              <LimitedDirectoryCard
-                v-if="entry.limited && entry.issueNumber"
-                :entry-type="entry.entryType"
-                :entry="entry"
-                :width="190"
-                :logo-height="114"
-                :expandable="true"
-                :inline-profile-preview="!!entry.issueNumber"
-                @open-profile="openIssueEditor(entry)"
-              />
-              <DirectoryEntry
-                v-else-if="entry.entryType === 'micronation'"
-                :info="entryInfo(entry)"
-                :width="190"
-                :flag-height="114"
-                :micronations-directory="micronationsDirectory"
-                :organizations-directory="organizationsDirectory"
-                :disable-full-profile-button="!entry.approved"
-                :inline-profile-preview="!!entry.issueNumber"
-                @open-profile="openIssueEditor(entry)"
-              />
-              <OrganizationEntry
-                v-else
-                :info="entryInfo(entry)"
-                :width="190"
-                :logo-height="114"
-                :micronations-directory="micronationsDirectory"
-                :inline-profile-preview="!!entry.issueNumber"
-                @open-profile="openIssueEditor(entry)"
-              />
+              <LimitedDirectoryCard v-if="entry.limited && entry.issueNumber" :entry-type="entry.entryType"
+                :entry="entry" :width="190" :logo-height="114" :expandable="true"
+                :inline-profile-preview="!!entry.issueNumber" @open-profile="openIssueEditor(entry)" />
+              <DirectoryEntry v-else-if="entry.entryType === 'micronation'" :info="entryInfo(entry)" :width="190"
+                :flag-height="114" :micronations-directory="micronationsDirectory"
+                :organizations-directory="organizationsDirectory" :disable-full-profile-button="!entry.approved"
+                :inline-profile-preview="!!entry.issueNumber" @open-profile="openIssueEditor(entry)" />
+              <OrganizationEntry v-else :info="entryInfo(entry)" :width="190" :logo-height="114"
+                :micronations-directory="micronationsDirectory" :inline-profile-preview="!!entry.issueNumber"
+                @open-profile="openIssueEditor(entry)" />
             </div>
           </div>
           <Teleport to="body">
-            <div v-if="selectedIssueEntry" class="profile-preview-overlay" role="presentation" @click.self="closeIssueEditor">
+            <div v-if="selectedIssueEntry" class="profile-preview-overlay" role="presentation"
+              @click.self="closeIssueEditor">
               <section class="selected-entry-details" role="dialog" aria-modal="true">
                 <div class="details-heading">
-                  <div><span>{{ $t('moderation.submissionNumber', { number: selectedIssueEntry.issueNumber }) }}</span><h3>{{ selectedIssueEntry.name.main }}</h3></div>
+                  <div><span>{{ $t('moderation.submissionNumber', { number: selectedIssueEntry.issueNumber }) }}</span>
+                    <h3>{{ selectedIssueEntry.name.main }}</h3>
+                  </div>
                   <div class="details-heading-actions">
-                    <a v-if="userIsModerator && selectedIssueEntry.githubUrl" :href="selectedIssueEntry.githubUrl" target="_blank" rel="noopener noreferrer">{{ $t('moderation.openIssue') }} ↗</a>
-                    <button type="button" class="close-preview-button" :disabled="savingIssue || profileImageProcessing" @click="closeIssueEditor"><span aria-hidden="true">×</span> {{ $t('common.close') }}</button>
+                    <a v-if="userIsModerator && selectedIssueEntry.githubUrl" :href="selectedIssueEntry.githubUrl"
+                      target="_blank" rel="noopener noreferrer">{{ $t('moderation.openIssue') }} ↗</a>
+                    <button type="button" class="close-preview-button" :disabled="savingIssue || profileImageProcessing"
+                      @click="closeIssueEditor"><span aria-hidden="true">×</span> {{ $t('common.close') }}</button>
                   </div>
                 </div>
-                <NewEntryForm
-                  v-if="profileDraft && profileFormDraft"
-                  :key="selectedIssueEntry.issueNumber"
+                <NewEntryForm v-if="profileDraft && profileFormDraft" :key="selectedIssueEntry.issueNumber"
                   :entry-type="selectedIssueEntry.entryType"
                   :directory-data="selectedIssueEntry.entryType === 'micronation' ? micronationsDirectory : organizationsDirectory"
-                  :form-placeholders="profileFormDraft"
-                  :initial-entry="profileDraft"
-                  :limited="selectedIssueEntry.limited"
-                  :submitted-entry="profileSubmissionDraft"
-                  :initial-image-mode="profileImageMode"
-                  :is-moderation-editor="true"
-                  :saving="savingIssue"
-                  :image-processing="profileImageProcessing"
-                  @save-corrections="saveIssueEdits"
+                  :form-placeholders="profileFormDraft" :initial-entry="profileDraft"
+                  :limited="selectedIssueEntry.limited" :submitted-entry="profileSubmissionDraft"
+                  :initial-image-mode="profileImageMode" :is-moderation-editor="true" :saving="savingIssue"
+                  :image-processing="profileImageProcessing" @save-corrections="saveIssueEdits"
                   @edit-image-change="profileMediaDraft = $event"
                   @image-error="notify({ title: translate('moderation.notifications.updateFailedTitle'), text: $event, type: 'error' })"
-                  @image-processing="profileImageProcessing = $event"
-                />
+                  @image-processing="profileImageProcessing = $event" />
               </section>
             </div>
           </Teleport>
@@ -646,7 +719,9 @@ onMounted(loadUserIssueSubmissions)
   margin-bottom: 18px;
 }
 
-.details-heading h3 { margin: 6px 0 0; }
+.details-heading h3 {
+  margin: 6px 0 0;
+}
 
 .details-heading-actions {
   display: flex;
@@ -656,7 +731,10 @@ onMounted(loadUserIssueSubmissions)
   justify-content: flex-end;
 }
 
-.details-heading-actions a { color: var(--color-accent); font-weight: 650; }
+.details-heading-actions a {
+  color: var(--color-accent);
+  font-weight: 650;
+}
 
 .close-preview-button {
   display: inline-flex;
@@ -674,9 +752,22 @@ onMounted(loadUserIssueSubmissions)
   cursor: pointer;
 }
 
-.close-preview-button:hover { color: var(--color-heading); border-color: var(--color-accent); background: var(--color-surface-raised); }
-.close-preview-button:disabled { cursor: wait; opacity: 0.65; }
-.close-preview-button span { font-size: 19px; font-weight: 400; line-height: 1; }
+.close-preview-button:hover {
+  color: var(--color-heading);
+  border-color: var(--color-accent);
+  background: var(--color-surface-raised);
+}
+
+.close-preview-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.close-preview-button span {
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
 
 .profile-shell {
   margin-inline: auto;
@@ -696,12 +787,12 @@ onMounted(loadUserIssueSubmissions)
   width: 64px;
   height: 64px;
   flex: 0 0 auto;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
   border-radius: 20px;
-  color: white;
-  font-size: 26px;
-  font-weight: 750;
-  background: linear-gradient(145deg, #7194ef, #4268cb);
-  box-shadow: 0 10px 26px #4268cb38;
+  color: var(--color-muted);
+  background: transparent;
+  box-shadow: none;
 }
 
 .profile-heading h1 {
@@ -802,9 +893,123 @@ onMounted(loadUserIssueSubmissions)
   overflow-wrap: anywhere;
 }
 
-.data-card > span:last-child {
+.data-card>span:last-child {
   color: var(--color-muted);
   font-size: 13px;
+}
+
+.account-data-card {
+  gap: 0;
+  min-height: 0;
+  padding: 22px;
+}
+
+.account-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.account-editable-column,
+.account-readonly-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  min-width: 0;
+}
+
+.account-readonly-column {
+  padding-left: 24px;
+  border-left: 1px solid var(--color-border);
+}
+
+.account-editable-column label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.profile-photo-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-photo-help {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-photo-help img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.account-editable-column .login-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.account-editable-column .login-input:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.account-status-row {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-data-card .moderator-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.profile-avatar>svg {
+  width: 70%;
+  height: 70%;
+}
+
+.profile-save-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.profile-data form>.profile-save-row .primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.profile-data form>.profile-save-row .primary-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .profile-settings {
@@ -836,7 +1041,7 @@ onMounted(loadUserIssueSubmissions)
   background: var(--color-background-soft);
 }
 
-.settings-card > div {
+.settings-card>div {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -899,7 +1104,7 @@ onMounted(loadUserIssueSubmissions)
   width: 50%;
 }
 
-.password-fields > label {
+.password-fields>label {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -959,11 +1164,9 @@ onMounted(loadUserIssueSubmissions)
 }
 
 .total-stat {
-  background: linear-gradient(
-    140deg,
-    var(--color-background-soft),
-    var(--navbar-tab-background-color-selected)
-  );
+  background: linear-gradient(140deg,
+      var(--color-background-soft),
+      var(--navbar-tab-background-color-selected));
 }
 
 .listing-header {
@@ -973,7 +1176,7 @@ onMounted(loadUserIssueSubmissions)
   margin-bottom: 12px;
 }
 
-.listing-header > div {
+.listing-header>div {
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -1035,8 +1238,15 @@ onMounted(loadUserIssueSubmissions)
   }
 
   .data-grid,
+  .account-columns,
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .account-readonly-column {
+    padding: 18px 0 0;
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
   }
 
   .settings-card {
@@ -1061,6 +1271,7 @@ onMounted(loadUserIssueSubmissions)
     align-items: flex-start;
     flex-direction: column;
   }
+
   .password-fields {
     width: 100%;
   }

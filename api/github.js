@@ -1,4 +1,5 @@
 const { verifyFirebaseUser } = require('./_firebase-auth.js')
+const { fetchExternalImage, sanitizeImageName } = require('./_external-images.cjs')
 
 const REPOSITORY = 'ryaben/the-micronational-directory'
 const JSON_FILES = new Set(['public/micronations.json', 'public/organizations.json'])
@@ -88,7 +89,7 @@ module.exports = async function handler(req, res) {
       }
       case 'addIssueLabel': {
         const label = String(input.label || '')
-        if (!['approved', 'rejected', 'send-email'].includes(label)) throw new Error('Invalid moderation label.')
+        if (!['approved', 'rejected'].includes(label)) throw new Error('Invalid moderation label.')
         result = await github(`issues/${validIssueNumber(input.issueNumber)}/labels`, 'POST', { labels: [label] })
         break
       }
@@ -99,6 +100,18 @@ module.exports = async function handler(req, res) {
         if (typeof input.comment !== 'string' || input.comment.length > 10000) throw new Error('Invalid issue comment.')
         result = await github(`issues/${validIssueNumber(input.issueNumber)}/comments`, 'POST', { body: input.comment })
         break
+      case 'sendModerationEmail': {
+        const idToken = (req.headers.authorization || '').match(/^Bearer\s+(.+)$/i)?.[1]
+        const { sendModerationEmail } = require('./_moderation-email.js')
+        const emailResult = await sendModerationEmail({
+          issueNumber: validIssueNumber(input.issueNumber),
+          emailType: input.emailType,
+          idToken,
+          user,
+          github
+        })
+        return reply(res, 200, emailResult)
+      }
       case 'updateIssue':
         if (typeof input.title !== 'string' || typeof input.body !== 'string' || input.body.length > 60000) throw new Error('Invalid issue update.')
         result = await github(`issues/${validIssueNumber(input.issueNumber)}`, 'PATCH', { title: input.title, body: input.body })
@@ -119,10 +132,14 @@ module.exports = async function handler(req, res) {
           const json = input.body.match(/```json\s*\r?\n([\s\S]*?)\r?\n```/i)?.[1]
           proposedEntry = json ? JSON.parse(json) : null
         } catch { proposedEntry = null }
+        const isOwnSubmission = author => typeof author === 'string'
+          ? author === user.uid || author.trim().toLowerCase() === user.email
+          : String(author?.uid || '').length > 0
+            ? author.uid === user.uid
+            : String(author?.email || '').toLowerCase() === user.email
         if (current.data.state !== 'open' || labels.some(label => ['approved', 'rejected'].includes(label)) ||
             !labels.some(label => ['new-entry', 'edit-entry', 'review-required'].includes(label)) ||
-            String(submittedEntry?.author?.email || '').toLowerCase() !== user.email ||
-            String(proposedEntry?.author?.email || '').toLowerCase() !== user.email) {
+            !isOwnSubmission(submittedEntry?.author) || !isOwnSubmission(proposedEntry?.author)) {
           return reply(res, 403, { error: 'Only the author can edit their own open pending submission.' })
         }
         result = await github(`issues/${issueNumber}`, 'PATCH', { title: input.title, body: input.body })
@@ -155,32 +172,15 @@ module.exports = async function handler(req, res) {
         break
       }
       case 'importExternalImage': {
-        let imageUrl
-        try { imageUrl = new URL(String(input.url || '')) } catch { throw new Error('Enter a valid external image URL.') }
-        if (imageUrl.protocol !== 'https:' || imageUrl.username || imageUrl.password
-          || !imageUrl.hostname || imageUrl.hostname === 'localhost' || imageUrl.hostname.endsWith('.localhost')
-          || imageUrl.hostname.endsWith('.local') || /^127\.|^10\.|^192\.168\.|^169\.254\.|^172\.(?:1[6-9]|2\d|3[01])\./.test(imageUrl.hostname)
-          || imageUrl.hostname === '::1' || imageUrl.hostname === '[::1]') {
-          throw new Error('Only public HTTPS image URLs can be imported.')
-        }
         const assetType = input.entryType === 'organization' ? 'logos' : input.entryType === 'micronation' ? 'flags' : ''
         if (!assetType) throw new Error('Invalid entry type for image import.')
-        const response = await fetch(imageUrl, { redirect: 'error', signal: AbortSignal.timeout(15000) })
-        if (!response.ok) throw new Error(`Could not fetch the external image (HTTP ${response.status}).`)
-        const mimeType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
-        const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }
-        const extension = extensions[mimeType]
-        if (!extension) throw new Error('The external URL did not return a supported JPEG, PNG, WebP, or GIF image.')
-        const declaredLength = Number(response.headers.get('content-length') || 0)
-        if (declaredLength > 5 * 1024 * 1024) throw new Error('The external image exceeds the 5 MB import limit.')
-        const bytes = Buffer.from(await response.arrayBuffer())
-        if (!bytes.length || bytes.length > 5 * 1024 * 1024) throw new Error('The external image is empty or exceeds the 5 MB import limit.')
-        const namePart = String(input.name || 'entry').normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'entry'
+        const { buffer, extension } = await fetchExternalImage(input.url)
+        const namePart = sanitizeImageName(input.name)
         const uniquePart = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
         const path = `public/images/${assetType}/${namePart}-${uniquePart}.${extension}`
         result = await github(`contents/${path}`, 'PUT', {
           message: `Import ${assetType === 'flags' ? 'micronation flag' : 'organization logo'}: ${namePart}`.slice(0, 200),
-          content: bytes.toString('base64')
+          content: buffer.toString('base64')
         })
         if (result.status >= 400) return reply(res, result.status, result.data)
         return reply(res, 200, { path })
@@ -190,7 +190,7 @@ module.exports = async function handler(req, res) {
     }
     return reply(res, result.status >= 400 ? result.status : 200, result.data)
   } catch (error) {
-    return reply(res, 400, { error: error.message || 'GitHub operation failed.' })
+    return reply(res, error.statusCode || 400, { error: error.message || 'GitHub operation failed.' })
   }
 }
 

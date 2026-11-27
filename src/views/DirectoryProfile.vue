@@ -1,6 +1,7 @@
 <script setup>
 import DirectoryArticle from '../components/directory/DirectoryArticle.vue';
 import LimitedDirectoryArticle from '../components/directory/LimitedDirectoryArticle.vue';
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue';
 import store from '../store';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 
@@ -10,8 +11,8 @@ const { micronationsDirectory, supranationalMicronations, visibleOrganizations }
 
 <template>
     <div class="animation-error-avoider">
-        <div v-show="micronationsDirectory.length === 0" class="loading-image-container">
-            <img class="loading-image" src="/images/loading.gif" alt="Loading">
+        <div v-show="micronationsDirectory.length === 0" class="loading-state-container">
+            <LoadingSpinner :size="72" :label="$t('common.loadingDirectory')" />
             <label>{{ $t('common.loadingDirectory') }}</label>
         </div>
 
@@ -29,14 +30,16 @@ const { micronationsDirectory, supranationalMicronations, visibleOrganizations }
             currency: requestedMicronation.info.currency,
             location: requestedMicronation.info.location,
             foundationDate: requestedMicronation.info.foundationDate,
+            dissolutionDate: requestedMicronation.info.dissolutionDate,
             memberships: requestedMicronation.info.memberships,
             contactInfo: requestedMicronation.info.contactInfo,
             websites: requestedMicronation.info.websites,
             uncertain: requestedMicronation.info.uncertain,
             approved: true,
-            author: requestedMicronation.info.author.name,
+            author: requestedMicronation.info.author,
             creationDate: requestedMicronation.info.creationDate,
             editHistory: requestedMicronation.info.editHistory,
+            periods: requestedMicronation.info.periods,
             previous: previousMicronation,
             next: nextMicronation
         }" />
@@ -57,24 +60,24 @@ export default {
         requestedMicronation() {
             const that = this;
             return {
-                info: store.getters.micronations.filter(element => element.approved).find(element => that.entryId
+                info: store.getters.micronations.find(element => that.entryId
                     ? String(element.id) === that.entryId
                     : String(element.id) === that.micronationName || element.name.main === that.micronationName),
-                index: store.getters.micronations.filter(element => element.approved).findIndex(element => that.entryId
+                index: store.getters.micronations.findIndex(element => that.entryId
                     ? String(element.id) === that.entryId
                     : String(element.id) === that.micronationName || element.name.main === that.micronationName)
             }
         },
         previousMicronation() {
             try {
-                return store.getters.micronations.filter(element => element.approved)[this.requestedMicronation.index - 1].name.main;
+                return store.getters.micronations[this.requestedMicronation.index - 1].name.main;
             } catch {
                 return false;
             }
         },
         nextMicronation() {
             try {
-                return store.getters.micronations.filter(element => element.approved)[this.requestedMicronation.index + 1].name.main;
+                return store.getters.micronations[this.requestedMicronation.index + 1].name.main;
             } catch {
                 return false;
             }

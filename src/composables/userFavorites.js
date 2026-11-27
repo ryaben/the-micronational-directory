@@ -26,7 +26,7 @@ function startAuthListener() {
     })
 
     stopFavoritesListener = onSnapshot(
-      doc(db, 'users', user.uid),
+      doc(db, 'usersPrivate', user.uid),
       snapshot => {
         if (currentUser.value?.uid !== user.uid) return
         const data = snapshot.data()?.favorites || {}
@@ -56,7 +56,7 @@ export function useUserFavorites() {
 
     await ensureUserDocument(user)
     const currentlyFavorite = isFavorite(collection, entryId)
-    await updateDoc(doc(db, 'users', user.uid), `favorites.${collection}`,
+    await updateDoc(doc(db, 'usersPrivate', user.uid), `favorites.${collection}`,
       currentlyFavorite ? arrayRemove(entryId) : arrayUnion(entryId))
     return !currentlyFavorite
   }

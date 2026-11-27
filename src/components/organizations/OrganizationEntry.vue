@@ -5,6 +5,7 @@ import AnimateHeight from 'vue-animate-height';
 import FavoriteToggle from '../settings/FavoriteToggle.vue';
 import store from '../../store';
 import ModerationKindChip from '../moderation/ModerationKindChip.vue';
+import { buildStages } from '../../utils/historicalPeriods.js';
 
 defineProps({
     width: {
@@ -34,6 +35,10 @@ defineProps({
         type: Boolean,
         default: false
     },
+    showFavorite: {
+        type: Boolean,
+        default: true
+    },
     moderationLabel: {
         type: String,
         default: ''
@@ -50,50 +55,63 @@ const emit = defineEmits(['open-profile'])
     <div class="directory-entry-container" :class="{ 'info-displayed': infoView, 'fixed-height': fixedHeight }" :style="cssProps"
         @click="toggleInfo">
         <ModerationKindChip v-if="moderationLabel" :label="moderationLabel" />
-        <FavoriteToggle v-if="info.approved" :entry-id="info.directoryId || info.id || ''" entry-type="organizations" />
-        <img :src="info.logo" class="entry-logo" :style="{ height: logoHeight + 'px' }" :alt="$t('organization.logoAlt')">
+        <FavoriteToggle v-if="showFavorite" :entry-id="info.directoryId || info.id || ''" entry-type="organizations" />
+        <Transition name="fade" mode="out-in">
+        <div :key="activeStageIndex" class="stage-content">
+        <img :src="displayFlag" class="entry-logo" :style="{ height: logoHeight + 'px' }" :alt="$t('organization.logoAlt')">
+
 
         <div class="entry-info">
-            <p class="entry-text entry-name" :class="{ expanded: infoView }"><b>{{ info.name.main }}</b></p>
+            <p class="entry-text entry-name" :class="{ expanded: infoView }"><b>{{ displayInfo.name?.main }}</b></p>
 
             <AnimateHeight id="animatedHeight" :duration="400" :height="height" :animate-opacity="true">
                 <div class="expanded-details">
-                    <p v-if="info.name.mainAlt" class="entry-alt-name"><b>{{ info.name.mainAlt }}</b></p>
-                    <p v-if="info.motto" class="detail-motto">“{{ info.motto }}”</p>
+                    <p v-if="displayInfo.name?.mainAlt" class="entry-alt-name"><b>{{ displayInfo.name.mainAlt }}</b></p>
+                    <div v-if="infoView && hasHistoryStages" class="stage-nav">
+                        <button type="button" class="custom-button color-transition stage-nav-button" :disabled="!canPrevStage" @click.stop="prevStage">
+                            ← {{ $t('organization.previousStage') }}
+                        </button>
+                        <button type="button" class="custom-button color-transition stage-nav-button" :disabled="!canNextStage" @click.stop="nextStage">
+                            {{ $t('organization.nextStage') }} →
+                        </button>
+                    </div>
+                    <p v-if="displayInfo.motto" class="detail-motto">“{{ displayInfo.motto }}”</p>
 
                     <div class="entry-facts">
                         <div class="entry-fact">
                             <span class="fact-label">{{ $t('organization.languages') }}</span>
-                            <strong>{{ info.languages?.length ? info.languages.join(', ') : $t('common.notListed') }}</strong>
+                            <strong>{{ displayInfo.languages?.length ? displayInfo.languages.join(', ') : $t('common.notListed') }}</strong>
                         </div>
                         <div class="entry-fact">
                             <span class="fact-label">{{ $t('organization.foundation') }}</span>
-                            <strong>{{ formatFoundation(info.foundationDate) }}</strong>
+                            <strong>{{ formatFoundation(displayInfo.foundationDate) }}</strong>
                         </div>
                     </div>
 
                     <section class="entry-sources-section">
-                        <div class="sources-heading"><span>{{ $t('organization.contact') }}</span><small>{{ info.contactInfo?.length || 0 }}</small></div>
+                        <div class="sources-heading"><span>{{ $t('organization.contact') }}</span><small>{{ displayInfo.contactInfo?.length || 0 }}</small></div>
                         <div class="sources-container">
-                            <EntrySource v-for="(contact, i) in info.contactInfo" :key="contact + i"
-                                :href="contact" :flag-source="info.logo" :size="28" :micronation-name="info.name.main"
+                            <EntrySource v-for="(contact, i) in displayInfo.contactInfo" :key="contact + i"
+                                :href="contact" :flag-source="displayFlag" :size="28" :micronation-name="displayInfo.name?.main || info.name?.main"
                                 :icon="checkIcon(contact, info.name.main)" />
                         </div>
-                        <p v-if="!info.contactInfo?.length" class="source-empty">{{ $t('organization.noContact') }}</p>
+                        <p v-if="!displayInfo.contactInfo?.length" class="source-empty">{{ $t('organization.noContact') }}</p>
                     </section>
 
                     <section class="entry-sources-section">
-                        <div class="sources-heading"><span>{{ $t('organization.sources') }}</span><small>{{ info.websites?.length || 0 }}</small></div>
+                        <div class="sources-heading"><span>{{ $t('organization.sources') }}</span><small>{{ displayInfo.websites?.length || 0 }}</small></div>
                         <div class="sources-container">
-                            <EntrySource v-for="(website, i) in info.websites" :key="website + i"
-                                :href="website" :flag-source="info.logo" :size="28" :micronation-name="info.name.main"
+                            <EntrySource v-for="(website, i) in displayInfo.websites" :key="website + i"
+                                :href="website" :flag-source="displayFlag" :size="28" :micronation-name="displayInfo.name?.main || info.name?.main"
                                 :icon="checkIcon(website, info.name.main)" />
                         </div>
-                        <p v-if="!info.websites?.length" class="source-empty">{{ $t('organization.noSources') }}</p>
+                        <p v-if="!displayInfo.websites?.length" class="source-empty">{{ $t('organization.noSources') }}</p>
                     </section>
                 </div>
             </AnimateHeight>
         </div>
+        </div>
+        </Transition>
 
         <div v-if="infoView" class="info-buttons-container">
             <button v-if="inlineProfilePreview" type="button" class="info-button full-width" @click.stop="emit('open-profile')">{{ $t('organization.fullProfile') }}</button>
@@ -112,7 +130,8 @@ export default {
     data() {
         return {
             infoView: this.alwaysExpanded,
-            height: this.alwaysExpanded ? 'auto' : 0
+            height: this.alwaysExpanded ? 'auto' : 0,
+            stageIndex: null
         };
     },
     computed: {
@@ -121,13 +140,50 @@ export default {
                 '--container-width': (this.width) + "px",
                 '--fixed-card-height': this.fixedHeightValue + 'px'
             }
+        },
+        historyStages() {
+            return buildStages(this.info);
+        },
+        hasHistoryStages() {
+            return this.historyStages.length > 1;
+        },
+        activeStageIndex() {
+            const total = this.historyStages.length;
+            if (this.stageIndex == null || this.stageIndex >= total) return total - 1;
+            return Math.max(0, this.stageIndex);
+        },
+        activeStageCard() {
+            return this.historyStages[this.activeStageIndex]?.cards?.[0] || null;
+        },
+        displayInfo() {
+            return this.activeStageCard?.resolved || this.info;
+        },
+        displayFlag() {
+            return this.displayInfo.logo || this.displayInfo.flag || this.info.logo || this.info.flag || '';
+        },
+        canPrevStage() {
+            return this.activeStageIndex > 0;
+        },
+        canNextStage() {
+            return this.activeStageIndex < this.historyStages.length - 1;
+        }
+    },
+    watch: {
+        info() {
+            this.stageIndex = null;
         }
     },
     methods: {
         profileRoute(entry) {
-            const matches = store.getters.organizations.filter(item => item.approved && item.name.main === entry.name.main);
+            const matches = store.getters.organizations.filter(item => item.name.main === entry.name.main);
             const identifier = matches.length > 1 ? entry.id : entry.name.main;
             return `/organizations/${encodeURIComponent(identifier)}`;
+        },
+        prevStage() {
+            if (this.canPrevStage) this.stageIndex = this.activeStageIndex - 1;
+        },
+        nextStage() {
+            if (this.canNextStage) this.stageIndex = this.activeStageIndex + 1;
         },
         formatFoundation(date) {
             if (date == null || date === '') return 'Unknown';
@@ -306,6 +362,8 @@ export default {
 
 .info-button.full-width {
     width: 100%;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
     border-bottom-left-radius: var(--radius-sm);
     border-bottom-right-radius: var(--radius-sm);
     border-left: none;
@@ -346,4 +404,23 @@ export default {
 .info-buttons-container { width: calc(100% + 24px); margin-top: 10px; }
 .info-button { display: flex; min-height: 30px; align-items: center; justify-content: center; padding: 5px 8px; font-size: 13px; font-family: inherit; line-height: 1.3; transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease; }
 .info-button:hover { color: var(--vt-c-white-soft); background: color-mix(in srgb, var(--vt-c-indigo) 86%, var(--color-heading)); box-shadow: 0 2px 8px color-mix(in srgb, var(--vt-c-indigo) 20%, transparent); }
+.stage-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.stage-nav-button {
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+.stage-nav-button:disabled {
+    opacity: 0.55;
+}
+
+
 </style>

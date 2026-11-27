@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase/firestore.js'
+import { auth } from '../firebase/auth.js'
 import { ensureUserDocument } from '../firebase/userProfile.js'
 
 export const theme = ref(localStorage.getItem('tmd-theme') || 'dark')
@@ -13,14 +14,13 @@ let preferenceVersion = 0
 let pendingWrites = Promise.resolve()
 
 function persistSetting(field, value) {
-  const uid = activeUserId
-  if (!uid) return
+  const user = auth.currentUser
+  if (!user?.uid || user.uid !== activeUserId) return
 
   pendingWrites = pendingWrites
     .then(async () => {
-      const user = { uid }
       await ensureUserDocument(user)
-      await updateDoc(doc(db, 'users', uid), `settings.${field}`, value)
+      await updateDoc(doc(db, 'usersPrivate', user.uid), `settings.${field}`, value)
     })
     .catch(error => {
       console.warn(`Unable to save the ${field} user setting:`, error)
@@ -49,7 +49,7 @@ export async function loadUserSettings(user) {
   const initialPreferenceVersion = preferenceVersion
   try {
     await ensureUserDocument(user)
-    const snapshot = await getDoc(doc(db, 'users', user.uid))
+    const snapshot = await getDoc(doc(db, 'usersPrivate', user.uid))
     if (!snapshot.exists() || loadVersion !== authLoadVersion) return
 
     const settings = snapshot.data().settings || {}

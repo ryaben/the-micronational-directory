@@ -7,6 +7,7 @@ import SettingsFilterIcon from '../icons/SettingsFilterIcon.vue'
 import SettingsSortIcon from '../icons/SettingsSortIcon.vue'
 import SettingsDisplayIcon from '../icons/SettingsDisplayIcon.vue'
 import SettingsFlagsIcon from '../icons/SettingsFlagsIcon.vue'
+import LoadingSpinner from '../icons/LoadingSpinner.vue'
 import MultiSelectDropdown from './MultiSelectDropdown.vue'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
@@ -413,8 +414,8 @@ defineProps({
       </div>
     </div>
 
-    <div v-if="!directoryLoaded" class="loading-image-container">
-      <img class="loading-image" src="/images/loading.gif" alt="Loading" />
+    <div v-if="!directoryLoaded" class="loading-state-container">
+      <LoadingSpinner :size="88" :label="$t('settings.loadingAlt')" />
       <label>{{ $t('settings.loading') }}</label>
     </div>
 
@@ -453,7 +454,7 @@ export default {
       searchDebounce: null,
       initialFilter: [],
       languageFilter: [],
-      entryTypeFilter: ['normal'],
+      entryTypeFilter: this.showUnapproved ? ['normal', 'limited'] : ['normal'],
       favoritesFilter: true,
       nonFavoritesFilter: true,
       foundationDateFrom: null,
@@ -562,7 +563,6 @@ export default {
       }
       return this.workingDirectory.filter(
         (element) =>
-          (this.showUnapproved || element.approved) &&
           element.searchDisplay &&
           element.filterDisplay &&
           this.matchesLanguageFilter(element) &&
@@ -710,14 +710,12 @@ export default {
       array.forEach(function (element) {
         if (that.subPropForFilter) {
           if (
-            (that.showUnapproved || element.approved) &&
             !letters.includes(that.normalizeString(element.name[propName].charAt(0)))
           ) {
             letters.push(that.normalizeString(element.name[propName].charAt(0)))
           }
         } else {
           if (
-            (that.showUnapproved || element.approved) &&
             !letters.includes(that.normalizeString(element.name.charAt(0)))
           ) {
             letters.push(that.normalizeString(element.name.charAt(0)))

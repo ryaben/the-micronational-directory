@@ -1,14 +1,17 @@
 <script setup>
+import { computed } from 'vue'
 import DirectoryEntry from '../components/directory/DirectoryEntry.vue'
 import OrganizationEntry from '../components/organizations/OrganizationEntry.vue'
 import LimitedDirectoryCard from '../components/directory/LimitedDirectoryCard.vue'
 import NewEntryForm from '../components/forms/NewEntryForm.vue'
 import ModerationToolWorkspace from '../components/moderation/ModerationToolWorkspace.vue'
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
 import store from '../store'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import { notify } from '@kyvg/vue3-notification'
 import {
   fetchGitHubIssues,
+  sendModerationEmail,
   convertIssueToEntry,
   parseIssueBody,
   addIssueLabel,
@@ -26,6 +29,7 @@ import {
 } from '../utils/githubFunctions.js'
 
 const { micronationsDirectory, supranationalMicronations, organizationsDirectory, visibleOrganizations, userIsModerator } = useDirectoryData()
+const authReady = computed(() => store.getters.authReady)
 const findPublishedEntry = (entry) => {
   if (!entry?.isEdit) return null
   const directory = entry.entryType === 'micronation' ? micronationsDirectory.value : organizationsDirectory.value
@@ -37,7 +41,11 @@ const findPublishedEntry = (entry) => {
 
 <template>
   <section class="site-section site-section--flush site-section--flat-top">
-    <ModerationToolWorkspace v-if="userIsModerator">
+    <div v-if="!authReady" class="loading-message loading-message--with-spinner" role="status" aria-live="polite">
+      <LoadingSpinner :label="$t('moderation.checkingAccess')" />
+      <span>{{ $t('moderation.checkingAccess') }}</span>
+    </div>
+    <ModerationToolWorkspace v-else-if="userIsModerator">
       <template #description>
         <p class="workspace-description">{{ $t('moderation.description') }}</p>
       </template>
@@ -51,8 +59,9 @@ const findPublishedEntry = (entry) => {
 
       <template #main>
         <div id="moderationMicronationsContainer">
-          <div v-if="loadingIssues" class="loading-message">
-            {{ $t('moderation.loadingPending') }}
+          <div v-if="loadingIssues" class="loading-message loading-message--with-spinner" role="status" aria-live="polite">
+            <LoadingSpinner :label="$t('moderation.loadingPending')" />
+            <span>{{ $t('moderation.loadingPending') }}</span>
           </div>
           <div
             v-else-if="
@@ -94,6 +103,7 @@ const findPublishedEntry = (entry) => {
               :visible-organizations="visibleOrganizations"
               :supranational-micronations="supranationalMicronations"
               :inline-profile-preview="true"
+              :show-favorite="false"
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
               :info="{
                 id: item.id,
@@ -111,6 +121,7 @@ const findPublishedEntry = (entry) => {
                 websites: item.websites,
                 author: item.author,
                 approved: item.approved,
+                periods: item.periods,
                 creationDate: item.creationDate
               }"
               @open-profile="openEntryProfile(item, 'Micronation', findPublishedEntry(item)?.location)"
@@ -135,6 +146,7 @@ const findPublishedEntry = (entry) => {
               :flag-height="entryWidth * 0.6"
               :micronations-directory="micronationsDirectory"
               :inline-profile-preview="true"
+              :show-favorite="false"
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
               :info="{
                 id: item.id,
@@ -150,6 +162,7 @@ const findPublishedEntry = (entry) => {
                 websites: item.websites,
                 author: item.author,
                 approved: item.approved,
+                periods: item.periods,
                 creationDate: item.creationDate
               }"
               @open-profile="openEntryProfile(item, 'Organization', findPublishedEntry(item)?.location)"
@@ -158,11 +171,11 @@ const findPublishedEntry = (entry) => {
             </template>
           </div>
           <Teleport to="body">
+            <Transition name="opacity">
             <div
               v-if="selectedProfileEntry"
               class="profile-preview-overlay"
               role="presentation"
-              @click.self="closeSelectedPreview"
             >
               <section
                 class="selected-entry-details"
@@ -189,7 +202,7 @@ const findPublishedEntry = (entry) => {
                       :disabled="savingProfile || profileImageProcessing"
                       @click="closeSelectedPreview"
                     >
-                      <span aria-hidden="true">×</span> {{ $t('common.close') }}
+                      <span aria-hidden="true">×</span>
                     </button>
                   </div>
                 </div>
@@ -222,6 +235,7 @@ const findPublishedEntry = (entry) => {
                 />
               </section>
             </div>
+            </Transition>
           </Teleport>
         </div>
       </template>
@@ -317,7 +331,7 @@ const findPublishedEntry = (entry) => {
             <button
               id="entrySendEmail"
               class="login-button color-transition"
-              :disabled="selectedEntry === undefined || !selectedEntry.author?.email || moderationAction !== null"
+              :disabled="selectedEntry === undefined || !authorEmail(selectedEntry.author) || moderationAction !== null"
               @click="sendIssueEmail(selectedEntry)"
             >
               <span
@@ -359,8 +373,7 @@ const findPublishedEntry = (entry) => {
     </ModerationToolWorkspace>
     <div
       id="notEnoughPrivileges"
-      v-if="!userIsModerator"
-      v-show="micronationsDirectory.length !== 0"
+      v-else-if="micronationsDirectory.length !== 0"
     >
       {{ $t('moderation.noPrivileges') }}
     </div>
@@ -393,6 +406,7 @@ export default {
       profileImageProcessing: false,
       selectedEntryName: '',
       selectedEntryAuthor: '',
+      authorLookupRequest: 0,
       selectedEntryType: undefined,
       rejectionReason: '',
       moderationAction: null,
@@ -461,12 +475,63 @@ export default {
         .map((issue) => convertIssueToEntry(issue))
         .find((entry) => entry && entry.id === item.id)
     },
-    selectEntry(item, type) {
+    authorUser(author) {
+      const uid = typeof author === 'string' ? author : author?.uid || author?.id
+      const storedUser = store.getters.users.find((record) => record.id === uid)
+      if (storedUser) return { ...(typeof author === 'object' ? author : {}), ...storedUser }
+      return author && typeof author === 'object' ? author : null
+    },
+    authorEmail(author) {
+      return this.authorUser(author)?.email || ''
+    },
+    authorLabel(author) {
+      const record = this.authorUser(author)
+      if (!record) return typeof author === 'string' ? author : author?.email || ''
+      const name = record.displayName || record.name || ''
+      const email = record.email || ''
+      if (name && email) return `${name} (${email})`
+      return name || email || (typeof author === 'string' ? author : '')
+    },
+    resolveAuthorId(author) {
+      if (typeof author === 'string' && author) return author
+      if (author?.uid || author?.id) return author.uid || author.id
+      const email = author?.email?.toLowerCase()
+      const user = store.getters.users.find((record) =>
+        (author?.uid && record.id === author.uid) || (author?.id && record.id === author.id) ||
+        (email && record.email?.toLowerCase() === email)
+      )
+      if (!user) throw new Error(`Could not resolve contributor ${email || 'without an ID'} to a Firebase user.`)
+      return user.id
+    },
+    async selectEntry(item, type) {
       if (this.moderationAction) return
-      this.selectedEntry = this.findFullIssueEntry(item) || item
+      const selectedEntry = this.findFullIssueEntry(item) || item
+      const requestId = ++this.authorLookupRequest
+      this.selectedEntry = selectedEntry
       this.selectedEntryName = item.name?.main || this.$t('moderation.selectedEntry')
-      this.selectedEntryAuthor = item.author?.email || ''
       this.selectedEntryType = type
+
+      const authorIds = [...new Set([
+        selectedEntry.author,
+        ...(selectedEntry.editHistory || []).map((edit) => edit.author)
+      ].map((author) => typeof author === 'string' ? author : author?.uid || author?.id).filter(Boolean))]
+      const cachedAuthor = this.authorUser(selectedEntry.author)
+      this.selectedEntryAuthor = cachedAuthor?.displayName && cachedAuthor?.email
+        ? this.authorLabel(selectedEntry.author)
+        : (typeof selectedEntry.author === 'object' ? this.authorLabel(selectedEntry.author) : '')
+      if (!authorIds.length) return
+
+      try {
+        await Promise.all([
+          store.dispatch('getUsers', { ids: authorIds, includePrivate: true })
+        ])
+        if (requestId === this.authorLookupRequest && this.selectedEntry === selectedEntry) {
+          this.selectedEntryAuthor = this.authorLabel(selectedEntry.author)
+          this.forceRerender()
+        }
+      } catch (error) {
+        console.error('Unable to load selected entry author details:', error)
+      }
     },
     formatSubmissionDate(value) {
       return value ? formatDate(value, dateFormats.compact) : ''
@@ -521,6 +586,7 @@ export default {
       this.profileMediaDraft = null
     },
     closeSelectedPreview() {
+      if (this.savingProfile || this.profileImageProcessing) return
       this.selectedProfileEntry = undefined
       this.profileDraft = null
       this.moderationFormDraft = null
@@ -598,6 +664,13 @@ export default {
       try {
         const issues = await fetchGitHubIssues(['new-entry', 'edit-entry', 'review-required'])
         this.githubIssues = issues
+        const authorIds = [...new Set(issues
+          .map((issue) => convertIssueToEntry(issue)?.author)
+          .map((author) => typeof author === 'string' ? author : author?.uid || author?.id)
+          .filter(Boolean))]
+        if (authorIds.length && store.getters.user?.isModerator === true) {
+          await store.dispatch('getUsers', { ids: authorIds, includePrivate: true })
+        }
         this.forceRerender()
       } catch (error) {
         console.error('Error fetching GitHub issues:', error)
@@ -635,7 +708,7 @@ export default {
         // Add 'rejected' label and close the issue
         await addIssueLabel(entry.issueNumber, 'rejected')
         await closeIssue(entry.issueNumber)
-
+        await this.sendDecisionEmail(entry.issueNumber, 'rejected')
 
         // Remove from local list
         this.githubIssues = this.githubIssues.filter((issue) => issue.id !== entry.id)
@@ -664,7 +737,7 @@ export default {
       }
     },
     async sendIssueEmail(entry) {
-      if (!entry || !entry.issueNumber || !entry.author?.email || this.moderationAction) return
+      if (!entry || !entry.issueNumber || !this.authorEmail(entry.author) || this.moderationAction) return
 
       this.moderationAction = 'email'
       try {
@@ -672,11 +745,11 @@ export default {
         const localeMarker = `<!-- TMD_EMAIL_LOCALE:${language.value === 'es' ? 'es' : 'en'} -->`
         const emailComment = [localeMarker, emailNote].filter(Boolean).join('\n\n')
         await addIssueComment(entry.issueNumber, emailComment)
+        await sendModerationEmail(entry.issueNumber, 'manual')
         if (emailNote) this.rejectionReason = ''
-        await addIssueLabel(entry.issueNumber, 'send-email')
         notify({
-          title: this.$t('moderation.notifications.emailQueuedTitle'),
-          text: this.$t('moderation.notifications.emailQueuedText'),
+          title: this.$t('moderation.notifications.emailSentTitle'),
+          text: this.$t('moderation.notifications.emailSentText'),
           type: 'success'
         })
       } catch (error) {
@@ -732,8 +805,12 @@ export default {
         // Prepare the entry data for the JSON file
         const entryForJson = { ...entry }
         if (entryForJson.author) {
-          entryForJson.author = { ...entryForJson.author }
-          delete entryForJson.author.language
+          entryForJson.author = this.resolveAuthorId(entryForJson.author)
+        }
+        if (Array.isArray(entryForJson.editHistory)) {
+          entryForJson.editHistory = entryForJson.editHistory.map((edit) => {
+            return { ...edit, author: this.resolveAuthorId(edit.author) }
+          })
         }
         delete entryForJson.id
         entryForJson.id =
@@ -761,7 +838,7 @@ export default {
             entryForJson.location = { latitude, longitude }
           }
         }
-        entryForJson.approved = true
+        delete entryForJson.approved
         const submittedAt = entry.createdAt ? new Date(entry.createdAt) : new Date()
         if (Number.isFinite(submittedAt.getTime())) {
           entryForJson.creationDate = { _seconds: Math.floor(submittedAt.getTime() / 1000) }
@@ -794,6 +871,29 @@ export default {
           const imported = await importExternalImage(enhancedFlag, entryTypeName, `${entry.name.main}-enhanced`)
           entryForJson.flagEnhanced = getPublicAssetPath(imported.path)
         }
+
+        // Import external images referenced by historical periods, including
+        // nested parallel-stage groups. Refs and inherited values are skipped.
+        let periodImageIndex = 0
+        const importPeriodImages = async (periods) => {
+          for (const item of periods || []) {
+            if (Array.isArray(item)) {
+              await importPeriodImages(item)
+              continue
+            }
+            if (!item || typeof item !== 'object' || item.ref) continue
+            const imageFields = isMicronation ? ['flag', 'flagEnhanced'] : ['logo']
+            for (const field of imageFields) {
+              const value = String(item[field] || '').trim()
+              if (!/^https?:\/\//i.test(value)) continue
+              periodImageIndex += 1
+              const safeName = `${entry.name?.main || 'entry'}-${item.id || 'period'}-${field}-${periodImageIndex}`
+              const imported = await importExternalImage(value, entryTypeName, safeName)
+              item[field] = getPublicAssetPath(imported.path)
+            }
+          }
+        }
+        await importPeriodImages(entryForJson.periods)
 
         // Match the JSON representation GitHub will store, excluding undefined fields.
         const persistedEntry = JSON.parse(JSON.stringify(entryForJson))
@@ -853,7 +953,7 @@ export default {
         // (which handles manual approvals on open issues) does not add it again.
         await closeIssue(entry.issueNumber)
         await addIssueLabel(entry.issueNumber, 'approved')
-
+        await this.sendDecisionEmail(entry.issueNumber, 'approved')
 
         // Remove from local list
         this.githubIssues = this.githubIssues.filter((issue) => issue.id !== entry.id)
@@ -884,12 +984,36 @@ export default {
     forceRerender() {
       this.componentKey += 1
     },
+    async sendDecisionEmail(issueNumber, decision) {
+      try {
+        await sendModerationEmail(issueNumber, decision)
+      } catch (error) {
+        console.error(`Could not send ${decision} email:`, error)
+        notify({
+          title: this.$t('moderation.notifications.emailRequestFailedTitle'),
+          text: this.$t('moderation.notifications.emailRequestFailedText'),
+          type: 'error'
+        })
+      }
+    },
     scrollToTop() {
       window.scrollTo(0, 0)
     }
   },
   mounted() {
-    this.fetchPendingIssues()
+    if (store.getters.user?.isModerator === true) {
+      this.fetchPendingIssues()
+      return
+    }
+    let stopWatchingModerator = () => {}
+    stopWatchingModerator = this.$watch(
+      () => store.getters.user?.isModerator === true,
+      (isModerator) => {
+        if (!isModerator) return
+        stopWatchingModerator()
+        this.fetchPendingIssues()
+      }
+    )
   }
 }
 </script>
@@ -982,9 +1106,9 @@ export default {
 }
 
 .selection-kind.is-edit {
-  border-color: color-mix(in srgb, #a15ac4 35%, var(--color-border));
-  color: color-mix(in srgb, #a15ac4 82%, var(--color-heading));
-  background: color-mix(in srgb, #a15ac4 9%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-moderation-edit) 35%, var(--color-border));
+  color: color-mix(in srgb, var(--color-moderation-edit) 82%, var(--color-heading));
+  background: color-mix(in srgb, var(--color-moderation-edit) 9%, var(--color-surface));
 }
 
 .selection-kicker {
@@ -1306,9 +1430,9 @@ export default {
 }
 
 .close-preview-button:hover {
-  color: var(--color-heading);
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised);
+  color: #b3261e;
+  border-color: #b3261e;
+  background: color-mix(in srgb, #b3261e 8%, var(--color-surface));
 }
 
 .close-preview-button:disabled {
@@ -1371,6 +1495,13 @@ export default {
   text-align: center;
   color: var(--text-color);
   font-size: 16px;
+}
+
+.loading-message--with-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .summary-label {

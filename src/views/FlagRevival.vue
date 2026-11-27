@@ -4,7 +4,7 @@ import FlagComparison from '../components/maps/FlagComparison.vue'
 import store from '../store'
 
 const entries = computed(() => store.getters.micronations
-  .filter((entry) => entry.approved && entry.flagEnhanced && entry.flag)
+  .filter((entry) => entry.flagEnhanced && entry.flag)
   .sort((a, b) => a.name.main.localeCompare(b.name.main)))
 </script>
 

@@ -8,8 +8,6 @@ const require = createRequire(import.meta.url)
 const xPostsHandler = require('./api/x-posts.js')
 const aiAssistantHandler = require('./api/ai-assistant.js')
 const sourceResearchHandler = require('./api/source-research.js')
-const githubHandler = require('./api/github.js')
-
 function githubDevApi() {
   return {
     name: 'github-dev-api',
@@ -37,7 +35,11 @@ function githubDevApi() {
               } }
             }
           }
-          await githubHandler(request, apiResponse)
+          const githubApiPath = require.resolve('./api/github.js')
+          const moderationEmailPath = require.resolve('./api/_moderation-email.js')
+          delete require.cache[githubApiPath]
+          delete require.cache[moderationEmailPath]
+          await require('./api/github.js')(request, apiResponse)
         } catch (error) {
           response.statusCode = 400
           response.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -160,7 +162,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   if (env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = env.GEMINI_API_KEY
   if (env.GROQ_API_KEY) process.env.GROQ_API_KEY = env.GROQ_API_KEY
-  for (const key of ['GITHUB_WORKFLOW_TOKEN', 'GITHUB_WORKFLOW_REF']) {
+  for (const key of ['GITHUB_WORKFLOW_TOKEN', 'GITHUB_WORKFLOW_REF', 'ZOHO_EMAIL', 'ZOHO_APP_PASSWORD']) {
     if (env[key]) process.env[key] = env[key]
   }
 

@@ -1,11 +1,11 @@
 {
   "name": "micronational-directory",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "scripts": {
     "build": "vite build",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",
-    "dev": "vite",
+    "dev": "node scripts/start-dev.mjs",
     "format": "prettier --write src/",
     "preview": "vite preview"
   },

@@ -2,6 +2,8 @@
 import { computed, defineAsyncComponent } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Sectionbar from '../components/navigation/Sectionbar.vue';
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue';
+import store from '../store';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 
 const Moderation = defineAsyncComponent(() => import('./Moderation.vue'));
@@ -10,6 +12,7 @@ const MicronationalMapReader = defineAsyncComponent(() => import('./Micronationa
 const SourceResearchConsole = defineAsyncComponent(() => import('../components/moderation/SourceResearchConsole.vue'));
 
 const { userIsModerator } = useDirectoryData();
+const authReady = computed(() => store.getters.authReady);
 
 const route = useRoute();
 const router = useRouter();
@@ -32,7 +35,11 @@ function navigateToSection(target) {
 
 <template>
   <div class="moderation-hub">
-    <p v-if="!userIsModerator" class="moderation-access-denied">
+    <div v-if="!authReady" class="moderation-access-loading" role="status" aria-live="polite">
+      <LoadingSpinner :label="$t('moderation.checkingAccess')" />
+      <span>{{ $t('moderation.checkingAccess') }}</span>
+    </div>
+    <p v-else-if="!userIsModerator" class="moderation-access-denied">
       {{ $t('moderation.noAccess') }}
     </p>
     <Sectionbar v-else :sections="sections" :initial-selected-section="selectedSection"
@@ -75,5 +82,15 @@ export default { name: 'ModerationHub' };
   color: var(--color-muted);
   background: var(--color-surface-raised);
   line-height: 1.5;
+}
+
+.moderation-access-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px;
+  padding: 16px;
+  color: var(--color-muted);
 }
 </style>

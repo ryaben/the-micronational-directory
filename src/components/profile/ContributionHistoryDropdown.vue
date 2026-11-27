@@ -1,9 +1,12 @@
 <script setup>
-import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { formatDate } from '../../i18n.js'
+import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
+import LoadingSpinner from '../icons/LoadingSpinner.vue'
+import store from '../../store.js'
 
 const props = defineProps({
-  author: { type: [String, Object], default: '' },
+  author: { type: String, default: '' },
   creationDate: { type: [Object, String, Number], default: null },
   editHistory: { type: Array, default: () => [] }
 })
@@ -13,11 +16,42 @@ const root = ref(null)
 const trigger = ref(null)
 const popover = ref(null)
 const popoverStyle = ref({})
+const users = computed(() => store.getters.users)
+const authorProfilesReady = ref(false)
+function authorId(author) {
+  return typeof author === 'string' ? author : author?.uid || author?.id || ''
+}
+
+const authorIds = computed(() => [...new Set([props.author, ...props.editHistory.map((edit) => edit.author)])]
+  .map(authorId)
+  .filter(Boolean))
 
 const cleanTimestamp = formatDate
 
+let profileRequestId = 0
+watch(authorIds, async (ids) => {
+  const requestId = ++profileRequestId
+  historyOpen.value = false
+  authorProfilesReady.value = false
+  if (!ids.length) {
+    authorProfilesReady.value = true
+    return
+  }
+
+  try {
+    await store.dispatch('getUsers', ids)
+  } catch (error) {
+    console.error('Unable to load contributor names:', error)
+  } finally {
+    if (requestId === profileRequestId) authorProfilesReady.value = true
+  }
+}, { immediate: true })
+
 function displayAuthor(value) {
-  return typeof value === 'object' ? value?.name || 'Unknown' : value || 'Unknown'
+  const id = authorId(value)
+  if (!id) return 'Unknown'
+  const user = users.value.find((item) => item.id === id)
+  return user?.displayName || user?.name || (typeof value === 'object' ? value.displayName || value.name || id : id)
 }
 
 function closeOnOutsideClick(event) {
@@ -37,6 +71,13 @@ function positionPopover() {
 async function toggleHistory() {
   historyOpen.value = !historyOpen.value
   if (historyOpen.value) {
+    if (authorIds.value.length) {
+      try {
+        await store.dispatch('getUsers', authorIds.value)
+      } catch (error) {
+        console.error('Unable to load contributor names:', error)
+      }
+    }
     await nextTick()
     positionPopover()
     document.addEventListener('pointerdown', closeOnOutsideClick)
@@ -58,24 +99,38 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" class="contribution-history">
-    <button
+    <LoadingSpinner
+      v-if="!authorProfilesReady"
+      :label="$t('ranking.loadingContributors')"
+      :size="18"
+    />
+    <div
+      v-else
       ref="trigger"
       class="article-text contribution-history-trigger"
-      type="button"
-      :aria-expanded="historyOpen"
-      aria-haspopup="true"
+      :class="{ 'is-open': historyOpen }"
       @click="toggleHistory"
     >
-      <span>{{ $t('history.submitted') }} <b>{{ displayAuthor(props.author) }}</b> {{ $t('history.on') }} {{ cleanTimestamp(props.creationDate) }}.</span>
-      <svg class="contribution-history-chevron" :class="{ 'is-open': historyOpen }" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="m3.5 6 4.5 4 4.5-4" />
-      </svg>
-    </button>
+      <span>{{ $t('history.submitted') }} <RouterLink v-if="authorId(props.author)" :to="`/user/${encodeURIComponent(authorId(props.author))}`" class="contributor-link" @click.stop><b>{{ displayAuthor(props.author) }}</b></RouterLink><b v-else>{{ displayAuthor(props.author) }}</b> {{ $t('history.on') }} {{ cleanTimestamp(props.creationDate) }}.</span>
+      <button
+        class="contribution-history-toggle"
+        type="button"
+        :aria-expanded="historyOpen"
+        aria-haspopup="true"
+        :aria-label="$t('history.editHistory')"
+        @click.stop="toggleHistory"
+      >
+        <ChevronDownIcon
+          class="contribution-history-chevron"
+          :class="{ 'is-open': historyOpen }"
+        />
+      </button>
+    </div>
 
     <Teleport to="body">
       <Transition name="history-popover">
         <div
-          v-if="historyOpen"
+          v-if="historyOpen && authorProfilesReady"
           ref="popover"
           class="contribution-history-popover"
           :style="popoverStyle"
@@ -86,7 +141,7 @@ onBeforeUnmount(() => {
           <p v-if="!editHistory.length" class="contribution-history-empty">{{ $t('history.noEdits') }}</p>
           <ol v-else>
             <li v-for="(edit, index) in [...editHistory].reverse()" :key="edit.issueNumber || `${edit.date}-${index}`">
-              <span>{{ $t('history.editedBy') }} <b>{{ displayAuthor(edit.author) }}</b></span>
+              <span>{{ $t('history.editedBy') }} <RouterLink v-if="authorId(edit.author)" :to="`/user/${encodeURIComponent(authorId(edit.author))}`" class="contributor-link" @click.stop><b>{{ displayAuthor(edit.author) }}</b></RouterLink><b v-else>{{ displayAuthor(edit.author) }}</b></span>
               <time>{{ cleanTimestamp(edit.date) }}</time>
             </li>
           </ol>
@@ -125,12 +180,12 @@ onBeforeUnmount(() => {
 }
 
 .contribution-history-trigger:hover,
-.contribution-history-trigger[aria-expanded='true'] {
+.contribution-history-trigger.is-open {
   border-color: var(--color-accent);
   background: var(--color-surface-raised);
 }
 
-.contribution-history-trigger[aria-expanded='true'] {
+.contribution-history-trigger.is-open {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
@@ -139,10 +194,37 @@ onBeforeUnmount(() => {
   color: var(--color-accent);
 }
 
-.contribution-history-chevron {
+.contributor-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.contributor-link:hover b,
+.contributor-link:focus-visible b {
+  text-decoration: underline;
+}
+
+.contribution-history-toggle {
   position: absolute;
-  right: 12px;
-  top: 50%;
+  inset: 0 0 0 auto;
+  display: grid;
+  width: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.contribution-history-toggle:focus-visible,
+.contributor-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.contribution-history-chevron {
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
@@ -151,12 +233,11 @@ onBeforeUnmount(() => {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transform: translateY(-50%);
   transition: transform 180ms ease;
 }
 
 .contribution-history-chevron.is-open {
-  transform: translateY(-50%) rotate(180deg);
+  transform: rotate(180deg);
 }
 
 .contribution-history-popover {

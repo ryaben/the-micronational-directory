@@ -5,6 +5,7 @@ import AnimateHeight from 'vue-animate-height';
 import store from '../../store';
 import FavoriteToggle from '../settings/FavoriteToggle.vue';
 import ModerationKindChip from '../moderation/ModerationKindChip.vue';
+import { buildStages } from '../../utils/historicalPeriods.js';
 
 defineProps({
     width: {
@@ -48,6 +49,10 @@ defineProps({
         type: Boolean,
         default: false
     },
+    showFavorite: {
+        type: Boolean,
+        default: true
+    },
     moderationLabel: {
         type: String,
         default: ''
@@ -65,7 +70,7 @@ defineProps({
     visibleOrganizations: {
         type: Array,
         required: false,
-        default: store.getters.organizations.filter(element => element.approved && element.searchDisplay && element.filterDisplay)
+        default: store.getters.organizations.filter(element => element.searchDisplay && element.filterDisplay)
     },
     supranationalMicronations: {
         type: Array,
@@ -81,58 +86,71 @@ const emit = defineEmits(['open-profile'])
         :class="{ 'collage-mode': viewMode === 'collage', 'info-displayed': infoView, 'fixed-height': fixedHeight }" :style="cssProps"
         @click="toggleInfo">
         <ModerationKindChip v-if="moderationLabel" :label="moderationLabel" />
-        <FavoriteToggle v-if="info.approved && viewMode !== 'collage'" :entry-id="info.directoryId || info.id || ''" entry-type="micronations" />
+        <FavoriteToggle v-if="showFavorite && viewMode !== 'collage'" :entry-id="info.directoryId || info.id || ''" entry-type="micronations" />
 
-        <img :src="info.flag" class="entry-flag" :style="{ 'height': flagHeight + 'px' }" :alt="$t('directory.flagAlt')">
+        <Transition name="fade" mode="out-in">
+        <div :key="activeStageIndex" class="stage-content">
+        <img :src="displayFlag" class="entry-flag" :style="{ 'height': flagHeight + 'px' }" :alt="$t('directory.flagAlt')">
+
 
         <div v-show="viewMode !== 'collage'" class="entry-info">
-            <p class="entry-text entry-name" :class="{ 'expanded': infoView }"><b>{{ info.name.main }}</b><span
-                    v-if="info.name.title !== ''">,<br>{{ info.name.title }}</span>
+            <p class="entry-text entry-name" :class="{ 'expanded': infoView }"><b>{{ displayInfo.name?.main }}</b><span
+                    v-if="displayInfo.name?.title">,<br>{{ displayInfo.name.title }}</span>
             </p>
 
             <AnimateHeight id="animatedHeight" :duration="400" :height="height" :animate-opacity="true">
                 <div class="expanded-details">
-                    <p v-if="info.motto" class="detail-motto">“{{ info.motto }}”</p>
+                    <div v-if="infoView && hasHistoryStages" class="stage-nav">
+                        <button type="button" class="custom-button color-transition stage-nav-button" :disabled="!canPrevStage" @click.stop="prevStage">
+                            ← {{ $t('directory.previousStage') }}
+                        </button>
+                        <button type="button" class="custom-button color-transition stage-nav-button" :disabled="!canNextStage" @click.stop="nextStage">
+                            {{ $t('directory.nextStage') }} →
+                        </button>
+                    </div>
+                    <p v-if="displayInfo.motto" class="detail-motto">“{{ displayInfo.motto }}”</p>
 
                     <div class="entry-facts">
                         <div class="entry-fact">
                             <span class="fact-label">{{ $t('directory.languages') }}</span>
-                            <strong>{{ info.languages?.length ? info.languages.join(', ') : $t('common.notListed') }}</strong>
+                            <strong>{{ displayInfo.languages?.length ? displayInfo.languages.join(', ') : $t('common.notListed') }}</strong>
                         </div>
                         <div class="entry-fact">
                             <span class="fact-label">{{ $t('directory.founded') }}</span>
-                            <strong>{{ info.foundationDateDisplay || formatFoundation(info.foundationDate) }}</strong>
+                            <strong>{{ foundationDisplay }}</strong>
                         </div>
                     </div>
 
                     <section class="entry-sources-section">
                         <div class="sources-heading">
                             <span>{{ $t('directory.contactMedia') }}</span>
-                            <small>{{ info.contactInfo?.length || 0 }}</small>
+                            <small>{{ displayInfo.contactInfo?.length || 0 }}</small>
                         </div>
                         <div class="sources-container">
-                            <EntrySource v-for="(contact, i) in info.contactInfo" :key="contact + i"
-                                :href="contact" :flag-source="info.flag" :size="28" :micronation-name="info.name.main"
+                            <EntrySource v-for="(contact, i) in displayInfo.contactInfo" :key="contact + i"
+                                :href="contact" :flag-source="displayFlag" :size="28" :micronation-name="displayInfo.name?.main || info.name?.main"
                                 :icon="checkIcon(contact, info.name.main)" />
                         </div>
-                        <p v-if="!info.contactInfo?.length" class="source-empty">{{ $t('directory.noContactMedia') }}</p>
+                        <p v-if="!displayInfo.contactInfo?.length" class="source-empty">{{ $t('directory.noContactMedia') }}</p>
                     </section>
 
                     <section class="entry-sources-section">
                         <div class="sources-heading">
                             <span>{{ $t('directory.infoSources') }}</span>
-                            <small>{{ info.websites?.length || 0 }}</small>
+                            <small>{{ displayInfo.websites?.length || 0 }}</small>
                         </div>
                         <div class="sources-container">
-                            <EntrySource v-for="(website, i) in info.websites" :key="website + i"
-                                :href="website" :flag-source="info.flag" :size="28" :micronation-name="info.name.main"
+                            <EntrySource v-for="(website, i) in displayInfo.websites" :key="website + i"
+                                :href="website" :flag-source="displayFlag" :size="28" :micronation-name="displayInfo.name?.main || info.name?.main"
                                 :icon="checkIcon(website, info.name.main)" />
                         </div>
-                        <p v-if="!info.websites?.length" class="source-empty">{{ $t('directory.noSources') }}</p>
+                        <p v-if="!displayInfo.websites?.length" class="source-empty">{{ $t('directory.noSources') }}</p>
                     </section>
                 </div>
             </AnimateHeight>
         </div>
+        </div>
+        </Transition>
 
         <div v-if="viewMode !== 'collage' && infoView" class="info-buttons-container">
             <button v-if="inlineProfilePreview" type="button" class="info-button full-width" @click.stop="emit('open-profile')">{{ $t('directory.fullProfile') }}</button>
@@ -153,7 +171,8 @@ export default {
     data() {
         return {
             infoView: this.alwaysExpanded,
-            height: this.alwaysExpanded ? 'auto' : 0
+            height: this.alwaysExpanded ? 'auto' : 0,
+            stageIndex: null
         };
     },
     computed: {
@@ -162,11 +181,48 @@ export default {
                 '--container-width': (this.width) + "px",
                 '--fixed-card-height': this.fixedHeightValue + 'px'
             }
+        },
+        historyStages() {
+            return buildStages(this.info);
+        },
+        hasHistoryStages() {
+            return this.historyStages.length > 1;
+        },
+        activeStageIndex() {
+            const total = this.historyStages.length;
+            if (this.stageIndex == null || this.stageIndex >= total) return total - 1;
+            return Math.max(0, this.stageIndex);
+        },
+        activeStageCard() {
+            return this.historyStages[this.activeStageIndex]?.cards?.[0] || null;
+        },
+        displayInfo() {
+            return this.activeStageCard?.resolved || this.info;
+        },
+        displayFlag() {
+            return this.displayInfo.flag || this.displayInfo.logo || this.info.flag || this.info.logo || '';
+        },
+        foundationDisplay() {
+            if (this.activeStageIndex < this.historyStages.length - 1) {
+                return this.formatFoundation(this.displayInfo.foundationDate);
+            }
+            return this.info.foundationDateDisplay || this.formatFoundation(this.info.foundationDate);
+        },
+        canPrevStage() {
+            return this.activeStageIndex > 0;
+        },
+        canNextStage() {
+            return this.activeStageIndex < this.historyStages.length - 1;
+        }
+    },
+    watch: {
+        info() {
+            this.stageIndex = null;
         }
     },
     methods: {
         profileRoute(entry) {
-            const matches = store.getters.micronations.filter(item => item.approved && item.name.main === entry.name.main);
+            const matches = store.getters.micronations.filter(item => item.name.main === entry.name.main);
             const identifier = matches.length > 1 ? entry.id : entry.name.main;
             return `/directory/${encodeURIComponent(identifier)}`;
         },
@@ -186,6 +242,12 @@ export default {
                 : new Date(date);
             if (Number.isNaN(parsedDate.getTime())) return 'Unknown';
             return parsedDate.getUTCFullYear();
+        },
+        prevStage() {
+            if (this.canPrevStage) this.stageIndex = this.activeStageIndex - 1;
+        },
+        nextStage() {
+            if (this.canNextStage) this.stageIndex = this.activeStageIndex + 1;
         },
         findOrg(name) {
             const orgQuery = this.visibleOrganizations.find(org => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name)
@@ -502,5 +564,24 @@ export default {
     opacity: 0.6;
     pointer-events: none;
 }
+
+.stage-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.stage-nav-button {
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+.stage-nav-button:disabled {
+    opacity: 0.55;
+}
+
 
 </style>

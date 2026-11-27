@@ -1,4 +1,6 @@
 <script setup>
+defineOptions({ name: 'Stats' })
+
 import store from '../store'
 import EntriesRanking from '../components/stats/EntriesRanking.vue'
 import ContestOverview from '../components/stats/ContestOverview.vue'
@@ -53,7 +55,7 @@ const { micronationsApprovedDirectory, organizationsApprovedDirectory, user } = 
             directory="micronations"
             :micronations-approved-directory="micronationsApprovedDirectory"
             :organizations-approved-directory="organizationsApprovedDirectory"
-            :current-user-email="user.email"
+            :current-user-id="user.uid"
           />
         </div>
 
@@ -64,7 +66,7 @@ const { micronationsApprovedDirectory, organizationsApprovedDirectory, user } = 
             directory="organizations"
             :micronations-approved-directory="micronationsApprovedDirectory"
             :organizations-approved-directory="organizationsApprovedDirectory"
-            :current-user-email="user.email"
+            :current-user-id="user.uid"
           />
         </div>
       </div>
@@ -126,7 +128,7 @@ const { micronationsApprovedDirectory, organizationsApprovedDirectory, user } = 
               :end-timestamp="selectedContest.endDate.seconds || selectedContest.endDate._seconds"
               :micronations-approved-directory="micronationsApprovedDirectory"
               :organizations-approved-directory="organizationsApprovedDirectory"
-              :current-user-email="user.email"
+              :current-user-id="user.uid"
             />
           </Transition>
           <p v-if="!selectedContest" class="contest-empty-state">{{ $t('stats.selectContest') }}</p>
@@ -153,21 +155,21 @@ export default {
     },
     typeValues() {
       return this.collectDirectoryValues(
-        store.getters.micronations.filter((entry) => entry.approved),
+        store.getters.micronations,
         'type',
         'descending'
       )
     },
     languageValues() {
       return this.collectDirectoryValues(
-        store.getters.micronations.filter((entry) => entry.approved),
+        store.getters.micronations,
         'languages',
         'descending'
       )
     },
     membershipValues() {
       return this.collectDirectoryValues(
-        store.getters.micronations.filter((entry) => entry.approved),
+        store.getters.micronations,
         'memberships',
         'descending'
       )

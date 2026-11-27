@@ -5,14 +5,18 @@ import MemberSource from '../directory/MemberSource.vue';
 import ProfileArticleActions from '../profile/ProfileArticleActions.vue';
 import ProfileArticleNavigation from '../profile/ProfileArticleNavigation.vue';
 import ProfileDataCell from '../profile/ProfileDataCell.vue';
+import HistoricalTimeline from '../profile/HistoricalTimeline.vue';
 import UncertaintyToggle from '../settings/UncertaintyToggle.vue';
 import store from '../../store';
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { buildStages, periodsOf } from '../../utils/historicalPeriods.js';
 
-defineProps({
+const props = defineProps({
     info: {
         type: Object,
         required: true,
-        default: {}
+        default: () => ({})
     },
     micronationsDirectory: {
         type: Array,
@@ -24,71 +28,156 @@ defineProps({
         default: false
     },
 })
+
+const viewingPeriod = ref(null);
+const selectedPeriodKey = ref('current');
+const route = useRoute();
+const router = useRouter();
+const articleInfo = computed(() => viewingPeriod.value || props.info);
+const hasLineage = computed(() => periodsOf(props.info).length > 0);
+
+function applyStageFromRoute() {
+    if (props.preview) return;
+    const queryValue = Array.isArray(route.query.stage) ? route.query.stage[0] : route.query.stage;
+    if (queryValue == null || queryValue === '') {
+        viewingPeriod.value = null;
+        selectedPeriodKey.value = 'current';
+        return;
+    }
+
+    const value = String(queryValue);
+    const id = value.startsWith('id:') ? value.slice(3) : null;
+    const indexValue = value.startsWith('index:')
+        ? value.slice(6)
+        : id === null && /^\d+$/.test(value)
+            ? value
+            : null;
+    const stages = buildStages(props.info);
+    const card = id !== null
+        ? stages.flatMap((stage) => stage.cards).find((item) => String(item.period?.id || item.period?.ref || '') === id)
+        : indexValue !== null
+            ? stages.find((stage) => stage.stageIndex === Number(indexValue))?.cards?.[0]
+            : stages.flatMap((stage) => stage.cards).find((item) => String(item.period?.id || item.period?.ref || '') === value);
+
+    viewingPeriod.value = card?.resolved || null;
+    selectedPeriodKey.value = card?.key || 'current';
+}
+
+function onPeriodSelect(payload) {
+    viewingPeriod.value = payload?.isCurrent ? null : payload?.resolved || null;
+    selectedPeriodKey.value = payload?.key || '';
+    if (!props.preview) {
+        const stage = payload?.isCurrent
+            ? undefined
+            : payload?.stageIndex != null
+                ? `index:${payload.stageIndex}`
+                : undefined;
+        router.replace({ query: { ...route.query, stage } });
+    }
+}
+
+function resetToCurrent() {
+    onPeriodSelect({ isCurrent: true, key: 'current' });
+}
+
+watch(
+    () => [props.info?.id, props.info?.periods, route.query.stage],
+    applyStageFromRoute,
+    { immediate: true, deep: true }
+);
 </script>
 
 <template>
     <Transition mode="out-in">
-        <div class="directory-article-container" :key="info.name.main">
+        <div class="directory-article-container" :key="`${info.id}-${selectedPeriodKey}`">
             <div class="article-title">
                 <div class="article-full-name">
                     <p class="article-text article-name">
-                        <b>{{ info.name.main }}</b><UncertaintyToggle v-if="info.uncertain?.includes('name.main')" :active="true" disabled />&nbsp;({{ info.name.mainAlt }}<UncertaintyToggle v-if="info.uncertain?.includes('name.mainAlt')" :active="true" disabled />)
+                        <b>{{ articleInfo.name.main }}</b><UncertaintyToggle v-if="articleInfo.uncertain?.includes('name.main')" :active="true" disabled />&nbsp;({{ articleInfo.name.mainAlt }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('name.mainAlt')" :active="true" disabled />)
                     </p>
                 </div>
-                <ProfileArticleActions v-if="!preview" :title="info.name.main" :entry-id="info.id" entry-type="organizations" />
+                <ProfileArticleActions v-if="!preview" :title="articleInfo.name.main" :entry-id="articleInfo.id" entry-type="organizations" />
             </div>
 
             <div class="organization-article-content">
                 <div class="organization-logo-panel">
-                    <UncertaintyToggle v-if="info.uncertain?.includes('logo')" :active="true" disabled />
-                    <img :src="info.logo" class="article-logo" alt="Logo">
+                    <UncertaintyToggle v-if="articleInfo.uncertain?.includes('logo')" :active="true" disabled />
+                    <img :src="articleInfo.logo" class="article-logo" alt="Logo">
                 </div>
 
                 <div class="organization-info-table">
                     <div class="organization-data-grid">
+                    <div v-if="hasLineage" class="lineage-row">
+                        <div class="lineage-label-cell">
+                            <span class="organization-data-label lineage-label">{{ $t('directory.lineage') }}</span>
+                            <button
+                                v-if="viewingPeriod"
+                                type="button"
+                                class="lineage-reset"
+                                @click="resetToCurrent"
+                            >
+                            {{ $t('directory.backToPresent') }}
+                            </button>
+                        </div>
+                        <div class="lineage-content">
+                            <HistoricalTimeline
+                                :entry="info"
+                                entry-type="organization"
+                                :selected-key="selectedPeriodKey"
+                                @select="onPeriodSelect"
+                            />
+                        </div>
+                    </div>
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.motto') }}</span>
-                        <span class="organization-data-value" v-if="info.motto !== ''"><span class="italicized">"{{ info.motto }}"</span><UncertaintyToggle v-if="info.uncertain?.includes('motto')" :active="true" disabled /></span>
-                        <span class="organization-data-value" v-else>{{ $t('organization.noMotto') }}<UncertaintyToggle v-if="info.uncertain?.includes('motto')" :active="true" disabled /></span>
+                        <span class="organization-data-value" v-if="articleInfo.motto !== ''"><span class="italicized">"{{ articleInfo.motto }}"</span><UncertaintyToggle v-if="articleInfo.uncertain?.includes('motto')" :active="true" disabled /></span>
+                        <span class="organization-data-value" v-else>—<UncertaintyToggle v-if="articleInfo.uncertain?.includes('motto')" :active="true" disabled /></span>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
-                        <span class="organization-data-label">{{ $t('organization.foundation') }}</span>
-                        <span class="organization-data-value">{{ cleanTimestamp(info.foundationDate) }}<UncertaintyToggle v-if="info.uncertain?.includes('foundationDate')" :active="true" disabled /></span>
+                        <div class="data-labels">
+                            <span class="organization-data-label">{{ $t('organization.foundation') }}</span>
+                            <span v-if="articleInfo.dissolutionDate" class="organization-data-label">{{ $t('organization.dissolution') }}</span>
+                        </div>
+                        <div class="data-values">
+                            <span class="organization-data-value">{{ cleanTimestamp(articleInfo.foundationDate) }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('foundationDate')" :active="true" disabled /></span>
+                            <span v-if="articleInfo.dissolutionDate" class="organization-data-value">{{ cleanTimestamp(articleInfo.dissolutionDate) }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('dissolutionDate')" :active="true" disabled /></span>
+                        </div>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.languages') }}</span>
-                        <span class="organization-data-value"><span v-for="(language, i) in info.languages" :key="i">{{ language }}<span v-if="i !== info.languages.length - 1">, </span><span v-else>.</span></span><UncertaintyToggle v-if="info.uncertain?.includes('languages')" :active="true" disabled /></span>
+                        <span class="organization-data-value"><span v-for="(language, i) in articleInfo.languages" :key="i">{{ language }}<span v-if="i !== articleInfo.languages.length - 1">, </span><span v-else>.</span></span><UncertaintyToggle v-if="articleInfo.uncertain?.includes('languages')" :active="true" disabled /></span>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.contact') }}</span>
                         <div class="organization-data-value">
-                            <span v-if="!info.contactInfo.length">{{ $t('organization.na') }}</span>
+                            <span v-if="!articleInfo.contactInfo.length">—</span>
                             <div v-else class="sources-container">
-                                <EntrySource class="entry-source" v-for="(contact, i) in info.contactInfo" :key="i"
-                                    :href="contact" :flag-source="info.logo" :size="46" :micronation-name="info.name.main"
-                                    :icon="checkIcon(contact, info.name.main)" />
+                                <EntrySource class="entry-source" v-for="(contact, i) in articleInfo.contactInfo" :key="i"
+                                    :href="contact" :flag-source="articleInfo.logo" :size="46" :micronation-name="articleInfo.name.main"
+                                    :icon="checkIcon(contact, articleInfo.name.main)" />
                             </div>
-                            <UncertaintyToggle v-if="info.uncertain?.includes('contactInfo')" :active="true" disabled />
+                            <UncertaintyToggle v-if="articleInfo.uncertain?.includes('contactInfo')" :active="true" disabled />
                         </div>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.sources') }}</span>
                         <div class="organization-data-value">
-                            <div class="sources-container">
-                                <EntrySource class="entry-source" v-for="(website, i) in info.websites" :key="i"
-                                    :href="website" :flag-source="info.logo" :size="46" :micronation-name="info.name.main"
-                                    :icon="checkIcon(website, info.name.main)" />
+                            <span v-if="!articleInfo.websites?.length">—</span>
+                            <div v-else class="sources-container">
+                                <EntrySource class="entry-source" v-for="(website, i) in articleInfo.websites" :key="i"
+                                    :href="website" :flag-source="articleInfo.logo" :size="46" :micronation-name="articleInfo.name.main"
+                                    :icon="checkIcon(website, articleInfo.name.main)" />
                             </div>
-                            <UncertaintyToggle v-if="info.uncertain?.includes('websites')" :active="true" disabled />
+                            <UncertaintyToggle v-if="articleInfo.uncertain?.includes('websites')" :active="true" disabled />
                         </div>
                     </ProfileDataCell>
                     <ProfileDataCell variant="organization">
                         <span class="organization-data-label">{{ $t('organization.tryMore') }}</span>
                         <div class="organization-data-value">
                             <div class="sources-container">
-                                <EntrySource class="entry-source" :flag-source="info.logo" :size="46"
-                                    :micronation-name="info.name.main" :icon="'MicroWiki'"
-                                    :href="'https://micronations.wiki/wiki/' + info.name.mainAlt" />
+                                <EntrySource class="entry-source" :flag-source="articleInfo.logo" :size="46"
+                                    :micronation-name="articleInfo.name.main" :icon="'MicroWiki'"
+                                    :href="'https://micronations.wiki/wiki/' + articleInfo.name.mainAlt" />
                             </div>
                         </div>
                     </ProfileDataCell>
@@ -101,13 +190,13 @@ defineProps({
                                 :href="'/directory/' + member.name.main" :flag-source="member.flag" :width="60"
                                 :height="40" :micronation-name="member.name.main" :icon="'flag'" />
                         </div>
-                        <div v-else class="organization-empty-members">{{ $t('organization.noMembers') }}</div>
+                        <div v-else class="organization-empty-members">—</div>
                     </div>
                 </div>
             </div>
 
-            <ProfileArticleNavigation v-if="!preview" :route-base="'/organizations'" :previous="info.previous" :next="info.next"
-                :author="info.author" :creation-date="info.creationDate" :edit-history="info.editHistory" />
+            <ProfileArticleNavigation v-if="!preview" :route-base="'/organizations'" :previous="articleInfo.previous" :next="articleInfo.next"
+                :author="articleInfo.author" :creation-date="articleInfo.creationDate" :edit-history="articleInfo.editHistory" />
         </div>
     </Transition>
 </template>
@@ -123,7 +212,7 @@ export default {
     computed: {
         getMembers() {
             const that = this;
-            return this.micronationsDirectory.filter(element => element.approved && Array.isArray(element.memberships) && element.memberships.some(membership => String(membership) === String(that.info.id)));
+            return this.micronationsDirectory.filter(element => Array.isArray(element.memberships) && element.memberships.some(membership => String(membership) === String(that.info.id)));
         }
     },
     methods: {
@@ -280,6 +369,73 @@ export default {
     min-width: 0;
 }
 
+.lineage-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.lineage-label-cell {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.lineage-label {
+    color: var(--color-accent);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.lineage-content {
+    min-width: 0;
+}
+
+.lineage-reset {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.lineage-reset:hover {
+    border-color: var(--color-accent);
+    background: var(--navbar-tab-background-color-hover);
+}
+
+.data-labels,
+.data-values {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+}
+
+.data-labels .organization-data-label {
+    line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+    .lineage-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+}
+
 .organization-members-heading {
     color: var(--color-accent);
     font-size: 16px;
@@ -328,6 +484,7 @@ export default {
 }
 
 .article-title .article-text.article-name {
+    font-size: 24px;
     color: var(--color-text);
 }
 
@@ -360,48 +517,6 @@ export default {
     border-top: 1px solid var(--color-border);
     margin-top: 0;
     gap: 16px;
-}
-
-.profile-option {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    min-width: 140px;
-    height: min-content;
-    gap: 2px;
-    text-decoration: none;
-    text-align: center;
-    padding: 9px 16px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface-raised);
-    color: var(--color-heading);
-    transition: background-color var(--transition-base) ease, border-color var(--transition-base) ease,
-        color var(--transition-base) ease, transform var(--transition-base) ease, box-shadow var(--transition-base) ease;
-}
-
-.profile-option:hover {
-    background: var(--navbar-tab-background-color-hover);
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-soft);
-}
-
-.profile-option-label {
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.profile-option-name {
-    max-width: 190px;
-    overflow: hidden;
-    font-size: 14px;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .contribution-info {

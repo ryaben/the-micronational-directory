@@ -10,6 +10,7 @@ import CancelIcon from '../icons/CancelIcon.vue'
 import CompareIcon from '../icons/CompareIcon.vue'
 import ConnectIcon from '../icons/ConnectIcon.vue'
 import TrashIcon from '../icons/TrashIcon.vue'
+import DiplomaticNetworkConnectionsIcon from '../icons/DiplomaticNetworkConnectionsIcon.vue'
 
 const props = defineProps({
   organizations: { type: Array, default: () => [] },
@@ -25,8 +26,12 @@ const canvasPointer = ref({ x: 0, y: 0 })
 const cardDrag = ref(null)
 const cardPositions = ref({})
 const canvasViewport = ref(null)
+const canvasWorld = ref(null)
+const alignmentGuides = ref([])
 const exportingImage = ref(false)
 let comparisonCounter = 0
+let nextOrganizationSlot = 0
+let nextComparisonSlot = 0
 const cardWidth = 360
 const comparisonWidth = 390
 const gapX = 400
@@ -50,14 +55,12 @@ const asList = (value) =>
 
 const organizations = computed(() => {
   const nations = props.micronations
-    .filter((entry) => entry.approved !== false)
     .map((entry) => ({
       ...entry,
       displayName: entry.name?.main || entry.name || '',
       membershipKeys: asList(entry.memberships).map(normalize)
     }))
   return props.organizations
-    .filter((entry) => entry.approved !== false)
     .map((entry) => {
       const aliases = new Set(
         [entry.name?.main, entry.name?.mainAlt, entry.id].filter(Boolean).map(normalize)
@@ -151,13 +154,6 @@ const exclusiveMembersByOrganization = computed(() =>
     })
   )
 )
-const worldHeight = computed(() =>
-  Math.max(
-    1100,
-    Math.ceil(canvasOrganizations.value.length / 3) * gapY + 450,
-    canvasComparisons.value.length * 370 + 450
-  )
-)
 const organizationPositions = computed(() =>
   Object.fromEntries(
     canvasOrganizations.value.map((organization, index) => [
@@ -177,6 +173,14 @@ const comparisonPositions = computed(() =>
     ])
   )
 )
+const worldHeight = computed(() => {
+  const bottomMostPosition = Math.max(
+    0,
+    ...Object.values(organizationPositions.value).map(({ y }) => y),
+    ...Object.values(comparisonPositions.value).map(({ y }) => y)
+  )
+  return Math.max(1100, bottomMostPosition + 450)
+})
 const worldStyle = computed(() => ({
   width: `${worldWidth}px`,
   height: `${worldHeight.value}px`,
@@ -186,7 +190,21 @@ const pendingOrganization = computed(() => organizationById.value.get(pendingCom
 
 watch(
   canvasIds,
-  (ids) => {
+  (ids, previousIds = []) => {
+    const newPositions = {}
+    for (const id of ids) {
+      const key = `org:${id}`
+      if (previousIds.includes(id) || cardPositions.value[key]) continue
+      const slot = nextOrganizationSlot++
+      newPositions[key] = {
+        x: 34 + (slot % 3) * gapX,
+        y: 34 + Math.floor(slot / 3) * gapY
+      }
+    }
+    if (Object.keys(newPositions).length) {
+      cardPositions.value = { ...cardPositions.value, ...newPositions }
+    }
+
     const signatures = new Set()
     comparisons.value = comparisons.value
       .map((comparison) => ({
@@ -203,7 +221,7 @@ watch(
     if (pendingComparisonId.value && !ids.includes(pendingComparisonId.value))
       pendingComparisonId.value = ''
   },
-  { deep: true }
+  { deep: true, flush: 'sync' }
 )
 
 function compareAction(id) {
@@ -223,7 +241,13 @@ function compareAction(id) {
         comparison.ids.every((key, index) => key === ids[index])
     )
   ) {
-    comparisons.value.push({ id: `comparison-${++comparisonCounter}`, ids })
+    const comparisonId = `comparison-${++comparisonCounter}`
+    const slot = nextComparisonSlot++
+    comparisons.value.push({ id: comparisonId, ids })
+    cardPositions.value = {
+      ...cardPositions.value,
+      [`comparison:${comparisonId}`]: { x: 1310, y: 34 + slot * 360 }
+    }
   }
   pendingComparisonId.value = ''
 }
@@ -254,6 +278,8 @@ function clearCanvas() {
   comparisons.value = []
   pendingComparisonId.value = ''
   cardPositions.value = {}
+  nextOrganizationSlot = 0
+  nextComparisonSlot = 0
   offset.value = { x: 28, y: 24 }
   zoom.value = 1
 }
@@ -271,14 +297,103 @@ function startCardDrag(event, id) {
   const position = id.startsWith('org:')
     ? organizationPositions.value[id.slice(4)]
     : comparisonPositions.value[id.slice('comparison:'.length)]
+  const bounds = event.currentTarget.getBoundingClientRect()
   cardDrag.value = {
     id,
     pointerX: event.clientX,
     pointerY: event.clientY,
     x: position.x,
-    y: position.y
+    y: position.y,
+    width: bounds.width / zoom.value,
+    height: bounds.height / zoom.value
   }
+  alignmentGuides.value = []
   event.currentTarget.setPointerCapture(event.pointerId)
+}
+function findAlignment(movingStart, movingEnd, fixedStart, fixedEnd, fixed, axis, movingCenter) {
+  const candidates = [
+    { target: fixedStart, delta: fixedStart - movingStart },
+    { target: fixedEnd, delta: fixedEnd - movingStart },
+    { target: fixedStart, delta: fixedStart - movingEnd },
+    { target: fixedEnd, delta: fixedEnd - movingEnd }
+  ]
+  return candidates
+    .map((candidate) => ({ ...candidate, fixed, axis, movingCenter }))
+    .sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta))[0]
+}
+function getAlignmentGuides(position) {
+  const worldBounds = canvasWorld.value?.getBoundingClientRect()
+  if (!worldBounds) return { position, guides: [] }
+
+  const scale = zoom.value
+  const moving = {
+    left: position.x,
+    right: position.x + cardDrag.value.width,
+    top: position.y,
+    bottom: position.y + cardDrag.value.height,
+    centerX: position.x + cardDrag.value.width / 2,
+    centerY: position.y + cardDrag.value.height / 2
+  }
+  const proximity = 128 / scale
+  const alignments = []
+
+  for (const element of canvasWorld.value.querySelectorAll('[data-card-id]')) {
+    if (element.dataset.cardId === cardDrag.value.id) continue
+    const rect = element.getBoundingClientRect()
+    const fixed = {
+      left: (rect.left - worldBounds.left) / scale,
+      right: (rect.right - worldBounds.left) / scale,
+      top: (rect.top - worldBounds.top) / scale,
+      bottom: (rect.bottom - worldBounds.top) / scale
+    }
+    const gapX = Math.max(fixed.left - moving.right, moving.left - fixed.right, 0)
+    const gapY = Math.max(fixed.top - moving.bottom, moving.top - fixed.bottom, 0)
+    if (gapX > proximity || gapY > proximity) continue
+
+    alignments.push(
+      findAlignment(moving.left, moving.right, fixed.left, fixed.right, fixed, 'vertical', moving.centerY),
+      findAlignment(moving.top, moving.bottom, fixed.top, fixed.bottom, fixed, 'horizontal', moving.centerX)
+    )
+  }
+
+  const guideThreshold = 20 / scale
+  const snapThreshold = 7 / scale
+  const closest = (axis) =>
+    alignments
+      .filter((alignment) => alignment.axis === axis && Math.abs(alignment.delta) <= guideThreshold)
+      .sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta))[0]
+
+  const vertical = closest('vertical')
+  const horizontal = closest('horizontal')
+  const nextPosition = { ...position }
+  const guides = []
+
+  if (vertical) {
+    if (Math.abs(vertical.delta) <= snapThreshold) nextPosition.x += vertical.delta
+    const anchorY = moving.centerY < (vertical.fixed.top + vertical.fixed.bottom) / 2
+      ? vertical.fixed.top
+      : vertical.fixed.bottom
+    guides.push({
+      axis: 'vertical',
+      x: vertical.target,
+      start: anchorY,
+      end: moving.centerY
+    })
+  }
+  if (horizontal) {
+    if (Math.abs(horizontal.delta) <= snapThreshold) nextPosition.y += horizontal.delta
+    const anchorX = moving.centerX < (horizontal.fixed.left + horizontal.fixed.right) / 2
+      ? horizontal.fixed.left
+      : horizontal.fixed.right
+    guides.push({
+      axis: 'horizontal',
+      y: horizontal.target,
+      start: anchorX,
+      end: moving.centerX
+    })
+  }
+
+  return { position: nextPosition, guides }
 }
 function movePointer(event) {
   if (draggingCanvas.value) {
@@ -292,15 +407,21 @@ function movePointer(event) {
   if (cardDrag.value) {
     const dx = (event.clientX - cardDrag.value.pointerX) / zoom.value
     const dy = (event.clientY - cardDrag.value.pointerY) / zoom.value
+    const aligned = getAlignmentGuides({
+      x: cardDrag.value.x + dx,
+      y: cardDrag.value.y + dy
+    })
+    alignmentGuides.value = aligned.guides
     cardPositions.value = {
       ...cardPositions.value,
-      [cardDrag.value.id]: { x: cardDrag.value.x + dx, y: cardDrag.value.y + dy }
+      [cardDrag.value.id]: aligned.position
     }
   }
 }
 function endPointer() {
   draggingCanvas.value = false
   cardDrag.value = null
+  alignmentGuides.value = []
   document.body.classList.remove('network-card-dragging')
 }
 function resetView() {
@@ -445,27 +566,39 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
         @selectstart.prevent
         @dragstart.prevent
       >
-        <div class="canvas-world" :style="worldStyle">
-          <svg
-            class="connection-lines"
-            :viewBox="`0 0 ${worldWidth} ${worldHeight}`"
-            aria-hidden="true"
-          >
-            <g v-for="comparison in canvasComparisons" :key="`links-${comparison.id}`">
-              <line
-                v-for="id in comparison.ids"
-                :key="id"
-                :x1="organizationPositions[id].x + cardWidth"
-                :y1="organizationPositions[id].y + 60"
-                :x2="comparisonPositions[comparison.id].x"
-                :y2="comparisonPositions[comparison.id].y + 48"
-              />
-            </g>
-          </svg>
+        <div ref="canvasWorld" class="canvas-world" :style="worldStyle">
+          <DiplomaticNetworkConnectionsIcon
+            :world-width="worldWidth"
+            :world-height="worldHeight"
+            :comparisons="canvasComparisons"
+            :organization-positions="organizationPositions"
+            :comparison-positions="comparisonPositions"
+            :card-width="cardWidth"
+          />
+          <div
+            v-for="(guide, index) in alignmentGuides"
+            :key="`${guide.axis}-${index}`"
+            class="alignment-guide"
+            :class="`is-${guide.axis}`"
+            :style="
+              guide.axis === 'vertical'
+                ? {
+                    left: `${guide.x}px`,
+                    top: `${Math.min(guide.start, guide.end)}px`,
+                    height: `${Math.max(1, Math.abs(guide.end - guide.start))}px`
+                  }
+                : {
+                    left: `${Math.min(guide.start, guide.end)}px`,
+                    top: `${guide.y}px`,
+                    width: `${Math.max(1, Math.abs(guide.end - guide.start))}px`
+                  }
+            "
+          ></div>
           <div
             v-for="organization in canvasOrganizations"
             :key="organization.key"
             data-canvas-card
+            :data-card-id="`org:${organization.key}`"
             class="canvas-card"
             :class="{ 'is-dragging': cardDrag?.id === `org:${organization.key}` }"
             :style="{
@@ -509,6 +642,7 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
             v-for="comparison in canvasComparisons"
             :key="`comparison-${comparison.id}`"
             data-canvas-card
+            :data-card-id="`comparison:${comparison.id}`"
             class="canvas-card comparison-card-position"
             :class="{ 'is-dragging': cardDrag?.id === `comparison:${comparison.id}` }"
             :style="{
@@ -715,19 +849,18 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   left: 0;
   transform-origin: top left;
 }
-.connection-lines {
+.alignment-guide {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  z-index: 0;
   pointer-events: none;
+  background: color-mix(in srgb, var(--color-accent) 76%, transparent);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
-.connection-lines line {
-  stroke: var(--color-accent);
-  stroke-width: 2;
-  stroke-dasharray: 7 5;
-  opacity: 0.72;
+.alignment-guide.is-vertical {
+  width: 1px;
+}
+.alignment-guide.is-horizontal {
+  height: 1px;
 }
 .canvas-card {
   position: absolute;

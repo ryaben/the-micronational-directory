@@ -22,13 +22,15 @@ const emit = defineEmits(['update:theme', 'update:language'])
   <footer class="site-section site-footer" :aria-label="$t('footer.siteInfo')">
     <section class="footer-brand" :aria-label="$t('footer.about')">
       <img
-        :src="theme === 'light' ? '/images/brand/plain-logo1-black.png' : '/images/brand/plain-logo1.png'"
+        :src="
+          theme === 'light'
+            ? '/images/brand/plain-logo1-black.png'
+            : '/images/brand/plain-logo1.png'
+        "
         alt="TMD logo"
       />
       <p class="footer-name">The Micronational Directory</p>
-      <p class="footer-copyright">
-        © 2023–{{ new Date().getFullYear() }} · Version {{ version }}-beta
-      </p>
+      <p class="footer-copyright">© 2023–{{ new Date().getFullYear() }} · Version {{ version }}</p>
     </section>
 
     <section class="footer-social" aria-labelledby="footer-social-title">
