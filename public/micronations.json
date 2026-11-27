@@ -35810,7 +35810,7 @@
   },
   {
     "capital": "",
-    "flag": "/images/flags/Pibocip.jpg",
+    "flag": "/images/flags/Pibocip-1795743881338-nhich4.png",
     "languages": [
       "English"
     ],
@@ -35826,8 +35826,7 @@
       "_nanoseconds": 0
     },
     "foundationDate": {
-      "_seconds": 963392160,
-      "_nanoseconds": 0
+      "_seconds": 963392160
     },
     "currency": "United States Dollar",
     "location": {
@@ -35835,13 +35834,15 @@
       "longitude": -82.74500388585291
     },
     "name": {
-      "mainAlt": "",
       "main": "Pibocip",
-      "titleAlt": "",
-      "title": "Kingdom of"
+      "mainAlt": "",
+      "alt": [],
+      "title": "Kingdom of",
+      "titleAlt": ""
     },
     "websites": [
-      "https://micronations.wiki/wiki/Kingdom_of_Pibocip"
+      "https://micronations.wiki/wiki/Kingdom_of_Pibocip",
+      "https://www.westarctica.wiki/index.php?title=Pibocip"
     ],
     "motto": "Lumen gentium (Light to the nations)",
     "memberships": [
@@ -35849,7 +35850,18 @@
       "PvcWv06P56GnGEs919Jp",
       "xjnkOIAI0Gw5YOupV8IH"
     ],
-    "id": "7WYGjxYYkUmi8jKfyI2U"
+    "id": "7WYGjxYYkUmi8jKfyI2U",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795743847
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T01:44:06Z",
+    "isEdit": true
   },
   {
     "capital": "Pikeland",
