@@ -334,11 +334,12 @@ const findPublishedEntry = (entry) => {
               :disabled="selectedEntry === undefined || !authorEmail(selectedEntry.author) || moderationAction !== null"
               @click="sendIssueEmail(selectedEntry)"
             >
-              <span
+              <LoadingSpinner
                 v-if="moderationAction === 'email'"
-                class="loading-spinner action-spinner"
-                aria-hidden="true"
-              ></span>
+                class="action-spinner"
+                :label="$t('moderation.sendingEmail')"
+                :size="16"
+              />
               {{ moderationAction === 'email' ? $t('moderation.sendingEmail') : $t('moderation.sendEmail') }}
             </button>
             <button
@@ -347,11 +348,12 @@ const findPublishedEntry = (entry) => {
               :disabled="selectedEntry === undefined || moderationAction !== null"
               @click="entryReject(selectedEntry)"
             >
-              <span
+              <LoadingSpinner
                 v-if="moderationAction === 'reject'"
-                class="loading-spinner action-spinner"
-                aria-hidden="true"
-              ></span>
+                class="action-spinner"
+                :label="$t('moderation.rejecting')"
+                :size="16"
+              />
               {{ moderationAction === 'reject' ? $t('moderation.rejecting') : $t('moderation.reject') }}
             </button>
             <button
@@ -360,11 +362,12 @@ const findPublishedEntry = (entry) => {
               :disabled="selectedEntry === undefined || moderationAction !== null"
               @click="entryApprove(selectedEntry)"
             >
-              <span
+              <LoadingSpinner
                 v-if="moderationAction === 'approve'"
-                class="loading-spinner action-spinner"
-                aria-hidden="true"
-              ></span>
+                class="action-spinner"
+                :label="$t('moderation.approving')"
+                :size="16"
+              />
               {{ moderationAction === 'approve' ? $t('moderation.approving') : $t('moderation.approve') }}
             </button>
           </div>
@@ -1463,12 +1466,8 @@ export default {
 }
 
 .action-spinner {
-  width: 14px;
-  height: 14px;
   margin-right: 8px;
   vertical-align: -2px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
 }
 
 #entryReject {

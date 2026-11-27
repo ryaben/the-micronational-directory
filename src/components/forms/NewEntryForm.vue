@@ -26,6 +26,7 @@ import {
   micronationNameVariants
 } from '../../utils/nameMatching.mjs'
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
+import LoadingSpinner from '../icons/LoadingSpinner.vue'
 import ImageLoadingInput from './ImageLoadingInput.vue'
 import HistoricalPeriodEditor from './HistoricalPeriodEditor.vue'
 import {
@@ -191,7 +192,7 @@ const emit = defineEmits([
                 :disabled="aiBusy || (!aiSourceText.trim() && !aiSourceFile)"
                 @click="extractEntryWithAI"
               >
-                <span v-if="aiBusy" class="loading-spinner submit-spinner" aria-hidden="true"></span>
+                <LoadingSpinner v-if="aiBusy" class="submit-spinner" :label="$t('entryForm.analyzing')" :size="18" />
                 <span :role="aiBusy ? 'status' : null">{{
                   $t(aiBusy ? 'entryForm.analyzing' : 'entryForm.suggestValues')
                 }}</span>
@@ -313,8 +314,8 @@ const emit = defineEmits([
                     v-if="(isModerationEditor && editImageValue) || flagPreview"
                     :src="isModerationEditor ? editImageValue : flagPreview"
                     class="moderation-edit-image-preview"
-                    @load="flagImageLoading = false"
-                    @error="flagImageLoading = false"
+                    @load="finishFlagImageLoading"
+                    @error="finishFlagImageLoading"
                     :alt="
                       $t(
                         entryType === 'micronation'
@@ -1117,11 +1118,12 @@ const emit = defineEmits([
                 :aria-busy="isModerationEditor ? saving : isSubmitting"
                 class="login-button short color-transition"
               >
-                <span
+                <LoadingSpinner
                   v-if="isSubmitting || (isModerationEditor && saving)"
-                  class="loading-spinner submit-spinner"
-                  aria-hidden="true"
-                ></span>
+                  class="submit-spinner"
+                  :label="$t(isModerationEditor ? 'entryForm.savingCorrections' : 'entryForm.submitting')"
+                  :size="18"
+                />
                 <span>{{
                   isModerationEditor
                     ? saving
@@ -1439,6 +1441,7 @@ export default {
           : new Date(dissolutionDate),
       flagPreview: entry.flag || entry.logo || '',
       flagImageLoading: false,
+      flagImageLoadingTimeout: null,
       enhancedFlagImageLoading: false,
       limitedTexts: Array.isArray(entry.texts) ? [...entry.texts] : [],
       editImageValue: entry.flag || entry.logo || '',
@@ -2546,6 +2549,18 @@ export default {
     displayImage(value) {
       this.flagPreview = value?.trim() || ''
       this.flagImageLoading = Boolean(this.flagPreview)
+      clearTimeout(this.flagImageLoadingTimeout)
+      this.flagImageLoadingTimeout = this.flagImageLoading
+        ? setTimeout(() => {
+            this.flagImageLoading = false
+            this.flagImageLoadingTimeout = null
+          }, 10000)
+        : null
+    },
+    finishFlagImageLoading() {
+      this.flagImageLoading = false
+      clearTimeout(this.flagImageLoadingTimeout)
+      this.flagImageLoadingTimeout = null
     },
     scheduleImagePreview(value) {
       this.displayImage(value)
@@ -2557,7 +2572,7 @@ export default {
     clearEntryImage() {
       this.formPlaceholders.newEntryFlag = ''
       this.flagPreview = ''
-      this.flagImageLoading = false
+      this.finishFlagImageLoading()
     },
     clearEnhancedFlagImage() {
       this.formPlaceholders.newEntryEnhancedFlag = ''
@@ -3085,17 +3100,7 @@ div.new-entry-type {
 }
 
 .submit-spinner {
-  display: inline-block;
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
-  border: 2px solid currentColor;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .submit-spinner {
-    animation-duration: 1.8s;
-  }
+  vertical-align: middle;
 }
 
 .new-entry-preview {

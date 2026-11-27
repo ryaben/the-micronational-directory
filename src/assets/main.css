@@ -260,15 +260,6 @@ footer.site-section {
   border-color: var(--color-border-hover);
   box-shadow: var(--shadow-soft);
 }
-.loading-spinner {
-  display: inline-block;
-  border-radius: 50%;
-  border-right-color: transparent;
-  animation: shared-spinner-rotate 0.7s linear infinite;
-}
-@keyframes shared-spinner-rotate {
-  to { transform: rotate(360deg); }
-}
 .login-button {
   width: min(100%, 360px);
   min-height: 48px;
