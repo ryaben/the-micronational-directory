@@ -132,6 +132,7 @@
   },
   "globalMap": {
     "summary": "World map summary",
+    "searchPlaceholder": "Search places or micronations",
     "located": "micronations located",
     "directoryShare": "of the directory"
   },

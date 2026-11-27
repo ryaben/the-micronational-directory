@@ -132,6 +132,7 @@
   },
   "globalMap": {
     "summary": "Resumen del mapa mundial",
+    "searchPlaceholder": "Buscar lugares o micronaciones",
     "located": "micronaciones ubicadas",
     "directoryShare": "del directorio"
   },
