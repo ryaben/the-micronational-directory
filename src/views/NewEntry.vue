@@ -2,6 +2,7 @@
 import MicronationEntryForm from '../components/forms/MicronationEntryForm.vue'
 import OrganizationEntryForm from '../components/forms/OrganizationEntryForm.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
+import { ENTRY_TYPES } from '../constants/entries.js'
 import '@vuepic/vue-datepicker/dist/main.css'
 
 const props = defineProps({ theme: { type: String, default: 'dark' } })
@@ -26,7 +27,7 @@ const { micronationsDirectory, organizationsDirectory, visibleOrganizations, use
           class="login-button short color-transition"
           :class="{ active: newMicronationView }"
           :disabled="!user.emailVerified"
-          @click="setEntryView('micronation')"
+          @click="setEntryView(ENTRY_TYPES.MICRONATION)"
         >
           {{ $t('newEntry.addMicronation') }}
         </button>
@@ -34,7 +35,7 @@ const { micronationsDirectory, organizationsDirectory, visibleOrganizations, use
           class="login-button short color-transition"
           :class="{ active: newOrganizationView }"
           :disabled="!user.emailVerified"
-          @click="setEntryView('organization')"
+          @click="setEntryView(ENTRY_TYPES.ORGANIZATION)"
         >
           {{ $t('newEntry.addOrganization') }}
         </button>
@@ -48,7 +49,7 @@ const { micronationsDirectory, organizationsDirectory, visibleOrganizations, use
         <component
           :is="currentFormComponent"
           v-if="user.emailVerified && (newMicronationView || newOrganizationView)"
-          :key="`${newMicronationView ? 'micronation' : 'organization'}-${componentKey}`"
+          :key="`${newMicronationView ? ENTRY_TYPES.MICRONATION : ENTRY_TYPES.ORGANIZATION}-${componentKey}`"
           class="new-entry-container"
           :directory-data="newMicronationView ? micronationsDirectory : organizationsDirectory"
           :micronations-directory="micronationsDirectory"
@@ -66,6 +67,8 @@ const { micronationsDirectory, organizationsDirectory, visibleOrganizations, use
 </template>
 
 <script>
+import { ENTRY_TYPES as ENTRY_TYPE_VALUES } from '../constants/entries.js'
+
 export default {
   components: {
     MicronationEntryForm,
@@ -99,8 +102,8 @@ export default {
   },
   methods: {
     setEntryView(entryType) {
-      this.newMicronationView = entryType === 'micronation'
-      this.newOrganizationView = entryType === 'organization'
+      this.newMicronationView = entryType === ENTRY_TYPE_VALUES.MICRONATION
+      this.newOrganizationView = entryType === ENTRY_TYPE_VALUES.ORGANIZATION
     },
     resetEntryForm() {
       this.formPlaceholder = {

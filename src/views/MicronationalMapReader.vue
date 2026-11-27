@@ -7,6 +7,7 @@ import $ from 'jquery';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 import { computed, ref } from 'vue';
 import { translate } from '../i18n.js';
+import { hasMapCoordinates } from '../utils/geography.mjs'
 
 const { micronationsDirectory, userIsModerator } = useDirectoryData();
 const KMLfile = ref('');
@@ -53,10 +54,10 @@ const placemarkSources = computed(() => {
 });
 
 const entriesWithoutLocation = computed(() => micronationsCompareSources.value.present.filter(
-  (micro) => hasApplicableLocation(micro.micronationalMap) && micro.location?.latitude === 0
+  (micro) => hasApplicableLocation(micro.micronationalMap) && !hasMapCoordinates(micro.location?.latitude, micro.location?.longitude)
 ));
 const entriesWithLocation = computed(() => micronationsCompareSources.value.present.filter(
-  (micro) => hasApplicableLocation(micro.micronationalMap) && micro.location?.latitude !== 0
+  (micro) => hasApplicableLocation(micro.micronationalMap) && hasMapCoordinates(micro.location?.latitude, micro.location?.longitude)
 ));
 const entriesMissingFromDirectory = computed(() => micronationsCompareSources.value.missing.filter(
   (micro) => hasApplicableLocation(micro.micronationalMap)

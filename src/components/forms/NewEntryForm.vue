@@ -35,6 +35,7 @@ import {
   timestampSeconds
 } from '../../utils/historicalPeriods.js'
 import '@vuepic/vue-datepicker/dist/main.css'
+import { ENTRY_TYPES, ENTRY_TYPE_CONFIG } from '../../constants/entries.js'
 
 const LocationPicker = defineAsyncComponent(() => import('../maps/LocationPicker.vue'))
 
@@ -46,7 +47,7 @@ defineProps({
   entryType: {
     type: String,
     required: false,
-    default: 'micronation'
+    default: ENTRY_TYPES.MICRONATION
   },
   limited: { type: Boolean, default: false },
   isModerationEditor: { type: Boolean, default: false },
@@ -251,17 +252,13 @@ const emit = defineEmits([
                   required
                   type="text"
                   :placeholder="
-                    $t(
-                      entryType === 'micronation'
-                        ? 'entryForm.micronationNamePlaceholder'
-                        : 'entryForm.organizationNamePlaceholder'
-                    )
+                    $t(ENTRY_TYPE_CONFIG[entryType].namePlaceholderTranslationKey)
                   "
                 />
               </div>
 
               <label
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 for="limitedEntryTitle"
                 class="new-entry-form-text mandatory"
               >
@@ -274,7 +271,7 @@ const emit = defineEmits([
                 />
               </label>
               <div
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 class="uncertainty-field-control"
                 :class="{ 'moderation-field-changed': isPublishedFieldChanged('name.title') }"
               >
@@ -288,24 +285,20 @@ const emit = defineEmits([
 
               <label for="limitedEntryImage" class="new-entry-form-text">
                 <span class="new-entry-label-content">{{
-                  $t(
-                    entryType === 'micronation'
-                      ? 'entryForm.flagOptional'
-                      : 'entryForm.logoOptional'
-                  )
+                  $t(ENTRY_TYPE_CONFIG[entryType].optionalImageTranslationKey)
                 }}</span>
                 <img
                   src="/images/info.png"
                   :alt="$t('entryForm.info')"
                   class="tooltip-activator"
-                  @click="activeTooltipIndex === 14 ? '' : activateTooltip(14, 'Flag', $event)"
+                  @click="activeTooltipIndex === 14 ? '' : activateTooltip(14, ENTRY_TYPE_CONFIG[entryType].imageTooltipTitle, $event)"
                 />
               </label>
               <div
                 class="uncertainty-field-control flag-input-control"
                 :class="{
                   'moderation-field-changed': isPublishedFieldChanged(
-                    entryType === 'micronation' ? 'flag' : 'logo'
+                    ENTRY_TYPE_CONFIG[entryType].imageField
                   )
                 }"
               >
@@ -317,17 +310,13 @@ const emit = defineEmits([
                     @load="finishFlagImageLoading"
                     @error="finishFlagImageLoading"
                     :alt="
-                      $t(
-                        entryType === 'micronation'
-                          ? 'entryForm.currentFlag'
-                          : 'entryForm.currentLogo'
-                      )
+                      $t(ENTRY_TYPE_CONFIG[entryType].currentImageTranslationKey)
                     "
                   />
                   <ModerationImageEditor
                     v-if="isModerationEditor"
                     v-model="editImageValue"
-                    :asset-type="entryType === 'micronation' ? 'flag' : 'logo'"
+                    :asset-type="ENTRY_TYPE_CONFIG[entryType].imageField"
                     @image-change="emit('edit-image-change', $event)"
                   />
                   <template v-else>
@@ -384,7 +373,7 @@ const emit = defineEmits([
                 @remove-alternative-name="removeAlternativeName"
               />
 
-              <label v-if="entryType === 'micronation'" class="new-entry-form-text mandatory">
+              <label v-if="entryType === ENTRY_TYPES.MICRONATION" class="new-entry-form-text mandatory">
                 <span class="new-entry-label-content">{{ $t('entryForm.type') }}</span>
                 <img
                   src="/images/info.png"
@@ -394,7 +383,7 @@ const emit = defineEmits([
                 />
               </label>
               <div
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 class="uncertainty-field-control"
                 :class="{ 'moderation-field-changed': isPublishedFieldChanged('type') }"
               >
@@ -497,7 +486,7 @@ const emit = defineEmits([
               </div>
 
               <label
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 for="newEntryCapital"
                 class="new-entry-form-text"
                 ><span class="new-entry-label-content"> {{ $t('entryForm.capital') }}</span>
@@ -509,7 +498,7 @@ const emit = defineEmits([
                 />
               </label>
               <div
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 class="uncertainty-field-control"
                 :class="{ 'moderation-field-changed': isPublishedFieldChanged('capital') }"
               >
@@ -526,7 +515,7 @@ const emit = defineEmits([
               </div>
 
               <label
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 for="newEntryCurrency"
                 class="new-entry-form-text"
                 ><span class="new-entry-label-content"> {{ $t('entryForm.currency') }}</span>
@@ -538,7 +527,7 @@ const emit = defineEmits([
                 />
               </label>
               <div
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 class="uncertainty-field-control"
                 :class="{ 'moderation-field-changed': isPublishedFieldChanged('currency') }"
               >
@@ -622,7 +611,7 @@ const emit = defineEmits([
               </div>
 
               <label
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 v-show="physicalType"
                 class="new-entry-form-text mandatory"
                 ><span class="new-entry-label-content"> {{ $t('entryForm.location') }}</span>
@@ -634,7 +623,7 @@ const emit = defineEmits([
                 />
               </label>
               <div
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 v-show="physicalType"
                 class="uncertainty-field-control"
                 :class="{ 'moderation-field-changed': isPublishedFieldChanged('location') }"
@@ -661,7 +650,7 @@ const emit = defineEmits([
               </div>
 
               <label
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 for="newEntryMemberships"
                 class="new-entry-form-text"
                 ><span class="new-entry-label-content"> {{ $t('entryForm.memberships') }}</span>
@@ -675,7 +664,7 @@ const emit = defineEmits([
                 />
               </label>
               <div
-                v-if="entryType === 'micronation'"
+                v-if="entryType === ENTRY_TYPES.MICRONATION"
                 class="uncertainty-field-control"
                 :class="{ 'moderation-field-changed': isPublishedFieldChanged('memberships') }"
               >
@@ -831,26 +820,26 @@ const emit = defineEmits([
 
               <label for="newEntryFlag" class="new-entry-form-text mandatory"
                 ><span class="new-entry-label-content">
-                  {{ $t(entryType === 'micronation' ? 'entryForm.flag' : 'entryForm.logo') }}</span
+                  {{ $t(ENTRY_TYPE_CONFIG[entryType].imageTranslationKey) }}</span
                 >
                 <img
                   src="/images/info.png"
                   :alt="$t('entryForm.info')"
                   class="tooltip-activator"
-                  @click="activeTooltipIndex === 14 ? '' : activateTooltip(14, 'Flag', $event)"
+                  @click="activeTooltipIndex === 14 ? '' : activateTooltip(14, ENTRY_TYPE_CONFIG[entryType].imageTooltipTitle, $event)"
                 />
               </label>
               <div
                 class="uncertainty-field-control flag-input-control"
                 :class="{
                   'moderation-field-changed': isPublishedFieldChanged(
-                    entryType === 'micronation' ? 'flag' : 'logo'
+                    ENTRY_TYPE_CONFIG[entryType].imageField
                   )
                 }"
               >
                 <UncertaintyToggle
-                  :active="isUncertain(entryType === 'micronation' ? 'flag' : 'logo')"
-                  @toggle="toggleUncertain(entryType === 'micronation' ? 'flag' : 'logo')"
+                  :active="isUncertain(ENTRY_TYPE_CONFIG[entryType].imageField)"
+                  @toggle="toggleUncertain(ENTRY_TYPE_CONFIG[entryType].imageField)"
                 />
                 <div class="new-entry-option-container flag-preview-container">
                   <img
@@ -858,17 +847,13 @@ const emit = defineEmits([
                     :src="editImageValue"
                     class="moderation-edit-image-preview"
                     :alt="
-                      $t(
-                        entryType === 'micronation'
-                          ? 'entryForm.currentFlag'
-                          : 'entryForm.currentLogo'
-                      )
+                      $t(ENTRY_TYPE_CONFIG[entryType].currentImageTranslationKey)
                     "
                   />
                   <ModerationImageEditor
                     v-if="isModerationEditor"
                     v-model="editImageValue"
-                    :asset-type="entryType === 'micronation' ? 'flag' : 'logo'"
+                    :asset-type="ENTRY_TYPE_CONFIG[entryType].imageField"
                     @image-change="emit('edit-image-change', $event)"
                   />
                   <template v-else>
@@ -895,7 +880,7 @@ const emit = defineEmits([
                 </div>
               </div>
 
-              <template v-if="entryType === 'micronation' && userIsModerator">
+              <template v-if="entryType === ENTRY_TYPES.MICRONATION && userIsModerator">
                 <label for="newEntryEnhancedFlag" class="new-entry-form-text">
                   <span class="new-entry-label-content">
                     <span>{{ $t('entryForm.flagEnhanced') }}</span>
@@ -1155,7 +1140,7 @@ const emit = defineEmits([
           :show-profile-button="true"
         />
         <DirectoryEntry
-          v-else-if="entryType === 'micronation'"
+          v-else-if="entryType === ENTRY_TYPES.MICRONATION"
           :always-expanded="true"
           :width="180"
           :flag-height="180 * 0.6"
@@ -1172,7 +1157,7 @@ const emit = defineEmits([
               title: formPlaceholders.newEntryTitle,
               titleAlt: formPlaceholders.newEntryTitleAlt
             },
-            flag: flagPreview,
+            [ENTRY_TYPE_CONFIG[entryType].imageField]: flagPreview,
             motto: formPlaceholders.newEntryMotto,
             type: checkTypes,
             languages: formPlaceholders.newEntryLanguages,
@@ -1185,7 +1170,7 @@ const emit = defineEmits([
           }"
         />
         <OrganizationEntry
-          v-else-if="entryType === 'organization'"
+          v-else-if="entryType === ENTRY_TYPES.ORGANIZATION"
           :always-expanded="true"
           :width="180"
           :flag-height="180 * 0.6"
@@ -1196,7 +1181,7 @@ const emit = defineEmits([
               main: formPlaceholders.newEntryName,
               mainAlt: formPlaceholders.newEntryNameAlt
             },
-            logo: flagPreview,
+            [ENTRY_TYPE_CONFIG[entryType].imageField]: flagPreview,
             motto: formPlaceholders.newEntryMotto,
             languages: formPlaceholders.newEntryLanguages,
             foundationDate: { seconds: Math.floor(new Date(foundationDate).getTime() / 1000) },
@@ -1210,6 +1195,8 @@ const emit = defineEmits([
 </template>
 
 <script>
+import { ENTRY_TYPES as ENTRY_TYPE_VALUES, ENTRY_TYPE_CONFIG as ENTRY_TYPE_CONFIG_VALUES } from '../../constants/entries.js'
+
 let periodDraftKey = 0
 
 function nextPeriodDraftKey() {
@@ -1483,7 +1470,7 @@ export default {
     organizationsDirectory: {
       immediate: true,
       handler(directory) {
-        if (this.entryType !== 'micronation' || !directory?.length) return
+        if (this.entryType !== ENTRY_TYPE_VALUES.MICRONATION || !directory?.length) return
         const byName = new Map()
         for (const organization of directory) {
           for (const name of [organization.name?.main, organization.name?.mainAlt]) {
@@ -1582,19 +1569,17 @@ export default {
       return {
         name: {
           main: this.formPlaceholders.newEntryName,
-          ...(this.entryType === 'micronation'
+          ...(this.entryType === ENTRY_TYPE_VALUES.MICRONATION
             ? { title: this.formPlaceholders.newEntryTitle }
             : {})
         },
-        ...(this.entryType === 'micronation'
-          ? { flag: this.flagPreview }
-          : { logo: this.flagPreview }),
+        [ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField]: this.flagPreview,
         texts: this.limitedTexts
       }
     },
     duplicateMicronation() {
       const enteredName = this.formPlaceholders.newEntryName.trim()
-      if (this.entryType !== 'micronation' || !enteredName) return null
+      if (this.entryType !== ENTRY_TYPE_VALUES.MICRONATION || !enteredName) return null
       return (
         this.directoryData.find((entry) =>
           micronationNameVariants(entry.name).some((name) =>
@@ -1636,11 +1621,11 @@ export default {
     reusableStageOptions() {
       const extra = Array.isArray(this.directoryData) ? this.directoryData : []
       const micronations =
-        this.entryType === 'micronation'
+        this.entryType === ENTRY_TYPE_VALUES.MICRONATION
           ? [...(this.micronationsDirectory || []), ...extra]
           : this.micronationsDirectory || []
       const organizations =
-        this.entryType === 'organization'
+        this.entryType === ENTRY_TYPE_VALUES.ORGANIZATION
           ? [...(this.organizationsDirectory || []), ...extra]
           : this.organizationsDirectory || []
       return collectReusablePeriods({ micronations, organizations })
@@ -1709,7 +1694,7 @@ export default {
         if (this.limited) {
           this.$emit('save-corrections', {
             name:
-              this.entryType === 'micronation'
+              this.entryType === ENTRY_TYPE_VALUES.MICRONATION
                 ? {
                     ...(this.initialEntry?.name || {}),
                     main: this.formPlaceholders.newEntryName,
@@ -1719,7 +1704,7 @@ export default {
             texts: [...this.limitedTexts],
             limited: true,
             uncertain: [],
-            [this.entryType === 'micronation' ? 'flag' : 'logo']:
+            [ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField]:
               this.formPlaceholders.newEntryFlag || ''
           })
           return
@@ -1740,7 +1725,7 @@ export default {
         }
         const entryData = {
           name:
-            this.entryType === 'micronation'
+            this.entryType === ENTRY_TYPE_VALUES.MICRONATION
               ? {
                   main: this.formPlaceholders.newEntryName,
                   title: this.formPlaceholders.newEntryTitle,
@@ -1766,7 +1751,7 @@ export default {
           (this.isModerationEditor ? this.editImageValue : this.formPlaceholders.newEntryFlag) || ''
         ).trim() || null
         entryData.periods = this.buildPeriodsPayload(currentImagePath)
-        if (this.entryType === 'micronation') {
+        if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
           entryData.type = this.checkTypes
           entryData.capital = this.formPlaceholders.newEntryCapital
           entryData.currency = this.formPlaceholders.newEntryCurrency
@@ -1801,7 +1786,7 @@ export default {
           const entryData = {
             id: createFirestoreStyleId(),
             name:
-              this.entryType === 'micronation'
+              this.entryType === ENTRY_TYPE_VALUES.MICRONATION
                 ? { main: cleanName, title: this.formPlaceholders.newEntryTitle.trim() }
                 : { main: cleanName },
             texts: [...this.limitedTexts],
@@ -1809,7 +1794,7 @@ export default {
             uncertain: [],
             author: auth.currentUser?.uid || ''
           }
-          const imageField = this.entryType === 'micronation' ? 'flag' : 'logo'
+          const imageField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField
           const imageValue = String(this.formPlaceholders.newEntryFlag || '').trim()
           if (imageValue && !this.isValidImageUrl(imageValue)) {
             return notify({
@@ -1878,7 +1863,7 @@ export default {
             ...(this.directoryEdit ? JSON.parse(JSON.stringify(this.initialEntry || {})) : {}),
             id: this.directoryEdit ? this.editTargetId : createFirestoreStyleId(),
             name:
-              this.entryType === 'micronation'
+              this.entryType === ENTRY_TYPE_VALUES.MICRONATION
                 ? {
                     main: this.formPlaceholders.newEntryName,
                     title: this.formPlaceholders.newEntryTitle,
@@ -1901,7 +1886,7 @@ export default {
               : null
           }
 
-          if (this.entryType === 'micronation') {
+          if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
             entryData.type = this.checkTypes
             entryData.capital = this.formPlaceholders.newEntryCapital
             entryData.currency = this.formPlaceholders.newEntryCurrency
@@ -1917,11 +1902,10 @@ export default {
                 }
               : null
 
-            const flagValue = String(this.formPlaceholders.newEntryFlag || '').trim()
-            if (flagValue) entryData.flag = flagValue
-          } else if (this.entryType === 'organization') {
-            const logoValue = String(this.formPlaceholders.newEntryFlag || '').trim()
-            if (logoValue) entryData.logo = logoValue
+          }
+          const imageValue = String(this.formPlaceholders.newEntryFlag || '').trim()
+          if (imageValue) {
+            entryData[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] = imageValue
           }
 
           const currentImagePath =
@@ -2045,7 +2029,7 @@ export default {
           this.formPlaceholders.newEntryName = name.main.trim()
           populatedFields++
         }
-        if (this.entryType === 'micronation') {
+        if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
           if (typeof name.title === 'string' && name.title.trim()) {
             this.formPlaceholders.newEntryTitle = name.title.trim()
             populatedFields++
@@ -2130,7 +2114,7 @@ export default {
           }
         }
 
-        const imageUrl = this.entryType === 'micronation' ? entry.flag : entry.logo
+        const imageUrl = entry[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField]
         if (typeof imageUrl === 'string' && imageUrl.trim()) {
           this.formPlaceholders.newEntryFlag = imageUrl.trim()
           this.displayImage(imageUrl.trim())
@@ -2170,7 +2154,7 @@ export default {
     searchElement(value) {
       const normalizedName = value.trim().toLocaleLowerCase()
       return this.directoryData.find((entry) => {
-        if (this.entryType === 'micronation') {
+        if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
           return micronationNameVariants(entry.name).some((name) =>
             this.matchesWholeWords(name, normalizedName)
           )
@@ -2304,13 +2288,13 @@ export default {
       period.uncertain = [...new Set(uncertain)]
       const name = {}
       if (draft.nameMain?.trim()) name.main = draft.nameMain.trim()
-      if (this.entryType === 'micronation') {
+      if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
         if (draft.nameTitle?.trim()) name.title = draft.nameTitle.trim()
       } else if (draft.nameAlt?.trim()) {
         name.mainAlt = draft.nameAlt.trim()
       }
       if (Object.keys(name).length) period.name = name
-      if (this.entryType === 'micronation') {
+      if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
         const altNames = (Array.isArray(draft.altNames) ? draft.altNames : [])
           .map((item) => ({ main: String(item?.main || '').trim(), title: String(item?.title || '').trim() }))
           .filter((item) => item.main)
@@ -2322,7 +2306,7 @@ export default {
       const toSeconds = timestampSeconds(draft.to)
       if (fromSeconds != null) period.foundationDate = { _seconds: fromSeconds }
       if (toSeconds != null) period.dissolutionDate = { _seconds: toSeconds }
-      const imageField = this.entryType === 'micronation' ? 'flag' : 'logo'
+      const imageField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField
       if (draft.flagMode === 'url' && draft.flagUrl?.trim()) {
         period[imageField] = draft.flagUrl.trim()
       } else if (draft.flagMode === 'inherit' && currentImagePath) {
@@ -2333,7 +2317,7 @@ export default {
       if (draft.advanced || draft.inheritAdditional) {
         const additional = inheritedAdditional || draft
         period.motto = String(additional.motto || '').trim()
-        if (this.entryType === 'micronation') {
+        if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
           period.capital = String(additional.capital || '').trim()
           period.currency = String(additional.currency || '').trim()
           period.location = {
@@ -2349,7 +2333,7 @@ export default {
               ]
         }
         period.languages = csvToArray(additional.languages)
-        if (this.entryType === 'micronation') {
+        if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
           period.memberships = csvToArray(additional.memberships)
         }
         period.contactInfo = csvToArray(additional.contactInfo)

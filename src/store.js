@@ -1,4 +1,5 @@
 import { createStore } from 'vuex';
+import { hasMapCoordinates } from './utils/geography.mjs'
 
 const store = createStore({
     state: {
@@ -104,7 +105,7 @@ const store = createStore({
                 data.forEach((item) => {
                     micronationsList.push({ pageDisplay: false, searchDisplay: true, filterDisplay: true, ...item });
 
-                    if (item.location && item.location.latitude !== 0 && item.location.longitude !== 0) {
+                    if (item.location && hasMapCoordinates(item.location.latitude, item.location.longitude)) {
                         physicalMicronationsList.push({ pageDisplay: false, searchDisplay: true, filterDisplay: true, ...item });
                     }
                 });

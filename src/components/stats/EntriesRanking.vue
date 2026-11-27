@@ -3,9 +3,9 @@ import { ref, watch } from 'vue';
 import store from '../../store';
 import LoadingSpinner from '../icons/LoadingSpinner.vue';
 import ContributorRankingItem from './ContributorRankingItem.vue';
+import { CONTRIBUTOR_MEDAL_CLASSES, DIRECTORY_TEAM_UID } from '../../constants/contributors.js'
 
 const usersLoading = ref(false);
-const DIRECTORY_TEAM_UID_FOR_LOOKUP = '5JLhb5qx24e7oCXjDZfa9Qj3Au83';
 
 const props = defineProps({
     titleKey: {
@@ -65,7 +65,7 @@ watch(
     async ([directory, entries]) => {
         const authorIds = [...new Set(entries
             .map((entry) => typeof entry.author === 'string' ? entry.author : entry.author?.uid || entry.author?.id)
-            .filter((id) => id && id !== DIRECTORY_TEAM_UID_FOR_LOOKUP))];
+            .filter((id) => id && id !== DIRECTORY_TEAM_UID))];
         if (!authorIds.length) return;
 
         usersLoading.value = true;
@@ -97,14 +97,14 @@ watch(
                 <ContributorRankingItem v-for="(contributor, i) in contributorsList.filter(contrib => contrib.contributions > 0)"
                     :key="contributor.id" :contributor="contributor" :rank="i + 1"
                     :current-user="contributor.id === currentUserId"
-                    :class="{ 'rank-gold': i === 0, 'rank-silver': i === 1, 'rank-bronze': i === 2 }" />
+                    :class="CONTRIBUTOR_MEDAL_CLASSES[i]" />
             </div>
         </template>
     </div>
 </template>
 
 <script>
-const DIRECTORY_TEAM_UID = '5JLhb5qx24e7oCXjDZfa9Qj3Au83';
+import { DIRECTORY_TEAM_UID as TEAM_UID } from '../../constants/contributors.js'
 
 export default {
     name: 'EntriesRanking',
@@ -121,7 +121,7 @@ export default {
             const directory = this[`${this.directory}ApprovedDirectory`];
             const start = new Date(this.startTimestamp * 1000);
             const end = new Date(this.endTimestamp * 1000);
-            return this.countContributions(directory, DIRECTORY_TEAM_UID, start, end);
+            return this.countContributions(directory, TEAM_UID, start, end);
         },
         TMDContributionsPercentage() {
             return ((this.TMDContributions * 100) / this[`${this.directory}ApprovedDirectory`].length).toFixed(2);
@@ -138,7 +138,7 @@ export default {
             array.forEach(function (element) {
                 const authorId = typeof element.author === 'string' ? element.author : element.author?.uid || element.author?.id;
                 if (authorId && !contributors.some(el => el.id === authorId)) {
-                    if (authorId === DIRECTORY_TEAM_UID) return;
+                    if (authorId === TEAM_UID) return;
                     const author = store.getters.users.find((item) => item.id === authorId);
                     contributors.push({
                         id: authorId,

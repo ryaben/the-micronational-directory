@@ -18,8 +18,29 @@ const datePickerActionRow = {
   showNow: false,
   showPreview: false
 }
-const FOCUS_ZOOM_PERCENT = 8441
-const MIN_ZOOM_SPAN = 30 * 86400000
+const TIMELINE_CONFIG = Object.freeze({
+  millisecondsPerDay: 86400000,
+  averageDaysPerYear: 365.25,
+  focusZoomPercent: 8441,
+  minimumZoomDays: 30,
+  maximumZoomYears: 500,
+  historyPaddingYears: 5,
+  emptyTimelineYears: 50,
+  monthTickMaximumSpanYears: 2,
+  maximumMonthTicks: 25,
+  yearTickIntervals: [
+    { maximumSpan: 6, step: 1 },
+    { maximumSpan: 12, step: 2 },
+    { maximumSpan: 25, step: 5 },
+    { maximumSpan: 60, step: 10 },
+    { maximumSpan: 120, step: 20 },
+    { maximumSpan: 300, step: 50 },
+    { maximumSpan: Infinity, step: 100 }
+  ]
+})
+const MIN_ZOOM_SPAN = TIMELINE_CONFIG.minimumZoomDays * TIMELINE_CONFIG.millisecondsPerDay
+const MAX_ZOOM_SPAN =
+  TIMELINE_CONFIG.maximumZoomYears * TIMELINE_CONFIG.averageDaysPerYear * TIMELINE_CONFIG.millisecondsPerDay
 const today = new Date()
 const todayTimestamp = today.getTime()
 const pickerDate = ref(today)
@@ -123,8 +144,8 @@ const events = computed(() =>
 
 const timelineFloor = computed(() =>
   events.value.length
-    ? events.value[0].date.getTime() - 5 * 365.25 * 86400000
-    : todayTimestamp - 50 * 365.25 * 86400000
+    ? events.value[0].date.getTime() - TIMELINE_CONFIG.historyPaddingYears * TIMELINE_CONFIG.averageDaysPerYear * TIMELINE_CONFIG.millisecondsPerDay
+    : todayTimestamp - TIMELINE_CONFIG.emptyTimelineYears * TIMELINE_CONFIG.averageDaysPerYear * TIMELINE_CONFIG.millisecondsPerDay
 )
 const timelineFloorDate = computed(() => new Date(timelineFloor.value))
 const bounds = computed(() => ({ min: timelineFloor.value, max: todayTimestamp }))
@@ -145,7 +166,7 @@ const scrollbarPosition = computed(() =>
   )
 )
 const mobileCanvasHeight = computed(
-  () => `${Math.max(440, Math.min(1400, (rangeSpan.value / 86400000 / 365.25) * 15))}px`
+  () => `${Math.max(440, Math.min(1400, (rangeSpan.value / TIMELINE_CONFIG.millisecondsPerDay / TIMELINE_CONFIG.averageDaysPerYear) * 15))}px`
 )
 const zoomLevel = computed(() => {
   const fullSpan = bounds.value.max - bounds.value.min
@@ -164,19 +185,7 @@ const ticks = computed(() => {
   const endYear = new Date(visibleRange.value.max).getUTCFullYear()
   const span = Math.max(endYear - startYear, 1)
   const step =
-    span > 300
-      ? 100
-      : span > 120
-      ? 50
-      : span > 60
-      ? 20
-      : span > 25
-      ? 10
-      : span > 12
-      ? 5
-      : span > 6
-      ? 2
-      : 1
+    TIMELINE_CONFIG.yearTickIntervals.find((interval) => span <= interval.maximumSpan)?.step || 1
   const firstYear = Math.ceil(startYear / step) * step
   const result = []
   for (let year = firstYear; year <= endYear; year += step) {
@@ -187,7 +196,12 @@ const ticks = computed(() => {
 })
 
 const monthTicks = computed(() => {
-  if (rangeSpan.value > 2 * 365.25 * 86400000) return []
+  if (
+    rangeSpan.value >
+    TIMELINE_CONFIG.monthTickMaximumSpanYears *
+      TIMELINE_CONFIG.averageDaysPerYear *
+      TIMELINE_CONFIG.millisecondsPerDay
+  ) return []
   const start = new Date(visibleRange.value.min)
   const end = new Date(Math.min(visibleRange.value.max, todayTimestamp))
   const date = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1))
@@ -196,7 +210,7 @@ const monthTicks = computed(() => {
     timeZone: 'UTC'
   })
   const result = []
-  while (date <= end && result.length < 25) {
+  while (date <= end && result.length < TIMELINE_CONFIG.maximumMonthTicks) {
     result.push({
       key: `${date.getUTCFullYear()}-${date.getUTCMonth()}`,
       label: formatter.format(date),
@@ -223,12 +237,13 @@ const clampToTimeline = (nextRange) => {
   return { min, max }
 }
 
-const focusedSpan = () => (bounds.value.max - bounds.value.min) / (1 + FOCUS_ZOOM_PERCENT / 100)
+const focusedSpan = () =>
+  (bounds.value.max - bounds.value.min) / (1 + TIMELINE_CONFIG.focusZoomPercent / 100)
 
 const zoom = (factor) => {
   const center = (visibleRange.value.min + visibleRange.value.max) / 2
   const nextSpan = Math.min(
-    500 * 365.25 * 86400000,
+    MAX_ZOOM_SPAN,
     Math.max(MIN_ZOOM_SPAN, rangeSpan.value * factor)
   )
   range.value = clampToTimeline({ min: center - nextSpan / 2, max: center + nextSpan / 2 })
@@ -244,7 +259,7 @@ const zoomAt = (factor, clientX, clientY) => {
   const anchorRatio = Math.min(1, Math.max(0, position))
   const anchorTime = visibleRange.value.min + rangeSpan.value * anchorRatio
   const nextSpan = Math.min(
-    500 * 365.25 * 86400000,
+    MAX_ZOOM_SPAN,
     Math.max(MIN_ZOOM_SPAN, rangeSpan.value * factor)
   )
   const min = anchorTime - nextSpan * anchorRatio

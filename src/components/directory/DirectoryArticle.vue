@@ -11,6 +11,7 @@ import store from '../../store'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { buildStages, periodsOf } from '../../utils/historicalPeriods.js'
+import { hasMapCoordinates } from '../../utils/geography.mjs'
 
 const normalizeBanknoteCatalogName = (name) =>
   (name || '')
@@ -31,10 +32,15 @@ const hasGoogleMapsLocation = (entry) => {
   const longitude = entry.location?.longitude
   return (
     entry.type?.includes('Physical') &&
-    Number.isFinite(latitude) &&
-    Number.isFinite(longitude) &&
-    (latitude !== 0 || longitude !== 0)
+    hasMapCoordinates(latitude, longitude)
   )
+}
+
+const googleMapsUrl = (entry) => {
+  const latitude = entry.location?.latitude
+  const longitude = entry.location?.longitude
+  const query = hasMapCoordinates(latitude, longitude) ? `${latitude},${longitude}` : entry.name.main
+  return `https://maps.google.com/?q=${encodeURIComponent(query)}`
 }
 
 const props = defineProps({
@@ -431,16 +437,6 @@ export default {
     generateMFALink(micronation) {
       const cleanString = micronation.replace(/\s+/g, '-').toLowerCase()
       return cleanString
-    },
-    googleMapsUrl(entry) {
-      const latitude = entry.location?.latitude
-      const longitude = entry.location?.longitude
-      const hasCoordinates =
-        Number.isFinite(latitude) &&
-        Number.isFinite(longitude) &&
-        (latitude !== 0 || longitude !== 0)
-      const query = hasCoordinates ? `${latitude},${longitude}` : entry.name.main
-      return 'https://maps.google.com/?q=' + encodeURIComponent(query)
     },
     findOrg(name) {
       const orgQuery = this.visibleOrganizations.find(

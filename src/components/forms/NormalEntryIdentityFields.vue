@@ -1,6 +1,7 @@
 <script setup>
 import SelectedElement from './SelectedElement.vue'
 import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
+import { ENTRY_TYPE_CONFIG, ENTRY_TYPES } from '../../constants/entries.js'
 
 defineProps({
   entryType: { type: String, required: true },
@@ -35,34 +36,34 @@ function activateTooltip(index, title, event) {
     <div class="uncertainty-field-control" :class="{ 'moderation-field-changed': isPublishedFieldChanged('name.main') }">
       <UncertaintyToggle :active="isUncertain('name.main')" @toggle="emit('toggle-uncertain', 'name.main')" />
       <input id="newEntryName" v-model="formPlaceholders.newEntryName" required type="text"
-        :placeholder="$t(entryType === 'micronation' ? 'entryForm.micronationNamePlaceholder' : 'entryForm.organizationNamePlaceholder')" />
+        :placeholder="$t(ENTRY_TYPE_CONFIG[entryType].namePlaceholderTranslationKey)" />
     </div>
 
-    <label v-if="entryType === 'micronation'" for="newEntryTitle" class="new-entry-form-text mandatory">
+    <label v-if="entryType === ENTRY_TYPES.MICRONATION" for="newEntryTitle" class="new-entry-form-text mandatory">
       <span class="new-entry-label-content">{{ $t('entryForm.title') }}</span>
       <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
         @click="activateTooltip(1, 'Title', $event)" />
     </label>
-    <div v-if="entryType === 'micronation'" class="uncertainty-field-control"
+    <div v-if="entryType === ENTRY_TYPES.MICRONATION" class="uncertainty-field-control"
       :class="{ 'moderation-field-changed': isPublishedFieldChanged('name.title') }">
       <UncertaintyToggle :active="isUncertain('name.title')" @toggle="emit('toggle-uncertain', 'name.title')" />
       <input id="newEntryTitle" v-model="formPlaceholders.newEntryTitle" type="text"
         :placeholder="$t('entryForm.titlePlaceholder')" />
     </div>
 
-    <label v-if="entryType === 'organization'" for="newEntryNameAlt" class="new-entry-form-text">
+    <label v-if="entryType === ENTRY_TYPES.ORGANIZATION" for="newEntryNameAlt" class="new-entry-form-text">
       <span class="new-entry-label-content">{{ $t('entryForm.acronym') }}</span>
       <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"
         @click="activateTooltip(2, 'Alternative name', $event)" />
     </label>
-    <div v-if="entryType === 'organization'" class="uncertainty-field-control"
+    <div v-if="entryType === ENTRY_TYPES.ORGANIZATION" class="uncertainty-field-control"
       :class="{ 'moderation-field-changed': isPublishedFieldChanged('name.mainAlt') }">
       <UncertaintyToggle :active="isUncertain('name.mainAlt')" @toggle="emit('toggle-uncertain', 'name.mainAlt')" />
       <input id="newEntryNameAlt" v-model="formPlaceholders.newEntryNameAlt" type="text"
         :placeholder="$t('entryForm.acronymPlaceholder')" />
     </div>
 
-    <template v-if="entryType === 'micronation'">
+    <template v-if="entryType === ENTRY_TYPES.MICRONATION">
       <label for="newEntryAltNameMain" class="new-entry-form-text">
         <span class="new-entry-label-content">{{ $t('entryForm.otherNames') }}</span>
         <img src="/images/info.png" :alt="$t('entryForm.info')" class="tooltip-activator"

@@ -10,15 +10,17 @@ import axios from 'axios';
 import $ from 'jquery';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 import store from '../store.js';
+import { ENTRY_TYPES, SOURCE_LOAD_STATES } from '../constants/entries.js';
+import { WIKI_SOURCE_IDS } from '../constants/wikiSources.js'
 
 const { micronationsDirectory, supranationalMicronations, organizationsDirectory, visibleOrganizations, user } = useDirectoryData();
 </script>
 
 <template>
   <section id="responseText" class="site-section site-section--flush site-section--flat-top">
-    <Sectionbar id="moderationBar" :sections="moderationbarTabs" initial-selected-section="micras"
+    <Sectionbar id="moderationBar" :sections="moderationbarTabs" :initial-selected-section="WIKI_SOURCE_IDS.MICRAS"
       @section-change="loadSource">
-      <template #micras>
+      <template v-slot:[WIKI_SOURCE_IDS.MICRAS]>
         <ModerationToolWorkspace>
           <template #description>
             <p class="workspace-description">{{ $t('mediaWikiReader.description') }}</p>
@@ -34,9 +36,9 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
               @loaded-directory="loadPagedMicrasMicronations" />
           </template>
           <template #main>
-            <p v-if="loadedSources.micras === 'loading'" class="empty-source">{{ $t('mediaWikiReader.loadingMicras') }}</p>
-            <p v-else-if="loadedSources.micras === 'error'" class="empty-source">{{ $t('mediaWikiReader.loadError') }}</p>
-            <p v-else-if="loadedSources.micras === 'loaded' && micrasArray.filter(el => el.assignedModerator === user.email).length === 0" class="empty-source">
+            <p v-if="loadedSources[WIKI_SOURCE_IDS.MICRAS] === SOURCE_LOAD_STATES.LOADING" class="empty-source">{{ $t('mediaWikiReader.loadingMicras') }}</p>
+            <p v-else-if="loadedSources[WIKI_SOURCE_IDS.MICRAS] === SOURCE_LOAD_STATES.ERROR" class="empty-source">{{ $t('mediaWikiReader.loadError') }}</p>
+            <p v-else-if="loadedSources[WIKI_SOURCE_IDS.MICRAS] === SOURCE_LOAD_STATES.LOADED && micrasArray.filter(el => el.assignedModerator === user.email).length === 0" class="empty-source">
               {{ $t('mediaWikiReader.noCases') }}
             </p>
             <div class="micronations-list" ref="micronationsList">
@@ -50,14 +52,14 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
                     currency: item.currency, foundationDate: item.foundation, location: { _lat: 0, _long: 0 },
                     memberships: [], contactInfo: item.contactInfo, websites: item.websites,
                     author: item.assignedModerator, approved: item.approved, creationDate: item.creationDate
-                  }" @click="selectMicronation(i); updateFormMicronationData(item, 'micras')" />
+                  }" @click="selectMicronation(i); updateFormMicronationData(item, WIKI_SOURCE_IDS.MICRAS)" />
               </TransitionGroup>
             </div>
           </template>
         </ModerationToolWorkspace>
       </template>
 
-      <template #microwiki>
+      <template v-slot:[WIKI_SOURCE_IDS.MICRO_WIKI]>
         <ModerationToolWorkspace>
           <template #description>
             <p class="workspace-description">{{ $t('mediaWikiReader.description') }}</p>
@@ -73,9 +75,9 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
               @loaded-directory="loadPagedMicroWikiMicronations" />
           </template>
           <template #main>
-            <p v-if="loadedSources.microwiki === 'loading'" class="empty-source">{{ $t('mediaWikiReader.loadingMicroWiki') }}</p>
-            <p v-else-if="loadedSources.microwiki === 'error'" class="empty-source">{{ $t('mediaWikiReader.loadError') }}</p>
-            <p v-else-if="loadedSources.microwiki === 'loaded' && microWikiArray.filter(el => el.assignedModerator === user.email).length === 0" class="empty-source">
+            <p v-if="loadedSources[WIKI_SOURCE_IDS.MICRO_WIKI] === SOURCE_LOAD_STATES.LOADING" class="empty-source">{{ $t('mediaWikiReader.loadingMicroWiki') }}</p>
+            <p v-else-if="loadedSources[WIKI_SOURCE_IDS.MICRO_WIKI] === SOURCE_LOAD_STATES.ERROR" class="empty-source">{{ $t('mediaWikiReader.loadError') }}</p>
+            <p v-else-if="loadedSources[WIKI_SOURCE_IDS.MICRO_WIKI] === SOURCE_LOAD_STATES.LOADED && microWikiArray.filter(el => el.assignedModerator === user.email).length === 0" class="empty-source">
               {{ $t('mediaWikiReader.noCases') }}
             </p>
             <div class="micronations-list" ref="micronationsListMicroWiki">
@@ -89,7 +91,7 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
                     foundationDate: item.foundation, location: { _lat: 0, _long: 0 }, memberships: [],
                     contactInfo: item.contactInfo, websites: item.websites, author: item.assignedModerator,
                     approved: item.approved, creationDate: item.creationDate
-                  }" @click="selectMicronation(i); updateFormMicronationData(item, 'microwiki')" />
+                  }" @click="selectMicronation(i); updateFormMicronationData(item, WIKI_SOURCE_IDS.MICRO_WIKI)" />
               </TransitionGroup>
             </div>
           </template>
@@ -99,7 +101,7 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
 
     <div class="wiki-form-follow-up">
       <p class="area-title">{{ $t('mediaWikiReader.completeFormHint') }}</p>
-      <NewEntryForm class="new-entry-container" :entry-type="'micronation'" :directory-data="micronationsDirectory"
+      <NewEntryForm class="new-entry-container" :entry-type="ENTRY_TYPES.MICRONATION" :directory-data="micronationsDirectory"
         :form-placeholders="formMicronationData" :micronations-directory="micronationsDirectory"
         :organizations-directory="organizationsDirectory" :visible-organizations="visibleOrganizations"
         :supranational-micronations="supranationalMicronations" />
@@ -108,6 +110,13 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
 </template>
 
 <script>
+import { SOURCE_LOAD_STATES as SOURCE_STATES } from '../constants/entries.js'
+import {
+  WIKI_SOURCE_CONFIG as WIKI_SOURCE_DETAILS,
+  WIKI_SOURCE_IDS as SOURCE_IDS
+} from '../constants/wikiSources.js'
+import { loadWikiSource } from '../utils/wikiSources.js'
+
 export default {
   components: {
     MediaWikiReaderSettings, DirectoryEntry, NewEntryForm
@@ -134,8 +143,8 @@ export default {
       },
       componentKey: 0,
       moderationbarTabs: [
-        { textKey: 'sectionTabs.micras', target: 'micras', display: true },
-        { textKey: 'sectionTabs.microWiki', target: 'microwiki', display: true }
+        { textKey: WIKI_SOURCE_DETAILS[SOURCE_IDS.MICRAS].tabTranslationKey, target: SOURCE_IDS.MICRAS, display: true },
+        { textKey: WIKI_SOURCE_DETAILS[SOURCE_IDS.MICRO_WIKI].tabTranslationKey, target: SOURCE_IDS.MICRO_WIKI, display: true }
       ],
       micrasArray: [],
       microWikiArray: [],
@@ -161,19 +170,15 @@ export default {
   },
   methods: {
     async loadSource(source) {
-      if (this.loadedSources[source] === 'loading' || this.loadedSources[source] === 'loaded') return;
-      this.loadedSources[source] = 'loading';
+      const sourceConfig = WIKI_SOURCE_DETAILS[source]
+      if (!sourceConfig) return
+      if (this.loadedSources[source] === SOURCE_STATES.LOADING || this.loadedSources[source] === SOURCE_STATES.LOADED) return;
+      this.loadedSources[source] = SOURCE_STATES.LOADING;
       try {
-        if (source === 'micras') {
-          const { micrasWikiMicronations } = await import('../assets/sources/micrasWikiSources.js');
-          this.micrasArray = [...micrasWikiMicronations];
-        } else if (source === 'microwiki') {
-          const { microWikiMicronations } = await import('../assets/sources/microWikiSources.js');
-          this.microWikiArray = [...microWikiMicronations];
-        }
-        this.loadedSources[source] = 'loaded';
+        this[sourceConfig.arrayKey] = [...(await loadWikiSource(source))]
+        this.loadedSources[source] = SOURCE_STATES.LOADED;
       } catch (error) {
-        this.loadedSources[source] = 'error';
+        this.loadedSources[source] = SOURCE_STATES.ERROR;
         console.error(`Could not load ${source} source data:`, error);
       }
     },
@@ -311,13 +316,7 @@ export default {
         .catch(e => console.error(e));
     },
     updateFormMicronationData(arrayObject, source) {
-      let membershipsArray = [];
-      let fictionalType = false;
-
-      if (source === 'micras') {
-        membershipsArray.push('Micronational Cartography Society');
-        fictionalType = true;
-      }
+      const sourceConfig = WIKI_SOURCE_DETAILS[source] || {}
 
       this.formMicronationData = {
         newEntryFlag: arrayObject.flag,
@@ -327,12 +326,12 @@ export default {
         newEntryTitleAlt: '',
         newEntryTypePhysical: false,
         newEntryTypeDigital: true,
-        newEntryTypeFictional: fictionalType,
+        newEntryTypeFictional: sourceConfig.fictionalType || false,
         newEntryMotto: arrayObject.motto,
         newEntryCapital: arrayObject.capital,
         newEntryCurrency: arrayObject.currency,
         newEntryLanguages: arrayObject.languages,
-        newEntryMemberships: membershipsArray,
+        newEntryMemberships: [...(sourceConfig.defaultMemberships || [])],
         newEntryEmails: arrayObject.contactInfo,
         newEntryWebsites: arrayObject.websites
       }
@@ -396,7 +395,7 @@ export default {
     }
   },
   mounted() {
-    this.loadSource('micras');
+    this.loadSource(SOURCE_IDS.MICRAS);
   },
 }
 </script>

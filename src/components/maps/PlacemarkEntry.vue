@@ -3,6 +3,10 @@ import EntrySource from '../directory/EntrySource.vue';
 import DirectoryEntry from '../directory/DirectoryEntry.vue';
 import { notify } from "@kyvg/vue3-notification";
 import { fetchRepoFile, updateRepoFile } from '../../utils/githubFunctions.js'
+import { hasMapCoordinates } from '../../utils/geography.mjs'
+
+const hasSavedMapCoordinates = (location) =>
+    hasMapCoordinates(location?.latitude, location?.longitude)
 
 defineProps({
     present: {
@@ -38,7 +42,7 @@ defineProps({
 
         <hr class="light-divider">
 
-        <p class="map-status" v-if="present && (placemarkInfo.location?.latitude ?? 0) === 0">{{ $t('mapReader.entryWithoutLocation') }}</p>
+        <p class="map-status" v-if="present && !hasSavedMapCoordinates(placemarkInfo.location)">{{ $t('mapReader.entryWithoutLocation') }}</p>
         <p class="map-status" v-else-if="present">{{ $t('mapReader.entryWithLocation') }}</p>
         <p class="map-status" v-else>{{ $t('mapReader.noMatch') }}</p>
 
@@ -66,13 +70,15 @@ defineProps({
             :disabled="isSavingLocation || !hasValidMapLocation"
             @click="saveLocation(placemarkInfo)">
             <span v-if="isSavingLocation">{{ $t('mapReader.saving') }}</span>
-            <span v-else-if="(placemarkInfo.location?.latitude ?? 0) === 0">{{ $t('mapReader.save') }}</span>
+            <span v-else-if="!hasSavedMapCoordinates(placemarkInfo.location)">{{ $t('mapReader.save') }}</span>
             <span v-else>{{ $t('mapReader.update') }}</span>
         </button>
     </div>
 </template>
 
 <script>
+import { hasMapCoordinates as isValidMapCoordinatePair } from '../../utils/geography.mjs'
+
 export default {
     name: 'PlacemarkEntry',
     components: {
@@ -88,8 +94,7 @@ export default {
             const location = this.placemarkInfo?.micronationalMap?.location
             const latitude = Number(location?.lat)
             const longitude = Number(location?.long)
-            return location?.applicable === true && Number.isFinite(latitude) && Number.isFinite(longitude)
-                && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+            return location?.applicable === true && isValidMapCoordinatePair(latitude, longitude)
         }
     },
     methods: {
@@ -104,7 +109,7 @@ export default {
 
                 const latitude = Number(micronation.micronationalMap.location.lat)
                 const longitude = Number(micronation.micronationalMap.location.long)
-                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                if (!isValidMapCoordinatePair(latitude, longitude)) {
                     throw new Error(this.$t('mapReader.errors.invalidCoordinates'))
                 }
 

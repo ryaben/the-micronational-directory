@@ -4,6 +4,7 @@ import mapboxgl from 'mapbox-gl';
 import MapboxGeocoder from '@mapbox/mapbox-gl-geocoder';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css';
+import { hasMapCoordinates } from '../../utils/geography.mjs'
 
 const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -98,7 +99,10 @@ export default {
     methods: {
         initializeMap(mapboxInstance) {
             this.map = mapboxInstance;
-            const hasInitialLocation = this.initialPosition.some(value => Number(value) !== 0);
+            const hasInitialLocation = hasMapCoordinates(
+                Number(this.initialPosition[1]),
+                Number(this.initialPosition[0])
+            );
             if (this.mode === 'picker' && hasInitialLocation) {
                 mapboxInstance.setCenter(this.markerPosition);
                 mapboxInstance.setZoom(4);
@@ -114,7 +118,10 @@ export default {
             return {
                 type: 'FeatureCollection',
                 features: this.collection
-                    .filter(marker => Number.isFinite(Number(marker.location?.longitude)) && Number.isFinite(Number(marker.location?.latitude)))
+                    .filter(marker => hasMapCoordinates(
+                        Number(marker.location?.latitude),
+                        Number(marker.location?.longitude)
+                    ))
                     .map(marker => ({
                         type: 'Feature',
                         geometry: {

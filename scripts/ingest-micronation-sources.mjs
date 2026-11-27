@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { hasMapCoordinates } from '../src/utils/geography.mjs'
 import { createGitHubIssueWithCredentials } from '../src/utils/githubIssueService.mjs'
 import { micronationNameVariants, namesMatch } from '../src/utils/nameMatching.mjs'
 
@@ -154,9 +155,7 @@ function applyLocalFields(entry, localData, evidence, sourceUrl) {
   if (localLocation && typeof localLocation === 'object') {
     const latitude = Number(localLocation.latitude ?? localLocation.lat)
     const longitude = Number(localLocation.longitude ?? localLocation.long ?? localLocation.lng)
-    if (localLocation.applicable !== false && Number.isFinite(latitude) && Number.isFinite(longitude)
-      && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
-      && (latitude !== 0 || longitude !== 0)) {
+    if (localLocation.applicable !== false && hasMapCoordinates(latitude, longitude)) {
       if (!entry.location.latitude && !entry.location.longitude) entry.location = { latitude, longitude }
       addEvidence('location', `Scraped coordinates: ${latitude}, ${longitude}`)
     }
@@ -560,8 +559,8 @@ function makeEntry(extracted) {
   const latitude = Number(entry.location?.latitude)
   const longitude = Number(entry.location?.longitude)
   const hasLocationEvidence = evidence.some((item) => item.field === 'location' && item.status === 'supported' && item.excerpt && safeHttpUrl(item.sourceUrl))
-  const hasCoordinates = Number.isFinite(latitude) && Number.isFinite(longitude) && (latitude !== 0 || longitude !== 0)
-  entry.location = hasCoordinates && hasLocationEvidence && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+  const hasCoordinates = hasMapCoordinates(latitude, longitude)
+  entry.location = hasCoordinates && hasLocationEvidence
     ? { latitude, longitude }
     : { latitude: 0, longitude: 0 }
   if (entry.type.includes('Physical') && (!hasCoordinates || !hasLocationEvidence) && !entry.uncertain.includes('location')) entry.uncertain.push('location')
@@ -657,9 +656,7 @@ async function main() {
         const longitude = Number(mapLocation?.long)
         const mapUrl = safeHttpUrl(candidate.catalogUrls?.[0])
         entry.type = [...new Set([...entry.type, 'Physical'])]
-        if (mapLocation?.applicable && Number.isFinite(latitude) && Number.isFinite(longitude)
-          && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
-          && (latitude !== 0 || longitude !== 0) && mapUrl) {
+        if (mapLocation?.applicable && hasMapCoordinates(latitude, longitude) && mapUrl) {
           entry.location = { latitude, longitude }
           entry.uncertain = entry.uncertain.filter((field) => field !== 'location')
           evidence.push({

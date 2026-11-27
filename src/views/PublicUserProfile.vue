@@ -7,6 +7,8 @@ import AddIcon from '../components/icons/AddIcon.vue'
 import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
 import ProfileArticleActions from '../components/profile/ProfileArticleActions.vue'
 import { formatDate, translate } from '../i18n.js'
+import { getProfileRank } from '../utils/profile.js'
+import { ENTRY_TYPE_CONFIG, ENTRY_TYPES } from '../constants/entries.js'
 
 const props = defineProps({ id: { type: String, required: true } })
 const { micronationsDirectory, organizationsDirectory } = useDirectoryData()
@@ -40,8 +42,8 @@ watch(
 )
 
 const entries = computed(() => [
-  ...micronationsDirectory.value.map((entry) => ({ ...entry, entryType: 'micronation' })),
-  ...organizationsDirectory.value.map((entry) => ({ ...entry, entryType: 'organization' }))
+  ...micronationsDirectory.value.map((entry) => ({ ...entry, entryType: ENTRY_TYPES.MICRONATION })),
+  ...organizationsDirectory.value.map((entry) => ({ ...entry, entryType: ENTRY_TYPES.ORGANIZATION }))
 ])
 const authoredEntries = computed(() =>
   entries.value
@@ -66,13 +68,18 @@ const displayName = computed(
 const joinedDate = computed(() =>
   profile.value?.createdAt ? formatDate(profile.value.createdAt) : ''
 )
+const profileRank = computed(() => getProfileRank(authoredEntries.value.length))
 function authorId(author) {
   return typeof author === 'string' ? author : author?.uid || author?.id || ''
 }
 function entryUrl(entry) {
-  return entry.entryType === 'organization'
-    ? `/organizations/${encodeURIComponent(entry.name?.main || entry.id)}`
-    : `/directory/${encodeURIComponent(entry.id || entry.name?.main)}`
+  const { profilePath, profileIdentifier } = ENTRY_TYPE_CONFIG[entry.entryType]
+  const rawId =
+    profileIdentifier === 'name'
+      ? entry.name?.main || entry.id
+      : entry.id || entry.name?.main
+  const entryId = encodeURIComponent(rawId)
+  return `/${profilePath}/${entryId}`
 }
 function dateLabel(value) {
   return value ? formatDate(value) : ''
@@ -122,6 +129,10 @@ function dateLabel(value) {
                   profile.isModerator ? $t('profile.moderator') : $t('profile.contributor')
                 }}</strong>
               </div>
+              <div class="profile-detail">
+                <span>{{ $t('profile.rank') }}</span>
+                <strong>{{ $t(`profile.ranks.${profileRank.key}`) }}</strong>
+              </div>
             </div>
             <div class="contribution-total">
               <div class="contribution-total-copy subtle-depth">
@@ -160,7 +171,7 @@ function dateLabel(value) {
                     {{
                       $t(
                         `profile.${
-                          entry.entryType === 'micronation' ? 'micronations' : 'organizations'
+                          ENTRY_TYPE_CONFIG[entry.entryType].collectionTranslationKey
                         }`
                       )
                     }}</span
@@ -185,9 +196,7 @@ function dateLabel(value) {
                     {{
                       $t(
                         `profile.${
-                          edit.parentEntry.entryType === 'micronation'
-                            ? 'micronations'
-                            : 'organizations'
+                          ENTRY_TYPE_CONFIG[edit.parentEntry.entryType].collectionTranslationKey
                         }`
                       )
                     }}</span
@@ -378,7 +387,7 @@ h3 {
   gap: 12px;
   font-size: 0.85rem;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-heading) 28%, transparent);
 }
 
 .profile-detail:last-child {

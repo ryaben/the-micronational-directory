@@ -459,6 +459,13 @@
     "verified": "Verificado",
     "notVerified": "Sin verificar",
     "role": "Rol",
+    "rank": "Rango",
+    "ranks": {
+      "beginner": "Principiante",
+      "advanced": "Avanzado",
+      "expert": "Experto",
+      "hallOfFame": "Salón de la Fama"
+    },
     "settings": "Configuración",
     "google": "Inicio de sesión con Google",
     "connected": "Conectado",
