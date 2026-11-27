@@ -18568,25 +18568,31 @@
   },
   {
     "flag": "/images/flags/Gronea.jpg",
-    "languages": [],
+    "languages": [
+      "English"
+    ],
     "author": "V4NXLfJmTBYfMZNys8IFZ6IJf6i2",
     "type": [
-      "Physical",
-      "Digital"
+      "Physical"
     ],
     "creationDate": {
       "_seconds": 1718335299,
       "_nanoseconds": 0
     },
     "foundationDate": {
-      "_seconds": 1694038800,
-      "_nanoseconds": 0
+      "_seconds": 1694038800
     },
     "name": {
-      "mainAlt": "Gronean Empire",
-      "titleAlt": "",
       "main": "Gronea",
-      "title": "Empire of"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Gronean Empire",
+          "title": ""
+        }
+      ],
+      "title": "Empire of",
+      "titleAlt": ""
     },
     "motto": "God, Emperor and Fatherland",
     "currency": "Gronean Mark",
@@ -18602,7 +18608,18 @@
       "latitude": 51.861667,
       "longitude": -5.342778
     },
-    "id": "4JsYGGkpzrFKiG18vmnq"
+    "id": "4JsYGGkpzrFKiG18vmnq",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795789992
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T14:33:12Z",
+    "isEdit": true
   },
   {
     "capital": "Andriopolis",
