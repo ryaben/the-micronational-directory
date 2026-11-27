@@ -7371,7 +7371,7 @@
       "Portuguese"
     ],
     "contactInfo": [
-      "https://principadodebaroniadeleao.blogspot.com/"
+      "https://www.blogger.com/profile/02873358048478126448"
     ],
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
     "type": [
@@ -7386,14 +7386,14 @@
       "CMU"
     ],
     "foundationDate": {
-      "_seconds": 1576121220,
-      "_nanoseconds": 0
+      "_seconds": 1576121220
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "Baronia de Leão",
-      "title": "Principado de "
+      "mainAlt": "",
+      "alt": [],
+      "title": "Principado de ",
+      "titleAlt": ""
     },
     "motto": "Religião, Deus e Justiça (Religion, God and Justice)",
     "currency": "Real",
@@ -7402,9 +7402,21 @@
       "longitude": -48.46170977925536
     },
     "websites": [
-      "https://micropedia.com.br/index.php/Principado_de_Baronia_de_Le%C3%A3o"
+      "https://micropedia.com.br/index.php/Principado_de_Baronia_de_Le%C3%A3o",
+      "https://web.archive.org/web/20231124011011/https://principadodebaroniadeleao.blogspot.com/"
     ],
-    "id": "CUbgT2OqkYtWJiT5mcyk"
+    "id": "CUbgT2OqkYtWJiT5mcyk",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795804489
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T18:34:50Z",
+    "isEdit": true
   },
   {
     "capital": "",
