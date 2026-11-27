@@ -954,8 +954,7 @@
   },
   {
     "foundationDate": {
-      "_seconds": 1546709400,
-      "_nanoseconds": 0
+      "_seconds": 1546709400
     },
     "languages": [
       "English",
@@ -968,10 +967,13 @@
     ],
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
     "name": {
+      "main": "League of Independent Nations",
       "mainAlt": "LIN",
-      "main": "League of Independent Nations"
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
     },
-    "logo": "/images/logos/League of Independent Nations.jpg",
+    "logo": "/images/logos/League-of-Independent-Nations-1795806872535-lybr34.png",
     "motto": "",
     "websites": [
       "https://micronations.wiki/wiki/League_of_Independent_Nations"
@@ -980,7 +982,19 @@
       "_seconds": 1718051563,
       "_nanoseconds": 0
     },
-    "id": "fqZrRYuiGNPW2hzM2LY4"
+    "id": "fqZrRYuiGNPW2hzM2LY4",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795806852
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T19:14:13Z",
+    "isEdit": true,
+    "memberships": []
   },
   {
     "foundationDate": {
