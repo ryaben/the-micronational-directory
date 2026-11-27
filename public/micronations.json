@@ -7371,7 +7371,7 @@
       "Portuguese"
     ],
     "contactInfo": [
-      "https://principadodebaroniadeleao.blogspot.com/"
+      "https://www.blogger.com/profile/02873358048478126448"
     ],
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
     "type": [
@@ -7386,14 +7386,14 @@
       "CMU"
     ],
     "foundationDate": {
-      "_seconds": 1576121220,
-      "_nanoseconds": 0
+      "_seconds": 1576121220
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "Baronia de Leão",
-      "title": "Principado de "
+      "mainAlt": "",
+      "alt": [],
+      "title": "Principado de ",
+      "titleAlt": ""
     },
     "motto": "Religião, Deus e Justiça (Religion, God and Justice)",
     "currency": "Real",
@@ -7402,9 +7402,21 @@
       "longitude": -48.46170977925536
     },
     "websites": [
-      "https://micropedia.com.br/index.php/Principado_de_Baronia_de_Le%C3%A3o"
+      "https://micropedia.com.br/index.php/Principado_de_Baronia_de_Le%C3%A3o",
+      "https://web.archive.org/web/20231124011011/https://principadodebaroniadeleao.blogspot.com/"
     ],
-    "id": "CUbgT2OqkYtWJiT5mcyk"
+    "id": "CUbgT2OqkYtWJiT5mcyk",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795804489
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T18:34:50Z",
+    "isEdit": true
   },
   {
     "capital": "",
@@ -18568,25 +18580,31 @@
   },
   {
     "flag": "/images/flags/Gronea.jpg",
-    "languages": [],
+    "languages": [
+      "English"
+    ],
     "author": "V4NXLfJmTBYfMZNys8IFZ6IJf6i2",
     "type": [
-      "Physical",
-      "Digital"
+      "Physical"
     ],
     "creationDate": {
       "_seconds": 1718335299,
       "_nanoseconds": 0
     },
     "foundationDate": {
-      "_seconds": 1694038800,
-      "_nanoseconds": 0
+      "_seconds": 1694038800
     },
     "name": {
-      "mainAlt": "Gronean Empire",
-      "titleAlt": "",
       "main": "Gronea",
-      "title": "Empire of"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Gronean Empire",
+          "title": ""
+        }
+      ],
+      "title": "Empire of",
+      "titleAlt": ""
     },
     "motto": "God, Emperor and Fatherland",
     "currency": "Gronean Mark",
@@ -18602,7 +18620,18 @@
       "latitude": 51.861667,
       "longitude": -5.342778
     },
-    "id": "4JsYGGkpzrFKiG18vmnq"
+    "id": "4JsYGGkpzrFKiG18vmnq",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795789992
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T14:33:12Z",
+    "isEdit": true
   },
   {
     "capital": "Andriopolis",
@@ -40005,17 +40034,22 @@
       "Digital"
     ],
     "memberships": [
-      "Conference of Santiago (former)"
+      "g5a13L0d6qRrrcBGLszh"
     ],
     "foundationDate": {
-      "_seconds": 1393891200,
-      "_nanoseconds": 0
+      "_seconds": 1393891200
     },
     "name": {
-      "mainAlt": "Schneeblutigan Empire",
-      "titleAlt": "Schneeblutigien Kaiserreich",
       "main": "Schneeblutig",
-      "title": "Empire of"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Schneeblutigan Empire",
+          "title": "Schneeblutigien Kaiserreich"
+        }
+      ],
+      "title": "Empire of",
+      "titleAlt": "Schneeblutigien Kaiserreich"
     },
     "currency": "Brazilian Real",
     "location": {
@@ -40031,7 +40065,18 @@
       "_seconds": 1693450800,
       "_nanoseconds": 0
     },
-    "id": "UYKRFHNE4slky6bIz93t"
+    "id": "UYKRFHNE4slky6bIz93t",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795750497
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T03:34:57Z",
+    "isEdit": true
   },
   {
     "capital": "Novurbo",
