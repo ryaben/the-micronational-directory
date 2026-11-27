@@ -55,7 +55,36 @@ async function fetchExternalImage(url) {
   ) {
     throw new Error('Only public HTTPS image URLs can be imported.')
   }
-  const response = await fetch(imageUrl, { redirect: 'error', signal: AbortSignal.timeout(15000) })
+  // Image hosts commonly redirect to a CDN or a resized image. Follow those
+  // redirects explicitly, validating every destination to keep the import
+  // restricted to public HTTPS hosts.
+  let response
+  for (let redirects = 0; redirects <= 5; redirects += 1) {
+    if (
+      imageUrl.protocol !== 'https:' || imageUrl.username || imageUrl.password ||
+      isBlockedHostname(imageUrl.hostname)
+    ) {
+      throw new Error('The external image redirected to a URL that cannot be imported.')
+    }
+    try {
+      response = await fetch(imageUrl, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(15000)
+      })
+    } catch {
+      throw new Error(`Could not reach the external image host (${imageUrl.hostname}). It may be unavailable or block server requests.`)
+    }
+    if (![301, 302, 303, 307, 308].includes(response.status)) break
+    const location = response.headers.get('location')
+    if (!location || redirects === 5) {
+      throw new Error('The external image redirected too many times or returned an invalid redirect.')
+    }
+    try {
+      imageUrl = new URL(location, imageUrl)
+    } catch {
+      throw new Error('The external image returned an invalid redirect URL.')
+    }
+  }
   if (!response.ok) throw new Error(`Could not fetch the external image (HTTP ${response.status}).`)
   const mimeType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
   const extension = IMAGE_MIME_EXTENSIONS[mimeType]
