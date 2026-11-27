@@ -55837,5 +55837,48 @@
     "createdAt": "2026-11-13T00:05:59Z",
     "isEdit": false,
     "id": "XsuNJg5LN5Cg3ZU3xHep"
+  },
+  {
+    "name": {
+      "main": "Danduros",
+      "mainAlt": "",
+      "alt": [],
+      "title": "Grand Duchy of",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "info@danduros.org",
+      "relations@danduros.org"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Grand_Duchy_of_Danduros",
+      "https://web.archive.org/web/20250806143048/http://www.danduros.org/"
+    ],
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "uncertain": [],
+    "flag": "/images/flags/Danduros-1795744210967-j0mk5y.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "",
+    "currency": "US Dollar",
+    "memberships": [],
+    "foundationDate": {
+      "_seconds": 1483228800
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1795744180
+    },
+    "createdAt": "2026-11-27T01:49:40Z",
+    "isEdit": false,
+    "id": "hdt8MfPqshHWnfFOpILU"
   }
 ]
