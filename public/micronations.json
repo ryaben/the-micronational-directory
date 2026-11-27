@@ -40005,17 +40005,22 @@
       "Digital"
     ],
     "memberships": [
-      "Conference of Santiago (former)"
+      "g5a13L0d6qRrrcBGLszh"
     ],
     "foundationDate": {
-      "_seconds": 1393891200,
-      "_nanoseconds": 0
+      "_seconds": 1393891200
     },
     "name": {
-      "mainAlt": "Schneeblutigan Empire",
-      "titleAlt": "Schneeblutigien Kaiserreich",
       "main": "Schneeblutig",
-      "title": "Empire of"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Schneeblutigan Empire",
+          "title": "Schneeblutigien Kaiserreich"
+        }
+      ],
+      "title": "Empire of",
+      "titleAlt": "Schneeblutigien Kaiserreich"
     },
     "currency": "Brazilian Real",
     "location": {
@@ -40031,7 +40036,18 @@
       "_seconds": 1693450800,
       "_nanoseconds": 0
     },
-    "id": "UYKRFHNE4slky6bIz93t"
+    "id": "UYKRFHNE4slky6bIz93t",
+    "uncertain": [],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795750497
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T03:34:57Z",
+    "isEdit": true
   },
   {
     "capital": "Novurbo",
