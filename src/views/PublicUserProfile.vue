@@ -281,7 +281,7 @@ h3 {
 
 .identity h1 {
   margin: 0 0 4px;
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: 28px;
   overflow-wrap: anywhere;
 }
 
@@ -352,7 +352,7 @@ h3 {
 
 .article-content {
   display: grid;
-  grid-template-columns: minmax(250px, 0.75fr) minmax(0, 2fr);
+  grid-template-columns: minmax(300px, 0.75fr) minmax(0, 2fr);
   align-items: stretch;
   gap: 26px;
   padding: 24px 28px 28px;
@@ -377,6 +377,13 @@ h3 {
   justify-content: space-between;
   gap: 12px;
   font-size: 0.85rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profile-detail:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .profile-detail span {

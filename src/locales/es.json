@@ -9,6 +9,11 @@
     "dark": "Modo oscuro",
     "switchTo": "Cambiar al modo {mode}"
   },
+  "notFound": {
+    "title": "Página no encontrada",
+    "message": "La página que buscas no existe o fue movida.",
+    "home": "Volver al inicio"
+  },
   "footer": {
     "siteInfo": "Información y configuración del sitio",
     "about": "Acerca de este sitio",

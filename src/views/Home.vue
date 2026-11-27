@@ -388,46 +388,6 @@ onMounted(async () => {
   }
 }
 
-.home-action {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 10px 17px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  font-weight: 700;
-  text-decoration: none;
-  transition:
-    transform var(--transition-base) ease,
-    background var(--transition-base) ease;
-}
-
-.home-action:hover {
-  transform: translateY(-2px);
-}
-
-.home-action.primary {
-  border-color: transparent;
-  background: var(--color-accent);
-  color: var(--color-background);
-}
-
-.home-action.primary:hover {
-  color: var(--color-background);
-  filter: brightness(1.08);
-}
-
-.home-action.secondary {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.home-action.secondary:hover {
-  background: var(--navbar-tab-background-color-hover);
-}
-
 .home-content-grid {
   display: grid;
   grid-template-columns: minmax(230px, 0.85fr) minmax(0, 1.65fr) minmax(250px, 0.9fr);

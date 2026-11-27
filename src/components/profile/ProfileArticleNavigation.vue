@@ -14,7 +14,7 @@ defineProps({
 <template>
   <div class="article-profiles-control">
     <span v-if="!previous">{{ $t('common.firstEntry') }}</span>
-    <router-link v-else :to="`${routeBase}/${previous}`" class="profile-option login-button color-transition">
+    <router-link v-else :to="`${routeBase}/${previous}`" class="home-action secondary profile-option">
       <span class="profile-option-label">← {{ $t('common.previous') }}</span>
       <span class="profile-option-name">{{ previous }}</span>
     </router-link>
@@ -23,7 +23,7 @@ defineProps({
       :creation-date="creationDate"
       :edit-history="editHistory"
     />
-    <router-link v-if="next" :to="`${routeBase}/${next}`" class="profile-option login-button color-transition">
+    <router-link v-if="next" :to="`${routeBase}/${next}`" class="home-action secondary profile-option">
       <span class="profile-option-label">{{ $t('common.next') }} →</span>
       <span class="profile-option-name">{{ next }}</span>
     </router-link>

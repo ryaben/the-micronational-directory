@@ -89,7 +89,7 @@ watch(
 
 <template>
     <Transition mode="out-in">
-        <div class="directory-article-container" :key="selectedPeriodKey">
+        <div class="directory-article-container" :key="`${info.id}-${selectedPeriodKey}`">
             <div class="article-title">
                 <div class="article-full-name">
                     <p class="article-text article-name">
@@ -517,48 +517,6 @@ export default {
     border-top: 1px solid var(--color-border);
     margin-top: 0;
     gap: 16px;
-}
-
-.profile-option {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    min-width: 140px;
-    height: min-content;
-    gap: 2px;
-    text-decoration: none;
-    text-align: center;
-    padding: 9px 16px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface-raised);
-    color: var(--color-heading);
-    transition: background-color var(--transition-base) ease, border-color var(--transition-base) ease,
-        color var(--transition-base) ease, transform var(--transition-base) ease, box-shadow var(--transition-base) ease;
-}
-
-.profile-option:hover {
-    background: var(--navbar-tab-background-color-hover);
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-soft);
-}
-
-.profile-option-label {
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.profile-option-name {
-    max-width: 190px;
-    overflow: hidden;
-    font-size: 14px;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .contribution-info {

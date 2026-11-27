@@ -130,6 +130,11 @@ const routes = [
     path: "/googlemymaps-reader",
     name: "MicronationalMapReader",
     redirect: { name: "ModerationHub", query: { section: "google-maps" } }
+  },
+  {
+    path: "/:pathMatch(.*)*",
+    name: "NotFound",
+    component: () => import("@/views/NotFound.vue")
   }
 ];
 
