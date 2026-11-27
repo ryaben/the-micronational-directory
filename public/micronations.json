@@ -3770,26 +3770,28 @@
       "English"
     ],
     "contactInfo": [
-      "https://twitter.com/aonierun"
+      "https://twitter.com/aonierun",
+      "gov.aonierun@gmail.com",
+      "https://www.facebook.com/aonierun"
     ],
     "author": "8kxBKLTx80hprCtEn8aVsFhmEtq2",
     "type": [
-      "Digital"
+      "Physical"
     ],
     "creationDate": {
       "_seconds": 1701070873,
       "_nanoseconds": 0
     },
-    "memberships": "",
+    "memberships": [],
     "foundationDate": {
-      "_seconds": 1646001600,
-      "_nanoseconds": 0
+      "_seconds": 1646001600
     },
     "name": {
-      "mainAlt": "",
-      "titleAlt": "",
       "main": "Aonierún",
-      "title": "Confederación del"
+      "mainAlt": "",
+      "alt": [],
+      "title": "Confederación del",
+      "titleAlt": ""
     },
     "motto": "Nam Ordo Et Libertas",
     "currency": "Austral aonierense",
@@ -3800,7 +3802,20 @@
     "websites": [
       "https://aonierun.wixsite.com/oficial"
     ],
-    "id": "jkpupVneAVSUd01ndFkC"
+    "id": "jkpupVneAVSUd01ndFkC",
+    "uncertain": [
+      "motto"
+    ],
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1795743286
+        }
+      }
+    ],
+    "createdAt": "2026-11-27T01:34:45Z",
+    "isEdit": true
   },
   {
     "capital": "",
