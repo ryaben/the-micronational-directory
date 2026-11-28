@@ -7,6 +7,8 @@ import SelectedElement from './SelectedElement.vue'
 import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
 import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
 import ImageLoadingInput from './ImageLoadingInput.vue'
+import ModerationImageEditor from '../moderation/ModerationImageEditor.vue'
+import AiEntryAssistant from './AiEntryAssistant.vue'
 import { checkIcon } from '../../utils/EntrySourceFunctions'
 import { findPeriodById, periodDisplayName } from '../../utils/historicalPeriods.js'
 import { language } from '../../composables/userSettings.js'
@@ -15,6 +17,8 @@ const LocationPicker = defineAsyncComponent(() => import('../maps/LocationPicker
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
+  heading: { type: String, default: '' },
+  isCurrentStage: { type: Boolean, default: false },
   entryType: { type: String, default: 'micronation' },
   removable: { type: Boolean, default: true },
   stageNumber: { type: Number, default: 0 },
@@ -23,14 +27,19 @@ const props = defineProps({
   dark: { type: Boolean, default: true },
   micronationsDirectory: { type: Array, default: () => [] },
   organizationsDirectory: { type: Array, default: () => [] },
-  inheritedValues: { type: Object, default: () => ({}) }
+  inheritedValues: { type: Object, default: () => ({}) },
+  showEnhancedImage: { type: Boolean, default: false },
+  moderationEditor: { type: Boolean, default: false },
+  enhancedImage: { type: String, default: '' }
 })
 const emit = defineEmits([
   'update:modelValue',
   'remove',
   'activate-tooltip',
   'move-up',
-  'move-down'
+  'move-down',
+  'update:enhanced-image',
+  'image-change'
 ])
 
 const customLanguage = ref('')
@@ -39,6 +48,7 @@ const currentAltNameTitle = ref('')
 const currentContact = ref('')
 const currentWebsite = ref('')
 const flagImageLoading = ref(false)
+const aiStatus = ref('')
 const inheritedFieldKeys = computed(() =>
   props.entryType === 'micronation'
     ? ['motto', 'capital', 'currency', 'type', 'location', 'languages', 'memberships', 'contact', 'sources']
@@ -78,6 +88,52 @@ function updateLocation(position) {
   update('location', { longitude: Number(position[0]), latitude: Number(position[1]) })
 }
 
+function applyAiSuggestion(entry) {
+  const name = typeof entry.name === 'string' ? { main: entry.name } : (entry.name || {})
+  const next = { ...props.modelValue }
+  if (name.main) next.nameMain = name.main
+  if (props.entryType === 'micronation') {
+    if (name.title) next.nameTitle = name.title
+    if (Array.isArray(name.alt)) next.altNames = name.alt.map((item) => typeof item === 'string' ? { main: item, title: '' } : item).filter((item) => item?.main)
+  } else if (name.mainAlt) next.nameAlt = name.mainAlt
+  const start = entry.foundationDate
+  if (start) {
+    const date = start?._seconds != null ? new Date(Number(start._seconds) * 1000) : start?.seconds != null ? new Date(Number(start.seconds) * 1000) : new Date(start)
+    if (!Number.isNaN(date.getTime())) next.from = date
+  }
+  const end = entry.dissolutionDate
+  if (end) {
+    const date = end?._seconds != null ? new Date(Number(end._seconds) * 1000) : end?.seconds != null ? new Date(Number(end.seconds) * 1000) : new Date(end)
+    if (!Number.isNaN(date.getTime())) next.to = date
+  }
+  const image = entry[props.entryType === 'micronation' ? 'flag' : 'logo']
+  if (typeof image === 'string' && image.trim()) {
+    next.flagMode = 'url'
+    next.flagUrl = image.trim()
+  }
+  let hasAdditional = false
+  for (const field of ['motto', 'capital', 'currency', 'location', 'languages', 'memberships', 'contactInfo', 'websites']) {
+    if (entry[field] !== undefined) {
+      next[field] = entry[field]
+      hasAdditional = true
+    }
+  }
+  if (Array.isArray(entry.type)) {
+    next.typePhysical = entry.type.includes('Physical')
+    next.typeDigital = entry.type.includes('Digital')
+    next.typeFictional = entry.type.includes('Fictional')
+    hasAdditional = true
+  }
+  if (hasAdditional) {
+    next.inheritAdditional = false
+    next.advanced = true
+  }
+  if (Array.isArray(entry.uncertain)) next.uncertain = [...new Set([...(next.uncertain || []), ...entry.uncertain])]
+  emit('update:modelValue', next)
+  aiStatus.value = 'entryForm.messages.suggestionsReady'
+  window.setTimeout(() => { aiStatus.value = '' }, 4500)
+}
+
 const additionalFields = [
   'motto',
   'capital',
@@ -91,7 +147,7 @@ const additionalFields = [
 ]
 
 function isUncertain(field) {
-  if (props.modelValue.inheritAdditional && additionalFields.includes(field)) {
+  if (!props.isCurrentStage && props.modelValue.inheritAdditional && additionalFields.includes(field)) {
     return (props.inheritedValues.uncertain || []).includes(field)
   }
   return Array.isArray(props.modelValue.uncertain) && props.modelValue.uncertain.includes(field)
@@ -111,13 +167,13 @@ function listOf(field) {
 }
 
 function fieldValue(field) {
-  return props.modelValue.inheritAdditional
+  return !props.isCurrentStage && props.modelValue.inheritAdditional
     ? props.inheritedValues[field] ?? props.modelValue[field]
     : props.modelValue[field]
 }
 
 function typeIsChecked(type) {
-  return props.modelValue.inheritAdditional
+  return !props.isCurrentStage && props.modelValue.inheritAdditional
     ? (props.inheritedValues.type || []).includes(type)
     : Boolean(props.modelValue[`type${type}`])
 }
@@ -305,11 +361,17 @@ const refLabel = computed(() => {
 </script>
 
 <template>
-  <div class="history-period-card">
-    <div class="history-period-card-head">
-      <span class="history-period-card-title"
-        >{{ $t('entryForm.periods.stage') }}{{ stageNumber ? ' ' + stageNumber : '' }}</span
-      >
+  <div class="history-period-editor-fields">
+    <h3 v-if="heading" class="history-period-editor-title">{{ heading }}</h3>
+    <AiEntryAssistant
+      v-if="!modelValue.ref"
+      bordered
+      title="entryForm.periods.aiStageTitle"
+      :entry-type="entryType"
+      @suggestion="applyAiSuggestion"
+    />
+    <p v-if="aiStatus" class="history-ai-status" role="status">{{ $t(aiStatus) }}</p>
+    <div v-if="canMoveUp || canMoveDown || removable" class="history-period-card-head">
       <div class="history-period-card-actions">
         <button
           v-if="canMoveUp"
@@ -344,9 +406,33 @@ const refLabel = computed(() => {
       </div>
     </div>
 
-    <p v-if="modelValue.ref" class="history-period-ref">
-      {{ $t('entryForm.periods.sharedStage') }}: <strong>{{ refLabel }}</strong>
-    </p>
+    <div v-if="modelValue.ref" class="history-period-ref">
+      <p>{{ $t('entryForm.periods.sharedStage') }}: <strong>{{ refLabel }}</strong></p>
+      <div class="history-field history-period-ref-end">
+        <label :for="'periodTo-' + modelValue._key" class="new-entry-form-text">
+          <span class="new-entry-label-content">{{ $t('entryForm.dissolution') }}*</span>
+        </label>
+        <div class="uncertainty-field-control">
+          <UncertaintyToggle :active="isUncertain('dissolutionDate')" @toggle="toggleUncertain('dissolutionDate')" />
+          <VueDatePicker
+            :model-value="modelValue.to"
+            :locale="language === 'es' ? 'es-419' : 'en-US'"
+            :cancel-text="$t('common.cancel')"
+            :select-text="$t('common.select')"
+            :enable-time-picker="false"
+            required
+            :dark="dark"
+            month-name-format="long"
+            :flow="['year', 'month', 'calendar']"
+            :utc="'preserve'"
+            :timezone="'UTC'"
+            :now-button-label="$t('common.today')"
+            :max-date="new Date()"
+            @update:model-value="update('to', $event)"
+          />
+        </div>
+      </div>
+    </div>
 
     <div v-else class="history-period-fields">
       <div class="history-field-pair">
@@ -499,7 +585,7 @@ const refLabel = computed(() => {
         </div>
         <div class="history-field">
           <label :for="'periodTo-' + modelValue._key" class="new-entry-form-text">
-            <span class="new-entry-label-content">{{ $t('entryForm.dissolution') }}</span>
+            <span class="new-entry-label-content">{{ $t('entryForm.dissolution') }}<template v-if="!isCurrentStage">*</template></span>
             <img
               src="/images/info.png"
               :alt="$t('entryForm.info')"
@@ -515,6 +601,7 @@ const refLabel = computed(() => {
               :cancel-text="$t('common.cancel')"
               :select-text="$t('common.select')"
               :enable-time-picker="false"
+              :required="!isCurrentStage"
               :dark="dark"
               month-name-format="long"
               :flow="['year', 'month', 'calendar']"
@@ -543,7 +630,7 @@ const refLabel = computed(() => {
         <div class="uncertainty-field-control">
           <UncertaintyToggle :active="isUncertain(entryType === 'micronation' ? 'flag' : 'logo')" @toggle="toggleUncertain(entryType === 'micronation' ? 'flag' : 'logo')" />
           <div class="new-entry-option-container">
-            <div class="history-flag-modes">
+              <div v-if="!isCurrentStage" class="history-flag-modes">
               <label class="flag-radio">
                 <input
                   type="radio"
@@ -563,8 +650,15 @@ const refLabel = computed(() => {
                 <span>{{ $t('entryForm.periods.otherImage') }}</span>
               </label>
             </div>
+            <ModerationImageEditor
+              v-if="moderationEditor && isCurrentStage"
+              :model-value="modelValue.flagUrl"
+              :asset-type="entryType === 'micronation' ? 'flag' : 'logo'"
+              @update:model-value="updateFlagUrl"
+              @image-change="emit('image-change', $event)"
+            />
             <ImageLoadingInput
-              v-if="modelValue.flagMode === 'url'"
+              v-else-if="isCurrentStage || modelValue.flagMode === 'url'"
               :model-value="modelValue.flagUrl"
               type="text"
               inputmode="url"
@@ -587,7 +681,17 @@ const refLabel = computed(() => {
         </div>
       </div>
 
-      <label class="history-inherit-toggle">
+      <div v-if="isCurrentStage && showEnhancedImage" class="history-field">
+        <label class="new-entry-form-text">
+          <span class="new-entry-label-content">{{ $t(entryType === 'micronation' ? 'entryForm.flagEnhanced' : 'entryForm.logoEnhanced') }}</span>
+        </label>
+        <div class="uncertainty-field-control">
+          <UncertaintyToggle :active="false" disabled />
+          <ImageLoadingInput :model-value="enhancedImage" type="text" inputmode="url" :placeholder="$t('entryForm.imageUrlPlaceholder')" :clear-label="$t('entryForm.clearImageUrl')" :loading-label="$t('entryForm.processingImage')" @input="emit('update:enhanced-image', $event)" @clear="emit('update:enhanced-image', '')" />
+        </div>
+      </div>
+
+      <label v-if="!isCurrentStage" class="history-inherit-toggle">
         <input
           type="checkbox"
           :checked="modelValue.inheritAdditional"
@@ -599,9 +703,9 @@ const refLabel = computed(() => {
         </span>
       </label>
       <Transition name="grid-expand">
-        <div v-if="!modelValue.inheritAdditional" class="grid-expand-transition">
+        <div v-if="isCurrentStage || !modelValue.inheritAdditional" class="grid-expand-transition">
           <div class="history-advanced-fields">
-        <fieldset :disabled="modelValue.inheritAdditional">
+        <fieldset :disabled="!isCurrentStage && modelValue.inheritAdditional">
         <div class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.motto') }}</span>
@@ -659,6 +763,7 @@ const refLabel = computed(() => {
               <input
                 type="text"
                 :value="fieldValue('currency')"
+                :placeholder="$t('entryForm.currencyPlaceholder')"
                 @input="update('currency', $event.target.value)"
               />
             </div>
@@ -930,14 +1035,12 @@ const refLabel = computed(() => {
 </template>
 
 <style scoped>
-.history-period-card {
+.history-period-editor-fields {
   display: grid;
   gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  min-width: 0;
 }
+.history-period-editor-title { margin: 0 0 4px; font-size: 1rem; }
 .history-period-card-head {
   display: flex;
   align-items: center;
@@ -947,13 +1050,6 @@ const refLabel = computed(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.history-period-card-title {
-  color: var(--color-accent);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .history-period-ref {
   margin: 0;
@@ -1164,6 +1260,7 @@ const refLabel = computed(() => {
   font-weight: 600;
   cursor: pointer;
 }
+.history-ai-status { margin: 0 0 10px; color: var(--color-accent); font-size: 13px; }
 @media (max-width: 600px) {
   .history-field-pair,
   .membership-options {

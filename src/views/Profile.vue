@@ -225,7 +225,8 @@ function entryInfo(entry) {
     approved: entry.approved,
     creationDate: entry.creationDate,
     editHistory: Array.isArray(entry.editHistory) ? entry.editHistory : [],
-    periods: entry.periods
+    periods: entry.periods,
+    historicalLineage: entry.historicalLineage
   }
 }
 

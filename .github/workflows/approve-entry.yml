@@ -76,7 +76,7 @@ jobs:
             if (Number.isFinite(submittedAt.getTime())) {
               entryData.creationDate = { _seconds: Math.floor(submittedAt.getTime() / 1000) };
             }
-            entryData.id = entryData.directoryId || generateFirestoreStyleId();
+            entryData.id = entryData.id || entryData.directoryId || generateFirestoreStyleId();
             delete entryData.directoryId;
             const editTargetId = entryData.editTargetId || entryData.directoryEntryId || null;
             delete entryData.editTargetId;
@@ -161,6 +161,7 @@ jobs:
               entryData.author = publishedEntry.author || entryData.author;
               updatedData = [...currentData];
               updatedData[targetIndex] = { ...publishedEntry, ...entryData };
+              if (entryData.historicalLineage?.version === 2) delete updatedData[targetIndex].periods;
             } else {
               updatedData = [...currentData, entryData];
             }

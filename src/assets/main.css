@@ -269,14 +269,54 @@ footer.site-section {
   background: var(--login-form-buttons-background-color);
   color: var(--login-form-buttons-text-color);
   cursor: pointer;
+  transition:
+    background-color var(--transition-base) ease,
+    color var(--transition-base) ease,
+    border-color var(--transition-base) ease,
+    transform var(--transition-base) ease;
 }
 .login-button.short {
   width: min(100%, 220px);
+}
+.login-button--primary {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-background);
 }
 .login-button:hover:not(:disabled),
 .login-button.active:not(:disabled) {
   background: var(--login-form-buttons-background-color-active);
   color: var(--login-form-buttons-text-color-active);
+  transform: translateY(-1px);
+}
+.login-button--primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-background);
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+.login-button--danger {
+  background: var(--failure-tone);
+  border-color: var(--failure-tone);
+  color: #fff;
+}
+.login-button--success {
+  background: var(--success-tone);
+  border-color: var(--success-tone);
+  color: #fff;
+}
+.login-button--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--failure-tone) 88%, white);
+  border-color: color-mix(in srgb, var(--failure-tone) 88%, white);
+  color: #fff;
+  filter: brightness(1.08);
+}
+.login-button--success:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--success-tone) 88%, white);
+  border-color: color-mix(in srgb, var(--success-tone) 88%, white);
+  color: #fff;
+  filter: brightness(1.08);
 }
 .custom-button {
   width: fit-content;

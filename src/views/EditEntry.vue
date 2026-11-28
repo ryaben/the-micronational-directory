@@ -7,6 +7,7 @@ import DirectoryArticle from '../components/directory/DirectoryArticle.vue'
 import OrganizationArticle from '../components/organizations/OrganizationArticle.vue'
 import store from '../store'
 import { auth } from '../firebase/auth.js'
+import { theme } from '../composables/userSettings.js'
 
 const props = defineProps({ entryId: { type: String, required: true }, entryType: { type: String, required: true } })
 const router = useRouter()
@@ -31,6 +32,7 @@ function setFormValues(item) {
   const name = item.name || {}
   placeholders.value = {
     newEntryFlag: item.flag || item.logo || '',
+    newEntryEnhancedFlag: item.flagEnhanced || item.logoEnhanced || '',
     newEntryName: name.main || '',
     newEntryNameAlt: name.mainAlt || '',
     newEntryAltNames: name.alt?.length
@@ -90,6 +92,7 @@ function onSuccess() {
         :directory-edit="true"
         :edit-target-id="entry.id"
         :initial-entry="initialEntry"
+        :theme="theme"
         :form-placeholders="placeholders"
         :directory-data="directory"
         :organizations-directory="store.getters.organizations"

@@ -64,6 +64,7 @@ defineProps({
         author: placemarkInfo.author,
         approved: placemarkInfo.approved,
         periods: placemarkInfo.periods,
+        historicalLineage: placemarkInfo.historicalLineage,
         creationDate: placemarkInfo.creationDate
     }" />
         <button v-if="present" class="login-button color-transition map-location-button"

@@ -278,7 +278,13 @@
     "notFoundBody": "No se encontró esta entrada aprobada del directorio.",
     "suggest": "Sugerir cambios para {name}",
     "approval": "Los cambios aparecerán en el directorio público cuando los apruebe un moderador.",
-    "current": "Perfil aprobado actual"
+    "current": "Perfil aprobado actual",
+    "titles": {
+      "normalMicronation": "Editar entrada normal de micronación",
+      "limitedMicronation": "Editar entrada limitada de micronación",
+      "normalOrganization": "Editar entrada normal de organización",
+      "limitedOrganization": "Editar entrada limitada de organización"
+    }
   },
   "stats": {
     "title": "Estadísticas de la comunidad",
@@ -592,6 +598,7 @@
     "modeNormal": "Normal",
     "modeLimited": "Limitado",
     "formModeHelpTitle": "Acerca de los tipos de entrada",
+    "acceptGuidelines": "He leído y acepto las pautas",
     "limitedEntryForm": {
       "micronationName": "Nombre de la micronación",
       "organizationName": "Nombre de la organización",
@@ -610,7 +617,14 @@
       "invalidSourceTitle": "Enlace de fuente no válido",
       "invalidSourceText": "Ingresa un enlace http o https válido."
     },
-    "verifiedOnly": "Disponible solo para <a href=\"/login\">usuarios registrados con correo verificado</a>."
+    "verifiedOnly": "Disponible solo para <a href=\"/login\">usuarios registrados con correo verificado</a>.",
+    "forgotGuidelines": "¿Olvidaste las pautas?",
+    "titles": {
+      "normalMicronation": "Nueva entrada normal de micronación",
+      "limitedMicronation": "Nueva entrada limitada de micronación",
+      "normalOrganization": "Nueva entrada normal de organización",
+      "limitedOrganization": "Nueva entrada limitada de organización"
+    }
   },
   "entryForm": {
     "readInstructionsBeforeUncertainty": "Lee con atención las instrucciones de cada campo. Los campos marcados con asterisco (*) son obligatorios; los demás pueden quedar vacíos. ¡Ayúdanos a reducir el trabajo de moderación! Marca un campo con",
@@ -667,6 +681,7 @@
     "flag": "Bandera*",
     "flagOptional": "Bandera",
     "flagEnhanced": "Bandera mejorada",
+    "logoEnhanced": "Logotipo mejorado",
     "logo": "Logotipo*",
     "logoOptional": "Logotipo",
     "currentFlag": "Bandera actual",
@@ -691,16 +706,56 @@
     "templateLink": "descarga esta plantilla o usa su URL",
     "periods": {
       "title": "Linaje histórico",
-      "description": "Registra etapas anteriores de esta entrada: cambios de nombre, bandera, capital, membresías, fusiones y escisiones. Los campos adicionales pueden heredar y fijar los valores del estadío vigente. Las fechas usan el formato de la fecha de fundación.",
-      "editAsNewStage": "Este cambio inicia una nueva etapa histórica",
-      "editAsNewStageHint": "Los datos actuales se archivarán como la etapa anterior y tus cambios pasarán a ser el estado vigente.",
+      "instructionsTitle": "Instrucciones de uso del mapa de etapas",
+      "duplicateHistoricalStagesTitle": "Una etapa histórica con este nombre ya podría estar en el directorio",
+      "duplicateHistoricalStagesDescription": "Si se trata de la misma etapa, impórtala desde el desplegable en lugar de crearla manualmente.",
+      "importableFrom": "Etapa disponible para importar desde:",
+      "instructions": {
+        "stageDefinition": "Una etapa (stage) representa un período de la historia de la micronación u organización. Cada entrada debe tener al menos una etapa: la vigente.",
+        "entryScope": "Este mapa reúne las etapas anteriores que forman la historia de la entidad vigente de esta entrada. Si una escisión se convierte en otra entidad con su propia historia y etapa vigente, debe tener su propia entrada y su propio mapa.",
+        "addConnectAndEdit": "Pulsa «Añadir etapa» o importa una existente desde el desplegable. Cada tarjeta muestra el nombre, la bandera o el logo y las fechas del período. Selecciónala para editar sus datos debajo del mapa; para vincularla, pulsa «Vincular», elige la etapa posterior y define la relación.",
+        "relationshipTypes": "Continuidad o renombre indica que sigue la misma entidad; refundación, que una nueva entidad la sucede; fusión, que varias etapas se unen; escisión, que una etapa da lugar a varias; anexión, que una entidad es absorbida por otra.",
+        "branchesAndPositioning": "Puedes representar varios antecedentes y ramas, pero todas deben conectarse directa o indirectamente con la etapa vigente de esta entrada. Las tarjetas sin vínculo se mueven libremente; al vincularlas, se ordenan automáticamente.",
+        "importPromoteAndNavigate": "Usa «Establecer como vigente» en una etapa vinculada para convertirla en la vigente y archivar la anterior. Arrastra el lienzo para desplazarte y usa los controles o la rueda del ratón para acercar o alejar."
+      },
+      "addStage": "Añadir etapa",
+      "canvasTools": "Herramientas del lienzo de etapas",
+      "stageData": "Datos de {name}",
+      "importStage": "Importar etapa…",
+      "import": "Importar",
+      "zoomOut": "Alejar",
+      "zoomIn": "Acercar",
+      "centerView": "Centrar vista",
+      "cancelLink": "Cancelar",
+      "selectNext": "Selecciona la etapa posterior",
+      "unlinkedStages": "Conecta todas las etapas a la etapa vigente antes de guardar.",
+      "setAsCurrent": "Establecer como vigente",
+      "setAsCurrentHelp": "Usa los datos de esta etapa para crear una nueva etapa vigente y archiva la vigente anterior.",
+      "newStage": "Nueva etapa",
+      "stageWithoutName": "Etapa sin nombre",
+      "current": "Vigente",
+      "dragStage": "Arrastra para mover esta etapa",
+      "stageLocked": "Vinculada y posicionada en la rama histórica",
+      "linkedBranch": "En la rama histórica",
+      "unlinked": "Sin vínculo",
+      "targetStage": "Selecciona esta etapa",
+      "link": "Vincular",
+      "removeStage": "Quitar etapa",
+      "relation": {
+        "continuity": "Continuidad / renombre",
+        "refoundation": "Refundación",
+        "fusion": "Fusión",
+        "split": "Escisión",
+        "annexation": "Anexión"
+      },
+      "aiStageTitle": "Autocompletar etapa con IA",
       "empty": "Aún no hay etapas anteriores registradas.",
       "stage": "Etapa",
       "sameImage": "Igual que la actual",
       "otherImage": "URL de imagen distinta",
       "moreFields": "Más campos para esta etapa",
       "inheritValues": "Heredar del estadío vigente",
-      "parallel": "Etapas paralelas (fusión o escisión)",
+      "parallel": "Grupo de etapas relacionadas",
       "add": "Añadir etapa",
       "addParallel": "Añadir etapas paralelas",
       "addGroupStage": "Añadir etapa paralela",
@@ -710,7 +765,8 @@
       "moveDown": "Bajar",
       "removeGroup": "Quitar grupo",
       "removeGroupConfirm": "¿Quitar todo este grupo de etapas paralelas?",
-      "remove": "Quitar"
+      "remove": "Quitar",
+      "unlinkedFromLineage": "Sin vínculo con el linaje histórico"
     },
     "messages": {
       "cannotSave": "No se pudo guardar la entrada",
@@ -720,6 +776,9 @@
       "submitError": "Error al enviar",
       "missingSource": "Debes agregar al menos una fuente de información para verificar la entrada.",
       "missingLanguages": "Agrega al menos un idioma oficial. Si no hay ninguno, agrega el idioma principal que se usa en la micronación.",
+      "incompleteStages": "Completa los campos obligatorios de cada etapa antes de enviar: {details}",
+      "incompleteStagesTitle": "Faltan datos obligatorios en algunas etapas",
+      "incompleteStagesIntro": "Completa los campos obligatorios indicados para cada etapa antes de enviar.",
       "duplicateEntry": "Esta micronación u organización ya está en el directorio, o su envío todavía está en revisión.",
       "submitDuplicateAnyway": "¿Quieres enviarla de todos modos para que el equipo la revise?",
       "failedSubmit": "No se pudo enviar la entrada. Inténtalo de nuevo.",

@@ -45,6 +45,10 @@ defineProps({
         type: Boolean,
         default: false
     },
+    preserveStageSelection: {
+        type: Boolean,
+        default: false
+    },
     inlineProfilePreview: {
         type: Boolean,
         default: false
@@ -217,7 +221,7 @@ export default {
     },
     watch: {
         info() {
-            this.stageIndex = null;
+            if (!this.preserveStageSelection) this.stageIndex = null;
         }
     },
     methods: {

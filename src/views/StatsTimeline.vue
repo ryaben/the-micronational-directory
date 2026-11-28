@@ -115,7 +115,17 @@ const events = computed(() =>
         })
       return [
         ...eventsForPeriod(entry, null, true),
-        ...(entry.periods || []).flatMap((stage, stageIndex) => {
+        ...(entry.historicalLineage?.version === 2
+          ? (entry.historicalLineage.stages || []).flatMap((stage) => {
+              const period = stage?.period
+              if (!period || typeof period !== 'object') return []
+              const stageId = `id:${stage.id || period.id || period.ref || ''}`
+              return eventsForPeriod(period, stageId, false).map((event) => ({
+                ...event,
+                href: `${profilePath}?stage=${encodeURIComponent(stageId)}`
+              }))
+            })
+          : (entry.periods || []).flatMap((stage, stageIndex) => {
           const periods = Array.isArray(stage) ? stage : [stage]
           return periods.flatMap((period) => {
             if (!period || typeof period !== 'object') return []
@@ -126,7 +136,7 @@ const events = computed(() =>
               href: `${profilePath}?stage=${encodeURIComponent(stageId)}`
             }))
           })
-        })
+          }))
       ]
     })
     .filter(({ kind, type }) => {

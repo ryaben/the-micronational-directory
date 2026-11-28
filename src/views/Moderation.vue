@@ -4,10 +4,12 @@ import DirectoryEntry from '../components/directory/DirectoryEntry.vue'
 import OrganizationEntry from '../components/organizations/OrganizationEntry.vue'
 import LimitedDirectoryCard from '../components/directory/LimitedDirectoryCard.vue'
 import NewEntryForm from '../components/forms/NewEntryForm.vue'
+import AppModal from '../components/shared/AppModal.vue'
 import ModerationToolWorkspace from '../components/moderation/ModerationToolWorkspace.vue'
 import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
 import store from '../store'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
+import { theme } from '../composables/userSettings.js'
 import { notify } from '@kyvg/vue3-notification'
 import {
   fetchGitHubIssues,
@@ -107,6 +109,8 @@ const findPublishedEntry = (entry) => {
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
               :info="{
                 id: item.id,
+                directoryEntryId: item.directoryEntryId,
+                editTargetId: item.editTargetId,
                 name: item.name,
                 flag: item.flag,
                 motto: item.motto,
@@ -122,6 +126,7 @@ const findPublishedEntry = (entry) => {
                 author: item.author,
                 approved: item.approved,
                 periods: item.periods,
+                historicalLineage: item.historicalLineage,
                 creationDate: item.creationDate
               }"
               @open-profile="openEntryProfile(item, 'Micronation', findPublishedEntry(item)?.location)"
@@ -150,6 +155,8 @@ const findPublishedEntry = (entry) => {
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
               :info="{
                 id: item.id,
+                directoryEntryId: item.directoryEntryId,
+                editTargetId: item.editTargetId,
                 name: {
                   main: item.name.main,
                   mainAlt: item.name.mainAlt
@@ -163,6 +170,7 @@ const findPublishedEntry = (entry) => {
                 author: item.author,
                 approved: item.approved,
                 periods: item.periods,
+                historicalLineage: item.historicalLineage,
                 creationDate: item.creationDate
               }"
               @open-profile="openEntryProfile(item, 'Organization', findPublishedEntry(item)?.location)"
@@ -170,42 +178,24 @@ const findPublishedEntry = (entry) => {
             />
             </template>
           </div>
-          <Teleport to="body">
-            <Transition name="opacity">
-            <div
-              v-if="selectedProfileEntry"
-              class="profile-preview-overlay"
-              role="presentation"
-            >
-              <section
-                class="selected-entry-details"
-                role="dialog"
-                aria-modal="true"
-                :aria-label="$t('moderation.fullProfileFor', { name: selectedProfileEntry.name.main })"
-              >
-                <div class="details-heading">
-                  <div>
-                    <span>{{ $t('moderation.submissionNumber', { number: selectedProfileEntry.issueNumber }) }}</span>
-                    <h3>{{ selectedProfileEntry.isEdit ? $t('moderation.proposedEdits') : $t('moderation.submissionDetails') }}</h3>
-                  </div>
-                  <div class="details-heading-actions">
-                    <a
-                      v-if="selectedProfileEntry.githubUrl"
-                      :href="selectedProfileEntry.githubUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >{{ $t('moderation.openIssue') }} ↗</a
-                    >
-                    <button
-                      type="button"
-                      class="close-preview-button"
-                      :disabled="savingProfile || profileImageProcessing"
-                      @click="closeSelectedPreview"
-                    >
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  </div>
-                </div>
+          <AppModal
+            :open="Boolean(selectedProfileEntry)"
+            :eyebrow="selectedProfileEntry ? $t('moderation.submissionNumber', { number: selectedProfileEntry.issueNumber }) : ''"
+            :title="selectedProfileEntry ? $t(selectedProfileEntry.isEdit ? 'moderation.proposedEdits' : 'moderation.submissionDetails') : ''"
+            :aria-label="selectedProfileEntry ? $t('moderation.fullProfileFor', { name: selectedProfileEntry.name.main }) : ''"
+            :close-disabled="savingProfile || profileImageProcessing"
+            :close-on-outside="false"
+            @close="closeSelectedPreview"
+          >
+            <template #actions>
+              <a
+                v-if="selectedProfileEntry?.githubUrl"
+                class="details-heading-link"
+                :href="selectedProfileEntry.githubUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ $t('moderation.openIssue') }} ↗</a>
+            </template>
                 <p v-if="selectedProfileEntry.isEdit" class="edit-difference-legend">
                   <span class="edit-difference-legend-highlight">{{ $t('moderation.highlightedFields') }}</span>
                   {{ $t('moderation.differFromPublished') }}
@@ -221,10 +211,12 @@ const findPublishedEntry = (entry) => {
                   "
                   :form-placeholders="moderationFormDraft"
                   :initial-entry="profileDraft"
+                  :edit-target-id="selectedProfileEntry.editTargetId || selectedProfileEntry.directoryEntryId || ''"
                   :limited="selectedProfileEntry.limited"
                   :submitted-entry="profileSubmissionDraft"
                   :published-entry="findPublishedEntry(selectedProfileEntry)"
                   :initial-image-mode="profileImageMode"
+                  :theme="theme"
                   :is-moderation-editor="true"
                   :saving="savingProfile"
                   :image-processing="profileImageProcessing"
@@ -233,10 +225,7 @@ const findPublishedEntry = (entry) => {
                   @image-error="notifyProfileImageError"
                   @image-processing="profileImageProcessing = $event"
                 />
-              </section>
-            </div>
-            </Transition>
-          </Teleport>
+          </AppModal>
         </div>
       </template>
 
@@ -330,7 +319,7 @@ const findPublishedEntry = (entry) => {
             ></textarea>
             <button
               id="entrySendEmail"
-              class="login-button color-transition"
+              class="login-button login-button--primary"
               :disabled="selectedEntry === undefined || !authorEmail(selectedEntry.author) || moderationAction !== null"
               @click="sendIssueEmail(selectedEntry)"
             >
@@ -344,7 +333,7 @@ const findPublishedEntry = (entry) => {
             </button>
             <button
               id="entryReject"
-              class="login-button color-transition"
+              class="login-button login-button--danger"
               :disabled="selectedEntry === undefined || moderationAction !== null"
               @click="entryReject(selectedEntry)"
             >
@@ -358,7 +347,7 @@ const findPublishedEntry = (entry) => {
             </button>
             <button
               id="entryApprove"
-              class="login-button color-transition"
+              class="login-button login-button--success"
               :disabled="selectedEntry === undefined || moderationAction !== null"
               @click="entryApprove(selectedEntry)"
             >
@@ -556,6 +545,7 @@ export default {
       this.profileDraft.websites ||= []
       this.moderationFormDraft = {
         newEntryFlag: this.profileDraft.flag || this.profileDraft.logo || '',
+        newEntryEnhancedFlag: this.profileDraft.flagEnhanced || this.profileDraft.logoEnhanced || '',
         newEntryName: this.profileDraft.name.main || '',
         newEntryNameAlt: this.profileDraft.name.mainAlt || '',
         newEntryAltNames:
@@ -615,6 +605,7 @@ export default {
         }
         const updatedData = JSON.parse(JSON.stringify(this.profileSubmissionDraft))
         Object.assign(updatedData, formData)
+        if (updatedData.historicalLineage?.version === 2) delete updatedData.periods
         const imageField = this.selectedProfileEntry.entryType === 'micronation' ? 'flag' : 'logo'
         if (this.profileMediaDraft?.mode === 'upload') {
           updatedData[imageField] = this.profileMediaDraft.path
@@ -897,6 +888,9 @@ export default {
           }
         }
         await importPeriodImages(entryForJson.periods)
+        for (const stage of entryForJson.historicalLineage?.stages || []) {
+          await importPeriodImages([stage?.period])
+        }
 
         // Match the JSON representation GitHub will store, excluding undefined fields.
         const persistedEntry = JSON.parse(JSON.stringify(entryForJson))
@@ -914,6 +908,7 @@ export default {
           persistedEntry.author = publishedEntry.author || persistedEntry.author
           updatedData = [...currentData]
           updatedData[targetIndex] = { ...currentData[targetIndex], ...persistedEntry }
+          if (persistedEntry.historicalLineage?.version === 2) delete updatedData[targetIndex].periods
         } else {
           updatedData = currentData.filter((item) => stableStringify(item) !== entrySignature)
           updatedData.push(persistedEntry)
@@ -1347,45 +1342,6 @@ export default {
   margin: 20px;
 }
 
-.profile-preview-overlay {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgb(10 15 25 / 68%);
-}
-
-.selected-entry-details {
-  width: min(1100px, 100%);
-  max-height: min(90vh, 100%);
-  overflow: auto;
-  padding: 18px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
-}
-
-.details-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.details-heading span {
-  color: var(--color-muted);
-  font-size: 12px;
-}
-
-.details-heading h3 {
-  margin: 2px 0 0;
-  color: var(--color-heading);
-}
-
 .edit-difference-legend {
   display: flex;
   align-items: center;
@@ -1403,56 +1359,15 @@ export default {
   color: var(--color-heading);
 }
 
-.details-heading a {
+.details-heading-link {
   color: var(--color-accent);
   font-weight: 650;
-}
-
-.details-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.close-preview-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  color: var(--color-muted);
-  background: var(--color-surface);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.close-preview-button:hover {
-  color: #b3261e;
-  border-color: #b3261e;
-  background: color-mix(in srgb, #b3261e 8%, var(--color-surface));
-}
-
-.close-preview-button:disabled {
-  cursor: wait;
-  opacity: 0.65;
 }
 
 .save-entry-button {
   color: white;
   border-color: var(--success-tone);
   background: var(--success-tone);
-}
-
-.close-preview-button span {
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1;
 }
 
 .moderation-buttons .login-button {
@@ -1468,25 +1383,6 @@ export default {
 .action-spinner {
   margin-right: 8px;
   vertical-align: -2px;
-}
-
-#entryReject {
-  background-color: var(--failure-tone);
-  border-color: var(--failure-tone);
-  color: #fff;
-}
-
-#entryApprove {
-  background-color: var(--success-tone);
-  border-color: var(--success-tone);
-  color: #fff;
-}
-
-#entryReject:hover:not(:disabled),
-#entryApprove:hover:not(:disabled) {
-  background: var(--login-form-buttons-background-color-active);
-  border-color: var(--login-form-buttons-background-color-active);
-  color: var(--login-form-buttons-text-color-active);
 }
 
 .loading-message {

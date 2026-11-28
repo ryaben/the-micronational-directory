@@ -47,6 +47,7 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
           websites: item.websites,
           author: item.author,
           periods: item.periods,
+          historicalLineage: item.historicalLineage,
           creationDate: item.creationDate
         }" />
             </template>

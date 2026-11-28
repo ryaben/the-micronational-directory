@@ -10,7 +10,7 @@ import UncertaintyToggle from '../settings/UncertaintyToggle.vue';
 import store from '../../store';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { buildStages, periodsOf } from '../../utils/historicalPeriods.js';
+import { buildStages, hasHistoricalLineage, periodsOf } from '../../utils/historicalPeriods.js';
 
 const props = defineProps({
     info: {
@@ -34,7 +34,7 @@ const selectedPeriodKey = ref('current');
 const route = useRoute();
 const router = useRouter();
 const articleInfo = computed(() => viewingPeriod.value || props.info);
-const hasLineage = computed(() => periodsOf(props.info).length > 0);
+const hasLineage = computed(() => periodsOf(props.info).length > 0 || hasHistoricalLineage(props.info));
 
 function applyStageFromRoute() {
     if (props.preview) return;
@@ -54,10 +54,10 @@ function applyStageFromRoute() {
             : null;
     const stages = buildStages(props.info);
     const card = id !== null
-        ? stages.flatMap((stage) => stage.cards).find((item) => String(item.period?.id || item.period?.ref || '') === id)
+        ? stages.flatMap((stage) => stage.cards).find((item) => String(item.lineageId || item.period?.id || item.period?.ref || '') === id)
         : indexValue !== null
             ? stages.find((stage) => stage.stageIndex === Number(indexValue))?.cards?.[0]
-            : stages.flatMap((stage) => stage.cards).find((item) => String(item.period?.id || item.period?.ref || '') === value);
+            : stages.flatMap((stage) => stage.cards).find((item) => String(item.lineageId || item.period?.id || item.period?.ref || '') === value);
 
     viewingPeriod.value = card?.resolved || null;
     selectedPeriodKey.value = card?.key || 'current';
@@ -69,7 +69,9 @@ function onPeriodSelect(payload) {
     if (!props.preview) {
         const stage = payload?.isCurrent
             ? undefined
-            : payload?.stageIndex != null
+            : payload?.stageId
+                ? `id:${payload.stageId}`
+                : payload?.stageIndex != null
                 ? `index:${payload.stageIndex}`
                 : undefined;
         router.replace({ query: { ...route.query, stage } });
@@ -81,7 +83,7 @@ function resetToCurrent() {
 }
 
 watch(
-    () => [props.info?.id, props.info?.periods, route.query.stage],
+    () => [props.info?.id, props.info?.periods, props.info?.historicalLineage, route.query.stage],
     applyStageFromRoute,
     { immediate: true, deep: true }
 );

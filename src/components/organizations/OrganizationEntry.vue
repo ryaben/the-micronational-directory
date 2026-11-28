@@ -47,6 +47,10 @@ defineProps({
         type: Boolean,
         default: false
     },
+    preserveStageSelection: {
+        type: Boolean,
+        default: false
+    },
 })
 const emit = defineEmits(['open-profile'])
 </script>
@@ -170,7 +174,7 @@ export default {
     },
     watch: {
         info() {
-            this.stageIndex = null;
+            if (!this.preserveStageSelection) this.stageIndex = null;
         }
     },
     methods: {

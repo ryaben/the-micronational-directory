@@ -67,6 +67,7 @@ function formatEntryForJSON(entryData, entryType, options = {}) {
     formatted.editHistory = entryData.editHistory.map((edit) => ({ ...edit, author: authorId(edit.author) }))
   }
   if (Array.isArray(entryData.periods)) formatted.periods = entryData.periods
+  if (entryData.historicalLineage?.version === 2) formatted.historicalLineage = entryData.historicalLineage
 
   if (entryType === 'micronation') {
     formatted.flag = entryData.flagFile ? `/images/flags/${entryData.flagFile.name}` : entryData.flag || ''

@@ -107,9 +107,9 @@ function imageFieldsForEntry(isMicronation) {
 }
 
 // Replaces every external http(s) image URL in an entry — the root fields and
-// all historical `periods`, including nested parallel-stage groups — with the
-// value returned by `replacer(url, { field, periodId })`. `ref` stubs, local
-// paths and empty values are left untouched.
+// all historical `periods` and v2 lineage stages — with the value returned by
+// `replacer(url, { field, periodId })`. `ref` stubs, local paths and empty
+// values are left untouched.
 async function replaceExternalImages(entryData, isMicronation, replacer) {
   const fields = imageFieldsForEntry(isMicronation)
   const visit = async (holder, periodId) => {
@@ -131,6 +131,9 @@ async function replaceExternalImages(entryData, isMicronation, replacer) {
   }
   await visit(entryData, null)
   await walk(entryData.periods)
+  for (const stage of entryData.historicalLineage?.stages || []) {
+    await visit(stage?.period, stage?.id || stage?.period?.id)
+  }
 }
 
 module.exports = {

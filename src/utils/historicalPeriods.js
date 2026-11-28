@@ -1,18 +1,18 @@
 /**
- * Historical stages ("periods") helpers.
+ * Historical stages and lineage helpers.
  *
- * An entry keeps its current state at the root. Previous stages live in an
- * optional `periods` array inside the same entry:
+ * New entries keep their current state at the root and store previous stages
+ * in `historicalLineage`, a directed graph:
  *
- *   periods: [
- *     { id, name, flag|logo, foundationDate: {_seconds}, dissolutionDate: {_seconds}, ...overrides },
- *     [ { ...stage A }, { ...stage B } ],   // parallel stages (merges/splits)
- *     { ref: '<period-id>' }                // shared ancestor owned by another entry
- *   ]
+ *   historicalLineage: {
+ *     version: 2,
+ *     stages: [ { id, period: { ...stage snapshot } } ],
+ *     links: [ { from: '<stage-id>', to: '<stage-id>', linkType: 'continuity|fusion|split|annexation|refoundation' } ]
+ *   }
  *
- * Any field omitted inside a period is inherited from the current root state.
- * `foundationDate` and `dissolutionDate` use the same `{_seconds}` timestamp
- * format as the root `foundationDate`.
+ * Legacy entries may still use the ordered `periods` array. The reader keeps
+ * supporting it while edits migrate it into independent graph links. Stage
+ * snapshots may omit values to inherit them from the current root entry.
  *
  * Conventions:
  * - `foundationDate` at the root is the start date of the CURRENT stage, not
@@ -45,6 +45,10 @@ export const PERIOD_MUTABLE_FIELDS = [
 
 export function periodsOf(entry) {
   return Array.isArray(entry?.periods) ? entry.periods : []
+}
+
+export function hasHistoricalLineage(entry) {
+  return entry?.historicalLineage?.version === 2 && Array.isArray(entry.historicalLineage.stages) && entry.historicalLineage.stages.length > 0
 }
 
 export function isParallelGroup(item) {
@@ -162,6 +166,10 @@ export function findPeriodById(id, selfEntry, directories) {
     for (const { period } of periodItems(periodsOf(entry))) {
       if (!isPeriodRef(period) && period.id === id) return { period, owner: entry }
     }
+    for (const stage of entry.historicalLineage?.stages || []) {
+      const period = stage?.period
+      if (!isPeriodRef(period) && (stage.id === id || period?.id === id)) return { period, owner: entry }
+    }
   }
   return null
 }
@@ -171,7 +179,11 @@ function resolvePeriodObject(entry, period, directories, depth = 0) {
   if (isPeriodRef(period)) {
     const found = findPeriodById(period.ref, entry, directories)
     if (!found) return null
-    return resolvePeriodObject(entry, found.period, directories, depth + 1)
+    const resolved = resolvePeriodObject(entry, found.period, directories, depth + 1)
+    if (!resolved) return null
+    const dissolutionDate = period.dissolutionDate ?? period.defunctionDate ?? period.to
+    if (dissolutionDate !== undefined) resolved.dissolutionDate = dissolutionDate
+    return resolved
   }
   const resolved = { ...entry }
   for (const field of PERIOD_MUTABLE_FIELDS) {
@@ -198,8 +210,114 @@ export function resolvePeriod(entry, period, directories) {
   return resolvePeriodObject(entry, period, directories)
 }
 
+export function resolveCurrentStageId(entry, explicitTargetId = '', fallbackId = '$current') {
+  const candidate =
+    explicitTargetId ||
+    entry?.editTargetId ||
+    entry?.directoryEntryId ||
+    entry?.directoryId ||
+    entry?.historicalLineage?.currentStageId ||
+    entry?.id
+  return String(candidate || fallbackId)
+}
+
+export function normalizeLineageLinks(lineage, entry, stageIds, currentId) {
+  const knownStageIds =
+    stageIds instanceof Set
+      ? new Set([...stageIds].map(String))
+      : new Set(Array.from(stageIds || [], String))
+  const knownCurrentIds = new Set(
+    [
+      '$current',
+      lineage?.currentStageId,
+      entry?.id,
+      entry?.directoryEntryId,
+      entry?.directoryId,
+      entry?.editTargetId,
+      currentId
+    ]
+      .filter((value) => value != null && value !== '')
+      .map(String)
+  )
+  const resolvedCurrentId = String(currentId)
+  return (Array.isArray(lineage?.links) ? lineage.links : []).map((link) => {
+    const rawFrom = link?.from == null ? '' : String(link.from)
+    const rawTo = link?.to == null ? '' : String(link.to)
+    const from = !knownStageIds.has(rawFrom) && knownCurrentIds.has(rawFrom) ? resolvedCurrentId : rawFrom
+    // Any target that is not one of the historical stages (e.g. '$current' or
+    // an entry ID that changed between submission, moderation, and approval)
+    // points to the current stage.
+    const to =
+      rawTo !== '' && !knownStageIds.has(rawTo)
+        ? resolvedCurrentId
+        : rawTo
+    return {
+      ...link,
+      from,
+      to,
+      relation: link?.relation || link?.linkType || link?.type || 'continuity'
+    }
+  })
+}
+
 export function buildStages(entry, directories) {
   const dirs = directories || defaultDirectories()
+  if (hasHistoricalLineage(entry)) {
+    const lineage = entry.historicalLineage
+    const currentId = resolveCurrentStageId(entry)
+    const stageIdOf = (stage, index) => String(stage?.id || stage?.period?.id || `historical-${index}`)
+    const periods = new Map(lineage.stages.map((stage, index) => [stageIdOf(stage, index), stage.period || {}]))
+    const ids = [...periods.keys(), currentId]
+    const links = normalizeLineageLinks(lineage, entry, periods.keys(), currentId)
+    const rankCache = new Map([[currentId, 0]])
+    const rank = (id, path = new Set()) => {
+      if (rankCache.has(id)) return rankCache.get(id)
+      if (path.has(id)) return 1
+      const nextPath = new Set(path).add(id)
+      const successors = links.filter((link) => link.from === id && ids.includes(link.to))
+      const value = successors.length
+        ? Math.max(...successors.map((link) => 1 + rank(link.to, nextPath)))
+        : 1
+      rankCache.set(id, value)
+      return value
+    }
+    ids.forEach((id) => rank(id))
+    const maxRank = Math.max(0, ...rankCache.values())
+    const stages = []
+    for (let level = maxRank; level > 0; level--) {
+      const cards = lineage.stages
+        .map((stage, index) => ({ stage, id: stageIdOf(stage, index) }))
+        .filter(({ id }) => rankCache.get(id) === level)
+        .map(({ stage, id }) => {
+          const period = { ...(stage.period || {}), id: stage.period?.id || id }
+          const resolved = resolvePeriod(entry, period, dirs) || { ...entry, name: period.name || entry.name }
+          const owner = isPeriodRef(period) ? findPeriodById(period.ref, entry, dirs)?.owner : null
+          return {
+            key: `lineage-${id}`,
+            lineageId: id,
+            period,
+            resolved,
+            name: isPeriodRef(period) ? periodDisplayName({ name: resolved.name }) : periodDisplayName(period),
+            image: periodImage(period) || resolved.flag || resolved.logo || entry.flag || entry.logo || '',
+            from: timestampSeconds(periodStart(period) ?? periodStart(resolved)),
+            to: timestampSeconds(periodEnd(period) ?? periodEnd(resolved)),
+            isRef: isPeriodRef(period),
+            ownerName: owner?.name?.main || ''
+          }
+        })
+      if (cards.length) stages.push({ key: `lineage-level-${level}`, stageIndex: level, parallel: false, isCurrent: false, cards })
+    }
+    stages.push({
+      key: 'current', stageIndex: null, parallel: false, isCurrent: true,
+      cards: [{
+        key: 'current', lineageId: currentId, period: null, resolved: entry,
+        name: periodDisplayName({ name: entry.name }), image: entry.flag || entry.logo || '',
+        from: timestampSeconds(entry.foundationDate), to: timestampSeconds(entry.dissolutionDate),
+        isRef: false, ownerName: ''
+      }]
+    })
+    return stages
+  }
   const stages = periodsOf(entry).map((item, stageIndex) => {
     const group = isParallelGroup(item) ? item : [item]
     return {
@@ -290,6 +408,24 @@ export function collectReusablePeriods(directories) {
         id: period.id,
         ownerId: entry.id || '',
         ownerName: entry.name?.main || '',
+        stageName: normalizePeriodName(period?.name)?.main || (typeof period?.name === 'string' ? period.name.trim() : ''),
+        displayName: periodDisplayName(period),
+        image: periodImage(period),
+        label: `${entry.name?.main || '—'} — ${periodDisplayName(period)}`,
+        from: timestampSeconds(periodStart(period)),
+        to: timestampSeconds(periodEnd(period))
+      })
+    }
+    for (const stage of entry.historicalLineage?.stages || []) {
+      const period = stage?.period
+      const id = stage?.id || period?.id
+      if (!period || isPeriodRef(period) || !id || seen.has(id)) continue
+      seen.add(id)
+      options.push({
+        id,
+        ownerId: entry.id || '',
+        ownerName: entry.name?.main || '',
+        stageName: normalizePeriodName(period?.name)?.main || (typeof period?.name === 'string' ? period.name.trim() : ''),
         displayName: periodDisplayName(period),
         image: periodImage(period),
         label: `${entry.name?.main || '—'} — ${periodDisplayName(period)}`,

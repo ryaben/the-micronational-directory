@@ -18,7 +18,7 @@ import LimitedDirectoryCard from '../directory/LimitedDirectoryCard.vue'
 import EntryFormModeSwitch from './EntryFormModeSwitch.vue'
 import ModerationImageEditor from '../moderation/ModerationImageEditor.vue'
 import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
-import { createGitHubIssue } from '../../utils/githubFunctions.js'
+import { createGitHubIssue, extractBase64Image } from '../../utils/githubFunctions.js'
 import { createFirestoreStyleId } from '../../utils/firestoreStyleId.js'
 import { buildTooltipTexts } from '../../utils/entryFieldGuidance.js'
 import {
@@ -28,10 +28,15 @@ import {
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
 import LoadingSpinner from '../icons/LoadingSpinner.vue'
 import ImageLoadingInput from './ImageLoadingInput.vue'
-import HistoricalPeriodEditor from './HistoricalPeriodEditor.vue'
+import HistoricalLineageCanvas from './HistoricalLineageCanvas.vue'
+import AiEntryAssistant from './AiEntryAssistant.vue'
+import FormAlert from './FormAlert.vue'
 import {
   collectReusablePeriods,
-  snapshotHistoricalStage,
+  findPeriodById,
+  normalizeLineageLinks,
+  resolveCurrentStageId,
+  resolvePeriod,
   timestampSeconds
 } from '../../utils/historicalPeriods.js'
 import '@vuepic/vue-datepicker/dist/main.css'
@@ -50,6 +55,7 @@ defineProps({
     default: ENTRY_TYPES.MICRONATION
   },
   limited: { type: Boolean, default: false },
+  externalModeSwitch: { type: Boolean, default: false },
   isModerationEditor: { type: Boolean, default: false },
   initialEntry: { type: Object, default: null },
   submittedEntry: { type: Object, default: null },
@@ -116,7 +122,8 @@ const emit = defineEmits([
   'image-error',
   'image-processing',
   'submission-success',
-  'update:limited'
+  'update:limited',
+  'open-guidelines'
 ])
 </script>
 
@@ -124,9 +131,9 @@ const emit = defineEmits([
   <Transition name="opacity">
     <div
       class="new-entry-container"
-      :class="{ 'new-entry-container--moderation': isModerationEditor }"
+      :class="{ 'new-entry-container--moderation': isModerationEditor, 'new-entry-container--unified': unifiedStageForm }"
     >
-      <div v-if="!isModerationEditor && !directoryEdit" class="entry-mode-switch-row">
+      <div v-if="!externalModeSwitch && !isModerationEditor && !directoryEdit" class="entry-mode-switch-row">
         <EntryFormModeSwitch
           :model-value="limited"
           @update:model-value="emit('update:limited', $event)"
@@ -142,83 +149,49 @@ const emit = defineEmits([
         </button>
       </div>
       <div class="new-entry-content">
-        <p v-if="!isModerationEditor" class="new-entry-intro">
+        <h2 v-if="!isModerationEditor" class="new-entry-form-heading">{{ $t(entryFormTitleKey) }}</h2>
+        <p v-if="!isModerationEditor && !limited" class="new-entry-intro">
           {{ $t('entryForm.readInstructionsBeforeUncertainty') }}
           <UncertaintyToggle :active="true" disabled style="margin: 0 4px" />
           <span v-html="$t('entryForm.readInstructionsAfterUncertainty')"></span>
-        </p>
-        <section v-if="!isModerationEditor && !limited" class="ai-assistant">
-          <button
-            type="button"
-            class="ai-assistant-title"
-            :aria-expanded="aiPanelOpen"
-            aria-controls="ai-assistant-panel"
-            @click="aiPanelOpen = !aiPanelOpen"
-          >
-            <span aria-hidden="true">✨</span>
-            <span>{{ $t('entryForm.aiTitle') }}</span>
-            <ChevronDownIcon
-              class="ai-assistant-chevron"
-              :class="{ 'is-open': aiPanelOpen }"
-              aria-hidden="true"
-            />
+          <button v-if="!directoryEdit" type="button" class="forgot-guidelines-link" @click="emit('open-guidelines')">
+            {{ $t('newEntry.forgotGuidelines') }}
           </button>
-          <div
-            id="ai-assistant-panel"
-            class="ai-assistant-collapse"
-            :class="{ 'is-open': aiPanelOpen }"
-            :aria-hidden="!aiPanelOpen"
-            :inert="!aiPanelOpen"
-          >
-            <div class="ai-assistant-content">
-              <p>
-                {{ $t('entryForm.aiDescription') }}
-              </p>
-              <div class="ai-assistant-inputs">
-                <textarea
-                  v-model="aiSourceText"
-                  rows="4"
-                  maxlength="12000"
-                  :placeholder="$t('entryForm.aiPlaceholder')"
-                ></textarea>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,.pdf"
-                  @change="onAiFileChange"
-                />
-              </div>
-              <button
-                type="button"
-                class="login-button short color-transition ai-action-button"
-                :disabled="aiBusy || (!aiSourceText.trim() && !aiSourceFile)"
-                @click="extractEntryWithAI"
-              >
-                <LoadingSpinner v-if="aiBusy" class="submit-spinner" :label="$t('entryForm.analyzing')" :size="18" />
-                <span :role="aiBusy ? 'status' : null">{{
-                  $t(aiBusy ? 'entryForm.analyzing' : 'entryForm.suggestValues')
-                }}</span>
-              </button>
-            </div>
-          </div>
-        </section>
+        </p>
+        <AiEntryAssistant
+          v-if="!isModerationEditor && !limited && !unifiedStageForm"
+          :entry-type="entryType"
+          bordered
+          @suggestion="applyRootAiSuggestion"
+        />
         <Transition name="duplicate-alert">
-          <div
-            v-if="!isModerationEditor && duplicateMicronation"
-            class="entry-name-duplicate-alert"
-            role="alert"
-          >
-            <strong>
+          <FormAlert v-if="!isModerationEditor && duplicateMicronation" class="entry-name-duplicate-alert" variant="warning">
+            <template #title>
               {{ $t('entryForm.duplicateStart') }}
-              <router-link
-                class="duplicate-entry-link"
-                :to="`/directory/${duplicateMicronation.name.main}`"
-              >
-                {{ duplicateMicronation.name.main }}
-              </router-link>
+              <router-link class="duplicate-entry-link" :to="`/directory/${duplicateMicronation.name.main}`">{{ duplicateMicronation.name.main }}</router-link>
               {{ $t('entryForm.duplicateEnd') }}
-            </strong>
-            <span>{{ $t('entryForm.checkExisting') }}</span>
-          </div>
+            </template>
+            <template #description>{{ $t('entryForm.checkExisting') }}</template>
+          </FormAlert>
+        </Transition>
+        <Transition name="duplicate-alert">
+          <FormAlert
+            v-if="!limited && historicalStageDuplicates.length"
+            class="entry-name-duplicate-alert"
+            variant="warning"
+          >
+            <template #title>{{ $t('entryForm.periods.duplicateHistoricalStagesTitle') }}</template>
+            <template #description>{{ $t('entryForm.periods.duplicateHistoricalStagesDescription') }}</template>
+            <ul>
+              <li v-for="duplicate in historicalStageDuplicates" :key="duplicate.lineageId">
+                <strong>{{ duplicate.name }}</strong>
+                <template v-if="duplicate.options.length">
+                  — {{ $t('entryForm.periods.importableFrom') }}
+                  {{ duplicate.options.map((option) => option.label).join('; ') }}
+                </template>
+              </li>
+            </ul>
+          </FormAlert>
         </Transition>
 
         <form class="listing-new-entry" @submit.prevent="addEntry">
@@ -357,7 +330,7 @@ const emit = defineEmits([
               </label>
               <LimitedSupportedInfoEditor v-model="limitedTexts" />
             </template>
-            <template v-else>
+            <template v-else-if="!unifiedStageForm">
               <NormalEntryIdentityFields
                 :entry-type="entryType"
                 :form-placeholders="formPlaceholders"
@@ -880,48 +853,58 @@ const emit = defineEmits([
                 </div>
               </div>
 
-              <template v-if="entryType === ENTRY_TYPES.MICRONATION && userIsModerator">
-                <label for="newEntryEnhancedFlag" class="new-entry-form-text">
-                  <span class="new-entry-label-content">
-                    <span>{{ $t('entryForm.flagEnhanced') }}</span>
-                    <br />
-                    <span
-                      >(<router-link :to="{ name: 'FlagRevival' }">{{
-                        $t('flagRevival.title')
-                      }}</router-link
-                      >)
-                    </span>
-                  </span>
-                </label>
-                <div class="uncertainty-field-control flag-input-control">
-                  <UncertaintyToggle :active="false" disabled />
-                  <div class="new-entry-option-container flag-preview-container">
-                    <img
-                      v-if="enhancedFlagPreview"
-                      :src="enhancedFlagPreview"
-                      class="moderation-edit-image-preview"
-                      alt="Enhanced flag preview"
-                      @load="enhancedFlagImageLoading = false"
-                      @error="enhancedFlagImageLoading = false"
-                    />
-                    <ImageLoadingInput
-                      id="newEntryEnhancedFlag"
-                      v-model="formPlaceholders.newEntryEnhancedFlag"
-                      wrapper-class="image-url-input-wrapper"
-                      :loading="enhancedFlagImageLoading"
-                      :placeholder="$t('entryForm.imageUrlPlaceholder')"
-                      :clear-label="$t('entryForm.clearImageUrl')"
-                      :loading-label="$t('entryForm.processingImage')"
-                      @input="scheduleEnhancedFlagPreview"
-                      @clear="clearEnhancedFlagImage"
-                    />
-                  </div>
-                </div>
-              </template>
+
             </template>
 
+            <section v-if="unifiedStageForm" class="history-periods history-periods--unified">
+              <HistoricalLineageCanvas
+                v-model="historyLineage"
+                  :current-stage-id="currentStageId"
+                :current-name="formPlaceholders.newEntryName || $t('entryForm.periods.stageWithoutName')"
+                :current-title="formPlaceholders.newEntryTitle"
+                :current-date="foundationDate"
+                :current-image="isModerationEditor ? editImageValue : formPlaceholders.newEntryFlag"
+                :current-enhanced-image="formPlaceholders.newEntryEnhancedFlag || ''"
+                :show-enhanced-image="userIsModerator"
+                :moderation-editor="isModerationEditor"
+                :current-stage="currentStageDraft"
+                ref="historicalLineageCanvas"
+                :entry-type="entryType"
+                :inherited-values="inheritedPeriodValues"
+                :dark="theme === 'dark'"
+                :micronations-directory="micronationsDirectory"
+                :organizations-directory="organizationsDirectory"
+                :reusable-stages="reusableStageOptions"
+                @update:current-stage="updateCurrentStageDraft"
+                @current-image-change="updateModerationCurrentImage"
+                @update:current-enhanced-image="updateEnhancedImage"
+                @set-current="setCurrentFromStage"
+                @activate-tooltip="activateTooltip"
+              >
+                <template #preview>
+                  <aside class="new-entry-preview new-entry-preview--inline">
+                    <h3>{{ $t('entryForm.preview') }}</h3>
+                    <DirectoryEntry
+                      v-if="entryType === ENTRY_TYPES.MICRONATION"
+                      :always-expanded="true" :width="180" :flag-height="108"
+                      :preserve-stage-selection="true"
+                      view-mode="micronations" :micronations-directory="micronationsDirectory"
+                      :organizations-directory="organizationsDirectory" :visible-organizations="visibleOrganizations"
+                      :supranational-micronations="supranationalMicronations" :disable-full-profile-button="true"
+                      :info="entryPreviewInfo"
+                    />
+                    <OrganizationEntry
+                      v-else :always-expanded="true" :width="180" :flag-height="108"
+                      :preserve-stage-selection="true"
+                      view-mode="micronations" :micronations-directory="micronationsDirectory"
+                      :info="entryPreviewInfo"
+                    />
+                  </aside>
+                </template>
+              </HistoricalLineageCanvas>
+            </section>
             <section
-              v-if="!limited"
+              v-else-if="!limited"
               class="history-periods"
               :class="{ 'is-open': historyOpen }"
             >
@@ -945,160 +928,47 @@ const emit = defineEmits([
                 :inert="!historyOpen"
               >
                 <div class="history-periods-inner">
-                <p class="history-periods-desc">{{ $t('entryForm.periods.description') }}</p>
-
-                <label v-if="directoryEdit" class="history-new-stage-toggle">
-                  <input v-model="newStageEdit" type="checkbox" />
-                  <span>{{ $t('entryForm.periods.editAsNewStage') }}</span>
-                </label>
-                <p v-if="directoryEdit && newStageEdit" class="history-new-stage-hint">
-                  {{ $t('entryForm.periods.editAsNewStageHint') }}
-                </p>
-
-                <p v-if="!historyPeriods.length" class="history-periods-empty">
-                  {{ $t('entryForm.periods.empty') }}
-                </p>
-
-                <TransitionGroup tag="div" name="history-stage" class="history-periods-list">
-                  <template v-for="(item, index) in historyPeriods" :key="item._key || index">
-                    <div v-if="Array.isArray(item)" class="history-parallel-group">
-                      <div class="history-parallel-group-head">
-                        <span class="history-parallel-label">{{
-                          $t('entryForm.periods.parallel')
-                        }}</span>
-                        <div class="history-parallel-group-controls">
-                          <button
-                            v-if="index > 0"
-                            type="button"
-                            class="icon-action-button color-transition"
-                            :title="$t('entryForm.periods.moveUp')"
-                            :aria-label="$t('entryForm.periods.moveUp')"
-                            @click="moveHistoryItem(index, -1)"
-                          >
-                            ↑
-                          </button>
-                          <button
-                            v-if="index < historyPeriods.length - 1"
-                            type="button"
-                            class="icon-action-button color-transition"
-                            :title="$t('entryForm.periods.moveDown')"
-                            :aria-label="$t('entryForm.periods.moveDown')"
-                            @click="moveHistoryItem(index, 1)"
-                          >
-                            ↓
-                          </button>
-                          <button
-                            type="button"
-                            class="icon-action-button icon-action-button--danger color-transition"
-                            :title="$t('entryForm.periods.removeGroup')"
-                            :aria-label="$t('entryForm.periods.removeGroup')"
-                            @click="removeHistoryGroup(index)"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      </div>
-                      <TransitionGroup tag="div" name="history-stage" class="history-parallel-stages">
-                        <HistoricalPeriodEditor
-                          v-for="(draft, draftIndex) in item"
-                          :key="draft._key"
-                          v-model="item[draftIndex]"
-                          :entry-type="entryType"
-                          :inherited-values="inheritedPeriodValues"
-                          :stage-number="stageNumbers.get(draft._key) || 0"
-                          :dark="theme === 'dark'"
-                          :micronations-directory="micronationsDirectory"
-                          :organizations-directory="organizationsDirectory"
-                          :can-move-up="draftIndex > 0"
-                          :can-move-down="draftIndex < item.length - 1"
-                          @move-up="moveGroupPeriod(item, draftIndex, -1)"
-                          @move-down="moveGroupPeriod(item, draftIndex, 1)"
-                          @activate-tooltip="activateTooltip"
-                          @remove="removeGroupPeriod(item, draftIndex)"
-                        />
-                      </TransitionGroup>
-                      <div class="history-group-actions">
-                        <button
-                          type="button"
-                          class="history-group-add"
-                          @click="addGroupPeriod(item)"
-                        >
-                          {{ $t('entryForm.periods.addGroupStage') }}
-                        </button>
-                        <MultiSelectDropdown
-                          v-if="stageOptionsForGroup(item).length"
-                          :options="stageOptionsForGroup(item)"
-                          :model-value="groupStageRefs(item)"
-                          :placeholder="$t('entryForm.periods.importExisting')"
-                          :searchable="true"
-                          :search-placeholder="$t('entryForm.periods.importExisting')"
-                          :selected-count-label="$t('entryForm.selectedCount')"
-                          :no-options-label="$t('entryForm.noResults')"
-                          :aria-label="$t('entryForm.periods.importExisting')"
-                          class="history-group-import"
-                          @update:model-value="onGroupStageImportChange(item, $event)"
-                        />
-                      </div>
-                    </div>
-                    <HistoricalPeriodEditor
-                      v-else
-                      v-model="historyPeriods[index]"
-                      :entry-type="entryType"
-                      :inherited-values="inheritedPeriodValues"
-                      :stage-number="stageNumbers.get(item._key) || 0"
-                      :dark="theme === 'dark'"
-                      :micronations-directory="micronationsDirectory"
-                      :organizations-directory="organizationsDirectory"
-                      :can-move-up="index > 0"
-                      :can-move-down="index < historyPeriods.length - 1"
-                      @move-up="moveHistoryItem(index, -1)"
-                      @move-down="moveHistoryItem(index, 1)"
-                      @activate-tooltip="activateTooltip"
-                      @remove="removeHistoryPeriod(index)"
-                    />
-                  </template>
-                </TransitionGroup>
-
-                <div class="history-periods-actions">
-                  <button
-                    type="button"
-                    class="login-button short color-transition"
-                    @click="addHistoryPeriod"
+                  <HistoricalLineageCanvas
+                    v-model="historyLineage"
+                    :current-stage-id="currentStageId"
+                    :current-name="formPlaceholders.newEntryName || initialEntry?.name?.main || ''"
+                    :current-title="formPlaceholders.newEntryTitle || initialEntry?.name?.title || ''"
+                    :current-date="foundationDate"
+                    :current-image="isModerationEditor ? editImageValue : formPlaceholders.newEntryFlag"
+                    :current-enhanced-image="formPlaceholders.newEntryEnhancedFlag || ''"
+                    :show-enhanced-image="userIsModerator"
+                    ref="historicalLineageCanvas"
+                    :entry-type="entryType"
+                    :inherited-values="inheritedPeriodValues"
+                    :dark="theme === 'dark'"
+                    :micronations-directory="micronationsDirectory"
+                    :organizations-directory="organizationsDirectory"
+                    :reusable-stages="reusableStageOptions"
+                    @set-current="setCurrentFromStage"
+                    @update:current-enhanced-image="updateEnhancedImage"
+                    @activate-tooltip="activateTooltip"
                   >
-                    {{ $t('entryForm.periods.add') }}
-                  </button>
-                  <button
-                    type="button"
-                    class="login-button short color-transition"
-                    @click="addHistoryParallelGroup"
-                  >
-                    {{ $t('entryForm.periods.addParallel') }}
-                  </button>
-                  <MultiSelectDropdown
-                    v-if="reusableStageOptions.length"
-                    :options="reusableStageOptions"
-                    :model-value="importedStageRefs"
-                    :placeholder="$t('entryForm.periods.importExisting')"
-                    :searchable="true"
-                    :search-placeholder="$t('entryForm.periods.importExisting')"
-                    :selected-count-label="$t('entryForm.selectedCount')"
-                    :no-options-label="$t('entryForm.noResults')"
-                    :aria-label="$t('entryForm.periods.importExisting')"
-                    class="history-existing-select"
-                    @update:model-value="onStageImportChange"
-                  />
-                </div>
+                  </HistoricalLineageCanvas>
                 </div>
               </div>
             </section>
 
             <div class="wide-row">
+              <FormAlert v-if="!limited && stageRequiredErrors.length" class="stage-required-error" variant="warning">
+                <template #title>{{ $t('entryForm.messages.incompleteStagesTitle') }}</template>
+                <template #description>{{ $t('entryForm.messages.incompleteStagesIntro') }}</template>
+                <ul>
+                  <li v-for="issue in stageRequiredErrors" :key="issue.name">
+                    <strong>{{ issue.name }}</strong>: <template v-if="issue.unlinked">{{ $t('entryForm.periods.unlinkedFromLineage') }}<template v-if="issue.fields.length">; </template></template>{{ stageRequiredFieldsText(issue.fields) }}.
+                  </li>
+                </ul>
+              </FormAlert>
               <Recaptcha v-if="!isModerationEditor" @checkbox="checkRecaptcha" />
               <button
                 id="addEntryButton"
                 type="submit"
                 :disabled="
-                  isModerationEditor ? saving || imageProcessing : !passedRecaptcha || isSubmitting
+                  isModerationEditor ? saving || imageProcessing || stageRequiredErrors.length > 0 : !passedRecaptcha || isSubmitting || (!limited && stageRequiredErrors.length > 0)
                 "
                 :aria-busy="isModerationEditor ? saving : isSubmitting"
                 class="login-button short color-transition"
@@ -1128,7 +998,7 @@ const emit = defineEmits([
         </form>
       </div>
 
-      <div v-if="!isModerationEditor" class="new-entry-preview">
+      <div v-if="!isModerationEditor && !unifiedStageForm" class="new-entry-preview">
         <h3 id="previewTitle">{{ $t('entryForm.preview') }}</h3>
 
         <LimitedDirectoryCard
@@ -1288,7 +1158,12 @@ function periodToDraft(period, inherited = {}) {
     typeFictional: false
   }
   if (period.ref) {
-    return { ...base, ref: period.ref }
+    return {
+      ...base,
+      ref: period.ref,
+      to: secondsToDate(timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)),
+      uncertain: Array.isArray(period.uncertain) ? [...period.uncertain] : []
+    }
   }
   const name =
     period.name && typeof period.name === 'object'
@@ -1380,19 +1255,41 @@ function blankPeriodDraft(inherited = {}) {
   }
 }
 
-function withPeriodGroupKey(group) {
-  if (!group._key) group._key = nextPeriodDraftKey()
-  return group
-}
+function historicalLineageDraftFromEntry(entry, inherited = {}, currentStageId = resolveCurrentStageId(entry, '', createFirestoreStyleId())) {
+  const lineage = entry?.historicalLineage
+  if (lineage?.version === 2 && Array.isArray(lineage.stages)) {
+    const nodes = lineage.stages.map((stage) => ({
+      ...periodToDraft(stage.period || {}, inherited),
+      lineageId: String(stage.id || stage.period?.id || createFirestoreStyleId())
+    }))
+    return {
+      nodes,
+      links: normalizeLineageLinks(
+        lineage,
+        entry,
+        nodes.map((node) => node.lineageId),
+        currentStageId
+      )
+    }
+  }
 
-function periodDraftsFromPeriods(periods, inherited = {}) {
-  return (Array.isArray(periods) ? periods : [])
-    .map((item) =>
-      Array.isArray(item)
-        ? withPeriodGroupKey(item.map((period) => periodToDraft(period, inherited)).filter(Boolean))
-        : periodToDraft(item, inherited)
-    )
-    .filter((item) => (Array.isArray(item) ? item.length > 0 : item))
+  const stageGroups = (Array.isArray(entry?.periods) ? entry.periods : [])
+    .map((item) => (Array.isArray(item) ? item : [item]))
+    .map((group) => group.map((period) => {
+      const draft = periodToDraft(period, inherited)
+      if (draft) draft.lineageId = String(period.id || createFirestoreStyleId())
+      return draft
+    }).filter(Boolean))
+    .filter((group) => group.length)
+  const links = []
+  for (let index = 0; index < stageGroups.length; index++) {
+    const next = stageGroups[index + 1]
+    const targetIds = next ? next.map((draft) => draft.lineageId) : [currentStageId]
+    for (const draft of stageGroups[index]) {
+      for (const to of targetIds) links.push({ from: draft.lineageId, to })
+    }
+  }
+  return { nodes: stageGroups.flat(), links }
 }
 
 export default {
@@ -1404,7 +1301,10 @@ export default {
     MultiSelectDropdown,
     DirectoryEntry,
     OrganizationEntry,
-    HelpTooltip
+    HelpTooltip,
+    HistoricalLineageCanvas,
+    AiEntryAssistant,
+    FormAlert,
   },
   data() {
     const entry = this.initialEntry || {}
@@ -1413,6 +1313,7 @@ export default {
     const foundationSeconds = foundationDate?._seconds ?? foundationDate?.seconds
     const dissolutionDate = entry.dissolutionDate
     const dissolutionSeconds = dissolutionDate?._seconds ?? dissolutionDate?.seconds
+    const currentStageId = resolveCurrentStageId(entry, this.editTargetId, createFirestoreStyleId())
     return {
       foundationDate:
         foundationDate == null
@@ -1435,10 +1336,6 @@ export default {
       enhancedFlagPreview: entry.flagEnhanced || '',
       passedRecaptcha: false,
       isSubmitting: false,
-      aiPanelOpen: false,
-      aiSourceText: '',
-      aiSourceFile: null,
-      aiBusy: false,
       customLanguage: '',
       customMembership: '',
       currentAltNameMain: '',
@@ -1461,9 +1358,33 @@ export default {
       activeTooltipText: 0,
       formModeTransitioning: false,
       formModeTransitionTimer: null,
-      historyOpen: false,
-      newStageEdit: false,
-      historyPeriods: periodDraftsFromPeriods(entry.periods, inheritedPeriodFields(entry))
+      historyOpen: true,
+      historyLineage: historicalLineageDraftFromEntry(entry, inheritedPeriodFields(entry), currentStageId),
+      currentStageDraft: {
+        ...blankPeriodDraft(),
+        inheritAdditional: false,
+        uncertain: Array.isArray(entry.uncertain) ? [...entry.uncertain] : [],
+        nameMain: this.formPlaceholders?.newEntryName || '',
+        nameTitle: this.formPlaceholders?.newEntryTitle || '',
+        nameAlt: this.formPlaceholders?.newEntryNameAlt || '',
+        altNames: [...(this.formPlaceholders?.newEntryAltNames || [])],
+        from: foundationDate == null ? null : foundationSeconds != null ? new Date(foundationSeconds * 1000) : new Date(foundationDate),
+        to: dissolutionDate == null ? null : dissolutionSeconds != null ? new Date(dissolutionSeconds * 1000) : new Date(dissolutionDate),
+        flagMode: 'url',
+        flagUrl: this.formPlaceholders?.newEntryFlag || '',
+        motto: this.formPlaceholders?.newEntryMotto || '',
+        capital: this.formPlaceholders?.newEntryCapital || '',
+        currency: this.formPlaceholders?.newEntryCurrency || '',
+        languages: [...(this.formPlaceholders?.newEntryLanguages || [])],
+        memberships: [...(this.formPlaceholders?.newEntryMemberships || [])],
+        contactInfo: [...(this.formPlaceholders?.newEntryEmails || [])],
+        websites: [...(this.formPlaceholders?.newEntryWebsites || [])],
+        location: { latitude: Number(location.latitude ?? 0), longitude: Number(location.longitude ?? 0) },
+        typePhysical: Boolean(this.formPlaceholders?.newEntryTypePhysical),
+        typeDigital: Boolean(this.formPlaceholders?.newEntryTypeDigital),
+        typeFictional: Boolean(this.formPlaceholders?.newEntryTypeFictional)
+      },
+      currentStageId
     }
   },
   watch: {
@@ -1515,6 +1436,129 @@ export default {
     }
   },
   computed: {
+    unifiedStageForm() {
+      return !this.limited && (!this.initialEntry || this.directoryEdit || this.isModerationEditor)
+    },
+    entryFormTitleKey() {
+      const mode = this.limited ? 'limited' : 'normal'
+      const kind = this.entryType === ENTRY_TYPE_VALUES.MICRONATION ? 'Micronation' : 'Organization'
+      return this.directoryEdit ? `editEntry.titles.${mode}${kind}` : `newEntry.titles.${mode}${kind}`
+    },
+    entryPreviewInfo() {
+      const info = {
+        name: this.entryType === ENTRY_TYPE_VALUES.MICRONATION
+          ? { main: this.formPlaceholders.newEntryName, alt: this.formPlaceholders.newEntryAltNames, title: this.formPlaceholders.newEntryTitle, titleAlt: this.formPlaceholders.newEntryTitleAlt }
+          : { main: this.formPlaceholders.newEntryName, mainAlt: this.formPlaceholders.newEntryNameAlt },
+        motto: this.formPlaceholders.newEntryMotto,
+        languages: this.formPlaceholders.newEntryLanguages,
+        contactInfo: this.formPlaceholders.newEntryEmails,
+        websites: this.formPlaceholders.newEntryWebsites,
+        foundationDate: this.foundationDate ? { seconds: Math.floor(new Date(this.foundationDate).getTime() / 1000) } : null,
+        periods: [],
+        id: this.currentStageId
+      }
+      info[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] = this.isModerationEditor ? this.editImageValue : this.flagPreview
+      if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
+        info.type = this.checkTypes
+        info.capital = this.formPlaceholders.newEntryCapital
+        info.currency = this.formPlaceholders.newEntryCurrency
+        info.memberships = this.formPlaceholders.newEntryMemberships
+      }
+      const nodes = this.historyLineage?.nodes || []
+      if (nodes.length) {
+        info.historicalLineage = this.buildHistoricalLineagePayload(this.flagPreview)
+      }
+      return info
+    },
+    stageRequiredErrors() {
+      if (this.limited) return []
+      const issues = []
+      const currentName = String(this.formPlaceholders.newEntryName || '').trim()
+      // Moderation edits keep the current image in `editImageValue`; the root
+      // form placeholder can be empty for GitHub issue attachments even while
+      // the moderation image editor and preview already have the image loaded.
+      const currentImage = String(
+        (this.isModerationEditor
+          ? this.editImageValue || this.formPlaceholders.newEntryFlag || this.flagPreview
+          : this.formPlaceholders.newEntryFlag) || ''
+      ).trim()
+      // New-entry issues store uploaded images in their body as base64 instead
+      // of a URL in the JSON payload. Keep that attachment valid even if the
+      // moderation editor has no URL value to bind to the flag field.
+      const hasIssueImageAttachment =
+        this.isModerationEditor && Boolean(extractBase64Image(this.initialEntry?.issueBody))
+      const currentLanguages = this.formPlaceholders.newEntryLanguages || []
+      const currentSources = this.formPlaceholders.newEntryWebsites || []
+      const currentFields = []
+      if (!currentName) currentFields.push('name')
+      if (timestampSeconds(this.foundationDate) == null) currentFields.push('foundation')
+      if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION && !this.checkTypes.length) currentFields.push('type')
+      const currentImageIsValid =
+        this.isValidImageUrl(currentImage) ||
+        (this.isModerationEditor && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/]+=*$/i.test(currentImage))
+      if ((!currentImage && !hasIssueImageAttachment) || (!currentImageIsValid && !hasIssueImageAttachment)) {
+        currentFields.push('image')
+      }
+      if (!Array.isArray(currentLanguages) || !currentLanguages.some((value) => String(value).trim())) currentFields.push('languages')
+      if (!Array.isArray(currentSources) || !currentSources.some((value) => String(value).trim())) currentFields.push('sources')
+      if (currentFields.length) issues.push({ name: currentName || this.$t('entryForm.periods.stageWithoutName'), fields: currentFields })
+
+      const directories = { micronations: this.micronationsDirectory || [], organizations: this.organizationsDirectory || [] }
+      const drafts = this.historyLineage?.nodes || []
+      let links = (this.historyLineage?.links || []).map((link) => ({
+        from: link.from === '$current' || link.from === this.historyLineage?.currentStageId ? this.currentStageId : link.from,
+        to: link.to === '$current' || link.to === this.historyLineage?.currentStageId ? this.currentStageId : link.to
+      }))
+      const connected = new Set([this.currentStageId])
+      let frontier = new Set([this.currentStageId])
+      while (frontier.size) {
+        const previous = links.filter((link) => frontier.has(link.to)).map((link) => link.from).filter((id) => !connected.has(id))
+        if (!previous.length) break
+        previous.forEach((id) => connected.add(id))
+        frontier = new Set(previous)
+      }
+
+      for (const draft of drafts) {
+        const reference = draft.ref ? findPeriodById(draft.ref, null, directories) : null
+        const resolvedReference = reference ? resolvePeriod(reference.owner, reference.period, directories) : null
+        const option = draft.ref ? this.reusableStageOptions.find((item) => item.value === draft.ref) : null
+        const stageName = String(draft.nameMain || resolvedReference?.name?.main || option?.displayName || '').trim()
+        const stageImage = draft.ref
+          ? resolvedReference?.[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] || reference?.owner?.[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] || option?.image || ''
+          : draft.flagMode === 'url' ? String(draft.flagUrl || '').trim() : currentImage
+        const inheritsValues = Boolean(draft.inheritAdditional) && !draft.ref
+        const stageLanguages = draft.ref
+          ? resolvedReference?.languages || []
+          : inheritsValues ? currentLanguages : draft.languages || []
+        const stageSources = draft.ref
+          ? resolvedReference?.websites || []
+          : inheritsValues ? currentSources : draft.websites || []
+        const stageTypes = draft.ref
+          ? resolvedReference?.type || reference?.owner?.type || []
+          : inheritsValues
+            ? this.checkTypes
+            : Array.isArray(draft.type)
+              ? draft.type
+              : [
+                  ...(draft.typePhysical ? ['Physical'] : []),
+                  ...(draft.typeDigital ? ['Digital'] : []),
+                  ...(draft.typeFictional ? ['Fictional'] : [])
+                ]
+        const missing = []
+        if (!stageName) missing.push('name')
+        if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION && !stageTypes.length) missing.push('type')
+        const referenceStart = reference?.period?.foundationDate ?? reference?.period?.from ?? option?.from
+        const referenceEnd = reference?.period?.dissolutionDate ?? reference?.period?.defunctionDate ?? reference?.period?.to ?? option?.to
+        if (timestampSeconds(draft.from ?? referenceStart) == null) missing.push('foundation')
+        if (timestampSeconds(draft.to ?? referenceEnd) == null) missing.push('dissolution')
+        if (!stageImage || !this.isValidImageUrl(String(stageImage))) missing.push('image')
+        if (!Array.isArray(stageLanguages) || !stageLanguages.some((value) => String(value).trim())) missing.push('languages')
+        if (!Array.isArray(stageSources) || !stageSources.some((value) => String(value).trim())) missing.push('sources')
+        const unlinked = !connected.has(draft.lineageId)
+        if (missing.length || unlinked) issues.push({ name: stageName || this.$t('entryForm.periods.stageWithoutName'), fields: missing, unlinked })
+      }
+      return issues
+    },
     userIsModerator() {
       return store.getters.user?.isModerator === true
     },
@@ -1588,49 +1632,36 @@ export default {
         ) || null
       )
     },
-    stageNumbers() {
-      const numbers = new Map()
-      let count = 0
-      for (const item of this.historyPeriods) {
-        if (Array.isArray(item)) {
-          for (const draft of item) numbers.set(draft._key, ++count)
-        } else {
-          numbers.set(item._key, ++count)
-        }
+    historicalStageDuplicates() {
+      const normalize = (value) => String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+      const optionsByName = new Map()
+      for (const option of this.reusableStageOptions) {
+        const key = normalize(option.stageName || option.displayName)
+        if (!key) continue
+        if (!optionsByName.has(key)) optionsByName.set(key, [])
+        optionsByName.get(key).push(option)
       }
-      return numbers
-    },
-    importedStageRefs() {
-      const refs = []
-      const seen = new Set()
-      const add = (ref) => {
-        if (ref && !seen.has(ref)) {
-          seen.add(ref)
-          refs.push(ref)
-        }
-      }
-      for (const item of this.historyPeriods) {
-        if (Array.isArray(item)) {
-          for (const draft of item) add(draft?.ref)
-        } else {
-          add(item?.ref)
-        }
-      }
-      return refs
+      return (this.historyLineage?.nodes || []).flatMap((node) => {
+        if (node.ref) return []
+        const name = String(node.nameMain || '').trim()
+        const options = optionsByName.get(normalize(name)) || []
+        return options.length ? [{ lineageId: node.lineageId, name, options }] : []
+      })
     },
     reusableStageOptions() {
       const extra = Array.isArray(this.directoryData) ? this.directoryData : []
-      const micronations =
-        this.entryType === ENTRY_TYPE_VALUES.MICRONATION
-          ? [...(this.micronationsDirectory || []), ...extra]
-          : this.micronationsDirectory || []
-      const organizations =
-        this.entryType === ENTRY_TYPE_VALUES.ORGANIZATION
-          ? [...(this.organizationsDirectory || []), ...extra]
-          : this.organizationsDirectory || []
-      return collectReusablePeriods({ micronations, organizations })
+      const directories = this.entryType === ENTRY_TYPE_VALUES.MICRONATION
+        ? { micronations: [...(this.micronationsDirectory || []), ...extra], organizations: [] }
+        : { micronations: [], organizations: [...(this.organizationsDirectory || []), ...extra] }
+      return collectReusablePeriods(directories)
         .filter((option) => !this.editTargetId || option.ownerId !== this.editTargetId)
         .map((option) => ({
+          ...option,
           key: option.id,
           value: option.id,
           label: option.displayName,
@@ -1639,6 +1670,137 @@ export default {
     }
   },
   methods: {
+    stageRequiredFieldsText(fields) {
+      return (fields || []).map((field) => this.stageRequiredFieldLabel(field)).join(', ')
+    },
+    stageRequiredFieldLabel(field) {
+      const labels = { name: this.$t('entryForm.name'), foundation: this.$t('entryForm.foundation'), dissolution: `${this.$t('entryForm.dissolution')}*`, type: this.$t('entryForm.type'), image: this.$t(ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageTranslationKey), languages: this.$t('entryForm.languages'), sources: this.$t('entryForm.sources') }
+      return labels[field] || field
+    },
+    requiredStageErrorText() {
+      const labels = {
+        name: this.$t('entryForm.name'),
+        foundation: this.$t('entryForm.foundation'),
+        dissolution: `${this.$t('entryForm.dissolution')}*`,
+        type: this.$t('entryForm.type'),
+        image: this.$t(ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageTranslationKey),
+        languages: this.$t('entryForm.languages'),
+        sources: this.$t('entryForm.sources')
+      }
+      return this.stageRequiredErrors.map((issue) => `${issue.name}: ${issue.fields.map((field) => labels[field]).join(', ')}`).join('; ')
+    },
+    updateEnhancedImage(value) {
+      this.formPlaceholders.newEntryEnhancedFlag = String(value || '').trim()
+      this.enhancedFlagPreview = this.formPlaceholders.newEntryEnhancedFlag
+    },
+    updateModerationCurrentImage(change) {
+      if (!this.isModerationEditor) return
+      this.editImageValue = String(change?.url || '').trim()
+      this.$emit('edit-image-change', change)
+    },
+    updateCurrentStageDraft(value) {
+      value = { ...value, flagMode: 'url', inheritAdditional: false }
+      this.currentStageDraft = value
+      const placeholders = this.formPlaceholders
+      placeholders.newEntryName = value.nameMain || ''
+      placeholders.newEntryTitle = value.nameTitle || ''
+      placeholders.newEntryNameAlt = value.nameAlt || ''
+      placeholders.newEntryAltNames = [...(value.altNames || [])]
+      placeholders.newEntryFlag = value.flagUrl || ''
+      if (this.isModerationEditor && this.editImageValue !== placeholders.newEntryFlag) {
+        this.editImageValue = placeholders.newEntryFlag
+        this.$emit('edit-image-change', { mode: 'url', url: this.editImageValue })
+      }
+      placeholders.newEntryMotto = value.motto || ''
+      placeholders.newEntryCapital = value.capital || ''
+      placeholders.newEntryCurrency = value.currency || ''
+      placeholders.newEntryLanguages = [...(value.languages || [])]
+      placeholders.newEntryMemberships = [...(value.memberships || [])]
+      placeholders.newEntryEmails = [...(value.contactInfo || [])]
+      placeholders.newEntryWebsites = [...(value.websites || [])]
+      placeholders.newEntryTypePhysical = Boolean(value.typePhysical)
+      placeholders.newEntryTypeDigital = Boolean(value.typeDigital)
+      placeholders.newEntryTypeFictional = Boolean(value.typeFictional)
+      this.physicalType = Boolean(value.typePhysical)
+      if (this.physicalType) this.renderedMapboxNewEntry = true
+      this.foundationDate = value.from || null
+      this.dissolutionDate = value.to || null
+      this.uncertainFields = [...(value.uncertain || [])]
+      if (value.location) this.locationPickerMarkerPosition = [Number(value.location.longitude || 0), Number(value.location.latitude || 0)]
+      if (value.flagMode === 'url') this.displayImage(value.flagUrl || '')
+      else this.displayImage('')
+    },
+    setCurrentFromStage(node) {
+      if (!node?.lineageId || !this.historyLineage?.nodes?.some((item) => item.lineageId === node.lineageId)) return
+      const now = new Date()
+      const imageField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField
+      const currentImage = String(this.formPlaceholders.newEntryFlag || '').trim()
+      const promotedId = String(node.lineageId)
+      const archivedId = createFirestoreStyleId()
+      const archivedCurrent = {
+        ...this.currentStageDraft,
+        id: archivedId,
+        lineageId: archivedId,
+        from: this.foundationDate || this.currentStageDraft.from || null,
+        to: now,
+        flagMode: 'url',
+        flagUrl: currentImage,
+        inheritAdditional: false,
+        advanced: true
+      }
+      let promotedPeriod
+      if (node.ref) {
+        const directories = { micronations: this.micronationsDirectory || [], organizations: this.organizationsDirectory || [] }
+        const found = findPeriodById(node.ref, null, directories)
+        if (found) promotedPeriod = resolvePeriod(found.owner, found.period, directories)
+      } else {
+        promotedPeriod = this.draftToPeriodPayload({ ...node, id: node.id || node.lineageId }, currentImage)
+      }
+      if (!promotedPeriod || promotedPeriod.ref) return
+      const promoted = periodToDraft(promotedPeriod, this.inheritedPeriodValues)
+      promoted.from = now
+      promoted.to = null
+      promoted.flagMode = 'url'
+      promoted.flagUrl = String(promotedPeriod[imageField] || promotedPeriod.flag || promotedPeriod.logo || currentImage).trim()
+      promoted.inheritAdditional = false
+      promoted.advanced = true
+
+      const currentIds = new Set([
+        String(this.currentStageId),
+        String(this.historyLineage.currentStageId || this.currentStageId),
+        '$current'
+      ])
+      const links = (this.historyLineage.links || [])
+        // The promoted node now supplies the root/current data, so it must no
+        // longer also exist as a historical card. Preserve its predecessors by
+        // connecting them to the archived former current stage.
+        .filter((link) => String(link.from) !== promotedId)
+        .map((link) => ({
+          ...link,
+          // Incoming links to the promoted stage now terminate at the root
+          // current stage. Links that previously terminated at the old
+          // current stage must instead terminate at its archived card.
+          to: String(link.to) === promotedId
+            ? this.currentStageId
+            : currentIds.has(String(link.to))
+              ? archivedId
+              : link.to
+        }))
+        .filter((link, index, all) =>
+          String(link.from) !== String(link.to) &&
+          all.findIndex((candidate) => String(candidate.from) === String(link.from) && String(candidate.to) === String(link.to)) === index
+        )
+      links.push({ from: archivedId, to: this.currentStageId, relation: 'continuity' })
+      this.historyLineage = {
+        ...this.historyLineage,
+        nodes: [
+          ...this.historyLineage.nodes.filter((item) => String(item.lineageId) !== promotedId),
+          archivedCurrent
+        ],
+        links
+      }
+      this.updateCurrentStageDraft(promoted)
+    },
     isPublishedFieldChanged(field) {
       if (!this.isModerationEditor || !this.publishedEntry) return false
       const read = (entry) => {
@@ -1682,6 +1844,13 @@ export default {
       const that = this
 
       if (!this.isModerationEditor && !this.passedRecaptcha) return
+      if (!this.limited && this.stageRequiredErrors.length) {
+        return notify({
+          title: this.$t(this.isModerationEditor ? 'entryForm.messages.cannotSave' : 'entryForm.messages.submitError'),
+          text: this.$t('entryForm.messages.incompleteStages', { details: this.requiredStageErrorText() }),
+          type: 'error'
+        })
+      }
 
       if (this.isModerationEditor) {
         if (!this.formPlaceholders.newEntryName.trim()) {
@@ -1723,6 +1892,13 @@ export default {
             type: 'error'
           })
         }
+        if (!this.$refs.historicalLineageCanvas?.validateGraph()) {
+          return notify({
+            title: this.$t('entryForm.messages.cannotSave'),
+            text: this.$t('entryForm.periods.unlinkedStages'),
+            type: 'error'
+          })
+        }
         const entryData = {
           name:
             this.entryType === ENTRY_TYPE_VALUES.MICRONATION
@@ -1750,7 +1926,8 @@ export default {
         const currentImagePath = String(
           (this.isModerationEditor ? this.editImageValue : this.formPlaceholders.newEntryFlag) || ''
         ).trim() || null
-        entryData.periods = this.buildPeriodsPayload(currentImagePath)
+        entryData.historicalLineage = this.buildHistoricalLineagePayload(currentImagePath)
+        delete entryData.periods
         if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
           entryData.type = this.checkTypes
           entryData.capital = this.formPlaceholders.newEntryCapital
@@ -1762,6 +1939,10 @@ export default {
                 longitude: Number(this.locationPickerMarkerPosition[0])
               }
             : null
+        }
+        if (this.userIsModerator) {
+          const enhancedField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField === 'flag' ? 'flagEnhanced' : 'logoEnhanced'
+          entryData[enhancedField] = this.formPlaceholders.newEntryEnhancedFlag?.trim() || ''
         }
         this.$emit('save-corrections', entryData)
         return
@@ -1822,6 +2003,14 @@ export default {
 
       if (this.isSubmitting) return
 
+      if (!this.$refs.historicalLineageCanvas?.validateGraph()) {
+        return notify({
+          title: this.$t('entryForm.messages.submitError'),
+          text: this.$t('entryForm.periods.unlinkedStages'),
+          type: 'error'
+        })
+      }
+
       if (this.formPlaceholders.newEntryWebsites.length === 0) {
         return notify({
           title: this.$t('entryForm.messages.submitError'),
@@ -1861,7 +2050,7 @@ export default {
           // Prepare entry data
           const entryData = {
             ...(this.directoryEdit ? JSON.parse(JSON.stringify(this.initialEntry || {})) : {}),
-            id: this.directoryEdit ? this.editTargetId : createFirestoreStyleId(),
+            id: this.currentStageId,
             name:
               this.entryType === ENTRY_TYPE_VALUES.MICRONATION
                 ? {
@@ -1891,9 +2080,6 @@ export default {
             entryData.capital = this.formPlaceholders.newEntryCapital
             entryData.currency = this.formPlaceholders.newEntryCurrency
             entryData.memberships = this.formPlaceholders.newEntryMemberships
-            if (this.userIsModerator) {
-              entryData.flagEnhanced = this.formPlaceholders.newEntryEnhancedFlag?.trim() || ''
-            }
 
             entryData.location = this.physicalType
               ? {
@@ -1908,15 +2094,14 @@ export default {
             entryData[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] = imageValue
           }
 
+          if (this.userIsModerator) {
+            const enhancedField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField === 'flag' ? 'flagEnhanced' : 'logoEnhanced'
+            entryData[enhancedField] = this.formPlaceholders.newEntryEnhancedFlag?.trim() || ''
+          }
           const currentImagePath =
             String(this.formPlaceholders.newEntryFlag || '').trim() || null
-          const periodsPayload = this.buildPeriodsPayload(currentImagePath)
-          if (
-            periodsPayload.length ||
-            (this.directoryEdit && this.initialEntry?.periods !== undefined)
-          ) {
-            entryData.periods = periodsPayload
-          }
+          entryData.historicalLineage = this.buildHistoricalLineagePayload(currentImagePath)
+          delete entryData.periods
 
           // Add an optional AI triage note; it never makes the moderation decision.
           const reviewEntry = { ...entryData }
@@ -1973,183 +2158,91 @@ export default {
         }
       }
     },
-    async fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.readAsDataURL(file)
-        reader.onload = () => resolve(reader.result)
-        reader.onerror = (error) => reject(error)
-      })
-    },
-    onAiFileChange(event) {
-      const file = event.target.files?.[0] || null
-      if (file && file.size > 3 * 1024 * 1024) {
-        event.target.value = ''
-        this.aiSourceFile = null
-        return notify({
-          title: this.$t('entryForm.messages.aiAssistant'),
-          text: this.$t('entryForm.messages.imageTooLarge'),
-          type: 'error'
-        })
+    applyRootAiSuggestion(entry) {
+      let populatedFields = 0
+      const name = typeof entry.name === 'string' ? { main: entry.name } : entry.name || {}
+      if (typeof name.main === 'string' && name.main.trim()) {
+        this.formPlaceholders.newEntryName = name.main.trim()
+        populatedFields++
       }
-      this.aiSourceFile = file
-    },
-    async extractEntryWithAI() {
-      if (this.limited || this.isModerationEditor || this.aiBusy) return
-      this.aiBusy = true
-      try {
-        let file
-        if (this.aiSourceFile) {
-          file = {
-            name: this.aiSourceFile.name,
-            mimeType: this.aiSourceFile.type || 'application/octet-stream',
-            data: await this.fileToBase64(this.aiSourceFile)
-          }
-        }
-        const response = await fetch('/api/ai-assistant', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'extract',
-            entryType: this.entryType,
-            text: this.aiSourceText,
-            file
-          })
-        })
-        const payload = await response.json()
-        if (!response.ok) throw new Error(payload.error || 'AI extraction failed.')
-
-        const entry =
-          payload.entry && typeof payload.entry === 'object' && !Array.isArray(payload.entry)
-            ? payload.entry
-            : {}
-        let populatedFields = 0
-        const name = typeof entry.name === 'string' ? { main: entry.name } : entry.name || {}
-        if (typeof name.main === 'string' && name.main.trim()) {
-          this.formPlaceholders.newEntryName = name.main.trim()
+      if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
+        if (typeof name.title === 'string' && name.title.trim()) {
+          this.formPlaceholders.newEntryTitle = name.title.trim()
           populatedFields++
         }
-        if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
-          if (typeof name.title === 'string' && name.title.trim()) {
-            this.formPlaceholders.newEntryTitle = name.title.trim()
-            populatedFields++
-          }
-          if (Array.isArray(name.alt)) {
-            const altNames = name.alt
-              .map((item) => (typeof item === 'string' ? { main: item, title: '' } : item))
-              .filter((item) => item && typeof item.main === 'string' && item.main.trim())
-            if (altNames.length) {
-              this.formPlaceholders.newEntryAltNames = altNames
-              populatedFields++
-            }
-          }
-          if (typeof entry.capital === 'string' && entry.capital.trim()) {
-            this.formPlaceholders.newEntryCapital = entry.capital.trim()
-            populatedFields++
-          }
-          if (typeof entry.currency === 'string' && entry.currency.trim()) {
-            this.formPlaceholders.newEntryCurrency = entry.currency.trim()
-            populatedFields++
-          }
-          if (Array.isArray(entry.memberships)) {
-            const memberships = entry.memberships.filter(
-              (item) => typeof item === 'string' && item.trim()
-            )
-            if (memberships.length) {
-              this.formPlaceholders.newEntryMemberships = memberships
-              populatedFields++
-            }
-          }
-          if (Array.isArray(entry.type)) {
-            const types = entry.type.filter((type) =>
-              ['Physical', 'Digital', 'Fictional'].includes(type)
-            )
-            if (types.length) {
-              this.formPlaceholders.newEntryTypePhysical = types.includes('Physical')
-              this.formPlaceholders.newEntryTypeDigital = types.includes('Digital')
-              this.formPlaceholders.newEntryTypeFictional = types.includes('Fictional')
-              this.physicalType = this.formPlaceholders.newEntryTypePhysical
-              if (this.physicalType) this.renderedMapboxNewEntry = true
-              populatedFields++
-            }
-          }
-        } else if (typeof name.mainAlt === 'string' && name.mainAlt.trim()) {
-          this.formPlaceholders.newEntryNameAlt = name.mainAlt.trim()
-          populatedFields++
-        }
-        if (typeof entry.motto === 'string' && entry.motto.trim()) {
-          this.formPlaceholders.newEntryMotto = entry.motto.trim()
-          populatedFields++
-        }
-        if (Array.isArray(entry.languages)) {
-          const languages = entry.languages.filter(
-            (item) => typeof item === 'string' && item.trim()
-          )
-          if (languages.length) {
-            this.formPlaceholders.newEntryLanguages = languages
+        if (Array.isArray(name.alt)) {
+          const altNames = name.alt
+            .map((item) => typeof item === 'string' ? { main: item, title: '' } : item)
+            .filter((item) => item && typeof item.main === 'string' && item.main.trim())
+          if (altNames.length) {
+            this.formPlaceholders.newEntryAltNames = altNames
             populatedFields++
           }
         }
-        if (Array.isArray(entry.contactInfo)) {
-          const contacts = entry.contactInfo.filter(
-            (item) => typeof item === 'string' && item.trim()
-          )
-          if (contacts.length) {
-            this.formPlaceholders.newEntryEmails = contacts
+        for (const [field, target] of [['capital', 'newEntryCapital'], ['currency', 'newEntryCurrency']]) {
+          if (typeof entry[field] === 'string' && entry[field].trim()) {
+            this.formPlaceholders[target] = entry[field].trim()
             populatedFields++
           }
         }
-        if (Array.isArray(entry.websites)) {
-          const websites = entry.websites.filter((item) => typeof item === 'string' && item.trim())
-          if (websites.length) {
-            this.formPlaceholders.newEntryWebsites = websites
+        if (Array.isArray(entry.memberships)) {
+          const memberships = entry.memberships.filter((item) => typeof item === 'string' && item.trim())
+          if (memberships.length) {
+            this.formPlaceholders.newEntryMemberships = memberships
             populatedFields++
           }
         }
-        if (entry.foundationDate) {
-          const date = new Date(entry.foundationDate)
-          if (!Number.isNaN(date.getTime())) {
-            this.foundationDate = date
+        if (Array.isArray(entry.type)) {
+          const types = entry.type.filter((type) => ['Physical', 'Digital', 'Fictional'].includes(type))
+          if (types.length) {
+            this.formPlaceholders.newEntryTypePhysical = types.includes('Physical')
+            this.formPlaceholders.newEntryTypeDigital = types.includes('Digital')
+            this.formPlaceholders.newEntryTypeFictional = types.includes('Fictional')
+            this.physicalType = this.formPlaceholders.newEntryTypePhysical
+            if (this.physicalType) this.renderedMapboxNewEntry = true
             populatedFields++
           }
         }
-
-        const imageUrl = entry[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField]
-        if (typeof imageUrl === 'string' && imageUrl.trim()) {
-          this.formPlaceholders.newEntryFlag = imageUrl.trim()
-          this.displayImage(imageUrl.trim())
-          populatedFields++
-        }
-
-        if (!populatedFields) {
-          notify({
-            title: this.$t('entryForm.messages.aiAssistant'),
-            text: this.$t('entryForm.messages.invalidAiFields'),
-            type: 'error'
-          })
-          return
-        }
-
-        this.uncertainFields = [
-          ...new Set([
-            ...this.uncertainFields,
-            ...(Array.isArray(entry.uncertain) ? entry.uncertain : [])
-          ])
-        ]
-        notify({
-          title: this.$t('entryForm.messages.suggestionsReady'),
-          text: this.$t('entryForm.messages.reviewSuggestions'),
-          type: 'success'
-        })
-      } catch (error) {
-        notify({
-          title: this.$t('entryForm.messages.aiAssistant'),
-          text: error.message || this.$t('entryForm.messages.couldNotAnalyze'),
-          type: 'error'
-        })
-      } finally {
-        this.aiBusy = false
+      } else if (typeof name.mainAlt === 'string' && name.mainAlt.trim()) {
+        this.formPlaceholders.newEntryNameAlt = name.mainAlt.trim()
+        populatedFields++
       }
+      if (typeof entry.motto === 'string' && entry.motto.trim()) {
+        this.formPlaceholders.newEntryMotto = entry.motto.trim()
+        populatedFields++
+      }
+      for (const [field, target] of [['languages', 'newEntryLanguages'], ['contactInfo', 'newEntryEmails'], ['websites', 'newEntryWebsites']]) {
+        if (Array.isArray(entry[field])) {
+          const values = entry[field].filter((item) => typeof item === 'string' && item.trim())
+          if (values.length) {
+            this.formPlaceholders[target] = values
+            populatedFields++
+          }
+        }
+      }
+      if (entry.foundationDate) {
+        const date = entry.foundationDate?._seconds != null
+          ? new Date(Number(entry.foundationDate._seconds) * 1000)
+          : entry.foundationDate?.seconds != null
+          ? new Date(Number(entry.foundationDate.seconds) * 1000)
+          : new Date(entry.foundationDate)
+        if (!Number.isNaN(date.getTime())) {
+          this.foundationDate = date
+          populatedFields++
+        }
+      }
+      const imageUrl = entry[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField]
+      if (typeof imageUrl === 'string' && imageUrl.trim()) {
+        this.formPlaceholders.newEntryFlag = imageUrl.trim()
+        this.displayImage(imageUrl.trim())
+        populatedFields++
+      }
+      if (!populatedFields) {
+        notify({ title: this.$t('entryForm.messages.aiAssistant'), text: this.$t('entryForm.messages.invalidAiFields'), type: 'error' })
+        return
+      }
+      this.uncertainFields = [...new Set([...this.uncertainFields, ...(Array.isArray(entry.uncertain) ? entry.uncertain : [])])]
+      notify({ title: this.$t('entryForm.messages.suggestionsReady'), text: this.$t('entryForm.messages.reviewSuggestions'), type: 'success' })
     },
     searchElement(value) {
       const normalizedName = value.trim().toLocaleLowerCase()
@@ -2170,111 +2263,15 @@ export default {
     matchesWholeWords(existingName, query) {
       return matchWholeNameWords(existingName, query)
     },
-    addHistoryPeriod() {
-      this.historyPeriods.push(blankPeriodDraft(this.inheritedPeriodValues))
-    },
-    addHistoryParallelGroup() {
-      this.historyPeriods.push(
-        withPeriodGroupKey([
-          blankPeriodDraft(this.inheritedPeriodValues),
-          blankPeriodDraft(this.inheritedPeriodValues)
-        ])
-      )
-    },
-    moveHistoryItem(index, direction) {
-      const target = index + direction
-      if (target < 0 || target >= this.historyPeriods.length) return
-      const [item] = this.historyPeriods.splice(index, 1)
-      this.historyPeriods.splice(target, 0, item)
-    },
-    moveGroupPeriod(group, index, direction) {
-      const target = index + direction
-      if (target < 0 || target >= group.length) return
-      const [draft] = group.splice(index, 1)
-      group.splice(target, 0, draft)
-    },
-    removeHistoryGroup(index) {
-      if (!window.confirm(this.$t('entryForm.periods.removeGroupConfirm'))) return
-      this.historyPeriods.splice(index, 1)
-    },
-    addGroupPeriod(group) {
-      group.push(blankPeriodDraft(this.inheritedPeriodValues))
-    },
-    removeHistoryPeriod(index) {
-      this.historyPeriods.splice(index, 1)
-    },
-    removeGroupPeriod(group, groupIndex) {
-      group.splice(groupIndex, 1)
-      const listIndex = this.historyPeriods.indexOf(group)
-      if (listIndex > -1 && group.length === 1) {
-        this.historyPeriods.splice(listIndex, 1, group[0])
-      } else if (listIndex > -1 && group.length === 0) {
-        this.historyPeriods.splice(listIndex, 1)
-      }
-    },
-    onStageImportChange(values) {
-      const next = values || []
-      const previous = this.importedStageRefs
-      for (const id of next.filter((ref) => !previous.includes(ref))) {
-        this.historyPeriods.push({
-          ...blankPeriodDraft(),
-          ref: id
-        })
-      }
-      for (const ref of previous.filter((id) => !next.includes(id))) {
-        this.removeStageRefs(ref)
-      }
-    },
-    groupStageRefs(group) {
-      return group.map((draft) => draft?.ref).filter(Boolean)
-    },
-    stageOptionsForGroup(group) {
-      const memberRefs = new Set(this.groupStageRefs(group))
-      const elsewhere = new Set(
-        this.importedStageRefs.filter((ref) => !memberRefs.has(ref))
-      )
-      return this.reusableStageOptions.filter((option) => !elsewhere.has(option.value))
-    },
-    onGroupStageImportChange(group, values) {
-      const next = values || []
-      const previous = this.groupStageRefs(group)
-      for (const id of next.filter((ref) => !previous.includes(ref))) {
-        group.push({
-          ...blankPeriodDraft(),
-          ref: id
-        })
-      }
-      const removed = previous.filter((ref) => !next.includes(ref))
-      if (!removed.length) return
-      for (const ref of removed) {
-        for (let i = group.length - 1; i >= 0; i--) {
-          if (group[i]?.ref === ref) group.splice(i, 1)
-        }
-      }
-      const listIndex = this.historyPeriods.indexOf(group)
-      if (listIndex > -1) {
-        if (!group.length) this.historyPeriods.splice(listIndex, 1)
-        else if (group.length === 1) this.historyPeriods.splice(listIndex, 1, group[0])
-      }
-    },
-    removeStageRefs(refId) {
-      for (let i = this.historyPeriods.length - 1; i >= 0; i--) {
-        const item = this.historyPeriods[i]
-        if (Array.isArray(item)) {
-          const indexes = item
-            .map((draft, index) => (draft?.ref === refId ? index : -1))
-            .filter((index) => index > -1)
-          for (const index of indexes.reverse()) item.splice(index, 1)
-          if (!item.length) this.historyPeriods.splice(i, 1)
-          else if (item.length === 1) this.historyPeriods.splice(i, 1, item[0])
-        } else if (item?.ref === refId) {
-          this.historyPeriods.splice(i, 1)
-        }
-      }
-    },
     draftToPeriodPayload(draft, currentImagePath = null) {
       if (!draft) return null
-      if (draft.ref) return { ref: draft.ref }
+      if (draft.ref) {
+        const reference = { ref: draft.ref }
+        const dissolutionSeconds = timestampSeconds(draft.to)
+        if (dissolutionSeconds != null) reference.dissolutionDate = { _seconds: dissolutionSeconds }
+        if (draft.uncertain?.includes('dissolutionDate')) reference.uncertain = ['dissolutionDate']
+        return reference
+      }
       const period = { id: draft.id || createFirestoreStyleId() }
       const inheritedAdditional = draft.inheritAdditional ? this.inheritedPeriodValues : null
       const uncertain = (Array.isArray(draft.uncertain) ? draft.uncertain : []).filter(
@@ -2342,25 +2339,35 @@ export default {
       }
       return period
     },
-    buildPeriodsPayload(currentImagePath = null) {
-      const payload = []
-      for (const item of this.historyPeriods) {
-        if (Array.isArray(item)) {
-          const group = item.map((draft) => this.draftToPeriodPayload(draft, currentImagePath)).filter(Boolean)
-          if (group.length > 1) payload.push(group)
-          else if (group.length === 1) payload.push(group[0])
-        } else {
-          const period = this.draftToPeriodPayload(item, currentImagePath)
-          if (period) payload.push(period)
-        }
-      }
-      if (this.directoryEdit && this.newStageEdit && this.initialEntry) {
-        const closingSeconds =
-          timestampSeconds(this.foundationDate) ?? Math.floor(Date.now() / 1000)
-        const snapshot = snapshotHistoricalStage(this.initialEntry, closingSeconds)
-        if (snapshot) payload.push(snapshot)
-      }
-      return payload
+    buildHistoricalLineagePayload(currentImagePath = null) {
+      const stages = (this.historyLineage?.nodes || []).map((draft) => {
+        const period = this.draftToPeriodPayload(
+          { ...draft, id: draft.id || draft.lineageId },
+          currentImagePath
+        )
+        return { id: draft.lineageId, period }
+      })
+      const stageIds = new Set(stages.map((stage) => String(stage.id)))
+      let links = (this.historyLineage?.links || [])
+        .filter((link) => {
+          const from = String(link.from ?? '')
+          const to = String(link.to ?? '')
+          return stageIds.has(from) && (stageIds.has(to) || to === this.currentStageId || to === '$current') && from !== to
+        })
+        .map((link) => {
+          const from = String(link.from)
+          const to = String(link.to)
+          return {
+            from,
+            // Persist links to the root entry with '$current' so ID changes across
+            // submission, moderation, and approval never orphan the current stage.
+            to: to === this.currentStageId || to === '$current' ? '$current' : to,
+            linkType: link.relation || 'continuity'
+          }
+        })
+        .filter((link, index, list) => list.findIndex((item) => item.from === link.from && item.to === link.to) === index)
+
+      return { version: 2, stages, links }
     },
     async checkRecaptcha(value) {
       this.passedRecaptcha = value
@@ -2591,6 +2598,43 @@ export default {
   box-shadow: var(--shadow-soft);
 }
 
+.new-entry-container--unified {
+  width: 100%;
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+.new-entry-container--unified .new-entry-content,
+.new-entry-container--unified .wide-row {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1;
+}
+.new-entry-container--unified .listing-new-entry,
+.new-entry-container--unified .new-entry-form {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+.new-entry-container--unified .history-periods--unified,
+.new-entry-container--unified .history-periods--unified .lineage-workspace {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.new-entry-preview--inline {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  position: sticky;
+  top: 18px;
+  align-self: start;
+  box-sizing: border-box;
+  border-left: 1px solid var(--color-border);
+}
+.new-entry-preview--inline h3 { margin: 0 0 14px; }
+
 .entry-mode-switch-row {
   display: flex;
   grid-column: 1 / -1;
@@ -2662,6 +2706,20 @@ export default {
   background: var(--color-background-soft);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+}
+
+.forgot-guidelines-link {
+  display: block;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-accent);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .ai-assistant {
@@ -2763,23 +2821,7 @@ export default {
   line-height: 1.5;
 }
 
-.entry-name-duplicate-alert {
-  display: grid;
-  gap: 3px;
-  margin: 0 0 12px;
-  padding: 12px 14px;
-  border: 1px solid #f3b2b2;
-  border-left: 4px solid #d94b4b;
-  border-radius: var(--radius-md);
-  color: #8f2929;
-  background: #fff0f0;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.entry-name-duplicate-alert strong {
-  font-weight: 750;
-}
+.entry-name-duplicate-alert { margin-bottom: 6px; }
 
 .duplicate-entry-link {
   color: #2459b8;
@@ -2834,7 +2876,7 @@ export default {
   align-items: center;
   column-gap: clamp(14px, 2vw, 26px);
   row-gap: 12px;
-  margin: 8px 0 15px;
+  margin: 0px 0 15px;
 }
 
 .new-entry-form.mode-transitioning {
@@ -3062,6 +3104,11 @@ div.new-entry-type {
   padding-top: 20px;
   border-top: 1px solid var(--color-border);
 }
+.stage-required-error {
+  width: min(100%, 900px);
+  margin: 0 0 12px;
+  text-align: left;
+}
 
 #addEntryButton {
   display: inline-flex;
@@ -3150,9 +3197,15 @@ div.new-entry-type {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .new-entry-preview {
+  .new-entry-preview:not(.new-entry-preview--inline) {
     position: static;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .new-entry-preview--inline {
+    position: static;
   }
 }
 
@@ -3227,7 +3280,15 @@ div.new-entry-type {
   border-radius: var(--radius-lg);
   background: var(--color-background-soft);
 }
-
+.history-periods--unified {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 .history-periods-toggle {
   display: flex;
   width: 100%;
@@ -3279,156 +3340,11 @@ div.new-entry-type {
   padding: 0 16px 14px;
 }
 
-.history-periods-desc,
-.history-new-stage-hint,
-.history-periods-empty {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.5;
+.new-entry-form-heading {
+  margin: 0 0 18px;
+  color: var(--color-heading);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.25;
 }
 
-.history-periods-inner > .history-periods-desc,
-.history-periods-inner > .history-new-stage-hint,
-.history-periods-inner > .history-periods-empty {
-  margin-bottom: 10px;
-}
-
-.history-new-stage-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.history-periods-list {
-  position: relative;
-  display: grid;
-  gap: 10px;
-  margin: 10px 0;
-}
-
-.history-stage-enter-active,
-.history-stage-leave-active,
-.history-stage-move {
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
-}
-.history-stage-enter-from,
-.history-stage-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-}
-.history-stage-leave-active {
-  position: absolute;
-  width: 100%;
-}
-
-.history-parallel-group {
-  display: grid;
-  gap: 10px;
-  padding: 10px;
-  border: 1px dashed var(--color-border-hover, var(--color-border));
-  border-radius: var(--radius-md);
-}
-.history-parallel-group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.history-parallel-group-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.history-period-move {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-}
-.history-period-move:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-.history-period-remove {
-  padding: 2px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.history-period-remove:hover {
-  color: #b3261e;
-  border-color: #b3261e;
-}
-.history-parallel-stages {
-  position: relative;
-  display: grid;
-  gap: 10px;
-}
-
-.history-parallel-label {
-  color: var(--color-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.history-group-add {
-  justify-self: start;
-  padding: 4px 12px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.history-group-add:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-.history-group-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.history-group-import {
-  flex: 1 1 200px;
-  min-width: 180px;
-}
-
-.history-periods-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.history-existing-select {
-  min-width: 220px;
-  flex: 1 1 220px;
-}
 </style>

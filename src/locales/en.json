@@ -278,7 +278,13 @@
     "notFoundBody": "This approved directory entry could not be found.",
     "suggest": "Suggest edits to {name}",
     "approval": "Changes will appear in the public directory after moderator approval.",
-    "current": "Current approved profile"
+    "current": "Current approved profile",
+    "titles": {
+      "normalMicronation": "Edit normal micronation entry",
+      "limitedMicronation": "Edit limited micronation entry",
+      "normalOrganization": "Edit normal organization entry",
+      "limitedOrganization": "Edit limited organization entry"
+    }
   },
   "stats": {
     "title": "Community statistics",
@@ -592,6 +598,7 @@
     "modeNormal": "Normal",
     "modeLimited": "Limited",
     "formModeHelpTitle": "About entry types",
+    "acceptGuidelines": "I have read and accept the guidelines",
     "limitedEntryForm": {
       "micronationName": "Micronation name",
       "organizationName": "Organization name",
@@ -610,7 +617,14 @@
       "invalidSourceTitle": "Invalid source link",
       "invalidSourceText": "Enter a valid http or https link."
     },
-    "verifiedOnly": "Available only to <a href=\"/login\">registered users with a verified email</a>."
+    "verifiedOnly": "Available only to <a href=\"/login\">registered users with a verified email</a>.",
+    "forgotGuidelines": "Forgot the guidelines?",
+    "titles": {
+      "normalMicronation": "New normal micronation entry",
+      "limitedMicronation": "New limited micronation entry",
+      "normalOrganization": "New normal organization entry",
+      "limitedOrganization": "New limited organization entry"
+    }
   },
   "entryForm": {
     "readInstructionsBeforeUncertainty": "Please read the instructions for each field carefully. Fields marked with an asterisk (*) are required; the others can be left blank. Help us reduce moderation work! Mark a field with",
@@ -667,6 +681,7 @@
     "flag": "Flag*",
     "flagOptional": "Flag",
     "flagEnhanced": "Enhanced flag",
+    "logoEnhanced": "Enhanced logo",
     "logo": "Logo*",
     "logoOptional": "Logo",
     "currentFlag": "Current flag",
@@ -691,16 +706,56 @@
     "templateLink": "download this template or use its URL",
     "periods": {
       "title": "Historical lineage",
-      "description": "Record previous stages of this entry: name changes, flags, capitals, memberships, mergers and splits. Additional fields can inherit and preserve the current stage values. Dates use the founding-date format.",
-      "editAsNewStage": "This change starts a new historical stage",
-      "editAsNewStageHint": "The current data will be archived as the previous stage, and your edits become the new current state.",
+      "instructionsTitle": "Stage map instructions",
+      "duplicateHistoricalStagesTitle": "A historical stage with this name may already be in the directory",
+      "duplicateHistoricalStagesDescription": "If this is the same stage, import it from the dropdown instead of creating it manually.",
+      "importableFrom": "Available to import from:",
+      "instructions": {
+        "stageDefinition": "A stage represents a period in the history of a micronation or organization. Every entry must have at least one stage: the current one.",
+        "entryScope": "This map contains the earlier stages that form the history of the current entity in this entry. If a split becomes a separate entity with its own history and current stage, it needs its own entry and map.",
+        "addConnectAndEdit": "Choose “Add stage” or import an existing stage from the dropdown. Each card shows the name, flag or logo, and dates for that period. Select a card to edit it below the map; to link it, choose “Link”, select the later stage, and set the relationship.",
+        "relationshipTypes": "Continuity or renaming means the same entity continued; refoundation means a new entity succeeded it; merger joins multiple stages; split connects one stage to multiple successors; annexation records an entity absorbed by another.",
+        "branchesAndPositioning": "You can show multiple predecessors and branches, but every branch must connect directly or indirectly to the current stage in this entry. Unlinked cards can be moved freely; linked cards are arranged automatically.",
+        "importPromoteAndNavigate": "Choose “Set as current” on a linked stage to make it current and archive the former current stage. Drag the canvas to pan and use the controls or mouse wheel to zoom."
+      },
+      "addStage": "Add stage",
+      "canvasTools": "Stage canvas tools",
+      "stageData": "Details for {name}",
+      "importStage": "Import stage…",
+      "import": "Import",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "centerView": "Center view",
+      "cancelLink": "Cancel",
+      "selectNext": "Select the following stage",
+      "unlinkedStages": "Connect every stage to the current stage before saving.",
+      "setAsCurrent": "Set as current",
+      "setAsCurrentHelp": "Use this stage's data for a new current stage and archive the previous current stage.",
+      "newStage": "New stage",
+      "stageWithoutName": "Unnamed stage",
+      "current": "Current",
+      "dragStage": "Drag to move this stage",
+      "stageLocked": "Linked and positioned in the historical lineage",
+      "linkedBranch": "In historical lineage",
+      "unlinked": "Unlinked",
+      "targetStage": "Select this stage",
+      "link": "Link",
+      "removeStage": "Remove stage",
+      "relation": {
+        "continuity": "Continuity / renaming",
+        "refoundation": "Refoundation",
+        "fusion": "Merger",
+        "split": "Split",
+        "annexation": "Annexation"
+      },
+      "aiStageTitle": "AI-powered stage autocomplete",
       "empty": "No previous stages recorded yet.",
       "stage": "Stage",
       "sameImage": "Same image as current",
       "otherImage": "Different image URL",
       "moreFields": "More fields for this stage",
       "inheritValues": "Inherit from the current stage",
-      "parallel": "Parallel stages (merger or split)",
+      "parallel": "Related stage group",
       "add": "Add stage",
       "addParallel": "Add parallel stages",
       "addGroupStage": "Add parallel stage",
@@ -710,7 +765,8 @@
       "moveDown": "Move down",
       "removeGroup": "Remove group",
       "removeGroupConfirm": "Remove this whole parallel stage group?",
-      "remove": "Remove"
+      "remove": "Remove",
+      "unlinkedFromLineage": "Unlinked from historical lineage"
     },
     "messages": {
       "cannotSave": "Cannot save entry",
@@ -720,6 +776,9 @@
       "submitError": "Error when submitting",
       "missingSource": "At least one information source is required to verify the entry.",
       "missingLanguages": "Add at least one official language. If there are none, add the main language used by the micronation.",
+      "incompleteStages": "Complete the required fields for each stage before submitting: {details}",
+      "incompleteStagesTitle": "Some stages are missing required information",
+      "incompleteStagesIntro": "Complete the required fields listed for each stage before submitting.",
       "duplicateEntry": "This micronation or organization is already in the directory, or a submission for it is still under review.",
       "submitDuplicateAnyway": "Would you like to submit it anyway for the team to review?",
       "failedSubmit": "Failed to submit the entry. Please try again.",

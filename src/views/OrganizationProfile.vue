@@ -37,6 +37,7 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
             creationDate: requestedOrganization.info.creationDate,
             editHistory: requestedOrganization.info.editHistory,
             periods: requestedOrganization.info.periods,
+            historicalLineage: requestedOrganization.info.historicalLineage,
             previous: previousOrganization,
             next: nextOrganization
         }" />
