@@ -25,6 +25,10 @@
  */
 import store from '../store'
 import { createFirestoreStyleId } from './firestoreStyleId.js'
+import {
+  DEFAULT_HISTORICAL_LINEAGE_RELATION,
+  HISTORICAL_LINEAGE_RELATIONS_BY_TYPE
+} from '../constants/historicalLineage.js'
 
 export const PERIOD_MUTABLE_FIELDS = [
   'name',
@@ -158,11 +162,69 @@ function allDirectoryEntries(directories) {
   return [...(dirs.micronations || []), ...(dirs.organizations || [])]
 }
 
+const EMPTY_DIRECTORY = Object.freeze([])
+const historicalStageIndexCache = new WeakMap()
+
+function lineageStageKeys(lineage) {
+  const keys = new Set()
+  for (const stage of lineage?.stages || []) {
+    for (const value of [stage?.id, stage?.period?.id, stage?.period?.ref]) {
+      if (value != null && String(value).trim()) keys.add(String(value))
+    }
+  }
+  return [...keys]
+}
+
+function getHistoricalStageIndex(directories) {
+  const micronations = Array.isArray(directories?.micronations) ? directories.micronations : EMPTY_DIRECTORY
+  const organizations = Array.isArray(directories?.organizations) ? directories.organizations : EMPTY_DIRECTORY
+  let organizationsCache = historicalStageIndexCache.get(micronations)
+  if (!organizationsCache) {
+    organizationsCache = new WeakMap()
+    historicalStageIndexCache.set(micronations, organizationsCache)
+  }
+  const cached = organizationsCache.get(organizations)
+  if (cached) return cached
+
+  const entriesByStageId = new Map()
+  const periodsById = new Map()
+  const stageKeysByEntry = new WeakMap()
+  for (const entry of allDirectoryEntries({ micronations, organizations })) {
+    const currentStageId = resolveCurrentStageId(entry)
+    if (currentStageId && !periodsById.has(String(currentStageId))) {
+      periodsById.set(String(currentStageId), { period: entry, owner: entry })
+    }
+    for (const { period } of periodItems(periodsOf(entry))) {
+      if (!isPeriodRef(period) && period.id != null && !periodsById.has(String(period.id))) {
+        periodsById.set(String(period.id), { period, owner: entry })
+      }
+    }
+    for (const stage of entry.historicalLineage?.stages || []) {
+      const period = stage?.period
+      if (!period || isPeriodRef(period)) continue
+      for (const id of [stage?.id, period?.id]) {
+        if (id != null && !periodsById.has(String(id))) periodsById.set(String(id), { period, owner: entry })
+      }
+    }
+    if (hasHistoricalLineage(entry)) {
+      const keys = lineageStageKeys(entry.historicalLineage)
+      stageKeysByEntry.set(entry, keys)
+      for (const key of keys) {
+        if (!entriesByStageId.has(key)) entriesByStageId.set(key, [])
+        entriesByStageId.get(key).push(entry)
+      }
+    }
+  }
+  const index = { entriesByStageId, periodsById, stageKeysByEntry }
+  organizationsCache.set(organizations, index)
+  return index
+}
+
 export function findPeriodById(id, selfEntry, directories) {
   if (!id) return null
   const dirs = directories || defaultDirectories()
-  const candidates = [selfEntry, ...allDirectoryEntries(dirs)].filter(Boolean)
-  for (const entry of candidates) {
+  if (selfEntry) {
+    const entry = selfEntry
     for (const { period } of periodItems(periodsOf(entry))) {
       if (!isPeriodRef(period) && period.id === id) return { period, owner: entry }
     }
@@ -171,7 +233,7 @@ export function findPeriodById(id, selfEntry, directories) {
       if (!isPeriodRef(period) && (stage.id === id || period?.id === id)) return { period, owner: entry }
     }
   }
-  return null
+  return getHistoricalStageIndex(dirs).periodsById.get(String(id)) || null
 }
 
 function resolvePeriodObject(entry, period, directories, depth = 0) {
@@ -179,7 +241,7 @@ function resolvePeriodObject(entry, period, directories, depth = 0) {
   if (isPeriodRef(period)) {
     const found = findPeriodById(period.ref, entry, directories)
     if (!found) return null
-    const resolved = resolvePeriodObject(entry, found.period, directories, depth + 1)
+    const resolved = resolvePeriodObject(found.owner || entry, found.period, directories, depth + 1)
     if (!resolved) return null
     const dissolutionDate = period.dissolutionDate ?? period.defunctionDate ?? period.to
     if (dissolutionDate !== undefined) resolved.dissolutionDate = dissolutionDate
@@ -190,7 +252,12 @@ function resolvePeriodObject(entry, period, directories, depth = 0) {
     if (period[field] === undefined) continue
     if (field === 'name') {
       const periodName = normalizePeriodName(period.name)
-      if (periodName) resolved.name = { ...(entry.name || {}), ...periodName }
+      if (periodName) {
+        resolved.name = { ...(entry.name || {}), ...periodName }
+        for (const key of ['title', 'titleAlt']) {
+          if (!Object.prototype.hasOwnProperty.call(periodName, key)) delete resolved.name[key]
+        }
+      }
     } else {
       resolved[field] = period[field]
     }
@@ -219,6 +286,103 @@ export function resolveCurrentStageId(entry, explicitTargetId = '', fallbackId =
     entry?.historicalLineage?.currentStageId ||
     entry?.id
   return String(candidate || fallbackId)
+}
+
+/**
+ * Expands a published entry's lineage with other directory entries that share
+ * one of its stages (usually through a period ref). This lets an article show
+ * every connected branch even though each current entry stores its own slice.
+ */
+export function expandConnectedHistoricalLineage(entry, directories) {
+  if (!hasHistoricalLineage(entry)) return entry
+  const dirs = directories || defaultDirectories()
+  const index = getHistoricalStageIndex(dirs)
+  const identityIds = new Set([
+    entry.id,
+    entry.directoryId,
+    entry.directoryEntryId,
+    entry.editTargetId
+  ].filter((value) => value != null && value !== '').map(String))
+  const stagesById = new Map()
+  const linksByKey = new Map()
+  const includedEntries = new WeakSet([entry])
+  const includedIdentityIds = new Set(identityIds)
+
+  const stageId = (stage, index) => String(stage?.id || stage?.period?.id || stage?.period?.ref || `historical-${index}`)
+  const addStages = (source) => {
+    const lineage = source?.historicalLineage
+    if (!hasHistoricalLineage(source)) return []
+    const ids = []
+    for (const [index, stage] of lineage.stages.entries()) {
+      const id = stageId(stage, index)
+      ids.push(id)
+      const previous = stagesById.get(id)
+      const previousIsRef = isPeriodRef(previous?.period)
+      const nextIsRef = isPeriodRef(stage?.period)
+      if (!previous || (previousIsRef && !nextIsRef)) stagesById.set(id, { ...stage, id })
+    }
+    const sourceCurrentId = resolveCurrentStageId(source)
+    const normalizedLinks = normalizeLineageLinks(lineage, source, ids, sourceCurrentId)
+    for (const link of normalizedLinks) {
+      const key = `${link.from}\u0000${link.to}\u0000${link.relation}`
+      linksByKey.set(key, link)
+    }
+    return ids
+  }
+
+  const rootIds = addStages(entry)
+  const pendingStageIds = [...new Set([
+    ...rootIds,
+    ...lineageStageKeys(entry.historicalLineage),
+    resolveCurrentStageId(entry)
+  ])]
+  const queuedStageIds = new Set(pendingStageIds)
+  let expanded = false
+  while (pendingStageIds.length) {
+    const sharedStageId = pendingStageIds.pop()
+    for (const candidate of index.entriesByStageId.get(sharedStageId) || []) {
+      if (includedEntries.has(candidate)) continue
+      const candidateIds = [candidate.id, candidate.directoryId, candidate.directoryEntryId, candidate.editTargetId]
+        .filter((value) => value != null && value !== '').map(String)
+      if (candidateIds.some((id) => includedIdentityIds.has(id))) continue
+
+      includedEntries.add(candidate)
+      candidateIds.forEach((id) => includedIdentityIds.add(id))
+      expanded = true
+      addStages(candidate)
+      for (const key of index.stageKeysByEntry.get(candidate) || []) {
+        if (!queuedStageIds.has(key)) {
+          queuedStageIds.add(key)
+          pendingStageIds.push(key)
+        }
+      }
+
+      const candidateCurrentId = resolveCurrentStageId(candidate)
+      if (!stagesById.has(candidateCurrentId)) {
+        const period = { id: candidateCurrentId }
+        for (const field of [...PERIOD_MUTABLE_FIELDS, 'dissolutionDate']) {
+          if (candidate[field] !== undefined && candidate[field] !== null) period[field] = candidate[field]
+        }
+        stagesById.set(candidateCurrentId, { id: candidateCurrentId, period, current: true })
+      } else {
+        stagesById.set(candidateCurrentId, { ...stagesById.get(candidateCurrentId), current: true })
+      }
+      if (!queuedStageIds.has(candidateCurrentId)) {
+        queuedStageIds.add(candidateCurrentId)
+        pendingStageIds.push(candidateCurrentId)
+      }
+    }
+  }
+
+  if (!expanded) return entry
+  return {
+    ...entry,
+    historicalLineage: {
+      ...entry.historicalLineage,
+      stages: [...stagesById.values()],
+      links: [...linksByKey.values()]
+    }
+  }
 }
 
 export function normalizeLineageLinks(lineage, entry, stageIds, currentId) {
@@ -255,7 +419,9 @@ export function normalizeLineageLinks(lineage, entry, stageIds, currentId) {
       ...link,
       from,
       to,
-      relation: link?.relation || link?.linkType || link?.type || 'continuity'
+      relation: HISTORICAL_LINEAGE_RELATIONS_BY_TYPE[
+        link?.relation || link?.linkType || link?.type
+      ]?.type || DEFAULT_HISTORICAL_LINEAGE_RELATION.type
     }
   })
 }

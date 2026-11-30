@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue'
 import languages from 'language-list'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
@@ -48,6 +48,7 @@ const currentAltNameTitle = ref('')
 const currentContact = ref('')
 const currentWebsite = ref('')
 const flagImageLoading = ref(false)
+let flagImageLoadingTimeout = null
 const aiStatus = ref('')
 const inheritedFieldKeys = computed(() =>
   props.entryType === 'micronation'
@@ -60,14 +61,30 @@ function update(field, value) {
 }
 
 function updateFlagUrl(value) {
-  flagImageLoading.value = Boolean(value.trim())
+  startFlagImageLoading(value)
   update('flagUrl', value)
 }
 
-function clearFlagUrl() {
+function startFlagImageLoading(value) {
+  clearTimeout(flagImageLoadingTimeout)
+  flagImageLoading.value = Boolean(value.trim())
+  flagImageLoadingTimeout = flagImageLoading.value
+    ? window.setTimeout(() => { flagImageLoading.value = false }, 10000)
+    : null
+}
+
+function finishFlagImageLoading() {
   flagImageLoading.value = false
+  clearTimeout(flagImageLoadingTimeout)
+  flagImageLoadingTimeout = null
+}
+
+function clearFlagUrl() {
+  finishFlagImageLoading()
   update('flagUrl', '')
 }
+
+onBeforeUnmount(finishFlagImageLoading)
 
 function addAlternativeName() {
   const main = currentAltNameMain.value.trim()
@@ -674,8 +691,8 @@ const refLabel = computed(() => {
               class="history-flag-preview"
               :src="modelValue.flagUrl"
               :alt="$t(entryType === 'micronation' ? 'entryForm.currentFlag' : 'entryForm.currentLogo')"
-              @load="flagImageLoading = false"
-              @error="flagImageLoading = false"
+              @load="finishFlagImageLoading"
+              @error="finishFlagImageLoading"
             />
           </div>
         </div>
@@ -1034,246 +1051,4 @@ const refLabel = computed(() => {
   </div>
 </template>
 
-<style scoped>
-.history-period-editor-fields {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.history-period-editor-title { margin: 0 0 4px; font-size: 1rem; }
-.history-period-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.history-period-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.history-period-ref {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 13px;
-}
-.history-period-ref code {
-  color: var(--color-text);
-}
-.history-period-fields {
-  display: grid;
-  row-gap: 10px;
-}
-.history-field {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.history-field-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.history-alternative-name-fields {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-background-soft);
-}
-.history-alternative-name-inputs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-}
-.history-alternative-name-inputs > input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-}
-.new-entry-form-text {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-heading);
-}
-.new-entry-label-content {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.tooltip-activator {
-  display: inline-block;
-  flex: 0 0 16px;
-  width: 16px;
-  cursor: pointer;
-  vertical-align: middle;
-}
-.uncertainty-field-control {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
-}
-.uncertainty-field-control :deep(.uncertainty-toggle) {
-  margin: 0;
-}
-.uncertainty-field-control > input,
-.uncertainty-field-control > .new-entry-option-container,
-.uncertainty-field-control > .new-entry-type,
-.uncertainty-field-control > .vue-datepicker,
-.uncertainty-field-control > div {
-  flex: 1;
-  min-width: 0;
-}
-.uncertainty-field-control input[type='text'],
-.uncertainty-field-control input[type='url'],
-.uncertainty-field-control input[type='date'],
-.uncertainty-field-control select,
-.uncertainty-field-control .vue-datepicker {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 44px;
-}
-.new-entry-option-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-background-soft);
-}
-.new-entry-select-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.new-entry-select-controls > * {
-  box-sizing: border-box;
-  min-width: 0;
-  width: 100%;
-  margin: 0;
-}
-.new-entry-option-select {
-  width: 100%;
-  min-width: 0;
-  margin-right: 6px;
-}
-.new-entry-option-button {
-  width: auto;
-  min-width: 76px;
-  min-height: 42px;
-}
-.history-add-row {
-  display: flex;
-  gap: 6px;
-}
-.history-add-row > input {
-  flex: 1;
-  min-width: 0;
-}
-.selected-elements-container {
-  display: flex;
-  flex-wrap: wrap;
-}
-.selected-elements-container:not(:empty) {
-  gap: 6px;
-  margin-top: 8px;
-}
-.membership-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  align-items: start;
-}
-.membership-option {
-  min-width: 0;
-}
-.membership-option__label {
-  display: block;
-  margin: 0 0 6px;
-  font-size: 13px;
-}
-.history-flag-modes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-.history-flag-preview {
-  display: block;
-  max-width: min(100%, 240px);
-  max-height: 120px;
-  object-fit: contain;
-  align-self: flex-start;
-}
-.flag-radio {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-.new-entry-type {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 8px;
-  padding: 8px 0;
-}
-.new-entry-type label {
-  margin-right: 14px;
-  cursor: pointer;
-}
-.new-entry-type input[type='checkbox'] {
-  margin-right: 5px;
-}
-.history-advanced-fields {
-  display: grid;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--color-border);
-}
-.history-advanced-fields fieldset {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.history-inherit-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  width: fit-content;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.history-ai-status { margin: 0 0 10px; color: var(--color-accent); font-size: 13px; }
-@media (max-width: 600px) {
-  .history-field-pair,
-  .membership-options {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .new-entry-select-controls {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .history-alternative-name-inputs {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .new-entry-select-controls select {
-    grid-column: 1 / -1;
-  }
-}
-</style>
+<style scoped src="../../styles/components/HistoricalPeriodEditor.css"></style>

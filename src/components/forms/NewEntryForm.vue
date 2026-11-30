@@ -25,14 +25,14 @@ import {
   matchesWholeWords as matchWholeNameWords,
   micronationNameVariants
 } from '../../utils/nameMatching.mjs'
-import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
 import LoadingSpinner from '../icons/LoadingSpinner.vue'
 import ImageLoadingInput from './ImageLoadingInput.vue'
-import HistoricalLineageCanvas from './HistoricalLineageCanvas.vue'
+import NewEntryHistoricalSections from './NewEntryHistoricalSections.vue'
 import AiEntryAssistant from './AiEntryAssistant.vue'
 import FormAlert from './FormAlert.vue'
 import {
   collectReusablePeriods,
+  expandConnectedHistoricalLineage,
   findPeriodById,
   normalizeLineageLinks,
   resolveCurrentStageId,
@@ -856,105 +856,49 @@ const emit = defineEmits([
 
             </template>
 
-            <section v-if="unifiedStageForm" class="history-periods history-periods--unified">
-              <HistoricalLineageCanvas
-                v-model="historyLineage"
-                  :current-stage-id="currentStageId"
-                :current-name="formPlaceholders.newEntryName || $t('entryForm.periods.stageWithoutName')"
-                :current-title="formPlaceholders.newEntryTitle"
-                :current-date="foundationDate"
-                :current-image="isModerationEditor ? editImageValue : formPlaceholders.newEntryFlag"
-                :current-enhanced-image="formPlaceholders.newEntryEnhancedFlag || ''"
-                :show-enhanced-image="userIsModerator"
-                :moderation-editor="isModerationEditor"
-                :current-stage="currentStageDraft"
-                ref="historicalLineageCanvas"
-                :entry-type="entryType"
-                :inherited-values="inheritedPeriodValues"
-                :dark="theme === 'dark'"
-                :micronations-directory="micronationsDirectory"
-                :organizations-directory="organizationsDirectory"
-                :reusable-stages="reusableStageOptions"
-                @update:current-stage="updateCurrentStageDraft"
-                @current-image-change="updateModerationCurrentImage"
-                @update:current-enhanced-image="updateEnhancedImage"
-                @set-current="setCurrentFromStage"
-                @activate-tooltip="activateTooltip"
-              >
-                <template #preview>
-                  <aside class="new-entry-preview new-entry-preview--inline">
-                    <h3>{{ $t('entryForm.preview') }}</h3>
-                    <DirectoryEntry
-                      v-if="entryType === ENTRY_TYPES.MICRONATION"
-                      :always-expanded="true" :width="180" :flag-height="108"
-                      :preserve-stage-selection="true"
-                      view-mode="micronations" :micronations-directory="micronationsDirectory"
-                      :organizations-directory="organizationsDirectory" :visible-organizations="visibleOrganizations"
-                      :supranational-micronations="supranationalMicronations" :disable-full-profile-button="true"
-                      :info="entryPreviewInfo"
-                    />
-                    <OrganizationEntry
-                      v-else :always-expanded="true" :width="180" :flag-height="108"
-                      :preserve-stage-selection="true"
-                      view-mode="micronations" :micronations-directory="micronationsDirectory"
-                      :info="entryPreviewInfo"
-                    />
-                  </aside>
-                </template>
-              </HistoricalLineageCanvas>
-            </section>
-            <section
-              v-else-if="!limited"
-              class="history-periods"
-              :class="{ 'is-open': historyOpen }"
-            >
-              <button
-                type="button"
-                class="history-periods-toggle"
-                :aria-expanded="historyOpen"
-                @click="historyOpen = !historyOpen"
-              >
-                <span>{{ $t('entryForm.periods.title') }}</span>
-                <ChevronDownIcon
-                  class="history-periods-chevron"
-                  :class="{ 'is-open': historyOpen }"
-                  aria-hidden="true"
-                />
-              </button>
-              <div
-                class="history-periods-body"
-                :class="{ 'is-open': historyOpen }"
-                :aria-hidden="!historyOpen"
-                :inert="!historyOpen"
-              >
-                <div class="history-periods-inner">
-                  <HistoricalLineageCanvas
-                    v-model="historyLineage"
-                    :current-stage-id="currentStageId"
-                    :current-name="formPlaceholders.newEntryName || initialEntry?.name?.main || ''"
-                    :current-title="formPlaceholders.newEntryTitle || initialEntry?.name?.title || ''"
-                    :current-date="foundationDate"
-                    :current-image="isModerationEditor ? editImageValue : formPlaceholders.newEntryFlag"
-                    :current-enhanced-image="formPlaceholders.newEntryEnhancedFlag || ''"
-                    :show-enhanced-image="userIsModerator"
-                    ref="historicalLineageCanvas"
-                    :entry-type="entryType"
-                    :inherited-values="inheritedPeriodValues"
-                    :dark="theme === 'dark'"
-                    :micronations-directory="micronationsDirectory"
-                    :organizations-directory="organizationsDirectory"
-                    :reusable-stages="reusableStageOptions"
-                    @set-current="setCurrentFromStage"
-                    @update:current-enhanced-image="updateEnhancedImage"
-                    @activate-tooltip="activateTooltip"
-                  >
-                  </HistoricalLineageCanvas>
-                </div>
-              </div>
-            </section>
+            <NewEntryHistoricalSections
+              ref="historicalLineageCanvas"
+              v-model="historyLineage"
+              :unified="unifiedStageForm"
+              :show-collapsible-history="!limited && Boolean(initialEntry || directoryEdit || isModerationEditor)"
+              :history-open="historyOpen"
+              :project-mode="isProjectEntryMode"
+              :preview-entry-id="previewEntryId"
+              :project-preview-entries="projectPreviewEntries"
+              :project-preview-entry-label="projectPreviewEntryLabel"
+              :entry-preview-info="entryPreviewInfo"
+              :entry-type="entryType"
+              :current-stage-id="currentStageId"
+              :current-name="unifiedStageForm ? (formPlaceholders.newEntryName || $t('entryForm.periods.stageWithoutName')) : (formPlaceholders.newEntryName || initialEntry?.name?.main || '')"
+              :current-title="unifiedStageForm ? formPlaceholders.newEntryTitle : (formPlaceholders.newEntryTitle || initialEntry?.name?.title || '')"
+              :current-date="foundationDate"
+              :current-image="isModerationEditor ? editImageValue : formPlaceholders.newEntryFlag"
+              :current-enhanced-image="formPlaceholders.newEntryEnhancedFlag || ''"
+              :show-enhanced-image="userIsModerator"
+              :moderation-editor="isModerationEditor"
+              :current-stage="unifiedStageForm ? currentStageDraft : null"
+              :inherited-values="inheritedPeriodValues"
+              :dark="theme === 'dark'"
+              :micronations-directory="micronationsDirectory"
+              :organizations-directory="organizationsDirectory"
+              :visible-organizations="visibleOrganizations"
+              :supranational-micronations="supranationalMicronations"
+              :project-preview-micronations-directory="projectPreviewMicronationsDirectory"
+              :project-preview-organizations-directory="projectPreviewOrganizationsDirectory"
+              :reusable-stages="reusableStageOptions"
+              @update:history-open="historyOpen = $event"
+              @update:preview-entry-id="previewEntryId = $event"
+              @update:current-stage="updateCurrentStageDraft"
+              @current-image-change="updateModerationCurrentImage"
+              @update:current-enhanced-image="updateEnhancedImage"
+              @set-current-unified="handleSetCurrent"
+              @set-current-edit="setCurrentFromStage"
+              @select-stage="handlePreviewStageSelected"
+              @activate-tooltip="activateTooltip"
+            />
 
             <div class="wide-row">
-              <FormAlert v-if="!limited && stageRequiredErrors.length" class="stage-required-error" variant="warning">
+              <FormAlert v-if="usesHistoricalLineage && stageRequiredErrors.length" class="stage-required-error" variant="warning">
                 <template #title>{{ $t('entryForm.messages.incompleteStagesTitle') }}</template>
                 <template #description>{{ $t('entryForm.messages.incompleteStagesIntro') }}</template>
                 <ul>
@@ -968,7 +912,7 @@ const emit = defineEmits([
                 id="addEntryButton"
                 type="submit"
                 :disabled="
-                  isModerationEditor ? saving || imageProcessing || stageRequiredErrors.length > 0 : !passedRecaptcha || isSubmitting || (!limited && stageRequiredErrors.length > 0)
+                  isModerationEditor ? saving || imageProcessing || stageRequiredErrors.length > 0 : !passedRecaptcha || isSubmitting || (usesHistoricalLineage && stageRequiredErrors.length > 0)
                 "
                 :aria-busy="isModerationEditor ? saving : isSubmitting"
                 class="login-button short color-transition"
@@ -1066,231 +1010,8 @@ const emit = defineEmits([
 
 <script>
 import { ENTRY_TYPES as ENTRY_TYPE_VALUES, ENTRY_TYPE_CONFIG as ENTRY_TYPE_CONFIG_VALUES } from '../../constants/entries.js'
-
-let periodDraftKey = 0
-
-function nextPeriodDraftKey() {
-  return ++periodDraftKey
-}
-
-function secondsToDate(seconds) {
-  return seconds == null ? null : new Date(seconds * 1000)
-}
-
-function csvToArray(value) {
-  const items = Array.isArray(value) ? value : String(value || '').split(',')
-  return items.map((item) => String(item).trim()).filter(Boolean)
-}
-
-function periodHasAdvancedData(period) {
-  return Boolean(
-    period?.motto ||
-      period?.capital ||
-      period?.currency ||
-      period?.type?.length ||
-      period?.languages?.length ||
-      period?.memberships?.length ||
-      period?.contactInfo?.length ||
-      period?.websites?.length
-  )
-}
-
-const PERIOD_ADDITIONAL_FIELDS = [
-  'motto',
-  'capital',
-  'currency',
-  'type',
-  'location',
-  'languages',
-  'memberships',
-  'contactInfo',
-  'websites'
-]
-
-function inheritedPeriodFields(entry) {
-  return {
-    motto: entry?.motto || '',
-    capital: entry?.capital || '',
-    currency: entry?.currency || '',
-    location: {
-      latitude: Number(entry?.location?.latitude ?? 0),
-      longitude: Number(entry?.location?.longitude ?? 0)
-    },
-    type: Array.isArray(entry?.type) ? [...entry.type] : [],
-    languages: Array.isArray(entry?.languages) ? [...entry.languages] : [],
-    memberships: Array.isArray(entry?.memberships) ? [...entry.memberships] : [],
-    contactInfo: Array.isArray(entry?.contactInfo) ? [...entry.contactInfo] : [],
-    websites: Array.isArray(entry?.websites) ? [...entry.websites] : [],
-    uncertain: Array.isArray(entry?.uncertain) ? [...entry.uncertain] : []
-  }
-}
-
-function samePeriodValue(first, second) {
-  return JSON.stringify(first) === JSON.stringify(second)
-}
-
-function periodToDraft(period, inherited = {}) {
-  if (!period || typeof period !== 'object' || Array.isArray(period)) return null
-  const base = {
-    _key: nextPeriodDraftKey(),
-    id: '',
-    ref: '',
-    uncertain: [],
-    inheritAdditional: true,
-    nameMain: '',
-    nameTitle: '',
-    nameAlt: '',
-    from: null,
-    to: null,
-    flagMode: 'inherit',
-    flagUrl: '',
-    advanced: false,
-    motto: '',
-    capital: '',
-    currency: '',
-    location: { ...(inherited.location || { latitude: 0, longitude: 0 }) },
-    languages: [],
-    memberships: [],
-    contactInfo: [],
-    websites: [],
-    typePhysical: false,
-    typeDigital: false,
-    typeFictional: false
-  }
-  if (period.ref) {
-    return {
-      ...base,
-      ref: period.ref,
-      to: secondsToDate(timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)),
-      uncertain: Array.isArray(period.uncertain) ? [...period.uncertain] : []
-    }
-  }
-  const name =
-    period.name && typeof period.name === 'object'
-      ? period.name
-      : typeof period.name === 'string'
-      ? { main: period.name }
-      : {}
-  const image = period.flag || period.logo || ''
-  const advancedValues = Object.fromEntries(
-    PERIOD_ADDITIONAL_FIELDS.map((field) => [field, period[field] ?? inherited[field] ?? (field === 'location' ? { latitude: 0, longitude: 0 } : ['type', 'languages', 'memberships', 'contactInfo', 'websites'].includes(field) ? [] : '')])
-  )
-  const hasDifferentAdditionalValues = PERIOD_ADDITIONAL_FIELDS.some(
-    (field) => period[field] !== undefined && !samePeriodValue(period[field], inherited[field])
-  )
-  const inheritedAdvancedUncertainty = (inherited.uncertain || []).filter((field) =>
-    PERIOD_ADDITIONAL_FIELDS.includes(field)
-  )
-  const periodUncertainty = Array.isArray(period.uncertain) ? period.uncertain : []
-  const hasDifferentAdvancedUncertainty =
-    period.uncertain !== undefined &&
-    !samePeriodValue(
-      periodUncertainty.filter((field) => PERIOD_ADDITIONAL_FIELDS.includes(field)).sort(),
-      [...inheritedAdvancedUncertainty].sort()
-    )
-  const uncertain =
-    period.uncertain === undefined ? [...(inherited.uncertain || [])] : [...periodUncertainty]
-  return {
-    ...base,
-    id: period.id || '',
-    uncertain,
-    inheritAdditional: !hasDifferentAdditionalValues && !hasDifferentAdvancedUncertainty,
-    nameMain: name.main || '',
-    nameTitle: name.title || '',
-    nameAlt: name.mainAlt || '',
-    altNames: Array.isArray(name.alt)
-      ? name.alt.map((item) => ({ main: item?.main || '', title: item?.title || '' }))
-      : [],
-    from: secondsToDate(timestampSeconds(period.foundationDate ?? period.from)),
-    to: secondsToDate(timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)),
-    flagMode: image ? 'url' : 'inherit',
-    flagUrl: image,
-    advanced:
-      periodHasAdvancedData(period) ||
-      hasDifferentAdditionalValues ||
-      hasDifferentAdvancedUncertainty,
-    motto: advancedValues.motto,
-    capital: advancedValues.capital,
-    currency: advancedValues.currency,
-    location: {
-      latitude: Number(advancedValues.location?.latitude ?? 0),
-      longitude: Number(advancedValues.location?.longitude ?? 0)
-    },
-    languages: [...advancedValues.languages],
-    memberships: [...advancedValues.memberships],
-    contactInfo: [...advancedValues.contactInfo],
-    websites: [...advancedValues.websites],
-    typePhysical: advancedValues.type.includes('Physical'),
-    typeDigital: advancedValues.type.includes('Digital'),
-    typeFictional: advancedValues.type.includes('Fictional')
-  }
-}
-
-function blankPeriodDraft(inherited = {}) {
-  return {
-    _key: nextPeriodDraftKey(),
-    id: '',
-    ref: '',
-    uncertain: [...(inherited.uncertain || [])],
-    inheritAdditional: true,
-    nameMain: '',
-    nameTitle: '',
-    nameAlt: '',
-    from: null,
-    to: null,
-    flagMode: 'inherit',
-    flagUrl: '',
-    advanced: false,
-    motto: inherited.motto || '',
-    capital: inherited.capital || '',
-    currency: inherited.currency || '',
-    location: { ...(inherited.location || { latitude: 0, longitude: 0 }) },
-    languages: [...(inherited.languages || [])],
-    memberships: [...(inherited.memberships || [])],
-    contactInfo: [...(inherited.contactInfo || [])],
-    websites: [...(inherited.websites || [])],
-    typePhysical: (inherited.type || []).includes('Physical'),
-    typeDigital: (inherited.type || []).includes('Digital'),
-    typeFictional: (inherited.type || []).includes('Fictional')
-  }
-}
-
-function historicalLineageDraftFromEntry(entry, inherited = {}, currentStageId = resolveCurrentStageId(entry, '', createFirestoreStyleId())) {
-  const lineage = entry?.historicalLineage
-  if (lineage?.version === 2 && Array.isArray(lineage.stages)) {
-    const nodes = lineage.stages.map((stage) => ({
-      ...periodToDraft(stage.period || {}, inherited),
-      lineageId: String(stage.id || stage.period?.id || createFirestoreStyleId())
-    }))
-    return {
-      nodes,
-      links: normalizeLineageLinks(
-        lineage,
-        entry,
-        nodes.map((node) => node.lineageId),
-        currentStageId
-      )
-    }
-  }
-
-  const stageGroups = (Array.isArray(entry?.periods) ? entry.periods : [])
-    .map((item) => (Array.isArray(item) ? item : [item]))
-    .map((group) => group.map((period) => {
-      const draft = periodToDraft(period, inherited)
-      if (draft) draft.lineageId = String(period.id || createFirestoreStyleId())
-      return draft
-    }).filter(Boolean))
-    .filter((group) => group.length)
-  const links = []
-  for (let index = 0; index < stageGroups.length; index++) {
-    const next = stageGroups[index + 1]
-    const targetIds = next ? next.map((draft) => draft.lineageId) : [currentStageId]
-    for (const draft of stageGroups[index]) {
-      for (const to of targetIds) links.push({ from: draft.lineageId, to })
-    }
-  }
-  return { nodes: stageGroups.flat(), links }
-}
+import { blankPeriodDraft, csvToArray, historicalLineageDraftFromEntry, inheritedPeriodFields, PERIOD_ADDITIONAL_FIELDS, periodToDraft } from '../../utils/historicalPeriodDrafts.js'
+import { dateToTimestamp } from '../../utils/historicalPeriods.js'
 
 export default {
   name: 'NewEntryForm',
@@ -1302,7 +1023,6 @@ export default {
     DirectoryEntry,
     OrganizationEntry,
     HelpTooltip,
-    HistoricalLineageCanvas,
     AiEntryAssistant,
     FormAlert,
   },
@@ -1314,6 +1034,31 @@ export default {
     const dissolutionDate = entry.dissolutionDate
     const dissolutionSeconds = dissolutionDate?._seconds ?? dissolutionDate?.seconds
     const currentStageId = resolveCurrentStageId(entry, this.editTargetId, createFirestoreStyleId())
+    const localStageIds = new Set(
+      (entry.historicalLineage?.stages || [])
+        .map((stage) => String(stage.id || stage.period?.id || stage.period?.ref || ''))
+        .filter(Boolean)
+    )
+    const shouldExpandLineage = Boolean(
+      !this.limited &&
+      (this.directoryEdit || (this.isModerationEditor && this.publishedEntry))
+    )
+    const expandedEntry = shouldExpandLineage
+      ? expandConnectedHistoricalLineage(entry, {
+          micronations: this.micronationsDirectory || [],
+          organizations: this.organizationsDirectory || []
+        })
+      : entry
+    const lineageDraft = historicalLineageDraftFromEntry(
+      expandedEntry,
+      inheritedPeriodFields(entry),
+      currentStageId
+    )
+    if (expandedEntry !== entry) {
+      lineageDraft.nodes.forEach((node) => {
+        if (!localStageIds.has(node.lineageId)) node.contextOnly = true
+      })
+    }
     return {
       foundationDate:
         foundationDate == null
@@ -1359,7 +1104,8 @@ export default {
       formModeTransitioning: false,
       formModeTransitionTimer: null,
       historyOpen: true,
-      historyLineage: historicalLineageDraftFromEntry(entry, inheritedPeriodFields(entry), currentStageId),
+      previewEntryId: currentStageId,
+      historyLineage: lineageDraft,
       currentStageDraft: {
         ...blankPeriodDraft(),
         inheritAdditional: false,
@@ -1437,14 +1183,20 @@ export default {
   },
   computed: {
     unifiedStageForm() {
-      return !this.limited && (!this.initialEntry || this.directoryEdit || this.isModerationEditor)
+      return !this.limited
+    },
+    isProjectEntryMode() {
+      return !this.limited
+    },
+    usesHistoricalLineage() {
+      return !this.limited
     },
     entryFormTitleKey() {
       const mode = this.limited ? 'limited' : 'normal'
       const kind = this.entryType === ENTRY_TYPE_VALUES.MICRONATION ? 'Micronation' : 'Organization'
       return this.directoryEdit ? `editEntry.titles.${mode}${kind}` : `newEntry.titles.${mode}${kind}`
     },
-    entryPreviewInfo() {
+    primaryEntryPreviewInfo() {
       const info = {
         name: this.entryType === ENTRY_TYPE_VALUES.MICRONATION
           ? { main: this.formPlaceholders.newEntryName, alt: this.formPlaceholders.newEntryAltNames, title: this.formPlaceholders.newEntryTitle, titleAlt: this.formPlaceholders.newEntryTitleAlt }
@@ -1470,8 +1222,26 @@ export default {
       }
       return info
     },
+    projectPreviewEntries() {
+      if (!this.isProjectEntryMode) return []
+      return this.buildHistoricalProjectPayload(this.primaryEntryPreviewInfo, this.flagPreview).entries
+    },
+    entryPreviewInfo() {
+      if (!this.isProjectEntryMode) return this.primaryEntryPreviewInfo
+      return this.projectPreviewEntries.find((entry) => String(entry.id) === String(this.previewEntryId)) || this.primaryEntryPreviewInfo
+    },
+    projectPreviewMicronationsDirectory() {
+      return this.isProjectEntryMode
+        ? [...(this.micronationsDirectory || []), ...this.projectPreviewEntries.filter((entry) => entry.flag || entry.type)]
+        : this.micronationsDirectory
+    },
+    projectPreviewOrganizationsDirectory() {
+      return this.isProjectEntryMode
+        ? [...(this.organizationsDirectory || []), ...this.projectPreviewEntries.filter((entry) => entry.logo && !entry.flag)]
+        : this.organizationsDirectory
+    },
     stageRequiredErrors() {
-      if (this.limited) return []
+      if (!this.usesHistoricalLineage) return []
       const issues = []
       const currentName = String(this.formPlaceholders.newEntryName || '').trim()
       // Moderation edits keep the current image in `editImageValue`; the root
@@ -1509,8 +1279,9 @@ export default {
         from: link.from === '$current' || link.from === this.historyLineage?.currentStageId ? this.currentStageId : link.from,
         to: link.to === '$current' || link.to === this.historyLineage?.currentStageId ? this.currentStageId : link.to
       }))
-      const connected = new Set([this.currentStageId])
-      let frontier = new Set([this.currentStageId])
+      const terminalIds = new Set([this.currentStageId, ...drafts.filter((draft) => draft.current).map((draft) => draft.lineageId)])
+      const connected = new Set(terminalIds)
+      let frontier = new Set(terminalIds)
       while (frontier.size) {
         const previous = links.filter((link) => frontier.has(link.to)).map((link) => link.from).filter((id) => !connected.has(id))
         if (!previous.length) break
@@ -1550,7 +1321,7 @@ export default {
         const referenceStart = reference?.period?.foundationDate ?? reference?.period?.from ?? option?.from
         const referenceEnd = reference?.period?.dissolutionDate ?? reference?.period?.defunctionDate ?? reference?.period?.to ?? option?.to
         if (timestampSeconds(draft.from ?? referenceStart) == null) missing.push('foundation')
-        if (timestampSeconds(draft.to ?? referenceEnd) == null) missing.push('dissolution')
+        if (!draft.current && timestampSeconds(draft.to ?? referenceEnd) == null) missing.push('dissolution')
         if (!stageImage || !this.isValidImageUrl(String(stageImage))) missing.push('image')
         if (!Array.isArray(stageLanguages) || !stageLanguages.some((value) => String(value).trim())) missing.push('languages')
         if (!Array.isArray(stageSources) || !stageSources.some((value) => String(value).trim())) missing.push('sources')
@@ -1626,6 +1397,7 @@ export default {
       if (this.entryType !== ENTRY_TYPE_VALUES.MICRONATION || !enteredName) return null
       return (
         this.directoryData.find((entry) =>
+          (!this.directoryEdit || String(entry.id) !== String(this.editTargetId)) &&
           micronationNameVariants(entry.name).some((name) =>
             this.matchesWholeWords(name, enteredName)
           )
@@ -1647,7 +1419,7 @@ export default {
         optionsByName.get(key).push(option)
       }
       return (this.historyLineage?.nodes || []).flatMap((node) => {
-        if (node.ref) return []
+        if (node.ref || node.contextOnly) return []
         const name = String(node.nameMain || '').trim()
         const options = optionsByName.get(normalize(name)) || []
         return options.length ? [{ lineageId: node.lineageId, name, options }] : []
@@ -1658,8 +1430,14 @@ export default {
       const directories = this.entryType === ENTRY_TYPE_VALUES.MICRONATION
         ? { micronations: [...(this.micronationsDirectory || []), ...extra], organizations: [] }
         : { micronations: [], organizations: [...(this.organizationsDirectory || []), ...extra] }
+      const pendingProjectEntryIds = new Set(
+        (Array.isArray(this.initialEntry?.historicalProject?.entries) ? this.initialEntry.historicalProject.entries : [])
+          .map((entry) => String(entry?.id || ''))
+          .filter(Boolean)
+      )
       return collectReusablePeriods(directories)
-        .filter((option) => !this.editTargetId || option.ownerId !== this.editTargetId)
+        .filter((option) => !this.editTargetId || String(option.ownerId) !== String(this.editTargetId))
+        .filter((option) => !pendingProjectEntryIds.has(String(option.ownerId)))
         .map((option) => ({
           ...option,
           key: option.id,
@@ -1732,6 +1510,38 @@ export default {
     },
     setCurrentFromStage(node) {
       if (!node?.lineageId || !this.historyLineage?.nodes?.some((item) => item.lineageId === node.lineageId)) return
+      if (this.isProjectEntryMode) {
+        this.historyLineage = {
+          ...this.historyLineage,
+          nodes: this.historyLineage.nodes.map((item) =>
+            item.lineageId === node.lineageId ? { ...item, current: true } : item
+          )
+        }
+        return
+      }
+      const currentRootIds = new Set([String(this.currentStageId), String(this.historyLineage.currentStageId || this.currentStageId), '$current'])
+      const visited = new Set()
+      const frontier = [String(node.lineageId)]
+      let reachesCurrent = false
+      while (frontier.length) {
+        const id = frontier.pop()
+        if (currentRootIds.has(String(id))) {
+          reachesCurrent = true
+          break
+        }
+        if (visited.has(String(id))) continue
+        visited.add(String(id))
+        for (const link of this.historyLineage.links || []) {
+          if (String(link.from) === String(id)) frontier.push(String(link.to))
+        }
+      }
+      if (!reachesCurrent) {
+        const hasSuccessor = (this.historyLineage.links || []).some((link) => String(link.from) === String(node.lineageId))
+        if (!node.ref && !hasSuccessor && !this.isModerationEditor && (this.initialEntry || this.directoryEdit)) {
+          this.markProjectStageCurrent(node)
+        }
+        return
+      }
       const now = new Date()
       const imageField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField
       const currentImage = String(this.formPlaceholders.newEntryFlag || '').trim()
@@ -1801,6 +1611,19 @@ export default {
       }
       this.updateCurrentStageDraft(promoted)
     },
+    handleSetCurrent(node) {
+      if (this.isProjectEntryMode) this.markProjectStageCurrent(node)
+      else this.setCurrentFromStage(node)
+    },
+    markProjectStageCurrent(node) {
+      if (!node?.lineageId || node.ref) return
+      this.historyLineage = {
+        ...this.historyLineage,
+        nodes: this.historyLineage.nodes.map((item) =>
+          item.lineageId === node.lineageId ? { ...item, current: !item.current } : item
+        )
+      }
+    },
     isPublishedFieldChanged(field) {
       if (!this.isModerationEditor || !this.publishedEntry) return false
       const read = (entry) => {
@@ -1844,7 +1667,7 @@ export default {
       const that = this
 
       if (!this.isModerationEditor && !this.passedRecaptcha) return
-      if (!this.limited && this.stageRequiredErrors.length) {
+      if (this.usesHistoricalLineage && this.stageRequiredErrors.length) {
         return notify({
           title: this.$t(this.isModerationEditor ? 'entryForm.messages.cannotSave' : 'entryForm.messages.submitError'),
           text: this.$t('entryForm.messages.incompleteStages', { details: this.requiredStageErrorText() }),
@@ -1944,6 +1767,14 @@ export default {
           const enhancedField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField === 'flag' ? 'flagEnhanced' : 'logoEnhanced'
           entryData[enhancedField] = this.formPlaceholders.newEntryEnhancedFlag?.trim() || ''
         }
+        const project = this.buildHistoricalProjectPayload({
+          ...entryData,
+          id: this.currentStageId,
+          author: this.initialEntry?.author || ''
+        }, currentImagePath)
+        entryData.historicalProject = project.entries.length > 1
+          ? { ...project, primaryEntryId: this.currentStageId }
+          : null
         this.$emit('save-corrections', entryData)
         return
       }
@@ -2003,7 +1834,7 @@ export default {
 
       if (this.isSubmitting) return
 
-      if (!this.$refs.historicalLineageCanvas?.validateGraph()) {
+      if (this.usesHistoricalLineage && !this.$refs.historicalLineageCanvas?.validateGraph()) {
         return notify({
           title: this.$t('entryForm.messages.submitError'),
           text: this.$t('entryForm.periods.unlinkedStages'),
@@ -2100,8 +1931,10 @@ export default {
           }
           const currentImagePath =
             String(this.formPlaceholders.newEntryFlag || '').trim() || null
-          entryData.historicalLineage = this.buildHistoricalLineagePayload(currentImagePath)
-          delete entryData.periods
+          if (this.usesHistoricalLineage) {
+            entryData.historicalLineage = this.buildHistoricalLineagePayload(currentImagePath)
+            delete entryData.periods
+          }
 
           // Add an optional AI triage note; it never makes the moderation decision.
           const reviewEntry = { ...entryData }
@@ -2135,6 +1968,11 @@ export default {
               'AI preliminary review was unavailable; submitting without it.',
               reviewError
             )
+          }
+
+          if (this.isProjectEntryMode) {
+            const project = this.buildHistoricalProjectPayload(entryData, currentImagePath)
+            if (project.entries.length > 1) entryData.historicalProject = project
           }
 
           // Create GitHub issue
@@ -2339,8 +2177,31 @@ export default {
       }
       return period
     },
-    buildHistoricalLineagePayload(currentImagePath = null) {
-      const stages = (this.historyLineage?.nodes || []).map((draft) => {
+    historicalAncestors(terminalId) {
+      const links = this.historyLineage?.links || []
+      const ancestors = new Set()
+      let frontier = new Set([terminalId])
+      while (frontier.size) {
+        const previous = links.filter((link) => frontier.has(link.to)).map((link) => link.from).filter((id) => !ancestors.has(id))
+        if (!previous.length) break
+        previous.forEach((id) => ancestors.add(id))
+        frontier = new Set(previous)
+      }
+      return ancestors
+    },
+    buildHistoricalLineagePayload(currentImagePath = null, terminalId = this.currentStageId, sharedStageIds = new Set()) {
+      const ancestorIds = this.isProjectEntryMode ? this.historicalAncestors(terminalId) : null
+      const stageDrafts = (this.historyLineage?.nodes || []).filter((draft) =>
+        draft.lineageId !== terminalId &&
+        (!ancestorIds || ancestorIds.has(draft.lineageId) || draft.contextOnly)
+      )
+      const stages = stageDrafts.map((draft) => {
+        if (draft.contextOnly || sharedStageIds.has(draft.lineageId)) {
+          const period = { ref: draft.ref || draft.lineageId }
+          const to = draft.to ?? draft.dissolutionDate
+          if (to != null) period.dissolutionDate = dateToTimestamp(to)
+          return { id: draft.lineageId, period }
+        }
         const period = this.draftToPeriodPayload(
           { ...draft, id: draft.id || draft.lineageId },
           currentImagePath
@@ -2352,7 +2213,12 @@ export default {
         .filter((link) => {
           const from = String(link.from ?? '')
           const to = String(link.to ?? '')
-          return stageIds.has(from) && (stageIds.has(to) || to === this.currentStageId || to === '$current') && from !== to
+          const targetIsInSubgraph = ancestorIds
+            ? (ancestorIds.has(to) || stageIds.has(to) || to === terminalId)
+            : stageIds.has(to) || to === this.currentStageId || to === '$current'
+          const sourceIsInSubgraph = !ancestorIds || ancestorIds.has(from) ||
+            this.historyLineage.nodes.some((node) => node.lineageId === from && node.contextOnly)
+          return stageIds.has(from) && targetIsInSubgraph && from !== to && sourceIsInSubgraph
         })
         .map((link) => {
           const from = String(link.from)
@@ -2361,13 +2227,98 @@ export default {
             from,
             // Persist links to the root entry with '$current' so ID changes across
             // submission, moderation, and approval never orphan the current stage.
-            to: to === this.currentStageId || to === '$current' ? '$current' : to,
+            to: to === terminalId || (!ancestorIds && (to === this.currentStageId || to === '$current')) ? '$current' : to,
             linkType: link.relation || 'continuity'
           }
         })
         .filter((link, index, list) => list.findIndex((item) => item.from === link.from && item.to === link.to) === index)
 
       return { version: 2, stages, links }
+    },
+    buildHistoricalProjectPayload(primaryEntry, currentImagePath) {
+      const currentNodes = (this.historyLineage?.nodes || []).filter((node) => node.current && !node.contextOnly)
+      const primaryAncestors = this.historicalAncestors(this.currentStageId)
+      const primaryEntryId = primaryEntry.id || this.currentStageId
+      const entries = [{
+        ...primaryEntry,
+        id: primaryEntryId,
+        historicalLineage: this.buildHistoricalLineagePayload(currentImagePath, this.currentStageId)
+      }]
+      const ownedStageIds = new Set(primaryAncestors)
+      for (const currentNode of currentNodes) {
+        const period = this.draftToPeriodPayload({ ...currentNode, id: currentNode.lineageId }, currentImagePath)
+        const name = period?.name || { main: currentNode.nameMain || '' }
+        const imageField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField
+        const entry = {
+          id: currentNode.lineageId,
+          name,
+          author: primaryEntry.author,
+          motto: period?.motto || '',
+          languages: period?.languages || currentNode.languages || [],
+          contactInfo: period?.contactInfo || currentNode.contactInfo || [],
+          websites: period?.websites || currentNode.websites || [],
+          uncertain: period?.uncertain || [],
+          foundationDate: period?.foundationDate || currentNode.from,
+          // A current node's explicit image is its own entry image. Keep it
+          // ahead of the serialized period fallback so previews and generated
+          // entries do not inherit the primary entry's flag accidentally.
+          [imageField]: currentNode.flagUrl || period?.[imageField] || primaryEntry[imageField] || ''
+        }
+        if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
+          entry.type = period?.type || []
+          entry.capital = period?.capital || ''
+          entry.currency = period?.currency || ''
+          entry.memberships = period?.memberships || []
+          entry.location = period?.location || { latitude: 0, longitude: 0 }
+        }
+        const ancestors = this.historicalAncestors(currentNode.lineageId)
+        const shared = new Set([...ancestors].filter((id) => ownedStageIds.has(id)))
+        entry.historicalLineage = this.buildHistoricalLineagePayload(currentImagePath, currentNode.lineageId, shared)
+        entries.push(entry)
+        ancestors.forEach((id) => ownedStageIds.add(id))
+      }
+      return { version: 1, primaryEntryId, entries }
+    },
+    handlePreviewStageSelected(node) {
+      if (!this.isProjectEntryMode || !node?.lineageId) return
+      const terminalIds = new Set([
+        String(this.currentStageId),
+        ...(this.historyLineage?.nodes || []).filter((item) => item.current).map((item) => String(item.lineageId))
+      ])
+      const selectedId = String(node.lineageId)
+      if (terminalIds.has(selectedId)) {
+        this.previewEntryId = selectedId
+        return
+      }
+      const links = this.historyLineage?.links || []
+      const visited = new Set()
+      const frontier = [selectedId]
+      const reachableTerminals = new Set()
+      while (frontier.length) {
+        const id = frontier.shift()
+        if (visited.has(id)) continue
+        visited.add(id)
+        if (terminalIds.has(id)) reachableTerminals.add(id)
+        for (const link of links) {
+          if (String(link.from) === id) {
+            const target = String(link.to)
+            if (terminalIds.has(target)) reachableTerminals.add(target)
+            else frontier.push(target)
+          }
+        }
+      }
+      if (reachableTerminals.has(String(this.previewEntryId))) return
+      if (reachableTerminals.has(String(this.currentStageId))) this.previewEntryId = String(this.currentStageId)
+      else if (reachableTerminals.size) this.previewEntryId = [...reachableTerminals][0]
+    },
+    projectPreviewEntryLabel(entry, index) {
+      const name = typeof entry?.name === 'string'
+        ? entry.name.trim()
+        : String(entry?.name?.main || entry?.name?.mainAlt || '').trim()
+      if (name) return name
+      return index === 0
+        ? this.$t('entryForm.periods.unnamedEntry')
+        : this.$t('entryForm.periods.unnamedEntryNumber', { number: index + 1 })
     },
     async checkRecaptcha(value) {
       this.passedRecaptcha = value
@@ -2583,768 +2534,4 @@ export default {
 }
 </script>
 
-<style scoped>
-.new-entry-container {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
-  align-items: start;
-  gap: clamp(20px, 2vw, 40px);
-  margin-top: 18px;
-  padding: clamp(18px, 3vw, 32px);
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-soft);
-}
-
-.new-entry-container--unified {
-  width: 100%;
-  max-width: none;
-  grid-template-columns: minmax(0, 1fr);
-}
-.new-entry-container--unified .new-entry-content,
-.new-entry-container--unified .wide-row {
-  width: 100%;
-  min-width: 0;
-  grid-column: 1;
-}
-.new-entry-container--unified .listing-new-entry,
-.new-entry-container--unified .new-entry-form {
-  width: 100%;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: stretch;
-}
-.new-entry-container--unified .history-periods--unified,
-.new-entry-container--unified .history-periods--unified .lineage-workspace {
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-}
-.new-entry-preview--inline {
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 14px;
-  position: sticky;
-  top: 18px;
-  align-self: start;
-  box-sizing: border-box;
-  border-left: 1px solid var(--color-border);
-}
-.new-entry-preview--inline h3 { margin: 0 0 14px; }
-
-.entry-mode-switch-row {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  gap: 5px;
-}
-.entry-mode-switch-row .entry-mode-switch {
-  margin: 0;
-}
-.entry-mode-info {
-  display: grid;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.entry-mode-info img {
-  display: block;
-  width: 18px;
-  height: 18px;
-}
-.entry-mode-info:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.new-entry-container--moderation {
-  display: block;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.new-entry-container--moderation .new-entry-form {
-  margin-bottom: 0;
-}
-
-.new-entry-container--moderation .wide-row {
-  grid-column: 1 / -1;
-}
-
-.moderation-edit-image-preview {
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  margin-bottom: 12px;
-  object-fit: contain;
-  border-radius: var(--radius-md);
-  background: var(--color-background-soft);
-}
-
-.new-entry-content {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.new-entry-intro {
-  margin: 0 0 10px;
-  padding: 14px 16px;
-  color: var(--color-muted);
-  background: var(--color-background-soft);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.forgot-guidelines-link {
-  display: block;
-  margin: 8px 0 0;
-  padding: 0;
-  border: 0;
-  color: var(--color-accent);
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.ai-assistant {
-  display: grid;
-  gap: 0;
-  margin: 0 0 14px;
-  padding: 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-background-soft);
-}
-
-.ai-assistant p {
-  margin: 0;
-}
-.ai-assistant-title {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-heading);
-  font-size: 1.17em;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-.ai-assistant-title > span:first-child {
-  font-size: 1.1em;
-}
-.ai-assistant-title:focus-visible {
-  outline: 2px solid var(--color-border-hover);
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-.ai-assistant-chevron {
-  width: 20px;
-  height: 20px;
-  margin-left: auto;
-  color: var(--color-muted);
-  transition: transform 220ms ease;
-}
-.ai-assistant-chevron.is-open {
-  transform: rotate(180deg);
-}
-.ai-assistant-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  margin-top: 0;
-  opacity: 0;
-  transition:
-    grid-template-rows 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    margin-top 220ms ease,
-    opacity 180ms ease;
-}
-.ai-assistant-collapse.is-open {
-  grid-template-rows: 1fr;
-  margin-top: 8px;
-  opacity: 1;
-}
-.ai-assistant-content {
-  display: grid;
-  min-height: 0;
-  gap: 8px;
-  overflow: hidden;
-}
-.ai-assistant-inputs {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr);
-  align-items: start;
-  gap: 10px;
-}
-.ai-assistant textarea {
-  width: 100%;
-  min-height: 112px;
-  box-sizing: border-box;
-  resize: vertical;
-}
-.ai-assistant-inputs input[type='file'] {
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  align-self: start;
-  box-sizing: border-box;
-  padding: 12px;
-  border: 1px dashed var(--color-border-hover);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-.ai-action-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.ai-review {
-  line-height: 1.5;
-}
-
-.entry-name-duplicate-alert { margin-bottom: 6px; }
-
-.duplicate-entry-link {
-  color: #2459b8;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.duplicate-entry-link:hover {
-  color: #163d86;
-}
-
-.duplicate-alert-enter-active,
-.duplicate-alert-leave-active {
-  overflow: hidden;
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease,
-    margin 180ms ease,
-    padding 180ms ease;
-}
-
-.duplicate-alert-enter-from,
-.duplicate-alert-leave-to {
-  margin-top: 0;
-  margin-bottom: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  opacity: 0;
-  transform: translateY(-6px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .duplicate-alert-enter-active,
-  .duplicate-alert-leave-active {
-    transition-duration: 1ms;
-  }
-}
-
-.listing-new-entry {
-  display: flex;
-  flex-direction: column;
-}
-
-#newEntryOpener {
-  margin-right: 10px;
-  margin-top: 15px;
-}
-
-.new-entry-form {
-  display: grid;
-  grid-template-columns: minmax(150px, 0.32fr) minmax(0, 1fr);
-  align-items: center;
-  column-gap: clamp(14px, 2vw, 26px);
-  row-gap: 12px;
-  margin: 0px 0 15px;
-}
-
-.new-entry-form.mode-transitioning {
-  animation: entry-form-mode-in 260ms ease both;
-}
-
-@keyframes entry-form-mode-in {
-  from {
-    opacity: 0.68;
-    transform: translateY(7px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .new-entry-form.mode-transitioning {
-    animation: none;
-  }
-}
-
-.new-entry-option-container {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin-bottom: 0;
-  padding: 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-background-soft);
-}
-
-.alternative-name-fields {
-  min-width: 0;
-}
-
-.alternative-name-inputs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-}
-
-.alternative-name-inputs > input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-}
-
-.new-entry-option-select {
-  width: 100%;
-  min-width: 0;
-  margin-right: 6px;
-}
-
-.new-entry-select-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.new-entry-select-controls > * {
-  box-sizing: border-box;
-  min-width: 0;
-  width: 100%;
-  margin: 0;
-}
-
-.membership-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  align-items: start;
-}
-
-.membership-option {
-  min-width: 0;
-}
-.membership-option__label {
-  display: block;
-  margin: 0 0 6px;
-  font-size: 13px;
-}
-
-.new-entry-option-button {
-  width: auto;
-  min-width: 76px;
-  min-height: 42px;
-}
-
-.selected-elements-container {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.selected-elements-container:not(:empty) {
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.new-entry-form-text {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-heading);
-}
-
-.new-entry-label-content {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-.uncertainty-field-control {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
-}
-.new-entry-container--moderation
-  .new-entry-form-text:has(+ .uncertainty-field-control.moderation-field-changed) {
-  padding: 2px 6px;
-  border: 1px solid rgb(245 200 74 / 35%);
-  border-radius: 4px;
-  background: rgb(245 200 74 / 14%);
-  color: var(--color-heading);
-}
-.new-entry-container--moderation
-  .new-entry-form
-  :deep(
-    .normal-entry-identity-fields
-      .new-entry-form-text:has(+ .uncertainty-field-control.moderation-field-changed)
-  ) {
-  padding: 2px 6px;
-  border: 1px solid rgb(245 200 74 / 35%);
-  border-radius: 4px;
-  background: rgb(245 200 74 / 14%);
-  color: var(--color-heading);
-}
-
-.uncertainty-field-control > input,
-.uncertainty-field-control > .new-entry-option-container,
-.uncertainty-field-control > .new-entry-type,
-.uncertainty-field-control > .vue-datepicker,
-.uncertainty-field-control > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.uncertainty-field-control :deep(.uncertainty-toggle) {
-  margin-left: 0;
-  margin-right: 0;
-}
-
-.new-entry-location-note {
-  margin: 0 0 8px;
-  color: var(--color-muted);
-  font-size: 12px;
-}
-
-div.new-entry-type {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 0;
-  row-gap: 8px;
-  padding: 8px 0;
-}
-
-.new-entry-type label,
-.flag-radio {
-  cursor: pointer;
-}
-
-.image-url-input-wrapper {
-  position: relative;
-  width: 100%;
-}
-
-.new-entry-type input[type='checkbox'] {
-  margin-right: 5px;
-}
-
-.new-entry-type label {
-  margin-right: 14px;
-}
-
-.new-entry-form > input[type='text'],
-.new-entry-form > input[type='url'],
-.new-entry-form > input[type='email'],
-.new-entry-form > input[type='date'] {
-  width: 100%;
-  min-height: 44px;
-}
-
-.new-entry-form :deep(.dp__main) {
-  width: 100%;
-}
-
-.new-entry-form :deep(.dp__input) {
-  min-height: 44px;
-  border-radius: var(--radius-md);
-}
-
-.flag-preview {
-  max-width: 100%;
-  max-height: 200px;
-}
-
-.wide-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  grid-column: span 2;
-  margin-top: 10px;
-  padding-top: 20px;
-  border-top: 1px solid var(--color-border);
-}
-.stage-required-error {
-  width: min(100%, 900px);
-  margin: 0 0 12px;
-  text-align: left;
-}
-
-#addEntryButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 16px;
-  min-height: 48px;
-  box-shadow: var(--shadow-soft);
-}
-
-#addEntryButton:disabled {
-  cursor: wait;
-  opacity: 0.78;
-}
-
-#previewTitle {
-  text-align: center;
-  margin: 0 0 20px 0;
-}
-
-.submit-spinner {
-  vertical-align: middle;
-}
-
-.new-entry-preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: sticky;
-  top: 18px;
-  width: 100%;
-  min-width: 0;
-  padding: 18px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-background-soft);
-}
-
-.new-entry-preview :deep(.simple-directory-entry) {
-  align-self: center;
-}
-
-.new-entry-preview p {
-  text-align: center;
-}
-
-.tooltip-activator {
-  display: inline-block;
-  flex: 0 0 16px;
-  margin-left: 0;
-  width: 16px;
-  cursor: pointer;
-  vertical-align: middle;
-}
-
-.flag-preview-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-}
-
-.flag-preview-container input[type='file'] {
-  width: 100%;
-  padding: 10px;
-  border: 1px dashed var(--color-border-hover);
-  border-radius: var(--radius-md);
-  background: var(--color-background-soft);
-}
-
-.flag-preview-container > label {
-  color: var(--color-muted);
-  font-size: 13px;
-}
-
-.flag-radio {
-  display: flex;
-  align-items: center;
-  margin-right: 10px;
-}
-
-@media (max-width: 900px) {
-  .new-entry-container {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .new-entry-preview:not(.new-entry-preview--inline) {
-    position: static;
-    align-items: flex-start;
-  }
-}
-
-@media (max-width: 720px) {
-  .new-entry-preview--inline {
-    position: static;
-  }
-}
-
-@media (max-width: 600px) {
-  .ai-assistant-inputs {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .new-entry-container {
-    gap: 18px;
-    padding: 14px;
-    border-radius: var(--radius-xl);
-  }
-
-  .new-entry-form {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 6px;
-  }
-
-  .new-entry-form-text {
-    margin-top: 8px;
-  }
-
-  .new-entry-form > input,
-  .new-entry-form > :deep(.dp__main),
-  .new-entry-form > .new-entry-option-container,
-  .new-entry-form > .new-entry-type,
-  .new-entry-form > div,
-  .wide-row {
-    grid-column: 1;
-  }
-
-  .new-entry-option-container > div:first-child {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .alternative-name-inputs {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .alternative-name-inputs .new-entry-option-button {
-    width: 100%;
-  }
-
-  .new-entry-select-controls {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .membership-options {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .new-entry-select-controls select {
-    grid-column: 1 / -1;
-  }
-
-  .new-entry-option-container > div:first-child > * {
-    flex: 1 1 100%;
-    margin: 0;
-  }
-
-  .new-entry-option-button {
-    width: 100%;
-  }
-}
-
-.history-periods {
-  grid-column: 1 / -1;
-  margin: 4px 0 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-background-soft);
-}
-.history-periods--unified {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.history-periods-toggle {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 16px;
-  border: 0;
-  background: transparent;
-  color: var(--color-heading);
-  font: inherit;
-  font-size: 1em;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-
-.history-periods-chevron {
-  width: 20px;
-  height: 20px;
-  color: var(--color-muted);
-  transition: transform 220ms ease;
-}
-
-.history-periods-chevron.is-open {
-  transform: rotate(180deg);
-}
-
-.history-periods-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  margin: 0;
-  opacity: 0;
-  transition:
-    grid-template-rows 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 180ms ease;
-}
-
-.history-periods-body.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.history-periods-body > * {
-  min-height: 0;
-}
-
-.history-periods-inner {
-  padding: 0 16px 14px;
-}
-
-.new-entry-form-heading {
-  margin: 0 0 18px;
-  color: var(--color-heading);
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
-  line-height: 1.25;
-}
-
-</style>
+<style scoped src="../../styles/components/NewEntryForm.css"></style>

@@ -8,6 +8,11 @@ const props = defineProps({
   ariaLabel: { type: String, default: '' },
   closeDisabled: { type: Boolean, default: false },
   closeOnOutside: { type: Boolean, default: true },
+  size: {
+    type: String,
+    default: 'default',
+    validator: (value) => ['default', 'wide'].includes(value)
+  },
   titleAlign: {
     type: String,
     default: 'left',
@@ -36,7 +41,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   <Teleport to="body">
     <Transition name="opacity">
       <div v-if="open" class="app-modal-overlay" role="presentation" @click.self="closeOnOutside && close()">
-        <section class="app-modal" role="dialog" aria-modal="true" :aria-label="ariaLabel || title">
+        <section class="app-modal" :class="{ 'app-modal--wide': size === 'wide' }" role="dialog" aria-modal="true" :aria-label="ariaLabel || title">
           <header class="app-modal-header" :class="`app-modal-header--${titleAlign}`">
             <div class="app-modal-heading">
               <span v-if="eyebrow" class="app-modal-eyebrow">{{ eyebrow }}</span>
@@ -59,6 +64,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 <style scoped>
 .app-modal-overlay { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px; background: rgb(10 15 25 / 68%); }
 .app-modal { display: flex; width: min(1100px, 100%); max-height: min(90vh, 100%); flex-direction: column; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-soft); }
+.app-modal--wide { width: min(1600px, 100%); max-height: min(96vh, 100%); }
+.app-modal--wide .app-modal-content { overflow: hidden; padding: 0; }
 .app-modal-header { position: relative; display: flex; flex: 0 0 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 18px; border-bottom: 1px solid var(--color-border); text-align: left; line-height: normal; }
 .app-modal-heading { min-width: 0; flex: 1 1 auto; }
 .app-modal-header--right .app-modal-heading { text-align: right; }
@@ -72,4 +79,5 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .app-modal-close:disabled { cursor: wait; opacity: .65; }
 .app-modal-content { min-height: 0; overflow: auto; padding: 18px; }
 @media (max-width: 600px) { .app-modal-overlay { padding: 10px; } .app-modal-header { padding: 14px; } .app-modal-header--center .app-modal-heading { width: calc(100% - 96px); } .app-modal-actions { gap: 6px; } .app-modal-content { padding: 14px; } }
+@media (max-width: 900px) and (orientation: landscape) { .app-modal-overlay { padding: 4px; } .app-modal--wide { width: 100%; height: calc(100dvh - 8px); max-height: calc(100dvh - 8px); border-radius: var(--radius-md); } .app-modal-header { padding: 8px 12px; } .app-modal--wide .app-modal-content { padding: 8px; } }
 </style>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { formatDate, translate } from '../../i18n.js'
+import { HISTORICAL_LINEAGE_RELATIONS } from '../../constants/historicalLineage.js'
 import TrashIcon from '../icons/TrashIcon.vue'
 
 const props = defineProps({
@@ -9,19 +10,15 @@ const props = defineProps({
   locked: { type: Boolean, default: false },
   image: { type: String, default: '' },
   targetMode: { type: Boolean, default: false },
-  readOnly: { type: Boolean, default: false }
+  readOnly: { type: Boolean, default: false },
+  projectCurrent: { type: Boolean, default: false },
+  canSetProjectCurrent: { type: Boolean, default: false },
+  canClearLinks: { type: Boolean, default: false },
+  contextOnly: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['select', 'drag-start', 'link', 'remove', 'set-current'])
+const emit = defineEmits(['select', 'drag-start', 'link', 'clear-links', 'remove', 'set-current'])
 const menuOpen = ref(false)
-
-const linkOptions = [
-  { type: 'continuity', icon: '↪' },
-  { type: 'refoundation', icon: '✳' },
-  { type: 'fusion', icon: '⇉' },
-  { type: 'split', icon: '⑂' },
-  { type: 'annexation', icon: '↳' }
-]
 
 function dateSeconds(value) {
   if (value instanceof Date) return Math.floor(value.getTime() / 1000)
@@ -47,14 +44,14 @@ function chooseLink(type) {
 <template>
   <article
     class="lineage-stage-card"
-    :class="{ 'is-current': node.current, 'is-selected': selected, 'is-locked': locked, 'is-target': targetMode, 'is-read-only': readOnly }"
-    :role="readOnly ? 'button' : undefined"
-    :tabindex="readOnly ? 0 : undefined"
+    :class="{ 'is-current': node.current, 'is-selected': selected, 'is-locked': locked, 'is-target': targetMode, 'is-read-only': readOnly, 'is-context-only': contextOnly }"
+    :role="readOnly || contextOnly ? 'button' : undefined"
+    :tabindex="readOnly || contextOnly ? 0 : undefined"
     @click="emit('select')"
-    @keydown.enter.prevent="readOnly && emit('select')"
-    @keydown.space.prevent="readOnly && emit('select')"
+    @keydown.enter.prevent="(readOnly || contextOnly) && emit('select')"
+    @keydown.space.prevent="(readOnly || contextOnly) && emit('select')"
   >
-    <div v-if="!readOnly"
+    <div v-if="!readOnly && !contextOnly"
       class="lineage-card-drag-handle"
       :class="{ 'is-disabled': locked }"
       :title="locked ? $t('entryForm.periods.stageLocked') : $t('entryForm.periods.dragStage')"
@@ -71,24 +68,29 @@ function chooseLink(type) {
         </div>
         <span v-if="node.current" class="lineage-current-pill">{{ $t('entryForm.periods.current') }}</span>
       </header>
-      <footer v-if="!readOnly && !node.current && !node.system" class="lineage-card-toolbar">
+    <footer v-if="!readOnly && !contextOnly && !node.system && (!node.current || projectCurrent)" class="lineage-card-toolbar">
         <span v-if="targetMode" class="lineage-target-hint">{{ $t('entryForm.periods.targetStage') }}</span>
         <span v-else-if="locked" class="lineage-locked-label">{{ $t('entryForm.periods.linkedBranch') }}</span>
         <span v-else class="lineage-unlinked-label">{{ $t('entryForm.periods.unlinked') }}</span>
-        <button
+        <button v-if="!node.current"
           class="lineage-card-action lineage-set-current"
           type="button"
-          :disabled="!locked"
-          :title="$t('entryForm.periods.setAsCurrentHelp')"
+          :disabled="projectCurrent ? (!canSetProjectCurrent || Boolean(node.ref)) : (!locked && !canSetProjectCurrent)"
+          :title="$t(projectCurrent ? (node.ref ? 'entryForm.periods.importedCannotBeCurrent' : 'entryForm.periods.setAsProjectCurrentHelp') : 'entryForm.periods.setAsCurrentHelp')"
           @click.stop="emit('set-current')"
         >{{ $t('entryForm.periods.setAsCurrent') }}</button>
-        <div v-if="!targetMode" class="lineage-link-menu-wrap">
+        <button v-else class="lineage-card-action lineage-set-current" type="button" @click.stop="emit('set-current')">{{ $t('entryForm.periods.removeCurrent') }}</button>
+        <div v-if="!targetMode && !node.current" class="lineage-link-menu-wrap">
           <button class="lineage-card-action" type="button" aria-haspopup="menu" :aria-expanded="menuOpen" @click.stop="menuOpen = !menuOpen">
             <span aria-hidden="true">↗</span><span>{{ $t('entryForm.periods.link') }}</span>
           </button>
           <div v-if="menuOpen" class="lineage-link-menu" role="menu" @click.stop>
-            <button v-for="option in linkOptions" :key="option.type" type="button" role="menuitem" @click="chooseLink(option.type)">
+            <button v-for="option in HISTORICAL_LINEAGE_RELATIONS" :key="option.type" type="button" role="menuitem" @click="chooseLink(option.type)">
               <span aria-hidden="true">{{ option.icon }}</span>{{ $t(`entryForm.periods.relation.${option.type}`) }}
+            </button>
+            <hr class="lineage-link-menu-divider" />
+            <button type="button" role="menuitem" :disabled="!canClearLinks" @click="menuOpen = false; emit('clear-links')">
+              <span aria-hidden="true">×</span>{{ $t('entryForm.periods.clearLinks') }}
             </button>
           </div>
         </div>
@@ -103,6 +105,8 @@ function chooseLink(type) {
 .lineage-stage-card.is-read-only { width: 340px; grid-template-columns: minmax(0, 1fr); cursor: pointer; }
 .lineage-stage-card.is-read-only:hover { border-color: var(--color-accent); }
 .lineage-stage-card.is-read-only .lineage-card-content { grid-column: 1; }
+.lineage-stage-card.is-context-only { opacity: .76; filter: grayscale(.45); }
+.lineage-stage-card.is-context-only.is-target { opacity: 1; filter: none; }
 .lineage-stage-card.is-current { border-color: var(--color-accent); }
 .lineage-stage-card.is-selected { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .lineage-stage-card.is-target { border-color: #53b2a4; box-shadow: 0 0 0 2px #53b2a455; }
@@ -126,6 +130,8 @@ function chooseLink(type) {
 .lineage-link-menu { position: absolute; right: 0; bottom: calc(100% + 7px); z-index: 6; display: grid; min-width: 200px; padding: 5px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-raised); box-shadow: 0 10px 28px #0005; }
 .lineage-link-menu button { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 6px; color: var(--color-text); background: transparent; font: inherit; text-align: left; cursor: pointer; }
 .lineage-link-menu button:hover { color: var(--color-accent); background: var(--color-surface); }
+.lineage-link-menu button:disabled { opacity: .45; cursor: not-allowed; }
+.lineage-link-menu-divider { width: calc(100% - 12px); margin: 4px 6px; border: 0; border-top: 1px solid var(--color-border); }
 .lineage-target-hint, .lineage-locked-label, .lineage-unlinked-label { margin-right: auto; color: var(--color-muted); font-size: 12px; }
 .lineage-unlinked-label { color: #d9a75b; }
 .lineage-trash-icon { width: 17px; height: 17px; }

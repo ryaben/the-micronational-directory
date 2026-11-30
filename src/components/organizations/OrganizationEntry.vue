@@ -51,6 +51,10 @@ defineProps({
         type: Boolean,
         default: false
     },
+    preferEntryImage: {
+        type: Boolean,
+        default: false
+    },
 })
 const emit = defineEmits(['open-profile'])
 </script>
@@ -163,6 +167,8 @@ export default {
             return this.activeStageCard?.resolved || this.info;
         },
         displayFlag() {
+            const activeStageIsCurrent = Boolean(this.historyStages[this.activeStageIndex]?.isCurrent);
+            if (this.preferEntryImage && activeStageIsCurrent) return this.info.logo || this.info.flag || this.displayInfo.logo || this.displayInfo.flag || '';
             return this.displayInfo.logo || this.displayInfo.flag || this.info.logo || this.info.flag || '';
         },
         canPrevStage() {
@@ -262,6 +268,11 @@ export default {
 .directory-entry-container :deep(.entry-text),
 .directory-entry-container :deep(.entry-text a) {
     color: inherit;
+}
+
+.stage-content {
+    width: 100%;
+    min-width: 0;
 }
 
 .entry-logo {

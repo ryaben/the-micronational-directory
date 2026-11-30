@@ -113,6 +113,8 @@
     "tryMore": "Más información en",
     "also": "También:",
     "lineage": "Linaje histórico",
+    "seeLineageMap": "Ver mapa del linaje",
+    "rotateLineageDevice": "Girá el dispositivo en horizontal para ver mejor el mapa del linaje.",
     "backToPresent": "Volver al presente",
     "present": "Presente",
     "previousStage": "Etapa anterior",
@@ -281,8 +283,10 @@
     "current": "Perfil aprobado actual",
     "titles": {
       "normalMicronation": "Editar entrada normal de micronación",
+      "projectMicronation": "Editar proyecto histórico de micronación",
       "limitedMicronation": "Editar entrada limitada de micronación",
       "normalOrganization": "Editar entrada normal de organización",
+      "projectOrganization": "Editar proyecto histórico de organización",
       "limitedOrganization": "Editar entrada limitada de organización"
     }
   },
@@ -596,6 +600,7 @@
     "addOrganization": "Agregar organización",
     "formMode": "Modo del formulario",
     "modeNormal": "Normal",
+    "modeProject": "Proyecto histórico",
     "modeLimited": "Limitado",
     "formModeHelpTitle": "Acerca de los tipos de entrada",
     "acceptGuidelines": "He leído y acepto las pautas",
@@ -621,8 +626,10 @@
     "forgotGuidelines": "¿Olvidaste las pautas?",
     "titles": {
       "normalMicronation": "Nueva entrada normal de micronación",
+      "projectMicronation": "Nuevo proyecto histórico de micronación",
       "limitedMicronation": "Nueva entrada limitada de micronación",
       "normalOrganization": "Nueva entrada normal de organización",
+      "projectOrganization": "Nuevo proyecto histórico de organización",
       "limitedOrganization": "Nueva entrada limitada de organización"
     }
   },
@@ -711,7 +718,7 @@
       "duplicateHistoricalStagesDescription": "Si se trata de la misma etapa, impórtala desde el desplegable en lugar de crearla manualmente.",
       "importableFrom": "Etapa disponible para importar desde:",
       "instructions": {
-        "stageDefinition": "Una etapa (stage) representa un período de la historia de la micronación u organización. Cada entrada debe tener al menos una etapa: la vigente.",
+        "stageDefinition": "Una etapa (stage) representa un período de la historia de la micronación u organización. Cada entrada debe tener al menos una etapa: la vigente. En un proyecto histórico, cada estadío vigente representará una entrada del directorio.",
         "entryScope": "Este mapa reúne las etapas anteriores que forman la historia de la entidad vigente de esta entrada. Si una escisión se convierte en otra entidad con su propia historia y etapa vigente, debe tener su propia entrada y su propio mapa.",
         "addConnectAndEdit": "Pulsa «Añadir etapa» o importa una existente desde el desplegable. Cada tarjeta muestra el nombre, la bandera o el logo y las fechas del período. Selecciónala para editar sus datos debajo del mapa; para vincularla, pulsa «Vincular», elige la etapa posterior y define la relación.",
         "relationshipTypes": "Continuidad o renombre indica que sigue la misma entidad; refundación, que una nueva entidad la sucede; fusión, que varias etapas se unen; escisión, que una etapa da lugar a varias; anexión, que una entidad es absorbida por otra.",
@@ -728,8 +735,15 @@
       "centerView": "Centrar vista",
       "cancelLink": "Cancelar",
       "selectNext": "Selecciona la etapa posterior",
-      "unlinkedStages": "Conecta todas las etapas a la etapa vigente antes de guardar.",
+      "unlinkedStages": "Conecta todas las etapas con un estadío vigente antes de guardar.",
+      "projectNeedsBranch": "Marca al menos un estadío adicional como vigente para enviar un proyecto histórico.",
+      "previewEntry": "Entrada para previsualizar",
+      "unnamedEntry": "Entrada sin nombre",
+      "unnamedEntryNumber": "Entrada {number} sin nombre",
       "setAsCurrent": "Establecer como vigente",
+      "setAsProjectCurrentHelp": "Crea una entrada vigente independiente desde esta rama del proyecto.",
+      "importedCannotBeCurrent": "Duplica esta etapa como etapa propia antes de convertirla en una entrada vigente.",
+      "removeCurrent": "Quitar como vigente",
       "setAsCurrentHelp": "Usa los datos de esta etapa para crear una nueva etapa vigente y archiva la vigente anterior.",
       "newStage": "Nueva etapa",
       "stageWithoutName": "Etapa sin nombre",
@@ -740,6 +754,7 @@
       "unlinked": "Sin vínculo",
       "targetStage": "Selecciona esta etapa",
       "link": "Vincular",
+      "clearLinks": "Quitar todos los enlaces salientes",
       "removeStage": "Quitar etapa",
       "relation": {
         "continuity": "Continuidad / renombre",
@@ -862,6 +877,8 @@
     "mark": "Marcar este valor como incierto"
   },
   "moderation": {
+    "projectEntries": "entradas del proyecto",
+    "projectReviewNote": "La aprobación publicará todas estas entradas a la vez. Revisá también las etapas compartidas y sus referencias.",
     "checkingAccess": "Verificando tus permisos…",
     "noAccess": "No tienes permisos suficientes para acceder a las herramientas de moderación.",
     "description": "Revisa las entradas sin publicar que enviaron los usuarios. Aprueba las que cumplan los requisitos para publicarlas en el directorio o recházalas. También puedes enviar al autor un correo con los comentarios de la incidencia sin resolverla.",

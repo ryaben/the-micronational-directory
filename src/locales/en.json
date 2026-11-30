@@ -113,6 +113,8 @@
     "tryMore": "Try more info at",
     "also": "Also:",
     "lineage": "Historical lineage",
+    "seeLineageMap": "See lineage map",
+    "rotateLineageDevice": "Rotate your device to landscape for a larger lineage map.",
     "backToPresent": "Back to present",
     "present": "Present",
     "previousStage": "Previous stage",
@@ -281,8 +283,10 @@
     "current": "Current approved profile",
     "titles": {
       "normalMicronation": "Edit normal micronation entry",
+      "projectMicronation": "Edit historical micronation project",
       "limitedMicronation": "Edit limited micronation entry",
       "normalOrganization": "Edit normal organization entry",
+      "projectOrganization": "Edit historical organization project",
       "limitedOrganization": "Edit limited organization entry"
     }
   },
@@ -596,6 +600,7 @@
     "addOrganization": "Add new organization",
     "formMode": "Form mode",
     "modeNormal": "Normal",
+    "modeProject": "Historical project",
     "modeLimited": "Limited",
     "formModeHelpTitle": "About entry types",
     "acceptGuidelines": "I have read and accept the guidelines",
@@ -621,8 +626,10 @@
     "forgotGuidelines": "Forgot the guidelines?",
     "titles": {
       "normalMicronation": "New normal micronation entry",
+      "projectMicronation": "New historical micronation project",
       "limitedMicronation": "New limited micronation entry",
       "normalOrganization": "New normal organization entry",
+      "projectOrganization": "New historical organization project",
       "limitedOrganization": "New limited organization entry"
     }
   },
@@ -711,7 +718,7 @@
       "duplicateHistoricalStagesDescription": "If this is the same stage, import it from the dropdown instead of creating it manually.",
       "importableFrom": "Available to import from:",
       "instructions": {
-        "stageDefinition": "A stage represents a period in the history of a micronation or organization. Every entry must have at least one stage: the current one.",
+        "stageDefinition": "A stage represents a period in the history of a micronation or organization. Every entry must have at least one stage: the current one. In a historical project, each current stage represents one directory entry.",
         "entryScope": "This map contains the earlier stages that form the history of the current entity in this entry. If a split becomes a separate entity with its own history and current stage, it needs its own entry and map.",
         "addConnectAndEdit": "Choose “Add stage” or import an existing stage from the dropdown. Each card shows the name, flag or logo, and dates for that period. Select a card to edit it below the map; to link it, choose “Link”, select the later stage, and set the relationship.",
         "relationshipTypes": "Continuity or renaming means the same entity continued; refoundation means a new entity succeeded it; merger joins multiple stages; split connects one stage to multiple successors; annexation records an entity absorbed by another.",
@@ -728,8 +735,15 @@
       "centerView": "Center view",
       "cancelLink": "Cancel",
       "selectNext": "Select the following stage",
-      "unlinkedStages": "Connect every stage to the current stage before saving.",
+      "unlinkedStages": "Connect every stage to a current stage before saving.",
+      "projectNeedsBranch": "Mark at least one additional stage as current to submit a historical project.",
+      "previewEntry": "Entry to preview",
+      "unnamedEntry": "Unnamed entry",
+      "unnamedEntryNumber": "Entry {number} (unnamed)",
       "setAsCurrent": "Set as current",
+      "setAsProjectCurrentHelp": "Create an independent current entry from this project branch.",
+      "importedCannotBeCurrent": "Duplicate this stage into the project before making it a current entry.",
+      "removeCurrent": "Remove as current",
       "setAsCurrentHelp": "Use this stage's data for a new current stage and archive the previous current stage.",
       "newStage": "New stage",
       "stageWithoutName": "Unnamed stage",
@@ -740,6 +754,7 @@
       "unlinked": "Unlinked",
       "targetStage": "Select this stage",
       "link": "Link",
+      "clearLinks": "Clear outgoing links",
       "removeStage": "Remove stage",
       "relation": {
         "continuity": "Continuity / renaming",
@@ -862,6 +877,8 @@
     "mark": "Mark this value as uncertain"
   },
   "moderation": {
+    "projectEntries": "project entries",
+    "projectReviewNote": "Approval publishes all of these entries together. Review the shared stages and their references too.",
     "checkingAccess": "Checking your access…",
     "noAccess": "You don't have sufficient privileges to access moderation tools.",
     "description": "Review unpublished entries submitted by users. Approve entries that meet the requirements to publish them in the directory, or reject them. You can also email the author the issue comments without resolving it.",

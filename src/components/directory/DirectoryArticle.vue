@@ -5,12 +5,13 @@ import MemberSource from './MemberSource.vue'
 import ProfileArticleActions from '../profile/ProfileArticleActions.vue'
 import ProfileArticleNavigation from '../profile/ProfileArticleNavigation.vue'
 import ProfileDataCell from '../profile/ProfileDataCell.vue'
-import HistoricalTimeline from '../profile/HistoricalTimeline.vue'
+import HistoricalLineageModal from '../profile/HistoricalLineageModal.vue'
 import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
 import store from '../../store'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { buildStages, hasHistoricalLineage, periodsOf } from '../../utils/historicalPeriods.js'
+import { buildStages, expandConnectedHistoricalLineage, hasHistoricalLineage, periodsOf } from '../../utils/historicalPeriods.js'
+import { navigateToHistoricalStage } from '../../utils/historicalStageNavigation.js'
 import { hasMapCoordinates } from '../../utils/geography.mjs'
 
 const normalizeBanknoteCatalogName = (name) =>
@@ -79,11 +80,17 @@ const props = defineProps({
 
 const enhancedFlagSelected = ref(false)
 const viewingPeriod = ref(null)
+const lineageModalOpen = ref(false)
 const selectedPeriodKey = ref('current')
 const route = useRoute()
 const router = useRouter()
 const articleInfo = computed(() => viewingPeriod.value || props.info)
 const hasLineage = computed(() => periodsOf(props.info).length > 0 || hasHistoricalLineage(props.info))
+const lineageDirectories = computed(() => ({
+  micronations: props.micronationsDirectory,
+  organizations: props.organizationsDirectory
+}))
+const lineageEntry = computed(() => expandConnectedHistoricalLineage(props.info, lineageDirectories.value))
 
 function applyStageFromRoute() {
   if (props.preview) return
@@ -101,7 +108,7 @@ function applyStageFromRoute() {
     : id === null && /^\d+$/.test(value)
       ? value
       : null
-  const stages = buildStages(props.info)
+  const stages = buildStages(lineageEntry.value, lineageDirectories.value)
   const card = id !== null
     ? stages.flatMap((stage) => stage.cards).find((item) => String(item.lineageId || item.period?.id || item.period?.ref || '') === id)
     : indexValue !== null
@@ -110,6 +117,15 @@ function applyStageFromRoute() {
 
   viewingPeriod.value = card?.resolved || null
   selectedPeriodKey.value = card?.key || 'current'
+  if (card) {
+    navigateToHistoricalStage({
+      router, route, entry: props.info, resolvedEntry: card.resolved,
+      stageId: card.lineageId || card.period?.id || card.period?.ref,
+      stageIndex: card.stageIndex, isCurrent: card.key === 'current',
+      directories: lineageDirectories.value, routeName: 'DirectoryProfile',
+      routeParam: 'micronationName', preview: props.preview
+    })
+  }
 }
 
 function onPeriodSelect(payload) {
@@ -123,8 +139,14 @@ function onPeriodSelect(payload) {
         : payload?.stageIndex != null
         ? `index:${payload.stageIndex}`
         : undefined
-    router.replace({ query: { ...route.query, stage } })
+    navigateToHistoricalStage({
+      router, route, entry: props.info, resolvedEntry: payload?.resolved,
+      stageId: payload?.stageId, stageIndex: payload?.stageIndex,
+      isCurrent: payload?.isCurrent, directories: lineageDirectories.value,
+      routeName: 'DirectoryProfile', routeParam: 'micronationName', preview: props.preview
+    })
   }
+  lineageModalOpen.value = false
 }
 
 function resetToCurrent() {
@@ -135,6 +157,11 @@ watch(
   () => [props.info?.id, props.info?.periods, props.info?.historicalLineage, route.query.stage],
   applyStageFromRoute,
   { immediate: true, deep: true }
+)
+
+watch(
+  () => [props.micronationsDirectory, props.organizationsDirectory],
+  applyStageFromRoute
 )
 </script>
 
@@ -160,7 +187,7 @@ watch(
                 :active="true"
                 disabled
               />
-              <span v-if="articleInfo.name.title !== ''">,</span>
+              <span v-if="articleInfo.name.title">,</span>
               {{ articleInfo.name.title
               }}<UncertaintyToggle
                 v-if="articleInfo.uncertain?.includes('name.title')"
@@ -211,25 +238,10 @@ watch(
           <div v-if="hasLineage" class="lineage-row">
             <div class="lineage-label-cell">
               <span class="data-label lineage-label">{{ $t('directory.lineage') }}</span>
-              <button
-                v-if="viewingPeriod"
-                type="button"
-                class="lineage-reset"
-                @click="resetToCurrent"
-              >
-                {{ $t('directory.backToPresent') }}
-              </button>
             </div>
-            <div class="lineage-content">
-              <HistoricalTimeline
-                :entry="info"
-                entry-type="micronation"
-                :micronations-directory="micronationsDirectory"
-                :organizations-directory="organizationsDirectory"
-                :selected-key="selectedPeriodKey"
-                @select="onPeriodSelect"
-              />
-            </div>
+            <button type="button" class="lineage-map-button" @click="lineageModalOpen = true">
+              {{ $t('directory.seeLineageMap') }}
+            </button>
           </div>
           <ProfileDataCell variant="directory">
             <span class="data-label">{{ $t('directory.nationalMotto') }}</span>
@@ -428,6 +440,17 @@ watch(
       />
     </div>
   </Transition>
+  <HistoricalLineageModal
+    v-model:open="lineageModalOpen"
+    :entry="lineageEntry"
+    entry-type="micronation"
+    :micronations-directory="micronationsDirectory"
+    :organizations-directory="organizationsDirectory"
+    :selected-key="selectedPeriodKey"
+    :show-back-to-present="Boolean(viewingPeriod)"
+    @select="onPeriodSelect"
+    @reset-to-current="resetToCurrent"
+  />
 </template>
 
 <script>
@@ -493,426 +516,4 @@ export default {
 }
 </script>
 
-<style>
-.directory-article-container {
-  background: linear-gradient(
-    135deg,
-    var(--directory-entry-background-color) 0%,
-    var(--color-background-mute) 100%
-  );
-  color: var(--directory-entry-text-color);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-  padding: 0;
-  margin: 0 3px 6px 3px;
-  width: auto;
-  box-shadow: var(--shadow-soft);
-  overflow: hidden;
-}
-
-.article-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24px 28px;
-  background: var(--color-surface-raised);
-  border-bottom: 1px solid var(--color-border);
-  margin-bottom: 0;
-}
-
-.article-full-name {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.profile-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.profile-header-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-heading);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-  text-decoration: none;
-  transition:
-    background-color var(--transition-base) ease,
-    border-color var(--transition-base) ease,
-    color var(--transition-base) ease,
-    transform var(--transition-base) ease;
-}
-
-.profile-header-action:hover {
-  border-color: var(--color-accent);
-  background: var(--navbar-tab-background-color-hover);
-  color: var(--color-accent);
-  transform: translateY(-1px);
-}
-
-.profile-header-action svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-.profile-header-action:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
-  outline-offset: 2px;
-}
-
-.article-full-name:last-child {
-  gap: 8px;
-}
-
-.article-name-group {
-  min-width: 0;
-}
-
-.article-text.article-name {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0;
-  color: var(--color-text);
-}
-
-.article-text.article-alt-name {
-  font-size: 13px;
-  color: var(--color-muted);
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 8px;
-  row-gap: 2px;
-}
-
-.article-alt-name-item + .article-alt-name-item::before {
-  content: '·';
-  margin-right: 8px;
-}
-
-.article-text {
-  font-size: 16px;
-  margin-block-start: 0;
-  margin-block-end: 12px;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  color: var(--color-text);
-}
-
-.article-text.breakable {
-  word-break: break-all;
-}
-
-.article-text .underlined,
-.article-text.underlined {
-  color: var(--color-accent);
-  font-weight: 600;
-  font-size: 18px;
-  text-decoration: none;
-}
-
-.directory-article-content {
-  display: grid;
-  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 2fr);
-  align-items: start;
-  padding: 28px;
-  gap: 24px;
-}
-
-.article-column {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.article-column.flag {
-  align-items: center;
-  align-self: start;
-  height: fit-content;
-  min-height: 0;
-  background: var(--color-surface-raised);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  border: 1px solid var(--color-border);
-  gap: 3px;
-}
-
-.article-flag {
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  max-height: 280px;
-  object-fit: contain;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-.flag-version-switch {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-self: stretch;
-  margin-top: 8px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-background-soft);
-}
-.flag-version-switch button {
-  min-width: 0;
-  min-height: 28px;
-  padding: 2px 8px;
-  border: 0;
-  color: var(--color-text);
-  background: var(--color-background-soft);
-  cursor: pointer;
-  transition: color 180ms ease, background-color 180ms ease, font-weight 180ms ease;
-}
-.flag-version-switch button.active {
-  color: var(--color-navbar-text-color-active, var(--color-text));
-  background: var(--navbar-tab-background-color-hover);
-  font-weight: 700;
-}
-.enhanced-flag-note {
-  align-self: stretch;
-  max-width: none;
-  margin: 4px 0 0;
-  color: var(--color-muted);
-  font-size: 11px;
-  line-height: 1.3;
-  text-align: center;
-}
-.enhanced-flag-note a { color: var(--color-link); }
-
-.article-data-grid {
-  display: grid;
-  align-self: start;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: 1px;
-  background: var(--color-border);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
-.lineage-row {
-  background: var(--color-surface-raised);
-}
-
-.lineage-row {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
-}
-
-.lineage-label-cell {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.lineage-label {
-  color: var(--color-accent);
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.lineage-content {
-  min-width: 0;
-}
-
-.lineage-reset {
-  flex: 0 0 auto;
-  padding: 6px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-accent);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.data-labels,
-.data-values {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-}
-
-.data-labels .data-label {
-  line-height: 1.5;
-}
-
-.lineage-reset:hover {
-  border-color: var(--color-accent);
-  background: var(--navbar-tab-background-color-hover);
-}
-
-@media (max-width: 700px) {
-  .lineage-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-}
-
-.external-container {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.article-title .article-text {
-  font-size: 14px;
-  color: var(--color-muted);
-  font-weight: 500;
-  margin: 0;
-}
-
-.article-title .article-text.article-name {
-  font-size: 24px;
-  color: var(--color-text);
-}
-
-.sources-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.entry-source {
-  margin: 0;
-}
-
-.member-source {
-  margin-bottom: 8px;
-}
-
-.article-profiles-control {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 28px;
-  background: var(--color-surface-raised);
-  border-top: 1px solid var(--color-border);
-  margin-top: 0;
-  gap: 16px;
-}
-
-.contribution-info {
-  text-align: center;
-  font-size: 14px;
-  color: var(--color-muted);
-  flex: 1;
-}
-
-.contribution-info b {
-  color: var(--color-accent);
-}
-
-.contact-email a {
-  color: var(--directory-contact-email-color);
-}
-
-.website-link a {
-  color: var(--directory-website-link-color);
-}
-
-.v-enter-active,
-.v-leave-active {
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-}
-
-.v-enter-from,
-.v-leave-to {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-@media (max-width: 1200px) {
-  .directory-article-content {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .article-column.flag {
-    grid-column: 1 / -1;
-    width: min(100%, 520px);
-    justify-self: center;
-    padding: 14px;
-  }
-
-  .article-flag {
-    width: 88%;
-    max-height: 220px;
-  }
-}
-
-@media (max-width: 900px) {
-  .article-column.flag {
-    width: min(100%, 520px);
-    justify-self: center;
-    padding: 14px;
-  }
-
-  .article-flag {
-    width: 88%;
-    max-height: 220px;
-  }
-}
-
-@media (max-width: 600px) {
-  .article-title {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .directory-article-content {
-    padding: 20px;
-  }
-
-  .article-data-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .article-column.flag {
-    order: -1;
-  }
-
-  .article-profiles-control {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .profile-option {
-    width: 100%;
-  }
-}
-</style>
+<style src="../../styles/components/DirectoryArticle.css"></style>

@@ -45,7 +45,7 @@ function showModeTooltip(event) {
         <div class="entry-creation-controls">
           <template v-if="user.emailVerified">
             <div class="entry-mode-switch-row entry-mode-switch-row--external">
-              <EntryFormModeSwitch :model-value="limitedView" @update:model-value="limitedView = $event" />
+              <EntryFormModeSwitch :model-value="entryMode" @update:model-value="entryMode = $event" />
               <button
                 type="button"
                 class="entry-mode-info"
@@ -81,14 +81,14 @@ function showModeTooltip(event) {
         class="new-entry-container"
         :directory-data="newMicronationView ? micronationsDirectory : organizationsDirectory"
         :micronations-directory="micronationsDirectory"
-        :limited="limitedView"
+        :limited="entryMode"
         :external-mode-switch="true"
         :organizations-directory="organizationsDirectory"
         :visible-organizations="visibleOrganizations"
         :theme="props.theme"
         :form-placeholders="formPlaceholder"
         @open-guidelines="guidelinesModalVisible = true"
-        @update:limited="limitedView = $event"
+        @update:limited="entryMode = $event"
         @submission-success="resetEntryForm"
       />
     </Transition>
@@ -111,7 +111,7 @@ export default {
       newMicronationView: false,
       newOrganizationView: false,
       guidelinesAccepted: false,
-      limitedView: false,
+      entryMode: false,
       componentKey: 0,
       formPlaceholder: {
         newEntryFlag: '',
@@ -162,6 +162,7 @@ export default {
       }
       this.newMicronationView = false
       this.newOrganizationView = false
+      this.entryMode = false
       this.componentKey += 1
     }
   },

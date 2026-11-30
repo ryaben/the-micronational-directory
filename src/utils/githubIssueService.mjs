@@ -53,6 +53,7 @@ function formatEntryForJSON(entryData, entryType, options = {}) {
     return formatted
   }
 
+  const historicalProject = entryData.historicalProject
   const formatted = {
     id: entryData.id || entryData.directoryId || createId(),
     name: entryData.name,
@@ -95,6 +96,16 @@ function formatEntryForJSON(entryData, entryType, options = {}) {
 
   if (entryData.dissolutionDate) {
     formatted.dissolutionDate = normalizeDate(entryData.dissolutionDate)
+  }
+
+  if (historicalProject?.version === 1 && Array.isArray(historicalProject.entries)) {
+    formatted.historicalProject = {
+      version: 1,
+      primaryEntryId: historicalProject.primaryEntryId || formatted.id,
+      entries: historicalProject.entries.map((projectEntry) =>
+        formatEntryForJSON(projectEntry, entryType, {})
+      )
+    }
   }
 
   formatted.creationDate = { _seconds: Math.floor(Date.now() / 1000) }
@@ -147,6 +158,8 @@ export async function createGitHubIssueWithCredentials(entryData, entryType, opt
 
   const submissionSummary = formattedData.limited
     ? 'This limited submission contains supported information with its source URLs.'
+    : formattedData.historicalProject?.entries?.length > 1
+      ? `This historical project contains ${formattedData.historicalProject.entries.length} related entries. They must be reviewed and published together.`
     : `${isEdit ? `A proposed edit for directory entry ${options.editTargetId} is pending approval.` : `A new ${entryType} submission is pending approval.`} Fields listed in the "uncertain" array have uncertain values or lack precise confirmation.`
   let body = `## ${isEdit ? 'Edit' : 'New'} ${entryType.charAt(0).toUpperCase() + entryType.slice(1)} Submission\n\n${submissionSummary}\n\n### Entry Data\n\n\`\`\`json\n${JSON.stringify(formattedData, null, 2).replace(/`/g, '\\u0060')}\n\`\`\`\n`
   if (fileData && base64Content) {

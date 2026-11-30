@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import LoadingSpinner from '../icons/LoadingSpinner.vue'
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
+import { translate } from '../../i18n.js'
 
 const props = defineProps({
   entryType: { type: String, required: true },
@@ -15,6 +16,11 @@ const sourceText = ref('')
 const sourceFile = ref(null)
 const busy = ref(false)
 const errorMessage = ref('')
+
+function displayError(message) {
+  const translated = translate(message)
+  return translated === message ? message : translated
+}
 
 function onFileChange(event) {
   const file = event.target.files?.[0] || null
@@ -90,7 +96,7 @@ async function extract() {
             <textarea v-model="sourceText" rows="4" maxlength="12000" :placeholder="$t('entryForm.aiPlaceholder')"></textarea>
             <input type="file" accept="image/png,image/jpeg,image/webp,.pdf" @change="onFileChange" />
           </div>
-          <p v-if="errorMessage" class="ai-assistant-error" role="alert">{{ $te(errorMessage) ? $t(errorMessage) : errorMessage }}</p>
+          <p v-if="errorMessage" class="ai-assistant-error" role="alert">{{ displayError(errorMessage) }}</p>
           <button type="button" class="login-button short color-transition ai-action-button" :disabled="busy || (!sourceText.trim() && !sourceFile)" @click="extract">
             <LoadingSpinner v-if="busy" class="submit-spinner" :label="$t('entryForm.analyzing')" :size="18" />
             <span :role="busy ? 'status' : null">{{ $t(busy ? 'entryForm.analyzing' : 'entryForm.suggestValues') }}</span>
@@ -116,6 +122,8 @@ async function extract() {
 .ai-assistant textarea { width: 100%; min-height: 112px; box-sizing: border-box; resize: vertical; }
 .ai-assistant-inputs input[type='file'] { width: 100%; height: auto; min-height: 0; align-self: start; box-sizing: border-box; padding: 12px; border: 1px dashed var(--color-border-hover); border-radius: var(--radius-md); background: var(--color-surface); }
 .ai-assistant-error { color: var(--color-danger, #c74440) !important; }
+.ai-action-button { position: relative; justify-content: center; }
+.ai-action-button .submit-spinner { position: absolute; left: calc(50% - 68px); }
 .ai-assistant.is-embedded { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 @media (max-width: 600px) { .ai-assistant-inputs { grid-template-columns: minmax(0, 1fr); } }
 </style>

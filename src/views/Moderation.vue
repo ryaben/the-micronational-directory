@@ -200,6 +200,25 @@ const findPublishedEntry = (entry) => {
                   <span class="edit-difference-legend-highlight">{{ $t('moderation.highlightedFields') }}</span>
                   {{ $t('moderation.differFromPublished') }}
                 </p>
+                <section v-if="selectedProfileEntry.historicalProject?.entries?.length > 1" class="historical-project-review">
+                  <h3>{{ $t('newEntry.modeProject') }} · {{ selectedProfileEntry.historicalProject.entries.length }} {{ $t('moderation.projectEntries') }}</h3>
+                  <p>{{ $t('moderation.projectReviewNote') }}</p>
+                  <div class="historical-project-review-entries">
+                    <div v-for="projectEntry in selectedProfileEntry.historicalProject.entries" :key="projectEntry.id" class="historical-project-review-entry">
+                      <DirectoryEntry
+                        v-if="selectedProfileEntry.entryType === 'micronation'"
+                        :width="entryWidth" :flag-height="entryWidth * 0.6" :micronations-directory="projectMicronationsDirectory"
+                        :organizations-directory="projectOrganizationsDirectory" :visible-organizations="visibleOrganizations"
+                        :supranational-micronations="supranationalMicronations" :show-favorite="false" :inline-profile-preview="true"
+                        :info="projectEntry"
+                      />
+                      <OrganizationEntry
+                        v-else :width="entryWidth" :flag-height="entryWidth * 0.6" :micronations-directory="projectMicronationsDirectory"
+                        :show-favorite="false" :inline-profile-preview="true" :info="projectEntry"
+                      />
+                    </div>
+                  </div>
+                </section>
                 <NewEntryForm
                   v-if="profileDraft && moderationFormDraft"
                   :key="selectedProfileEntry.issueNumber"
@@ -209,6 +228,8 @@ const findPublishedEntry = (entry) => {
                       ? micronationsDirectory
                       : organizationsDirectory
                   "
+                  :micronations-directory="projectMicronationsDirectory"
+                  :organizations-directory="projectOrganizationsDirectory"
                   :form-placeholders="moderationFormDraft"
                   :initial-entry="profileDraft"
                   :edit-target-id="selectedProfileEntry.editTargetId || selectedProfileEntry.directoryEntryId || ''"
@@ -407,6 +428,20 @@ export default {
     }
   },
   computed: {
+    projectMicronationsDirectory() {
+      const entries = Array.isArray(this.selectedProfileEntry?.historicalProject?.entries)
+        ? this.selectedProfileEntry.historicalProject.entries
+        : []
+      const directory = Array.isArray(store.getters.micronations) ? store.getters.micronations : []
+      return [...directory, ...entries.filter((entry) => entry.type || entry.flag)]
+    },
+    projectOrganizationsDirectory() {
+      const entries = Array.isArray(this.selectedProfileEntry?.historicalProject?.entries)
+        ? this.selectedProfileEntry.historicalProject.entries
+        : []
+      const directory = Array.isArray(store.getters.organizations) ? store.getters.organizations : []
+      return [...directory, ...entries.filter((entry) => entry.logo && !entry.flag)]
+    },
     micronationsModerationDirectory() {
       return this.githubIssues
         .map((issue) => convertIssueToEntry(issue))
@@ -823,6 +858,7 @@ export default {
         delete entryForJson.logoFile
         // AI triage belongs to the GitHub review issue, not the public directory data.
         delete entryForJson.aiReview
+        delete entryForJson.historicalProject
         delete entryForJson.searchDisplay
         delete entryForJson.filterDisplay
         if (isMicronation && entryForJson.location) {
@@ -894,9 +930,31 @@ export default {
 
         // Match the JSON representation GitHub will store, excluding undefined fields.
         const persistedEntry = JSON.parse(JSON.stringify(entryForJson))
-        const entrySignature = stableStringify(persistedEntry)
         // Keep approval retries idempotent: replace exact copies of this entry
         // instead of publishing another duplicate.
+        const projectEntries = Array.isArray(entry.historicalProject?.entries) ? entry.historicalProject.entries : []
+        const entriesToPublish = [persistedEntry]
+        for (const projectEntry of projectEntries) {
+          if (String(projectEntry.id) === String(persistedEntry.id)) continue
+          const secondary = { ...projectEntry }
+          delete secondary.approved
+          delete secondary.directoryId
+          delete secondary.editTargetId
+          delete secondary.directoryEntryId
+          secondary.author = this.resolveAuthorId(secondary.author || entry.author)
+          secondary.creationDate = entry.createdAt
+            ? { _seconds: Math.floor(new Date(entry.createdAt).getTime() / 1000) }
+            : persistedEntry.creationDate
+          const secondaryImage = String(secondary[imageField] || '').trim()
+          if (/^https?:\/\//i.test(secondaryImage)) {
+            const imported = await importExternalImage(secondaryImage, entryTypeName, secondary.name?.main || 'project-entry')
+            secondary[imageField] = getPublicAssetPath(imported.path)
+          }
+          await importPeriodImages(secondary.periods)
+          for (const stage of secondary.historicalLineage?.stages || []) await importPeriodImages([stage?.period])
+          entriesToPublish.push(JSON.parse(JSON.stringify(secondary)))
+        }
+
         let updatedData
         if (entry.isEdit) {
           const targetId = entry.editTargetId || entry.directoryEntryId
@@ -909,9 +967,18 @@ export default {
           updatedData = [...currentData]
           updatedData[targetIndex] = { ...currentData[targetIndex], ...persistedEntry }
           if (persistedEntry.historicalLineage?.version === 2) delete updatedData[targetIndex].periods
+          for (const projectEntry of entriesToPublish.slice(1)) {
+            const signature = stableStringify(projectEntry)
+            updatedData = updatedData.filter((item) => String(item.id) !== String(projectEntry.id) && stableStringify(item) !== signature)
+            updatedData.push(projectEntry)
+          }
         } else {
-          updatedData = currentData.filter((item) => stableStringify(item) !== entrySignature)
-          updatedData.push(persistedEntry)
+          updatedData = [...currentData]
+          for (const projectEntry of entriesToPublish) {
+            const signature = stableStringify(projectEntry)
+            updatedData = updatedData.filter((item) => stableStringify(item) !== signature)
+            updatedData.push(projectEntry)
+          }
         }
 
         // Publish the media before adding a JSON reference to it. If GitHub
@@ -1035,6 +1102,17 @@ export default {
   display: flex;
   flex-wrap: wrap;
   justify-content: left;
+}
+
+.historical-project-review-entries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.historical-project-review-entry {
+  flex: 0 0 auto;
 }
 
 #moderationMicronations.moderation-action-running {

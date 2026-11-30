@@ -12,6 +12,7 @@ import store from '../../store'
 const props = defineProps({
   entry: { type: Object, required: true },
   entryType: { type: String, default: 'micronation' },
+  expanded: { type: Boolean, default: false },
   selectedKey: { type: String, default: '' },
   micronationsDirectory: { type: Array, default: () => store.getters.micronations },
   organizationsDirectory: { type: Array, default: () => store.getters.organizations }
@@ -19,10 +20,11 @@ const props = defineProps({
 const emit = defineEmits(['select'])
 
 const currentStageId = computed(() => resolveCurrentStageId(props.entry))
-const stages = computed(() => buildStages(props.entry, {
+const directories = computed(() => ({
   micronations: props.micronationsDirectory,
   organizations: props.organizationsDirectory
 }))
+const stages = computed(() => buildStages(props.entry, directories.value))
 
 function cardNodeId(card, stage, cardIndex) {
   if (stage.isCurrent) return currentStageId.value
@@ -50,7 +52,7 @@ const graph = computed(() => {
         to: period.dissolutionDate ?? period.defunctionDate ?? period.to ?? (card?.to == null ? null : { _seconds: card.to }),
         flagMode: period.flag || period.logo ? 'url' : 'inherit',
         flagUrl: period.flag || period.logo || card?.image || '',
-        current: false,
+        current: Boolean(stage.current),
         system: true
       }
     })
@@ -132,6 +134,7 @@ function selectStage(node) {
     :current-image="entry.flag || entry.logo || ''"
     :entry-type="entryType"
     :read-only="true"
+    :expanded-read-only="expanded"
     :micronations-directory="micronationsDirectory"
     :organizations-directory="organizationsDirectory"
     @select-stage="selectStage"
