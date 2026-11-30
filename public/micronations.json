@@ -14534,14 +14534,14 @@
       "EEsHtLuSiHu7KF55EeZT"
     ],
     "foundationDate": {
-      "_seconds": 1433606700,
-      "_nanoseconds": 0
+      "_seconds": 1651421100
     },
     "name": {
-      "mainAlt": "Waterside Park",
-      "titleAlt": "",
       "main": "Elmwycke",
-      "title": ""
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
     },
     "motto": "Ad solem prospicimus",
     "currency": "Pound Sterling",
@@ -14553,7 +14553,140 @@
       "https://web.archive.org/web/20230319191932/http://elmwycke.com/",
       "https://micronations.wiki/wiki/Elmwycke"
     ],
-    "id": "yh9fb6ZlsxkQeT0LrWGl"
+    "id": "yh9fb6ZlsxkQeT0LrWGl",
+    "uncertain": [
+      "foundationDate"
+    ],
+    "historicalLineage": {
+      "version": 2,
+      "stages": [
+        {
+          "id": "nqwCN7Ipt37wiDbPitff",
+          "period": {
+            "id": "nqwCN7Ipt37wiDbPitff",
+            "uncertain": [],
+            "name": {
+              "main": "Skokholm and the Baffin Islands",
+              "title": "Democratic Republic of",
+              "alt": [
+                {
+                  "main": "Baffin Republic",
+                  "title": ""
+                },
+                {
+                  "main": "DRSBI",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1572652800
+            },
+            "dissolutionDate": {
+              "_seconds": 1614038820
+            },
+            "flag": "/images/flags/Elmwycke-nqwCN7Ipt37wiDbPitff-flag-1-1796009768180-t6j8bz.png",
+            "motto": "Rhyddwdd yst nyst wyg.",
+            "capital": "Skokholm Official",
+            "currency": "Baffic Lira",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Baffic"
+            ],
+            "memberships": [
+              "League of Independent Nations"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Baffin_Republic"
+            ]
+          }
+        },
+        {
+          "id": "rlmEeVvYlswSCILPJ2AK",
+          "period": {
+            "id": "rlmEeVvYlswSCILPJ2AK",
+            "uncertain": [
+              "dissolutionDate",
+              "flag"
+            ],
+            "name": {
+              "main": "Waterside Park",
+              "title": "Kingdom of",
+              "alt": [
+                {
+                  "main": "KWP",
+                  "title": ""
+                },
+                {
+                  "main": "Brughia",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1433549100
+            },
+            "dissolutionDate": {
+              "_seconds": 1651363560
+            },
+            "flag": "/images/flags/Elmwycke.jpg",
+            "motto": "Ad solem prospicimus",
+            "capital": "Waterside Park",
+            "currency": "Pound Sterling",
+            "location": {
+              "latitude": 51.3894170228526,
+              "longitude": -0.4055484517413106
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English"
+            ],
+            "memberships": [
+              "EEsHtLuSiHu7KF55EeZT"
+            ],
+            "contactInfo": [
+              "https://discord.gg/mGtzSMk3Mt"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Elmwycke",
+              "https://web.archive.org/web/20220522143911/https://watersidepark.xyz/"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "rlmEeVvYlswSCILPJ2AK",
+          "to": "$current",
+          "linkType": "continuity"
+        },
+        {
+          "from": "nqwCN7Ipt37wiDbPitff",
+          "to": "rlmEeVvYlswSCILPJ2AK",
+          "linkType": "split"
+        }
+      ]
+    },
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796008198
+        }
+      }
+    ],
+    "createdAt": "2026-11-30T03:09:59Z",
+    "isEdit": true
   },
   {
     "capital": "Eldunar",
@@ -55925,5 +56058,153 @@
     "createdAt": "2026-11-27T01:49:40Z",
     "isEdit": false,
     "id": "hdt8MfPqshHWnfFOpILU"
+  },
+  {
+    "id": "88l4Mz4RJmBwYxDH7YkT",
+    "name": {
+      "main": "United Vuaqava"
+    },
+    "motto": "Serenity for our people",
+    "languages": [
+      "English",
+      "Fijian",
+      "North Vuaqavan"
+    ],
+    "contactInfo": [],
+    "websites": [
+      "https://micronations.wiki/wiki/United_Vuaqava"
+    ],
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "uncertain": [],
+    "historicalLineage": {
+      "version": 2,
+      "stages": [
+        {
+          "id": "lHksxUkyUtOvzOFhYcmD",
+          "period": {
+            "id": "lHksxUkyUtOvzOFhYcmD",
+            "uncertain": [],
+            "name": {
+              "main": "Tinakula",
+              "title": "Free States of"
+            },
+            "foundationDate": {
+              "_seconds": 1601424000
+            },
+            "dissolutionDate": {
+              "_seconds": 1609631820
+            },
+            "flag": "/images/flags/Elmwycke-lHksxUkyUtOvzOFhYcmD-flag-2-1796009772362-pk6bko.png",
+            "motto": "N'ca pur r'kuaka d'ne persas",
+            "capital": "Tinakula",
+            "currency": "Mendañan dollar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Pacifican (Old)",
+              "Pacifican (New)",
+              "Pacifican (Cyrillic Version)",
+              "Pacifican (Transnational)",
+              "English"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Free_States_of_Tinakula"
+            ]
+          }
+        },
+        {
+          "id": "ol8G3ppGFoKFtk7QD46D",
+          "period": {
+            "id": "ol8G3ppGFoKFtk7QD46D",
+            "uncertain": [],
+            "name": {
+              "main": "Baffin",
+              "title": "Communist Republic of",
+              "alt": [
+                {
+                  "main": "Baffin RAJ",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1601078400
+            },
+            "dissolutionDate": {
+              "_seconds": 1601424420
+            },
+            "flag": "/images/flags/Elmwycke-ol8G3ppGFoKFtk7QD46D-flag-3-1796009774357-pqzxsg.png",
+            "motto": "Stalin was too right-wing",
+            "capital": "New Lagos",
+            "currency": "Baffin Valyutas",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Pourtsmouth-Russian",
+              "English"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Communist_Republic_of_Baffin"
+            ]
+          }
+        },
+        {
+          "id": "nqwCN7Ipt37wiDbPitff",
+          "period": {
+            "ref": "nqwCN7Ipt37wiDbPitff"
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "lHksxUkyUtOvzOFhYcmD",
+          "to": "$current",
+          "linkType": "continuity"
+        },
+        {
+          "from": "ol8G3ppGFoKFtk7QD46D",
+          "to": "lHksxUkyUtOvzOFhYcmD",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "nqwCN7Ipt37wiDbPitff",
+          "to": "ol8G3ppGFoKFtk7QD46D",
+          "linkType": "split"
+        }
+      ]
+    },
+    "flag": "/images/flags/United-Vuaqava-1796009770483-umm6a7.png",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Vuaqava",
+    "currency": "Lira",
+    "memberships": [
+      "fqZrRYuiGNPW2hzM2LY4"
+    ],
+    "foundationDate": {
+      "_seconds": 1609545600
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1796008199
+    }
   }
 ]
