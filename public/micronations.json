@@ -14601,7 +14601,7 @@
               "Baffic"
             ],
             "memberships": [
-              "League of Independent Nations"
+              "fqZrRYuiGNPW2hzM2LY4"
             ],
             "contactInfo": [],
             "websites": [
@@ -14662,6 +14662,30 @@
               "https://web.archive.org/web/20220522143911/https://watersidepark.xyz/"
             ]
           }
+        },
+        {
+          "id": "lHksxUkyUtOvzOFhYcmD",
+          "period": {
+            "ref": "lHksxUkyUtOvzOFhYcmD",
+            "dissolutionDate": {
+              "_seconds": 1609631820
+            }
+          }
+        },
+        {
+          "id": "ol8G3ppGFoKFtk7QD46D",
+          "period": {
+            "ref": "ol8G3ppGFoKFtk7QD46D",
+            "dissolutionDate": {
+              "_seconds": 1601424420
+            }
+          }
+        },
+        {
+          "id": "88l4Mz4RJmBwYxDH7YkT",
+          "period": {
+            "ref": "88l4Mz4RJmBwYxDH7YkT"
+          }
         }
       ],
       "links": [
@@ -14673,6 +14697,21 @@
         {
           "from": "nqwCN7Ipt37wiDbPitff",
           "to": "rlmEeVvYlswSCILPJ2AK",
+          "linkType": "fusion"
+        },
+        {
+          "from": "lHksxUkyUtOvzOFhYcmD",
+          "to": "88l4Mz4RJmBwYxDH7YkT",
+          "linkType": "continuity"
+        },
+        {
+          "from": "ol8G3ppGFoKFtk7QD46D",
+          "to": "lHksxUkyUtOvzOFhYcmD",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "nqwCN7Ipt37wiDbPitff",
+          "to": "ol8G3ppGFoKFtk7QD46D",
           "linkType": "split"
         }
       ]
@@ -14683,9 +14722,15 @@
         "date": {
           "_seconds": 1796008198
         }
+      },
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796131869
+        }
       }
     ],
-    "createdAt": "2026-11-30T03:09:59Z",
+    "createdAt": "2026-12-01T13:31:10Z",
     "isEdit": true
   },
   {
