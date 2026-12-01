@@ -7,6 +7,7 @@ import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
 import { createFirestoreStyleId } from '../../utils/firestoreStyleId.js'
 import { translate } from '../../i18n.js'
+import { useGraphCanvasNavigation } from '../../composables/useGraphCanvasNavigation.js'
 import {
   findPeriodById,
   periodDisplayName,
@@ -59,14 +60,16 @@ const instructionKeys = [
   'branchesAndPositioning',
   'importPromoteAndNavigate'
 ]
-const zoom = ref(1)
-const offset = ref({ x: 20, y: 20 })
-const draggingCanvas = ref(false)
-const canvasPointer = ref({ x: 0, y: 0 })
 const cardDrag = ref(null)
 const freePositions = ref({})
 const viewport = ref(null)
 const world = ref(null)
+const { zoom, offset, draggingCanvas, startPan, movePan, endPan, zoomAt, wheelZoom } =
+  useGraphCanvasNavigation({
+    viewport,
+    initialOffset: { x: 20, y: 20 },
+    onZoom: updateEdges
+  })
 const edgePaths = ref([])
 const cardWidth = computed(() => (props.readOnly ? 340 : 430))
 const columnGap = computed(() => (props.readOnly ? 430 : 510))
@@ -534,12 +537,7 @@ function removeSelected(node) {
 }
 
 function startCanvasPan(event) {
-  if (event.button !== 0) return
-  if (event.target.closest('[data-canvas-card]') || event.target.closest('button, input, select'))
-    return
-  draggingCanvas.value = true
-  canvasPointer.value = { x: event.clientX, y: event.clientY }
-  event.currentTarget.setPointerCapture(event.pointerId)
+  startPan(event, { ignore: '[data-canvas-card], button, input, select' })
 }
 
 function startCardDrag(event, node) {
@@ -559,14 +557,7 @@ function startCardDrag(event, node) {
 }
 
 function movePointer(event) {
-  if (draggingCanvas.value) {
-    offset.value = {
-      x: offset.value.x + event.clientX - canvasPointer.value.x,
-      y: offset.value.y + event.clientY - canvasPointer.value.y
-    }
-    canvasPointer.value = { x: event.clientX, y: event.clientY }
-    return
-  }
+  if (movePan(event)) return
   if (cardDrag.value) {
     const dx = (event.clientX - cardDrag.value.pointerX) / zoom.value
     const dy = (event.clientY - cardDrag.value.pointerY) / zoom.value
@@ -581,39 +572,8 @@ function movePointer(event) {
 }
 
 function endPointer() {
-  draggingCanvas.value = false
+  endPan()
   cardDrag.value = null
-}
-
-function zoomAt(factor, clientX, clientY) {
-  const bounds = viewport.value?.getBoundingClientRect()
-  if (
-    !bounds ||
-    !Number.isFinite(bounds.width) ||
-    !Number.isFinite(bounds.height) ||
-    bounds.width <= 0 ||
-    bounds.height <= 0
-  )
-    return
-  const anchorX = clientX == null ? bounds.width / 2 : clientX - bounds.left
-  const anchorY = clientY == null ? bounds.height / 2 : clientY - bounds.top
-  const currentZoom = Number.isFinite(zoom.value) && zoom.value > 0 ? zoom.value : 1
-  const currentOffset =
-    Number.isFinite(offset.value.x) && Number.isFinite(offset.value.y)
-      ? offset.value
-      : { x: 0, y: 0 }
-  const nextZoom = Math.min(2.5, Math.max(0.3, currentZoom * factor))
-  const worldX = (anchorX - currentOffset.x) / currentZoom
-  const worldY = (anchorY - currentOffset.y) / currentZoom
-  offset.value = { x: anchorX - worldX * nextZoom, y: anchorY - worldY * nextZoom }
-  zoom.value = nextZoom
-  updateEdges()
-}
-
-function wheelZoom(event) {
-  event.preventDefault()
-  const factor = Math.exp(Math.max(-0.22, Math.min(0.22, -event.deltaY * 0.001)))
-  zoomAt(factor, event.clientX, event.clientY)
 }
 
 function centerView(initialZoom) {
@@ -788,7 +748,7 @@ defineExpose({ validateGraph })
     </div>
     <div
       ref="viewport"
-      class="lineage-viewport dot-grid-canvas"
+      class="lineage-viewport graph-canvas-viewport dot-grid-canvas"
       :class="{ 'is-panning': draggingCanvas || !!cardDrag }"
       @pointerdown="startCanvasPan($event)"
       @pointermove="movePointer"

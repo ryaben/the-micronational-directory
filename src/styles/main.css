@@ -618,3 +618,13 @@ div.directory-entry-container.selected {
     transition-duration: 0.01ms !important;
   }
 }
+:where(.graph-canvas-viewport) {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+:where(.graph-canvas-viewport.is-panning, .graph-canvas-viewport.dragging) {
+  cursor: grabbing;
+}

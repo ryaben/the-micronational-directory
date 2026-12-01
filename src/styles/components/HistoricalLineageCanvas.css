@@ -138,10 +138,6 @@
   height: min(68vh, 680px);
   min-height: 440px;
   overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
   background-color: var(--color-surface);
   background-image: radial-gradient(
     color-mix(in srgb, var(--color-muted) 26%, transparent) 1px,
@@ -154,10 +150,6 @@
   min-height: 144px;
   max-height: 26vh;
   overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 .lineage-workspace--expanded-read-only .lineage-viewport {
   height: calc(100dvh - 190px);
@@ -167,9 +159,6 @@
 .lineage-workspace--expanded-read-only {
   border: 0;
   border-radius: 0;
-}
-.lineage-viewport.is-panning {
-  cursor: grabbing;
 }
 .lineage-world {
   position: absolute;

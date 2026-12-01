@@ -11,6 +11,7 @@ import CompareIcon from '../icons/CompareIcon.vue'
 import ConnectIcon from '../icons/ConnectIcon.vue'
 import TrashIcon from '../icons/TrashIcon.vue'
 import DiplomaticNetworkConnectionsIcon from '../icons/DiplomaticNetworkConnectionsIcon.vue'
+import { useGraphCanvasNavigation } from '../../composables/useGraphCanvasNavigation.js'
 
 const props = defineProps({
   organizations: { type: Array, default: () => [] },
@@ -19,14 +20,12 @@ const props = defineProps({
 const canvasIds = ref([])
 const comparisons = ref([])
 const pendingComparisonId = ref('')
-const zoom = ref(1)
-const offset = ref({ x: 28, y: 24 })
-const draggingCanvas = ref(false)
-const canvasPointer = ref({ x: 0, y: 0 })
 const cardDrag = ref(null)
 const cardPositions = ref({})
 const canvasViewport = ref(null)
 const canvasWorld = ref(null)
+const { zoom, offset, draggingCanvas, startPan, movePan, endPan, zoomAt, wheelZoom } =
+  useGraphCanvasNavigation({ viewport: canvasViewport, initialOffset: { x: 28, y: 24 } })
 const alignmentGuides = ref([])
 const exportingImage = ref(false)
 let comparisonCounter = 0
@@ -284,10 +283,7 @@ function clearCanvas() {
   zoom.value = 1
 }
 function startCanvasPan(event) {
-  if (event.target.closest('[data-canvas-card]') || event.target.closest('button, input')) return
-  draggingCanvas.value = true
-  canvasPointer.value = { x: event.clientX, y: event.clientY }
-  event.currentTarget.setPointerCapture(event.pointerId)
+  startPan(event, { ignore: '[data-canvas-card], button, input', primaryOnly: false })
 }
 function startCardDrag(event, id) {
   if (!event.target.closest('.card-drag-handle') || event.button !== 0) return
@@ -396,14 +392,7 @@ function getAlignmentGuides(position) {
   return { position: nextPosition, guides }
 }
 function movePointer(event) {
-  if (draggingCanvas.value) {
-    offset.value = {
-      x: offset.value.x + event.clientX - canvasPointer.value.x,
-      y: offset.value.y + event.clientY - canvasPointer.value.y
-    }
-    canvasPointer.value = { x: event.clientX, y: event.clientY }
-    return
-  }
+  if (movePan(event)) return
   if (cardDrag.value) {
     const dx = (event.clientX - cardDrag.value.pointerX) / zoom.value
     const dy = (event.clientY - cardDrag.value.pointerY) / zoom.value
@@ -419,7 +408,7 @@ function movePointer(event) {
   }
 }
 function endPointer() {
-  draggingCanvas.value = false
+  endPan()
   cardDrag.value = null
   alignmentGuides.value = []
   document.body.classList.remove('network-card-dragging')
@@ -428,29 +417,8 @@ function resetView() {
   offset.value = { x: 28, y: 24 }
   zoom.value = 1
 }
-function zoomAt(factor, clientX, clientY) {
-  const bounds = canvasViewport.value?.getBoundingClientRect()
-  if (!bounds) return
-  const anchorX = clientX == null ? bounds.width / 2 : clientX - bounds.left
-  const anchorY = clientY == null ? bounds.height / 2 : clientY - bounds.top
-  const oldZoom = zoom.value
-  const newZoom = Math.min(2.5, Math.max(0.3, oldZoom * factor))
-  const worldX = (anchorX - offset.value.x) / oldZoom
-  const worldY = (anchorY - offset.value.y) / oldZoom
-  offset.value = { x: anchorX - worldX * newZoom, y: anchorY - worldY * newZoom }
-  zoom.value = newZoom
-}
-function wheelZoom(event) {
-  event.preventDefault()
-  const multiplier =
-    event.deltaMode === 1
-      ? 16
-      : event.deltaMode === 2
-      ? canvasViewport.value?.clientHeight || 600
-      : 1
-  const normalizedDelta = event.deltaY * multiplier
-  const factor = Math.exp(Math.max(-0.22, Math.min(0.22, -normalizedDelta * 0.001)))
-  zoomAt(factor, event.clientX, event.clientY)
+function handleWheelZoom(event) {
+  wheelZoom(event, { normalizeDelta: true })
 }
 function clearCanvasSelection() {
   window.getSelection()?.removeAllRanges()
@@ -555,14 +523,14 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
 
       <div
         ref="canvasViewport"
-        class="canvas-viewport dot-grid-canvas"
+        class="canvas-viewport graph-canvas-viewport dot-grid-canvas"
         :class="{ dragging: draggingCanvas || !!cardDrag }"
         @pointerdown.capture="clearCanvasSelection"
         @pointerdown="startCanvasPan"
         @pointermove="movePointer"
         @pointerup="endPointer"
         @pointercancel="endPointer"
-        @wheel="wheelZoom"
+        @wheel="handleWheelZoom"
         @selectstart.prevent
         @dragstart.prevent
       >
@@ -830,18 +798,11 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   height: min(72vh, 780px);
   min-height: 420px;
   overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
   -webkit-user-drag: none;
 }
 .canvas-viewport * {
   user-select: none;
   -webkit-user-select: none;
-}
-.canvas-viewport.dragging {
-  cursor: grabbing;
 }
 .canvas-world {
   position: absolute;
