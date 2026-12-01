@@ -56301,5 +56301,52 @@
     "creationDate": {
       "_seconds": 1796008199
     }
+  },
+  {
+    "name": {
+      "main": "Seven Stars of Amethyst Moonveil Nation",
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
+    },
+    "motto": "Under Seven Stars, Our Ancestral Roots Endure",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "sevenstars.amethystmoonveil@gmail.com"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Draft:The_Seven_Stars_of_Amethyst_Moonveil_Nation",
+      "https://sevenstarsnation.net"
+    ],
+    "author": "VLz99tiqzVgZ197OzTuPmst5YJG2",
+    "uncertain": [],
+    "flag": "/images/flags/Seven Stars of Amethyst Moonveil.jpg",
+    "type": [
+      "Digital"
+    ],
+    "capital": "Virtual Capital of Amethyst Moonveil",
+    "currency": "Aetherion Celestial Credit",
+    "memberships": [],
+    "foundationDate": {
+      "seconds": 1793290860,
+      "_seconds": 1793290860
+    },
+    "creationDate": {
+      "_seconds": 1793913912
+    },
+    "location": null,
+    "dissolutionDate": null,
+    "historicalLineage": {
+      "version": 2,
+      "stages": [],
+      "links": []
+    },
+    "flagEnhanced": "",
+    "createdAt": "2026-11-05T21:25:12Z",
+    "isEdit": false,
+    "id": "T0oRVuFxrTo3MgpS4lbD"
   }
 ]
