@@ -2696,14 +2696,20 @@
       "_nanoseconds": 0
     },
     "foundationDate": {
-      "_seconds": 1268088000,
-      "_nanoseconds": 0
+      "seconds": 1304635200,
+      "_seconds": 1304635200
     },
     "name": {
-      "mainAlt": "Anáhuac",
-      "titleAlt": "",
       "main": "América Mexicana",
-      "title": "Imperio de la"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Anáhuac",
+          "title": ""
+        }
+      ],
+      "title": "Imperio de la",
+      "titleAlt": ""
     },
     "motto": "Oculis et Unguibus Ӕque Victrix",
     "currency": "Corona",
@@ -2713,13 +2719,142 @@
     },
     "websites": [
       "https://rotham.fandom.com/es/wiki/Imperio_de_la_America_Mexicana",
-      "https://gobiernoimperialanh.wordpress.com/"
+      "https://gobiernoimperialanh.wordpress.com/",
+      "https://rotham.fandom.com/es/wiki/Acuerdo_Anexo_-_Imperio_de_la_America_Mexicana"
     ],
     "memberships": [
       "AoVCbkpqcw3ryI091pLv",
       "CU4FoGoq9zZMZCHPihuT"
     ],
-    "id": "rKBlGP97bLpcNSFZg1Tx"
+    "id": "rKBlGP97bLpcNSFZg1Tx",
+    "uncertain": [
+      "foundationDate"
+    ],
+    "historicalLineage": {
+      "version": 2,
+      "stages": [
+        {
+          "id": "RRP0p5OCUZHxTFZZUR1H",
+          "period": {
+            "id": "RRP0p5OCUZHxTFZZUR1H",
+            "uncertain": [],
+            "name": {
+              "main": "Azur",
+              "title": "Reino Federado Digital de"
+            },
+            "foundationDate": {
+              "_seconds": 1262563200
+            },
+            "dissolutionDate": {
+              "_seconds": 1268088000
+            },
+            "flag": "/images/flags/Azur.jpg",
+            "motto": "",
+            "capital": "Azur",
+            "currency": "Corona Azuriana",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [
+              "AoVCbkpqcw3ryI091pLv",
+              "CU4FoGoq9zZMZCHPihuT",
+              "VNR23VNQhYkRcQqoDPbb",
+              "Unión Boreal",
+              "América Mexicana"
+            ],
+            "contactInfo": [
+              "reinodeazur@hotmail.com"
+            ],
+            "websites": [
+              "https://reinodeazur.wordpress.com",
+              "https://omu.fandom.com/es/wiki/Reino_Digital_de_Azur"
+            ]
+          }
+        },
+        {
+          "id": "4Jd3fiq0iyTT4FlkgkNx",
+          "period": {
+            "id": "4Jd3fiq0iyTT4FlkgkNx",
+            "uncertain": [],
+            "name": {
+              "main": "Gran Ducado",
+              "alt": [
+                {
+                  "main": "Confederación Magnoducana",
+                  "title": ""
+                },
+                {
+                  "main": "Tlahtōlōyānca Huēyi Duqueyōtl",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1269088920
+            },
+            "dissolutionDate": {
+              "_seconds": 1268088000
+            },
+            "flag": "/images/flags/América-Mexicana-4Jd3fiq0iyTT4FlkgkNx-flag-1-1796227801810-j6kui4.webp",
+            "motto": "Cooperación, Integración, Hermandad, Soberanía",
+            "capital": "Puebla de los Ángeles",
+            "currency": "Corona Granduqués",
+            "location": {
+              "latitude": 19.044711100958324,
+              "longitude": -98.19031768683732
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Español",
+              "Magnoducán"
+            ],
+            "memberships": [
+              "CU4FoGoq9zZMZCHPihuT",
+              "AoVCbkpqcw3ryI091pLv",
+              "VNR23VNQhYkRcQqoDPbb",
+              "América Mexicana"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://omu.fandom.com/es/wiki/Gran_Ducado"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "RRP0p5OCUZHxTFZZUR1H",
+          "to": "$current",
+          "linkType": "fusion"
+        },
+        {
+          "from": "4Jd3fiq0iyTT4FlkgkNx",
+          "to": "$current",
+          "linkType": "fusion"
+        }
+      ]
+    },
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796226388
+        }
+      }
+    ],
+    "dissolutionDate": null,
+    "flagEnhanced": "",
+    "createdAt": "2026-12-02T15:46:27Z",
+    "isEdit": true
   },
   {
     "capital": "",
@@ -6669,51 +6804,6 @@
       "2Ujjny1B0IyzJM9UEWbz"
     ],
     "id": "6mfzyG00gpEgc9RhRfFB"
-  },
-  {
-    "capital": "Azur",
-    "flag": "/images/flags/Azur.jpg",
-    "languages": [
-      "Spanish"
-    ],
-    "contactInfo": [
-      "reinodeazur@hotmail.com"
-    ],
-    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
-    "type": [
-      "Digital"
-    ],
-    "memberships": [
-      "AoVCbkpqcw3ryI091pLv",
-      "CU4FoGoq9zZMZCHPihuT",
-      "VNR23VNQhYkRcQqoDPbb",
-      "Unión Boreal"
-    ],
-    "foundationDate": {
-      "_seconds": 1262563200,
-      "_nanoseconds": 0
-    },
-    "name": {
-      "mainAlt": "Azur",
-      "titleAlt": "Federated Digital Kingdom of",
-      "main": "Azur",
-      "title": "Reino Federado Digital de"
-    },
-    "motto": "",
-    "currency": "Corona Azuriana",
-    "location": {
-      "latitude": 0,
-      "longitude": 0
-    },
-    "websites": [
-      "https://reinodeazur.wordpress.com",
-      "https://omu.fandom.com/es/wiki/Reino_Digital_de_Azur"
-    ],
-    "creationDate": {
-      "_seconds": 1693450800,
-      "_nanoseconds": 0
-    },
-    "id": "RRP0p5OCUZHxTFZZUR1H"
   },
   {
     "capital": "Santa Carmen",
