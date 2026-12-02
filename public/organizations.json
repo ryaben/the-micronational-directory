@@ -639,33 +639,123 @@
   },
   {
     "foundationDate": {
-      "_seconds": 1580219100,
-      "_nanoseconds": 0
+      "seconds": 1717251300,
+      "_seconds": 1717251300
     },
     "languages": [
       "English"
     ],
     "contactInfo": [
-      "https://discord.com/invite/MybPSgWH?utm_source=Discord%20Widget&utm_medium=Connect",
-      "general@cuperinoalliance.ca",
-      "https://twitter.com/ca_organisation"
+      "https://discord.cupertino.forum/",
+      "https://x.com/cupertino_org"
     ],
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
     "name": {
-      "mainAlt": "CA",
-      "main": "Cupertino Alliance"
+      "main": "Cupertino Forum for Micronational Diplomacy",
+      "mainAlt": "",
+      "alt": [],
+      "title": "",
+      "titleAlt": ""
     },
-    "logo": "/images/logos/Cupertino Alliance.jpg",
-    "motto": "For thee we stand together",
+    "logo": "/images/logos/Cupertino-Forum-for-Micronational-Diplomacy-1796223444919-e703wj.png",
+    "motto": "",
     "websites": [
-      "https://www.cupertinoalliance.ca/",
-      "https://micronations.wiki/wiki/Cupertino_Alliance"
+      "https://micronations.wiki/wiki/Cupertino_Forum_for_Micronational_Diplomacy",
+      "https://www.cupertino.forum/"
     ],
     "creationDate": {
       "_seconds": 1709311865,
       "_nanoseconds": 0
     },
-    "id": "PvcWv06P56GnGEs919Jp"
+    "id": "PvcWv06P56GnGEs919Jp",
+    "uncertain": [],
+    "historicalLineage": {
+      "version": 2,
+      "stages": [
+        {
+          "id": "00c1vykU0wJfk7TEmL8A",
+          "period": {
+            "id": "00c1vykU0wJfk7TEmL8A",
+            "uncertain": [],
+            "name": {
+              "main": "Independent Economical Union",
+              "mainAlt": "IEU"
+            },
+            "foundationDate": {
+              "_seconds": 1540033140
+            },
+            "dissolutionDate": {
+              "_seconds": 1554116460
+            },
+            "logo": "/images/logos/Cupertino-Forum-for-Micronational-Diplomacy-00c1vykU0wJfk7TEmL8A-logo-1-1796223447300-0i89y6.png",
+            "motto": "",
+            "languages": [
+              "English"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/History_of_the_Cupertino_Alliance"
+            ]
+          }
+        },
+        {
+          "id": "klI9kx2uE3sKH7Wt6EVw",
+          "period": {
+            "id": "klI9kx2uE3sKH7Wt6EVw",
+            "uncertain": [],
+            "name": {
+              "main": "Cupertino Alliance",
+              "mainAlt": "CA"
+            },
+            "foundationDate": {
+              "_seconds": 1554126300
+            },
+            "dissolutionDate": {
+              "_seconds": 1715004900
+            },
+            "logo": "/images/logos/Cupertino Alliance.jpg",
+            "motto": "For thee we stand together",
+            "languages": [
+              "English"
+            ],
+            "contactInfo": [
+              "https://discord.com/invite/MybPSgWH?utm_source=Discord%20Widget&utm_medium=Connect",
+              "general@cuperinoalliance.ca",
+              "https://twitter.com/ca_organisation"
+            ],
+            "websites": [
+              "https://www.cupertinoalliance.ca/",
+              "https://micronations.wiki/wiki/Cupertino_Alliance"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "00c1vykU0wJfk7TEmL8A",
+          "to": "klI9kx2uE3sKH7Wt6EVw",
+          "linkType": "split"
+        },
+        {
+          "from": "klI9kx2uE3sKH7Wt6EVw",
+          "to": "$current",
+          "linkType": "continuity"
+        }
+      ]
+    },
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796220214
+        }
+      }
+    ],
+    "dissolutionDate": null,
+    "logoEnhanced": "",
+    "createdAt": "2026-12-02T14:03:33Z",
+    "isEdit": true,
+    "memberships": []
   },
   {
     "foundationDate": {
