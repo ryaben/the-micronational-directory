@@ -112,7 +112,7 @@ const selectedNode = computed(() => nodeById.value.get(selectedId.value) || curr
 const selectedHistoricalNode = computed(() => selectedNode.value)
 const reusableStageOptions = computed(() => props.reusableStages)
 const selectedReusableStageIds = computed(() => [
-  ...new Set(graph.value.nodes.map((node) => node.ref).filter(Boolean))
+  ...new Set(graph.value.nodes.map((node) => node.reusableId || node.ref).filter(Boolean))
 ])
 const lockedIds = computed(() => {
   const roots = new Set([
@@ -323,7 +323,7 @@ function updateEdges() {
 }
 
 function startStageDraft(draft) {
-  const id = createFirestoreStyleId()
+  const id = draft.lineageId || createFirestoreStyleId()
   graph.value.nodes.push({ ...draft, id, lineageId: id })
   const selected =
     cardPositions.value[selectedId.value] || cardPositions.value[props.currentStageId]
@@ -399,6 +399,40 @@ function addStage() {
 function addReusableStage(id) {
   const option = reusableStageOptions.value.find((item) => item.value === id)
   if (!option) return
+  if (option.sourceEntryId && option.period) {
+    const period = option.period
+    startStageDraft({
+      ...blankStage(),
+      lineageId: option.value,
+      reusableId: option.value,
+      nameMain: period.name?.main || option.displayName || option.label,
+      nameTitle: period.name?.title || '',
+      nameAlt: period.name?.mainAlt || '',
+      altNames: Array.isArray(period.name?.alt) ? period.name.alt.map((name) => ({ ...name })) : [],
+      from: period.foundationDate?._seconds || period.foundationDate?.seconds
+        ? new Date((period.foundationDate._seconds || period.foundationDate.seconds) * 1000)
+        : null,
+      to: period.dissolutionDate?._seconds || period.dissolutionDate?.seconds
+        ? new Date((period.dissolutionDate._seconds || period.dissolutionDate.seconds) * 1000)
+        : null,
+      flagMode: period.flag || period.logo ? 'url' : 'inherit',
+      flagUrl: period.flag || period.logo || '',
+      inheritAdditional: false,
+      advanced: true,
+      motto: period.motto || '',
+      capital: period.capital || '',
+      currency: period.currency || '',
+      location: period.location || { latitude: 0, longitude: 0 },
+      languages: [...(period.languages || [])],
+      memberships: [...(period.memberships || [])],
+      contactInfo: [...(period.contactInfo || [])],
+      websites: [...(period.websites || [])],
+      uncertain: [...(period.uncertain || [])],
+      type: [...(period.type || [])],
+      sourceEntryId: option.sourceEntryId
+    })
+    return
+  }
   startStageDraft({
     ...blankStage(),
     ref: option.value,
@@ -411,10 +445,10 @@ function addReusableStage(id) {
 
 function updateReusableStages(values) {
   const nextIds = new Set(values || [])
-  const currentNodes = graph.value.nodes.filter((node) => node.ref)
-  const previousIds = new Set(currentNodes.map((node) => node.ref))
+  const currentNodes = graph.value.nodes.filter((node) => node.ref || node.reusableId)
+  const previousIds = new Set(currentNodes.map((node) => node.reusableId || node.ref))
   for (const node of currentNodes) {
-    if (!nextIds.has(node.ref)) removeSelected(node)
+    if (!nextIds.has(node.reusableId || node.ref)) removeSelected(node)
   }
   for (const id of nextIds) {
     if (!previousIds.has(id)) addReusableStage(id)
@@ -422,13 +456,11 @@ function updateReusableStages(values) {
 }
 
 function chooseLinkSource(node, relation) {
-  if (node.current) return
   pendingLink.value = { source: node.lineageId, relation }
   selectedId.value = node.lineageId
 }
 
 function clearOutgoingLinks(node) {
-  if (node.current) return
   const before = graph.value.links.length
   graph.value.links = graph.value.links.filter((link) => link.from !== node.lineageId)
   if (graph.value.links.length === before) return
@@ -484,11 +516,25 @@ function selectNode(node) {
   if (pendingLink.value && node.lineageId !== pendingLink.value.source) {
     const { source, relation } = pendingLink.value
     if (pathExists(node.lineageId, source)) return
+    const promotesSuccessor = source === props.currentStageId
+    const linkFrom = promotesSuccessor ? node.lineageId : source
+    const linkTo = promotesSuccessor ? props.currentStageId : node.lineageId
     const existing = graph.value.links.find(
-      (link) => link.from === source && link.to === node.lineageId
+      (link) => link.from === linkFrom && link.to === linkTo
     )
     if (existing) existing.relation = relation
-    else graph.value.links.push({ from: source, to: node.lineageId, relation })
+    else graph.value.links.push({ from: linkFrom, to: linkTo, relation })
+    if (!promotesSuccessor) {
+      const sourceIndex = graph.value.nodes.findIndex((item) => item.lineageId === linkFrom)
+      const target = nodeById.value.get(linkTo)
+      const targetStart = target?.from ?? target?.foundationDate
+      if (sourceIndex >= 0 && targetStart != null && targetStart !== '') {
+        const sourceNode = graph.value.nodes[sourceIndex]
+        if (sourceNode.to == null && sourceNode.dissolutionDate == null) {
+          graph.value.nodes[sourceIndex] = { ...sourceNode, to: targetStart }
+        }
+      }
+    }
     pendingLink.value = null
     if (!node.contextOnly) selectedId.value = node.lineageId
     for (const id of Object.keys(freePositions.value)) {
@@ -500,6 +546,11 @@ function selectNode(node) {
     }
     commit()
     if (node.contextOnly) return
+    if (promotesSuccessor) {
+      emit('set-current', { ...node, promoteSuccessor: true })
+      selectedId.value = props.currentStageId
+      return
+    }
     emit('select-stage', node)
     return
   }
@@ -648,7 +699,7 @@ function validateGraph() {
 onMounted(() => {
   updateEdges()
   nextTick(() => {
-    centerView(props.expandedReadOnly ? 0.75 : undefined)
+    centerView()
     initialViewReady = true
   })
   if (typeof ResizeObserver !== 'undefined' && viewport.value) {
@@ -672,7 +723,11 @@ watch(
     if (!value) return
     if (props.readOnly || value !== graph.value) {
       graph.value = value
-      nextTick(updateEdges)
+      nextTick(() => {
+        updateEdges()
+        if (props.readOnly && props.expandedReadOnly && initialViewReady)
+          centerView(zoom.value)
+      })
     }
   },
   { deep: true }

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, nextTick, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, nextTick, ref, watch } from 'vue'
 
 const props = defineProps({
   options: { type: Array, default: () => [] },
@@ -7,6 +7,7 @@ const props = defineProps({
   includeSelectAll: { type: Boolean, default: false },
   includeSelectNone: { type: Boolean, default: false },
   searchable: { type: Boolean, default: false },
+  teleport: { type: Boolean, default: false },
   dropdownHeight: { type: [Number, String], default: 240 },
   placeholder: { type: String, default: '' },
   selectAllLabel: { type: String, default: 'Select all' },
@@ -20,8 +21,10 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 const dropdownRoot = ref(null)
 const dropdownTrigger = ref(null)
+const dropdownMenu = ref(null)
 const isOpen = ref(false)
 const searchQuery = ref('')
+const menuPosition = ref({})
 
 function optionValue(option) {
   return typeof option === 'object' && option !== null ? option.value : option
@@ -74,8 +77,37 @@ const summaryLabel = computed(() => {
 const dropdownStyle = computed(() => ({
   maxHeight: typeof props.dropdownHeight === 'number'
     ? `${props.dropdownHeight}px`
-    : props.dropdownHeight
+    : props.dropdownHeight,
+  ...(props.teleport ? menuPosition.value : {})
 }))
+
+function positionMenu() {
+  const rect = dropdownTrigger.value?.getBoundingClientRect()
+  if (!rect) return
+  const width = Math.min(rect.width, window.innerWidth - 16)
+  const left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8))
+  menuPosition.value = {
+    top: `${rect.bottom + 5}px`,
+    left: `${left}px`,
+    width: `${width}px`
+  }
+}
+
+function removeMenuListeners() {
+  window.removeEventListener('resize', positionMenu)
+  window.removeEventListener('scroll', positionMenu, true)
+}
+
+watch(isOpen, async (open) => {
+  if (open) {
+    await nextTick()
+    positionMenu()
+    window.addEventListener('resize', positionMenu)
+    window.addEventListener('scroll', positionMenu, true)
+  } else {
+    removeMenuListeners()
+  }
+})
 
 function updateOption(option, checked) {
   const value = optionValue(option)
@@ -94,7 +126,12 @@ function updateNone(checked) {
 }
 
 function handleOutsidePointer(event) {
-  if (!dropdownRoot.value?.contains(event.target)) isOpen.value = false
+  if (
+    !dropdownRoot.value?.contains(event.target) &&
+    !dropdownMenu.value?.contains(event.target)
+  ) {
+    isOpen.value = false
+  }
 }
 
 function handleKeydown(event) {
@@ -111,6 +148,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', handleOutsidePointer)
   document.removeEventListener('keydown', handleKeydown)
+  removeMenuListeners()
 })
 </script>
 
@@ -127,14 +165,17 @@ onBeforeUnmount(() => {
       <span class="multi-select-summary-label">{{ summaryLabel || placeholder }}</span>
       <span class="multi-select-chevron" aria-hidden="true"></span>
     </button>
-    <Transition name="multi-select">
-      <div
-        v-if="isOpen"
-        class="multi-select-options"
-        :style="dropdownStyle"
-        role="group"
-        :aria-label="ariaLabel"
-      >
+    <Teleport to="body" :disabled="!teleport">
+      <Transition name="multi-select">
+        <div
+          v-if="isOpen"
+          ref="dropdownMenu"
+          class="multi-select-options"
+          :class="{ 'multi-select-options--teleported': teleport }"
+          :style="dropdownStyle"
+          role="group"
+          :aria-label="ariaLabel"
+        >
         <div v-if="includeSelectAll || includeSelectNone" class="multi-select-actions">
           <label v-if="includeSelectAll" class="multi-select-option">
             <input type="checkbox" :checked="allSelected" @change="updateAll($event.target.checked)" />
@@ -174,8 +215,9 @@ onBeforeUnmount(() => {
         </label>
         <span v-if="searchable && !filteredOptions.length" class="multi-select-empty">{{ noOptionsLabel }}</span>
         </div>
-      </div>
-    </Transition>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -247,6 +289,12 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-soft);
+}
+
+.multi-select-options--teleported {
+  position: fixed;
+  z-index: 10000;
+  right: auto;
 }
 
 .multi-select-enter-active,

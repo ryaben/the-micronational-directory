@@ -224,6 +224,11 @@ const emit = defineEmits([
               @activate-tooltip="activateTooltip"
             />
 
+            <FormAlert v-if="integratedDirectoryEntries.length" class="wide-row integrated-entry-warning" variant="warning">
+              <template #title>{{ $t('entryForm.periods.integratedEntriesTitle') }}</template>
+              <template #description>{{ $t('entryForm.periods.integratedEntriesDescription', { entries: integratedDirectoryEntries.join(', ') }) }}</template>
+            </FormAlert>
+
             <div class="wide-row">
               <FormAlert v-if="usesHistoricalLineage && stageRequiredErrors.length" class="stage-required-error" variant="warning">
                 <template #title>{{ $t('entryForm.messages.incompleteStagesTitle') }}</template>
@@ -707,11 +712,20 @@ export default {
         optionsByName.get(key).push(option)
       }
       return (this.historyLineage?.nodes || []).flatMap((node) => {
-        if (node.ref || node.contextOnly) return []
+        if (node.ref || node.contextOnly || node.sourceEntryId || node.reusableId) return []
         const name = String(node.nameMain || '').trim()
         const options = optionsByName.get(normalize(name)) || []
         return options.length ? [{ lineageId: node.lineageId, name, options }] : []
       })
+    },
+    integratedDirectoryEntries() {
+      return [...new Set((this.historyLineage?.nodes || [])
+        .filter((node) => node.sourceEntryId)
+        .map((node) => {
+          const option = this.reusableStageOptions.find((item) => String(item.sourceEntryId) === String(node.sourceEntryId))
+          return option?.ownerName || option?.displayName || node.nameMain
+        })
+        .filter(Boolean))]
     },
     reusableStageOptions() {
       const extra = Array.isArray(this.directoryData) ? this.directoryData : []
@@ -730,7 +744,7 @@ export default {
           ...option,
           key: option.id,
           value: option.id,
-          label: option.displayName,
+          label: option.label,
           image: option.image
         }))
     }
@@ -794,7 +808,7 @@ export default {
     },
     setCurrentFromStage(node) {
       if (!node?.lineageId || !this.historyLineage?.nodes?.some((item) => item.lineageId === node.lineageId)) return
-      if (this.isProjectEntryMode) {
+      if (this.isProjectEntryMode && !node.promoteSuccessor) {
         this.historyLineage = {
           ...this.historyLineage,
           nodes: this.historyLineage.nodes.map((item) =>
@@ -820,6 +834,22 @@ export default {
         }
       }
       if (!reachesCurrent) {
+        const forwardFrontier = [String(this.currentStageId)]
+        const forwardVisited = new Set()
+        while (forwardFrontier.length) {
+          const id = forwardFrontier.pop()
+          if (id === String(node.lineageId)) {
+            reachesCurrent = true
+            break
+          }
+          if (forwardVisited.has(id)) continue
+          forwardVisited.add(id)
+          for (const link of this.historyLineage.links || []) {
+            if (String(link.from) === id) forwardFrontier.push(String(link.to))
+          }
+        }
+      }
+      if (!reachesCurrent) {
         const hasSuccessor = (this.historyLineage.links || []).some((link) => String(link.from) === String(node.lineageId))
         if (!node.ref && !hasSuccessor && !this.isModerationEditor && (this.initialEntry || this.directoryEdit)) {
           this.markProjectStageCurrent(node)
@@ -836,7 +866,7 @@ export default {
         id: archivedId,
         lineageId: archivedId,
         from: this.foundationDate || this.currentStageDraft.from || null,
-        to: now,
+        to: this.currentStageDraft.to || this.dissolutionDate || node.from || node.foundationDate || now,
         flagMode: 'url',
         flagUrl: currentImage,
         inheritAdditional: false,
@@ -874,6 +904,7 @@ export default {
           // Incoming links to the promoted stage now terminate at the root
           // current stage. Links that previously terminated at the old
           // current stage must instead terminate at its archived card.
+          from: currentIds.has(String(link.from)) ? archivedId : link.from,
           to: String(link.to) === promotedId
             ? this.currentStageId
             : currentIds.has(String(link.to))
@@ -896,7 +927,8 @@ export default {
       this.updateCurrentStageDraft(promoted)
     },
     handleSetCurrent(node) {
-      if (this.isProjectEntryMode) this.markProjectStageCurrent(node)
+      if (node?.promoteSuccessor) this.setCurrentFromStage(node)
+      else if (this.isProjectEntryMode) this.markProjectStageCurrent(node)
       else this.setCurrentFromStage(node)
     },
     markProjectStageCurrent(node) {

@@ -51,6 +51,10 @@ defineProps({
         type: Boolean,
         default: false
     },
+    showStageNavigation: {
+        type: Boolean,
+        default: true
+    },
     preferEntryImage: {
         type: Boolean,
         default: false
@@ -75,7 +79,7 @@ const emit = defineEmits(['open-profile'])
             <AnimateHeight id="animatedHeight" :duration="400" :height="height" :animate-opacity="true">
                 <div class="expanded-details">
                     <p v-if="displayInfo.name?.mainAlt" class="entry-alt-name"><b>{{ displayInfo.name.mainAlt }}</b></p>
-                    <div v-if="infoView && hasHistoryStages" class="stage-nav">
+                    <div v-if="infoView && hasHistoryStages && showStageNavigation" class="stage-nav">
                         <button type="button" class="custom-button color-transition stage-nav-button" :disabled="!canPrevStage" @click.stop="prevStage">
                             ← {{ $t('organization.previousStage') }}
                         </button>
@@ -185,6 +189,9 @@ export default {
     },
     methods: {
         profileRoute(entry) {
+            if (entry.historicalEntryOwnerId && entry.historicalStageId) {
+                return `/organizations/${encodeURIComponent(entry.historicalEntryOwnerId)}?stage=${encodeURIComponent(`id:${entry.historicalStageId}`)}`;
+            }
             const matches = store.getters.organizations.filter(item => item.name.main === entry.name.main);
             const identifier = matches.length > 1 ? entry.id : entry.name.main;
             return `/organizations/${encodeURIComponent(identifier)}`;

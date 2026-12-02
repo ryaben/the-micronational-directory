@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { formatDate, translate } from '../../i18n.js'
 import { HISTORICAL_LINEAGE_RELATIONS } from '../../constants/historicalLineage.js'
 import TrashIcon from '../icons/TrashIcon.vue'
@@ -19,6 +19,41 @@ const props = defineProps({
 
 const emit = defineEmits(['select', 'drag-start', 'link', 'clear-links', 'remove', 'set-current'])
 const menuOpen = ref(false)
+const linkButton = ref(null)
+const linkMenu = ref(null)
+const menuPosition = ref({ left: '0px', top: '0px' })
+
+function positionLinkMenu() {
+  const button = linkButton.value
+  if (!button) return
+  const rect = button.getBoundingClientRect()
+  const width = linkMenu.value?.offsetWidth || 220
+  const height = linkMenu.value?.offsetHeight || 240
+  const left = Math.min(Math.max(8, rect.right - width), window.innerWidth - width - 8)
+  const top = rect.top - height - 8 >= 8 ? rect.top - 8 : rect.bottom + 8
+  menuPosition.value = { left: `${left}px`, top: `${top}px` }
+}
+
+async function toggleLinkMenu() {
+  menuOpen.value = !menuOpen.value
+  if (menuOpen.value) {
+    await nextTick()
+    positionLinkMenu()
+  }
+}
+
+function closeLinkMenu() {
+  menuOpen.value = false
+}
+
+onMounted(() => {
+  window.addEventListener('resize', closeLinkMenu)
+  window.addEventListener('scroll', closeLinkMenu, true)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', closeLinkMenu)
+  window.removeEventListener('scroll', closeLinkMenu, true)
+})
 
 function dateSeconds(value) {
   if (value instanceof Date) return Math.floor(value.getTime() / 1000)
@@ -36,7 +71,7 @@ function rangeLabel() {
 }
 
 function chooseLink(type) {
-  menuOpen.value = false
+  closeLinkMenu()
   emit('link', type)
 }
 </script>
@@ -68,7 +103,7 @@ function chooseLink(type) {
         </div>
         <span v-if="node.current" class="lineage-current-pill">{{ $t('entryForm.periods.current') }}</span>
       </header>
-    <footer v-if="!readOnly && !contextOnly && !node.system && (!node.current || projectCurrent)" class="lineage-card-toolbar">
+    <footer v-if="!readOnly && !contextOnly && !node.system" class="lineage-card-toolbar">
         <span v-if="targetMode" class="lineage-target-hint">{{ $t('entryForm.periods.targetStage') }}</span>
         <span v-else-if="locked" class="lineage-locked-label">{{ $t('entryForm.periods.linkedBranch') }}</span>
         <span v-else class="lineage-unlinked-label">{{ $t('entryForm.periods.unlinked') }}</span>
@@ -79,22 +114,24 @@ function chooseLink(type) {
           :title="$t(projectCurrent ? (node.ref ? 'entryForm.periods.importedCannotBeCurrent' : 'entryForm.periods.setAsProjectCurrentHelp') : 'entryForm.periods.setAsCurrentHelp')"
           @click.stop="emit('set-current')"
         >{{ $t('entryForm.periods.setAsCurrent') }}</button>
-        <button v-else class="lineage-card-action lineage-set-current" type="button" @click.stop="emit('set-current')">{{ $t('entryForm.periods.removeCurrent') }}</button>
-        <div v-if="!targetMode && !node.current" class="lineage-link-menu-wrap">
-          <button class="lineage-card-action" type="button" aria-haspopup="menu" :aria-expanded="menuOpen" @click.stop="menuOpen = !menuOpen">
+        <button v-else-if="projectCurrent" class="lineage-card-action lineage-set-current" type="button" @click.stop="emit('set-current')">{{ $t('entryForm.periods.removeCurrent') }}</button>
+        <div v-if="!targetMode" class="lineage-link-menu-wrap">
+          <button ref="linkButton" class="lineage-card-action" type="button" aria-haspopup="menu" :aria-expanded="menuOpen" @click.stop="toggleLinkMenu">
             <span aria-hidden="true">↗</span><span>{{ $t('entryForm.periods.link') }}</span>
           </button>
-          <div v-if="menuOpen" class="lineage-link-menu" role="menu" @click.stop>
+          <Teleport to="body">
+          <div v-if="menuOpen" ref="linkMenu" class="lineage-link-menu" :style="menuPosition" role="menu" @click.stop>
             <button v-for="option in HISTORICAL_LINEAGE_RELATIONS" :key="option.type" type="button" role="menuitem" @click="chooseLink(option.type)">
               <span aria-hidden="true">{{ option.icon }}</span>{{ $t(`entryForm.periods.relation.${option.type}`) }}
             </button>
             <hr class="lineage-link-menu-divider" />
-            <button type="button" role="menuitem" :disabled="!canClearLinks" @click="menuOpen = false; emit('clear-links')">
+            <button type="button" role="menuitem" :disabled="!canClearLinks" @click="closeLinkMenu(); emit('clear-links')">
               <span aria-hidden="true">×</span>{{ $t('entryForm.periods.clearLinks') }}
             </button>
           </div>
+          </Teleport>
         </div>
-        <button class="lineage-card-action lineage-card-delete" type="button" :aria-label="$t('entryForm.periods.removeStage')" :title="$t('entryForm.periods.removeStage')" @click.stop="emit('remove')"><TrashIcon class="lineage-trash-icon" /></button>
+        <button v-if="!node.current" class="lineage-card-action lineage-card-delete" type="button" :aria-label="$t('entryForm.periods.removeStage')" :title="$t('entryForm.periods.removeStage')" @click.stop="emit('remove')"><TrashIcon class="lineage-trash-icon" /></button>
       </footer>
     </div>
   </article>
@@ -127,7 +164,7 @@ function chooseLink(type) {
 .lineage-card-action:disabled { opacity: .48; cursor: not-allowed; }
 .lineage-card-delete { width: 42px; padding: 0; color: var(--color-muted); font-size: 18px; }
 .lineage-link-menu-wrap { position: relative; }
-.lineage-link-menu { position: absolute; right: 0; bottom: calc(100% + 7px); z-index: 6; display: grid; min-width: 200px; padding: 5px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-raised); box-shadow: 0 10px 28px #0005; }
+.lineage-link-menu { position: fixed; z-index: 1200; display: grid; min-width: 200px; padding: 5px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-raised); box-shadow: 0 10px 28px #0005; }
 .lineage-link-menu button { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 6px; color: var(--color-text); background: transparent; font: inherit; text-align: left; cursor: pointer; }
 .lineage-link-menu button:hover { color: var(--color-accent); background: var(--color-surface); }
 .lineage-link-menu button:disabled { opacity: .45; cursor: not-allowed; }

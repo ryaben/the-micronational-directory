@@ -18,7 +18,8 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
         <Settingsbar :store-getter="'micronations'"
           :elements-directory="micronationsDirectory" @loaded-directory="loadPagedMicronations"
           @view-mode-changed="updateViewMode" @updated-entry-width="updateEntryWidth"
-          @updated-fixed-height="updateFixedHeight" @updated-fixed-height-value="updateFixedHeightValue" />
+          @updated-fixed-height="updateFixedHeight" @updated-fixed-height-value="updateFixedHeightValue"
+          @stage-scope-changed="updateStageScope" />
         <div id="micronationsList" class="micronations-list" ref="micronationsList"
           :class="{ 'fixed-height': fixedHeight && viewMode !== 'collage' }">
           <TransitionGroup :css="false" @before-leave="positionLeavingDirectoryCard"
@@ -30,9 +31,12 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
             <DirectoryEntry v-else :width="entryWidth"
               :fixed-height="fixedHeight && viewMode !== 'collage'" :fixed-height-value="fixedHeightValue"
               :flag-height="entryWidth * 0.6" :view-mode="viewMode" :micronations-directory="micronationsDirectory"
+              :show-stage-navigation="stageScope === 'current'"
               :organizations-directory="organizationsDirectory" :visible-organizations="visibleOrganizations"
               :supranational-micronations="supranationalMicronations" :info="{
           id: item.id,
+          historicalEntryOwnerId: item.historicalEntryOwnerId,
+          historicalStageId: item.historicalStageId,
           name: item.name,
           flag: item.flag,
           motto: item.motto,
@@ -70,7 +74,8 @@ export default {
       entryWidth: 180,
       viewMode: 'micronations',
       fixedHeight: false,
-      fixedHeightValue: 400
+      fixedHeightValue: 400,
+      stageScope: 'all'
     };
   },
   components: {
@@ -105,6 +110,9 @@ export default {
     },
     updateFixedHeightValue(payload) {
       this.fixedHeightValue = payload;
+    },
+    updateStageScope(payload) {
+      this.stageScope = payload;
     },
     scrollToTop() {
       window.scrollTo(0, 0);

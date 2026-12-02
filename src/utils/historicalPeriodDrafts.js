@@ -69,6 +69,7 @@ export function periodToDraft(period, inherited = {}) {
     _key: nextPeriodDraftKey(),
     id: '',
     ref: '',
+    sourceEntryId: period.sourceEntryId ? String(period.sourceEntryId) : '',
     uncertain: [],
     inheritAdditional: true,
     nameMain: '',
@@ -222,6 +223,7 @@ export function historicalLineageDraftFromEntry(entry, inherited = {}, currentSt
           const draft = {
             ...periodToDraft(stage.period || {}, inherited),
             lineageId,
+            reusableId: stage.period?.sourceEntryId ? lineageId : '',
             current: Boolean(stage.current)
           }
           const previous = nodesById.get(lineageId)
@@ -268,6 +270,9 @@ export function historicalLineageDraftFromEntry(entry, inherited = {}, currentSt
     const nodes = lineage.stages.map((stage) => ({
       ...periodToDraft(stage.period || {}, inherited),
       lineageId: String(stage.id || stage.period?.id || createFirestoreStyleId()),
+      reusableId: stage.period?.sourceEntryId
+        ? String(stage.id || stage.period?.id || '')
+        : '',
       current: Boolean(stage.current),
       contextOnly: Boolean(stage.contextOnly)
     }))

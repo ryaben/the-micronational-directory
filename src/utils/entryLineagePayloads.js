@@ -117,6 +117,7 @@ export function buildHistoricalLineagePayload(context, currentImagePath = null, 
       payloadContext,
       currentImagePath
     )
+    if (draft.sourceEntryId) period.sourceEntryId = String(draft.sourceEntryId)
     return { id: draft.lineageId, period }
   })
   const stageIds = new Set(stages.map((stage) => String(stage.id)))

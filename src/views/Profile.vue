@@ -57,6 +57,7 @@ const profileSections = computed(() => [
 ])
 const currentUser = ref(auth.currentUser || user.value || {})
 const pagedEntries = ref([])
+const stageScope = ref('all')
 const issueSubmissions = ref([])
 const loadingIssueSubmissions = ref(false)
 const submissionsNeedVerification = ref(false)
@@ -236,6 +237,10 @@ function formatFoundationDate(date) {
 
 function updatePagedEntries(entries) {
   pagedEntries.value = entries
+}
+
+function updateStageScope(scope) {
+  stageScope.value = scope
 }
 
 function openIssueEditor(entry) {
@@ -619,7 +624,7 @@ onAuthStateChanged(auth, async (authUser) => {
           </div>
           <Settingsbar v-if="authoredEntries.length" view-mode="micronations" store-getter="micronations"
             :elements-directory="settingsEntries" :show-unapproved="true" :hidden-subcontainers="['Display', 'Flags']"
-            @loaded-directory="updatePagedEntries" />
+            @loaded-directory="updatePagedEntries" @stage-scope-changed="updateStageScope" />
           <p v-if="loadingIssueSubmissions && !authoredEntries.length" class="empty-state" role="status">
             <LoadingSpinner :label="$t('profile.loadingEntries')" />
             {{ $t('profile.loadingEntries') }}
@@ -649,9 +654,11 @@ onAuthStateChanged(auth, async (authUser) => {
               <DirectoryEntry v-else-if="entry.entryType === 'micronation'" :info="entryInfo(entry)" :width="190"
                 :flag-height="114" :micronations-directory="micronationsDirectory"
                 :organizations-directory="organizationsDirectory" :disable-full-profile-button="!entry.approved"
+                :show-stage-navigation="stageScope === 'current'"
                 :inline-profile-preview="!!entry.issueNumber" @open-profile="openIssueEditor(entry)" />
               <OrganizationEntry v-else :info="entryInfo(entry)" :width="190" :logo-height="114"
-                :micronations-directory="micronationsDirectory" :inline-profile-preview="!!entry.issueNumber"
+                :micronations-directory="micronationsDirectory" :show-stage-navigation="stageScope === 'current'"
+                :inline-profile-preview="!!entry.issueNumber"
                 @open-profile="openIssueEditor(entry)" />
             </div>
           </div>

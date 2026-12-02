@@ -564,6 +564,9 @@
     "entryType": "Tipo de entrada",
     "entryTypeNormal": "Normal",
     "entryTypeLimited": "Limitada",
+    "stages": "Etapas",
+    "stageScopeAll": "Todas",
+    "stageScopeCurrent": "Solo vigentes",
     "nonFavorites": "No favoritas",
     "from": "Desde",
     "to": "Hasta",
@@ -717,6 +720,9 @@
       "duplicateHistoricalStagesTitle": "Una etapa histórica con este nombre ya podría estar en el directorio",
       "duplicateHistoricalStagesDescription": "Si se trata de la misma etapa, impórtala desde el desplegable en lugar de crearla manualmente.",
       "importableFrom": "Etapa disponible para importar desde:",
+      "integratesEntry": "integra esta entrada del directorio",
+      "integratedEntriesTitle": "Entradas que se integrarán",
+      "integratedEntriesDescription": "Cuando se apruebe, estas entradas se quitarán como fichas independientes y quedarán como estadíos de este linaje: {entries}.",
       "instructions": {
         "stageDefinition": "Una etapa (stage) representa un período de la historia de la micronación u organización. Cada entrada debe tener al menos una etapa: la vigente. En un proyecto histórico, cada estadío vigente representará una entrada del directorio.",
         "entryScope": "Este mapa reúne las etapas anteriores que forman la historia de la entidad vigente de esta entrada. Si una escisión se convierte en otra entidad con su propia historia y etapa vigente, debe tener su propia entrada y su propio mapa.",
@@ -757,7 +763,7 @@
       "clearLinks": "Quitar todos los enlaces salientes",
       "removeStage": "Quitar etapa",
       "relation": {
-        "continuity": "Continuidad / renombre",
+        "continuity": "Continuidad",
         "refoundation": "Refundación",
         "fusion": "Fusión",
         "split": "Escisión",

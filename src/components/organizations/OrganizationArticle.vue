@@ -127,7 +127,7 @@ watch(
             <div class="article-title">
                 <div class="article-full-name">
                     <p class="article-text article-name">
-                        <b>{{ articleInfo.name.main }}</b><UncertaintyToggle v-if="articleInfo.uncertain?.includes('name.main')" :active="true" disabled />&nbsp;({{ articleInfo.name.mainAlt }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('name.mainAlt')" :active="true" disabled />)
+                        <b>{{ articleInfo.name.main }}</b><UncertaintyToggle v-if="articleInfo.uncertain?.includes('name.main')" :active="true" disabled /><template v-if="articleInfo.name.mainAlt?.trim()">&nbsp;({{ articleInfo.name.mainAlt }}<UncertaintyToggle v-if="articleInfo.uncertain?.includes('name.mainAlt')" :active="true" disabled />)</template>
                     </p>
                 </div>
                 <ProfileArticleActions v-if="!preview" :title="articleInfo.name.main" :entry-id="articleInfo.id" entry-type="organizations" />

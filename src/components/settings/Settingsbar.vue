@@ -15,6 +15,7 @@ import store from '../../store'
 import { useI18n } from '../../i18n'
 import { theme } from '../../composables/userSettings.js'
 import { useUserFavorites } from '../../composables/userFavorites.js'
+import { buildStages, resolveCurrentStageId } from '../../utils/historicalPeriods.js'
 
 const { locale } = useI18n()
 const { currentUser } = useUserFavorites()
@@ -191,6 +192,7 @@ defineProps({
                     :options="filterLetters"
                     :include-select-all="true"
                     :include-select-none="false"
+                    :teleport="true"
                     :dropdown-height="240"
                     :placeholder="$t('common.all')"
                     :select-all-label="$t('common.all')"
@@ -206,6 +208,7 @@ defineProps({
                     :include-select-all="true"
                     :include-select-none="false"
                     :searchable="true"
+                    :teleport="true"
                     :dropdown-height="280"
                     :placeholder="$t('common.all')"
                     :select-all-label="$t('common.all')"
@@ -233,7 +236,31 @@ defineProps({
                       :auto-apply="true"
                       :utc="'preserve'"
                       :timezone="'UTC'"
+                      :teleport="true"
                     />
+                  </div>
+                </SettingsSubcontainerParameter>
+                <SettingsSubcontainerParameter class="filter-field stage-filter-field">
+                  <label>{{ $t('settings.stages') }}</label>
+                  <div class="stage-filter-options" role="radiogroup" :aria-label="$t('settings.stages')">
+                    <label>
+                      <input
+                        v-model="stageScope"
+                        type="radio"
+                        :name="`stage-scope-${storeGetter}`"
+                        value="all"
+                      />
+                      {{ $t('settings.stageScopeAll') }}
+                    </label>
+                    <label>
+                      <input
+                        v-model="stageScope"
+                        type="radio"
+                        :name="`stage-scope-${storeGetter}`"
+                        value="current"
+                      />
+                      {{ $t('settings.stageScopeCurrent') }}
+                    </label>
                   </div>
                 </SettingsSubcontainerParameter>
                 <SettingsSubcontainerParameter class="filter-field entry-type-field">
@@ -436,7 +463,8 @@ export default {
     'updatedFixedHeight',
     'updatedFixedHeightValue',
     'viewModeChanged',
-    'loadedDirectory'
+    'loadedDirectory',
+    'stageScopeChanged'
   ],
   components: {
     SettingsSubcontainer,
@@ -457,6 +485,7 @@ export default {
       entryTypeFilter: this.showUnapproved ? ['normal', 'limited'] : ['normal'],
       favoritesFilter: true,
       nonFavoritesFilter: true,
+      stageScope: 'all',
       foundationDateFrom: null,
       foundationDateTo: null,
       entrySorting: 'latestAdded',
@@ -495,42 +524,14 @@ export default {
     nonFavoritesFilter() {
       this.setPage(1)
     },
+    stageScope() {
+      this.$emit('stageScopeChanged', this.stageScope)
+      this.rebuildWorkingDirectory(this.elementsDirectory)
+    },
     elementsDirectory: {
       immediate: true,
       handler(entries) {
-        const query = this.normalizeString(this.inputFilter.toLowerCase())
-        this.workingDirectory = (entries || []).map((element) => ({
-          ...element,
-          name: {
-            ...element.name,
-            mainAlt: element.name?.mainAlt || '',
-            alt: element.name?.alt || []
-          },
-          searchDisplay:
-            !query ||
-            [
-              element.name.main,
-              element.name.mainAlt,
-              element.name.title,
-              element.name.titleAlt,
-              ...(element.name.alt || []).flatMap((name) => [name.main, name.title])
-            ].some((name) => this.normalizeString((name || '').toLowerCase()).includes(query)),
-          filterDisplay:
-            this.initialFilter.length === 0 ||
-            this.initialFilter.includes(this.normalizeString(element.name.main.charAt(0)))
-        }))
-        const availableInitialLetters = this.addFilterLetters(this.workingDirectory, 'main')
-        this.initialFilter = this.initialFilter.filter((letter) =>
-          availableInitialLetters.includes(letter)
-        )
-        const availableLanguages = this.collectLanguages(this.workingDirectory)
-        this.languageFilter = this.languageFilter.filter((language) =>
-          availableLanguages.includes(language)
-        )
-        if (this.directoryLoaded) {
-          this.currentPage = 1
-          this.sortMicronations()
-        }
+        this.rebuildWorkingDirectory(entries)
       }
     },
     availableSettingsTabs(tabs) {
@@ -608,6 +609,75 @@ export default {
     }
   },
   methods: {
+    rebuildWorkingDirectory(entries) {
+      const query = this.normalizeString(this.inputFilter.toLowerCase())
+      const baseEntries = entries || []
+      const historicalEntries = this.stageScope === 'all'
+        ? this.historicalStageEntries(baseEntries)
+        : []
+      this.workingDirectory = [...baseEntries, ...historicalEntries].map((element) => ({
+          ...element,
+          name: {
+            ...element.name,
+            mainAlt: element.name?.mainAlt || '',
+            alt: element.name?.alt || []
+          },
+          searchDisplay:
+            !query ||
+            [
+              element.name.main,
+              element.name.mainAlt,
+              element.name.title,
+              element.name.titleAlt,
+              ...(element.name.alt || []).flatMap((name) => [name.main, name.title])
+            ].some((name) => this.normalizeString((name || '').toLowerCase()).includes(query)),
+          filterDisplay:
+            this.initialFilter.length === 0 ||
+            this.initialFilter.includes(this.normalizeString(element.name.main.charAt(0)))
+      }))
+      const availableInitialLetters = this.addFilterLetters(this.workingDirectory, 'main')
+      this.initialFilter = this.initialFilter.filter((letter) =>
+        availableInitialLetters.includes(letter)
+      )
+      const availableLanguages = this.collectLanguages(this.workingDirectory)
+      this.languageFilter = this.languageFilter.filter((language) =>
+        availableLanguages.includes(language)
+      )
+      if (this.directoryLoaded) {
+        this.currentPage = 1
+        this.sortMicronations()
+      }
+    },
+    historicalStageEntries(entries) {
+      const currentStageIds = new Set((entries || []).map((entry) => resolveCurrentStageId(entry)))
+      const includedStageIds = new Set()
+      const directories = {
+        micronations: this.storeGetter === 'micronations' ? entries : store.getters.micronations,
+        organizations: this.storeGetter === 'organizations' ? entries : store.getters.organizations
+      }
+      return (entries || []).flatMap((owner) => {
+        const stages = buildStages(owner, directories)
+        return stages.filter((stage) => !stage.isCurrent).flatMap((stage) =>
+          (stage.cards || []).map((card) => {
+            const resolved = card.resolved || {}
+            const stageId = String(card.lineageId || card.period?.id || card.period?.ref || '')
+            if (!stageId || currentStageIds.has(stageId) || includedStageIds.has(stageId)) return null
+            includedStageIds.add(stageId)
+            return {
+              ...resolved,
+              id: `${owner.id || owner.name?.main}::historical::${stageId}`,
+              directoryId: stageId,
+              historicalEntryOwnerId: owner.id || '',
+              historicalStageId: stageId,
+              periods: [],
+              historicalLineage: null,
+              searchDisplay: true,
+              filterDisplay: true
+            }
+          }).filter(Boolean)
+        )
+      })
+    },
     collectLanguages(elements) {
       return [
         ...new Set(
@@ -986,7 +1056,9 @@ export default {
   grid-row: 2;
   height: 104px;
   min-height: 104px;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
   border: 1px solid var(--color-border);
   border-radius: 14px;
   padding: 8px 12px;
@@ -1006,9 +1078,11 @@ export default {
   display: none;
 }
 .settings-panel :deep(.slot-container) {
-  width: auto;
+  width: max-content;
+  min-width: 100%;
   height: 100%;
   min-height: 0;
+  flex-wrap: nowrap;
   border: 0;
   background: transparent;
   padding: 0 12px;
@@ -1118,11 +1192,12 @@ export default {
 }
 .settings-panel-filter :deep(.slot-container) {
   display: grid;
-  width: 100%;
-  max-width: 100%;
-  grid-template-columns: 160px 160px 160px 190px 230px;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  grid-template-columns: 140px 140px 150px 180px 140px 210px;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 .settings-panel-filter :deep(.filter-field) {
   display: grid;
@@ -1137,18 +1212,18 @@ export default {
   min-width: 0;
 }
 .settings-panel-filter :deep(.filter-field > input) {
-  max-width: 160px;
+  max-width: 100%;
 }
 .settings-panel-filter :deep(.filter-field select) {
-  max-width: 160px;
+  max-width: 100%;
 }
 .settings-panel-filter :deep(#filterInput) {
-  width: 160px;
-  max-width: 160px;
+  width: 100%;
+  max-width: 100%;
 }
 .settings-panel-filter :deep(.multi-select-dropdown) {
-  width: 160px;
-  min-width: 110px;
+  width: 100%;
+  min-width: 0;
 }
 .settings-panel-filter :deep(.foundation-date-range) {
   width: 100%;
@@ -1174,7 +1249,8 @@ export default {
 .settings-panel-filter :deep(div.entry-type-filter-options) {
   display: flex;
   align-items: center;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 6px 18px;
   min-height: 40px;
 }
 .settings-panel-filter :deep(div.entry-type-options) {
@@ -1216,6 +1292,29 @@ export default {
   margin: 0;
   accent-color: var(--color-accent);
 }
+.settings-panel-filter :deep(.stage-filter-options) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 40px;
+  align-items: flex-start;
+  justify-content: center;
+}
+.settings-panel-filter :deep(.stage-filter-options label) {
+  display: flex;
+  min-height: 19px;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.settings-panel-filter :deep(.stage-filter-options input[type='radio']) {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
 
 @media (min-width: 681px) and (max-width: 1050px) {
   .settings-panel-frame {
@@ -1234,16 +1333,9 @@ export default {
     box-sizing: border-box;
     height: auto;
     min-height: 58px;
-    grid-template-columns: repeat(3, minmax(140px, 1fr));
     align-items: center;
     gap: 10px;
     padding: 8px;
-  }
-  .settings-panel-filter :deep(.foundation-date-range-field) {
-    grid-column: span 2;
-  }
-  .settings-panel-filter :deep(.entry-type-field) {
-    grid-column: span 2;
   }
   .settings-panel-filter :deep(.filter-field) {
     min-width: 0;
@@ -1425,6 +1517,8 @@ export default {
     height: auto;
   }
   .settings-panel :deep(.slot-container) {
+    width: auto;
+    min-width: 0;
     flex-wrap: wrap;
     gap: 10px;
     padding: 0;
@@ -1434,9 +1528,9 @@ export default {
     height: auto;
   }
   .settings-panel-sort :deep(.slot-container) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
   }
   .settings-panel-sort :deep(.setting-parameter-subcontainer) {
     width: 100%;

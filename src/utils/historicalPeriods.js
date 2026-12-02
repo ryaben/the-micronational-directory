@@ -567,6 +567,24 @@ export function collectReusablePeriods(directories) {
   const seen = new Set()
   const options = []
   for (const entry of allDirectoryEntries(dirs)) {
+    const currentId = resolveCurrentStageId(entry)
+    if (currentId && entry.id && !seen.has(currentId)) {
+      seen.add(currentId)
+      const currentPeriod = { ...entry, id: currentId }
+      options.push({
+        id: currentId,
+        ownerId: entry.id || '',
+        ownerName: entry.name?.main || '',
+        stageName: normalizePeriodName(entry.name)?.main || '',
+        displayName: periodDisplayName(currentPeriod),
+        image: periodImage(currentPeriod) || entry.flag || entry.logo || '',
+        label: periodDisplayName(currentPeriod),
+        from: timestampSeconds(periodStart(currentPeriod)),
+        to: timestampSeconds(periodEnd(currentPeriod)),
+        sourceEntryId: entry.id,
+        period: currentPeriod
+      })
+    }
     for (const { period } of periodItems(periodsOf(entry))) {
       if (isPeriodRef(period) || !period.id || seen.has(period.id)) continue
       seen.add(period.id)
@@ -577,9 +595,10 @@ export function collectReusablePeriods(directories) {
         stageName: normalizePeriodName(period?.name)?.main || (typeof period?.name === 'string' ? period.name.trim() : ''),
         displayName: periodDisplayName(period),
         image: periodImage(period),
-        label: `${entry.name?.main || '—'} — ${periodDisplayName(period)}`,
+        label: periodDisplayName(period),
         from: timestampSeconds(periodStart(period)),
-        to: timestampSeconds(periodEnd(period))
+        to: timestampSeconds(periodEnd(period)),
+        period
       })
     }
     for (const stage of entry.historicalLineage?.stages || []) {
@@ -594,9 +613,10 @@ export function collectReusablePeriods(directories) {
         stageName: normalizePeriodName(period?.name)?.main || (typeof period?.name === 'string' ? period.name.trim() : ''),
         displayName: periodDisplayName(period),
         image: periodImage(period),
-        label: `${entry.name?.main || '—'} — ${periodDisplayName(period)}`,
+        label: periodDisplayName(period),
         from: timestampSeconds(periodStart(period)),
-        to: timestampSeconds(periodEnd(period))
+        to: timestampSeconds(periodEnd(period)),
+        period
       })
     }
   }

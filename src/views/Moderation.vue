@@ -179,6 +179,8 @@ const findPublishedEntry = (entry) => {
             </template>
           </div>
           <AppModal
+            size="wide"
+            :scroll-content="true"
             :open="Boolean(selectedProfileEntry)"
             :eyebrow="selectedProfileEntry ? $t('moderation.submissionNumber', { number: selectedProfileEntry.issueNumber }) : ''"
             :title="selectedProfileEntry ? $t(selectedProfileEntry.isEdit ? 'moderation.proposedEdits' : 'moderation.submissionDetails') : ''"
@@ -930,9 +932,24 @@ export default {
 
         // Match the JSON representation GitHub will store, excluding undefined fields.
         const persistedEntry = JSON.parse(JSON.stringify(entryForJson))
+        const integratedEntryIds = new Set(
+          (persistedEntry.historicalLineage?.stages || [])
+            .map((stage) => String(stage?.period?.sourceEntryId || ''))
+            .filter(Boolean)
+        )
+        for (const stage of persistedEntry.historicalLineage?.stages || []) {
+          if (stage?.period) delete stage.period.sourceEntryId
+        }
         // Keep approval retries idempotent: replace exact copies of this entry
         // instead of publishing another duplicate.
         const projectEntries = Array.isArray(entry.historicalProject?.entries) ? entry.historicalProject.entries : []
+        for (const projectEntry of projectEntries) {
+          for (const stage of projectEntry.historicalLineage?.stages || []) {
+            const sourceEntryId = String(stage?.period?.sourceEntryId || '')
+            if (sourceEntryId) integratedEntryIds.add(sourceEntryId)
+            if (stage?.period) delete stage.period.sourceEntryId
+          }
+        }
         const entriesToPublish = [persistedEntry]
         for (const projectEntry of projectEntries) {
           if (String(projectEntry.id) === String(persistedEntry.id)) continue
@@ -964,16 +981,18 @@ export default {
           persistedEntry.id = publishedEntry.id
           persistedEntry.creationDate = publishedEntry.creationDate || persistedEntry.creationDate
           persistedEntry.author = publishedEntry.author || persistedEntry.author
-          updatedData = [...currentData]
-          updatedData[targetIndex] = { ...currentData[targetIndex], ...persistedEntry }
-          if (persistedEntry.historicalLineage?.version === 2) delete updatedData[targetIndex].periods
+          updatedData = currentData.filter((item) => !integratedEntryIds.has(String(item.id)))
+          const updatedTargetIndex = updatedData.findIndex((item) => String(item.id) === String(targetId))
+          if (updatedTargetIndex < 0) throw new Error(this.$t('moderation.errors.directoryEntryMissing', { id: targetId }))
+          updatedData[updatedTargetIndex] = { ...updatedData[updatedTargetIndex], ...persistedEntry }
+          if (persistedEntry.historicalLineage?.version === 2) delete updatedData[updatedTargetIndex].periods
           for (const projectEntry of entriesToPublish.slice(1)) {
             const signature = stableStringify(projectEntry)
             updatedData = updatedData.filter((item) => String(item.id) !== String(projectEntry.id) && stableStringify(item) !== signature)
             updatedData.push(projectEntry)
           }
         } else {
-          updatedData = [...currentData]
+          updatedData = currentData.filter((item) => !integratedEntryIds.has(String(item.id)))
           for (const projectEntry of entriesToPublish) {
             const signature = stableStringify(projectEntry)
             updatedData = updatedData.filter((item) => stableStringify(item) !== signature)

@@ -216,7 +216,9 @@
   line-height: 1.5;
 }
 
-.entry-name-duplicate-alert { margin-bottom: 6px; }
+.entry-name-duplicate-alert {
+  margin-bottom: 6px;
+}
 
 .duplicate-entry-link {
   color: #2459b8;
@@ -504,6 +506,11 @@ div.new-entry-type {
   margin: 0 0 12px;
   text-align: left;
 }
+.wide-row.integrated-entry-warning,
+.entry-name-duplicate-alert {
+  width: min(100%, 900px);
+  justify-self: center;
+}
 
 #addEntryButton {
   display: inline-flex;
@@ -668,4 +675,3 @@ div.new-entry-type {
   font-size: clamp(1.25rem, 2vw, 1.6rem);
   line-height: 1.25;
 }
-

@@ -564,6 +564,9 @@
     "entryType": "Entry type",
     "entryTypeNormal": "Normal",
     "entryTypeLimited": "Limited",
+    "stages": "Stages",
+    "stageScopeAll": "All",
+    "stageScopeCurrent": "Only current",
     "nonFavorites": "Non-favorites",
     "from": "From",
     "to": "To",
@@ -717,6 +720,9 @@
       "duplicateHistoricalStagesTitle": "A historical stage with this name may already be in the directory",
       "duplicateHistoricalStagesDescription": "If this is the same stage, import it from the dropdown instead of creating it manually.",
       "importableFrom": "Available to import from:",
+      "integratesEntry": "integrates this directory entry",
+      "integratedEntriesTitle": "Entries to integrate",
+      "integratedEntriesDescription": "After approval, these entries will be removed as independent directory entries and kept as stages here: {entries}.",
       "instructions": {
         "stageDefinition": "A stage represents a period in the history of a micronation or organization. Every entry must have at least one stage: the current one. In a historical project, each current stage represents one directory entry.",
         "entryScope": "This map contains the earlier stages that form the history of the current entity in this entry. If a split becomes a separate entity with its own history and current stage, it needs its own entry and map.",
@@ -757,7 +763,7 @@
       "clearLinks": "Clear outgoing links",
       "removeStage": "Remove stage",
       "relation": {
-        "continuity": "Continuity / renaming",
+        "continuity": "Continuity",
         "refoundation": "Refoundation",
         "fusion": "Merger",
         "split": "Split",
