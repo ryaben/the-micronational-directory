@@ -118,7 +118,9 @@
     "backToPresent": "Back to present",
     "present": "Present",
     "previousStage": "Previous stage",
-    "nextStage": "Next stage"
+    "nextStage": "Next stage",
+    "constituentStates": "Constituent states",
+    "partOfState": "Part of {name}"
   },
   "history": {
     "submitted": "Submitted by",
@@ -681,6 +683,10 @@
     "organizationMembership": "Supranational organizations",
     "constituentMembership": "Constituent micronations",
     "selectMicronations": "Select micronations",
+    "constituentOf": "Constituent state of",
+    "selectConstituentState": "Select the state this micronation is part of",
+    "constituentFrom": "Joined",
+    "constituentTo": "Left",
     "selectedCount": "{count} selected",
     "noResults": "No results",
     "otherMembershipPlaceholder": "Other (full name, no acronym)",

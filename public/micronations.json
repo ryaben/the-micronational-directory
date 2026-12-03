@@ -2732,116 +2732,8 @@
     ],
     "historicalLineage": {
       "version": 2,
-      "stages": [
-        {
-          "id": "RRP0p5OCUZHxTFZZUR1H",
-          "period": {
-            "id": "RRP0p5OCUZHxTFZZUR1H",
-            "uncertain": [],
-            "name": {
-              "main": "Azur",
-              "title": "Reino Federado Digital de"
-            },
-            "foundationDate": {
-              "_seconds": 1262563200
-            },
-            "dissolutionDate": {
-              "_seconds": 1268088000
-            },
-            "flag": "/images/flags/Azur.jpg",
-            "motto": "",
-            "capital": "Azur",
-            "currency": "Corona Azuriana",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
-            "memberships": [
-              "AoVCbkpqcw3ryI091pLv",
-              "CU4FoGoq9zZMZCHPihuT",
-              "VNR23VNQhYkRcQqoDPbb",
-              "Unión Boreal",
-              "América Mexicana"
-            ],
-            "contactInfo": [
-              "reinodeazur@hotmail.com"
-            ],
-            "websites": [
-              "https://reinodeazur.wordpress.com",
-              "https://omu.fandom.com/es/wiki/Reino_Digital_de_Azur"
-            ]
-          }
-        },
-        {
-          "id": "4Jd3fiq0iyTT4FlkgkNx",
-          "period": {
-            "id": "4Jd3fiq0iyTT4FlkgkNx",
-            "uncertain": [],
-            "name": {
-              "main": "Gran Ducado",
-              "alt": [
-                {
-                  "main": "Confederación Magnoducana",
-                  "title": ""
-                },
-                {
-                  "main": "Tlahtōlōyānca Huēyi Duqueyōtl",
-                  "title": ""
-                }
-              ]
-            },
-            "foundationDate": {
-              "_seconds": 1269088920
-            },
-            "dissolutionDate": {
-              "_seconds": 1268088000
-            },
-            "flag": "/images/flags/América-Mexicana-4Jd3fiq0iyTT4FlkgkNx-flag-1-1796227801810-j6kui4.webp",
-            "motto": "Cooperación, Integración, Hermandad, Soberanía",
-            "capital": "Puebla de los Ángeles",
-            "currency": "Corona Granduqués",
-            "location": {
-              "latitude": 19.044711100958324,
-              "longitude": -98.19031768683732
-            },
-            "type": [
-              "Physical"
-            ],
-            "languages": [
-              "Español",
-              "Magnoducán"
-            ],
-            "memberships": [
-              "CU4FoGoq9zZMZCHPihuT",
-              "AoVCbkpqcw3ryI091pLv",
-              "VNR23VNQhYkRcQqoDPbb",
-              "América Mexicana"
-            ],
-            "contactInfo": [],
-            "websites": [
-              "https://omu.fandom.com/es/wiki/Gran_Ducado"
-            ]
-          }
-        }
-      ],
-      "links": [
-        {
-          "from": "RRP0p5OCUZHxTFZZUR1H",
-          "to": "$current",
-          "linkType": "fusion"
-        },
-        {
-          "from": "4Jd3fiq0iyTT4FlkgkNx",
-          "to": "$current",
-          "linkType": "fusion"
-        }
-      ]
+      "stages": [],
+      "links": []
     },
     "editHistory": [
       {
@@ -31277,7 +31169,6 @@
       "_nanoseconds": 0
     },
     "memberships": [
-      "NUPIA",
       "Rada Neocontu",
       "SPMSP",
       "Wspólnota Nordacka"
@@ -49016,9 +48907,7 @@
       "_seconds": 1696509675,
       "_nanoseconds": 0
     },
-    "memberships": [
-      "EL PILAR"
-    ],
+    "memberships": [],
     "foundationDate": {
       "_seconds": 1603777140,
       "_nanoseconds": 0
@@ -49046,7 +48935,8 @@
       "Spanish",
       "Zetái"
     ],
-    "id": "uhHhYAeY8NIcAhsuCVDq"
+    "id": "uhHhYAeY8NIcAhsuCVDq",
+    "constituentOf": "6llpyFn5pRwETQjx3XpI"
   },
   {
     "capital": "Zaqopolis",
@@ -49760,9 +49650,7 @@
     ],
     "capital": "St. Alexandra",
     "currency": "United States dollar",
-    "memberships": [
-      "San Donia"
-    ],
+    "memberships": [],
     "foundationDate": {
       "_seconds": 1741564800
     },
@@ -49774,7 +49662,8 @@
       "_seconds": 1792591501
     },
     "createdAt": "2026-10-21T14:05:01Z",
-    "id": "7Hg1DFAfX90SprUyCWfw"
+    "id": "7Hg1DFAfX90SprUyCWfw",
+    "constituentOf": "oH4V4HiIJ5hrXaDGCsxU"
   },
   {
     "name": {
@@ -50958,9 +50847,7 @@
     ],
     "capital": "",
     "currency": "",
-    "memberships": [
-      "Karnia-Ruthenia"
-    ],
+    "memberships": [],
     "foundationDate": {
       "_seconds": 1369844520
     },
@@ -50973,7 +50860,8 @@
     },
     "createdAt": "2026-10-23T19:28:15Z",
     "isEdit": false,
-    "id": "muxEstaD8UuVswHcmvXy"
+    "id": "muxEstaD8UuVswHcmvXy",
+    "constituentOf": "2CobzoLAhRf5C6cSKOCB"
   },
   {
     "name": {
@@ -52696,9 +52584,7 @@
     ],
     "capital": "",
     "currency": "e",
-    "memberships": [
-      "St.Charlie"
-    ],
+    "memberships": [],
     "foundationDate": {
       "_seconds": 1246279560
     },
@@ -52711,7 +52597,8 @@
     },
     "createdAt": "2026-10-28T15:50:04Z",
     "isEdit": false,
-    "id": "NukYS0cqD6qvIuqdKTGh"
+    "id": "NukYS0cqD6qvIuqdKTGh",
+    "constituentOf": "VpwjXZPhbcGH18C5zygD"
   },
   {
     "name": {
@@ -53355,8 +53242,7 @@
     "capital": "",
     "currency": "",
     "memberships": [
-      "ip0L5VAQPEcuw3IkJxaU",
-      "Imvrassia"
+      "ip0L5VAQPEcuw3IkJxaU"
     ],
     "foundationDate": {
       "_seconds": 1414605180
@@ -53370,7 +53256,8 @@
     },
     "createdAt": "2026-10-31T21:00:45Z",
     "isEdit": false,
-    "id": "tcTmhlUoThLmappQIIeJ"
+    "id": "tcTmhlUoThLmappQIIeJ",
+    "constituentOf": "MFTTXiQteEuNYzXeVrOp"
   },
   {
     "name": {
@@ -53829,9 +53716,7 @@
     ],
     "capital": "",
     "currency": "Thaler",
-    "memberships": [
-      "Stomaria"
-    ],
+    "memberships": [],
     "foundationDate": {
       "_seconds": 1491436740
     },
@@ -53844,7 +53729,8 @@
     },
     "createdAt": "2026-11-01T03:00:16Z",
     "isEdit": false,
-    "id": "nRJdBc2jx6xJ80eRY1Rx"
+    "id": "nRJdBc2jx6xJ80eRY1Rx",
+    "constituentOf": "RoAVVEg8riaB4S3TtAuw"
   },
   {
     "name": {
@@ -54320,9 +54206,7 @@
     ],
     "capital": "Villalta",
     "currency": "Corona de Villalta",
-    "memberships": [
-      "Taralaria"
-    ],
+    "memberships": [],
     "foundationDate": {
       "seconds": 1264982400,
       "_seconds": 1264982400
@@ -54336,7 +54220,8 @@
     },
     "createdAt": "2026-11-02T14:36:01Z",
     "isEdit": false,
-    "id": "ndPjPPJmR2N09IX3qjhL"
+    "id": "ndPjPPJmR2N09IX3qjhL",
+    "constituentOf": "eCJRpOWaIXsRlvIZv79i"
   },
   {
     "name": {
@@ -54367,9 +54252,7 @@
     ],
     "capital": "Nueva España",
     "currency": "Franco de Estramosa",
-    "memberships": [
-      "Taralaria"
-    ],
+    "memberships": [],
     "foundationDate": {
       "_seconds": 1258029600
     },
@@ -54390,7 +54273,8 @@
           "_seconds": 1793634426
         }
       }
-    ]
+    ],
+    "constituentOf": "eCJRpOWaIXsRlvIZv79i"
   },
   {
     "name": {
@@ -55122,7 +55006,6 @@
     "capital": "Kumbakonam",
     "currency": "",
     "memberships": [
-      "Amandium",
       "f8YAs7KqyYqRWrCTpaky"
     ],
     "foundationDate": {
@@ -55138,7 +55021,8 @@
     },
     "createdAt": "2026-11-04T16:27:48Z",
     "isEdit": false,
-    "id": "LCqA11s2F4HJRe9UIIXl"
+    "id": "LCqA11s2F4HJRe9UIIXl",
+    "constituentOf": "ll5mKG0O7rZ82CkHvFYh"
   },
   {
     "name": {
@@ -55873,8 +55757,7 @@
     "capital": "Ppritville",
     "currency": "Australian Dollar, Indonesian Rupiah",
     "memberships": [
-      "6E9Z9sTv8se8pE5PzVC9",
-      "A1"
+      "6E9Z9sTv8se8pE5PzVC9"
     ],
     "foundationDate": {
       "seconds": 1199145600,
@@ -56438,5 +56321,106 @@
     "createdAt": "2026-11-05T21:25:12Z",
     "isEdit": false,
     "id": "T0oRVuFxrTo3MgpS4lbD"
+  },
+  {
+    "capital": "Azur",
+    "flag": "/images/flags/Azur.jpg",
+    "languages": [
+      "Spanish"
+    ],
+    "contactInfo": [
+      "reinodeazur@hotmail.com"
+    ],
+    "author": "8kxBKLTx80hprCtEn8aVsFhmEtq2",
+    "type": [
+      "Digital"
+    ],
+    "creationDate": {
+      "_seconds": 1796258169,
+      "_nanoseconds": 0
+    },
+    "foundationDate": {
+      "_seconds": 1262563200
+    },
+    "name": {
+      "main": "Azur",
+      "title": "Reino Federado Digital de"
+    },
+    "motto": "",
+    "currency": "Corona Azuriana",
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "websites": [
+      "https://reinodeazur.wordpress.com",
+      "https://omu.fandom.com/es/wiki/Reino_Digital_de_Azur"
+    ],
+    "memberships": [
+      "AoVCbkpqcw3ryI091pLv",
+      "CU4FoGoq9zZMZCHPihuT",
+      "VNR23VNQhYkRcQqoDPbb"
+    ],
+    "id": "Rt4lwXloaCdhqIj4Zzmt",
+    "uncertain": [],
+    "constituentOf": "rKBlGP97bLpcNSFZg1Tx",
+    "dissolutionDate": null,
+    "flagEnhanced": "",
+    "createdAt": "2026-12-03T00:36:09.632Z",
+    "isEdit": false
+  },
+  {
+    "capital": "Puebla de los Ángeles",
+    "flag": "/images/flags/América-Mexicana-4Jd3fiq0iyTT4FlkgkNx-flag-1-1796227801810-j6kui4.webp",
+    "languages": [
+      "Español",
+      "Magnoducán"
+    ],
+    "contactInfo": [],
+    "author": "8kxBKLTx80hprCtEn8aVsFhmEtq2",
+    "type": [
+      "Physical"
+    ],
+    "creationDate": {
+      "_seconds": 1796258169,
+      "_nanoseconds": 0
+    },
+    "foundationDate": {
+      "_seconds": 1269088920
+    },
+    "name": {
+      "main": "Gran Ducado",
+      "alt": [
+        {
+          "main": "Confederación Magnoducana",
+          "title": ""
+        },
+        {
+          "main": "Tlahtōlōyānca Huēyi Duqueyōtl",
+          "title": ""
+        }
+      ]
+    },
+    "motto": "Cooperación, Integración, Hermandad, Soberanía",
+    "currency": "Corona Granduqués",
+    "location": {
+      "latitude": 19.044711100958324,
+      "longitude": -98.19031768683732
+    },
+    "websites": [
+      "https://omu.fandom.com/es/wiki/Gran_Ducado"
+    ],
+    "memberships": [
+      "CU4FoGoq9zZMZCHPihuT",
+      "AoVCbkpqcw3ryI091pLv",
+      "VNR23VNQhYkRcQqoDPbb"
+    ],
+    "id": "dmq961E9Z5tqMWOekBkF",
+    "uncertain": [],
+    "constituentOf": "rKBlGP97bLpcNSFZg1Tx",
+    "dissolutionDate": null,
+    "flagEnhanced": "",
+    "createdAt": "2026-12-03T00:36:09.635Z",
+    "isEdit": false
   }
 ]

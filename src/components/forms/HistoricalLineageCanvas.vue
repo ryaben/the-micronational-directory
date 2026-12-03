@@ -71,6 +71,7 @@ const { zoom, offset, draggingCanvas, startPan, movePan, endPan, zoomAt, wheelZo
     onZoom: updateEdges
   })
 const edgePaths = ref([])
+const currentCardHeight = ref(0)
 const cardWidth = computed(() => (props.readOnly ? 340 : 430))
 const columnGap = computed(() => (props.readOnly ? 430 : 510))
 const rowGap = 230
@@ -87,6 +88,80 @@ const currentNode = computed(() => ({
 }))
 const effectiveNodes = computed(() => graph.value.nodes)
 const effectiveLinks = computed(() => graph.value.links)
+const containerNodes = computed(() =>
+  effectiveNodes.value.filter((node) => node.containerParent === props.currentStageId)
+)
+const insideContainerNodes = computed(() =>
+  containerNodes.value.filter((node) => node.containerInside)
+)
+const hasContainer = computed(() => props.readOnly && insideContainerNodes.value.length > 0)
+const containerColumnOffset = computed(() => (hasContainer.value ? 1 : 0))
+
+function constituentGroupKey(node) {
+  const parts = String(node.lineageId || '').split(':')
+  return parts.length > 2 ? parts[1] : String(node.constituentEntryName || node.lineageId)
+}
+
+/**
+ * Constituent cards that fall outside the container are layered by their
+ * distance (in lineage links) to the nearest inside card, so each child's
+ * own timeline keeps flowing leftwards into the container.
+ */
+const outsideContainerLayers = computed(() => {
+  const groups = new Map()
+  for (const node of containerNodes.value) {
+    if (node.containerInside) continue
+    const key = constituentGroupKey(node)
+    if (!groups.has(key)) groups.set(key, { inside: [], outside: [] })
+    groups.get(key).outside.push(node)
+  }
+  for (const node of insideContainerNodes.value) {
+    const key = constituentGroupKey(node)
+    if (groups.has(key)) groups.get(key).inside.push(node)
+  }
+  const layerById = new Map()
+  let maxLayer = 0
+  for (const { inside, outside } of groups.values()) {
+    const insideIds = new Set(inside.map((node) => node.lineageId))
+    const distance = new Map([...insideIds].map((id) => [id, 0]))
+    const predecessors = new Map()
+    for (const link of effectiveLinks.value) {
+      if (!predecessors.has(link.to)) predecessors.set(link.to, [])
+      predecessors.get(link.to).push(link.from)
+    }
+    const queue = [...insideIds]
+    while (queue.length) {
+      const id = queue.shift()
+      for (const from of predecessors.get(id) || []) {
+        if (distance.has(from)) continue
+        distance.set(from, distance.get(id) + 1)
+        queue.push(from)
+      }
+    }
+    let groupMax = 0
+    for (const node of outside) {
+      const layer = distance.has(node.lineageId) ? distance.get(node.lineageId) : null
+      if (layer != null) {
+        layerById.set(node.lineageId, layer)
+        groupMax = Math.max(groupMax, layer)
+      }
+    }
+    // Cards downstream of the container (e.g. after a secession) have no path
+    // back to an inside card; park them one extra column to the left.
+    for (const node of outside) {
+      if (!layerById.has(node.lineageId)) {
+        layerById.set(node.lineageId, groupMax + 1)
+        groupMax += 1
+      }
+    }
+    maxLayer = Math.max(maxLayer, groupMax)
+  }
+  return { layerById, maxLayer }
+})
+const maxOutsideLayer = computed(() => outsideContainerLayers.value.maxLayer)
+const containerParentNode = computed(() =>
+  insideContainerNodes.value.find((node) => node.containerKind === 'parent')
+)
 const displayNodes = computed(() =>
   effectiveNodes.value.map((node) => {
     if (!node.ref) return node
@@ -172,13 +247,21 @@ const maxColumnCount = computed(() => {
 })
 const worldWidth = computed(() =>
   props.readOnly
-    ? Math.max(cardWidth.value + 120, maxRank.value * columnGap.value + cardWidth.value + 120)
+    ? Math.max(
+        cardWidth.value + 120,
+        (maxRank.value + containerColumnOffset.value + maxOutsideLayer.value) * columnGap.value +
+          cardWidth.value +
+          120
+      )
     : Math.max(3000, (maxRank.value + 1) * columnGap.value + cardWidth.value + 120)
 )
 const worldHeight = computed(() =>
-  props.readOnly
-    ? Math.max(380, maxColumnCount.value * rowGap + 150)
-    : Math.max(1800, effectiveNodes.value.length * rowGap + 240)
+  Math.max(
+    props.readOnly
+      ? Math.max(380, maxColumnCount.value * rowGap + 150)
+      : Math.max(1800, effectiveNodes.value.length * rowGap + 240),
+    insideContainerNodes.value.length * rowGap * 2 + 400
+  )
 )
 
 const cardPositions = computed(() => {
@@ -226,14 +309,84 @@ const cardPositions = computed(() => {
       : 0
     placedNodes.forEach(({ node, y }) => {
       positions[node.lineageId] = {
-        x: Math.max(40, currentX - rank * columnGap.value),
+        x: Math.max(
+          40,
+          currentX - (rank + containerColumnOffset.value) * columnGap.value
+        ),
         y: Math.max(30, y - overflow)
       }
     })
   }
 
+  if (containerNodes.value.length) {
+    const insideX = currentX - columnGap.value
+    const currentY = positions[props.currentStageId]?.y ?? centerY
+    // The parent card straddles the container's top border, so member cards
+    // stack in a column just below that border line.
+    const borderTop = currentY + (currentCardHeight.value || 95) / 2
+    const inside = [...insideContainerNodes.value].sort((a, b) =>
+      String(a.lineageId).localeCompare(String(b.lineageId))
+    )
+    inside.forEach((node, index) => {
+      positions[node.lineageId] = {
+        x: insideX,
+        y: Math.max(
+          30,
+          Math.min(
+            worldHeight.value - 190,
+            borderTop + 46 + index * rowGap
+          )
+        )
+      }
+    })
+
+    const { layerById } = outsideContainerLayers.value
+    const layers = new Map()
+    for (const node of containerNodes.value) {
+      if (node.containerInside) continue
+      const layer = layerById.get(node.lineageId) ?? 1
+      if (!layers.has(layer)) layers.set(layer, [])
+      layers.get(layer).push(node)
+    }
+    for (const layer of [...layers.keys()].sort((a, b) => a - b)) {
+      const layerNodes = layers.get(layer)
+        .map((node) => {
+          const successors = effectiveLinks.value
+            .filter((link) => link.from === node.lineageId && positions[link.to])
+            .map((link) => positions[link.to].y)
+          return {
+            node,
+            anchor: successors.length
+              ? successors.reduce((a, b) => a + b, 0) / successors.length
+              : centerY
+          }
+        })
+        .sort((a, b) => a.anchor - b.anchor || String(a.node.lineageId).localeCompare(String(b.node.lineageId)))
+      let nextY = -Infinity
+      const placed = layerNodes.map(({ node, anchor }) => {
+        const y = Math.max(anchor, nextY + rowGap)
+        nextY = y
+        return { node, y }
+      })
+      const overflow = placed.length
+        ? Math.max(0, placed[placed.length - 1].y - (worldHeight.value - 190))
+        : 0
+      const x = Math.max(
+        40,
+        currentX - (maxRank.value + containerColumnOffset.value + layer) * columnGap.value
+      )
+      placed.forEach(({ node, y }) => {
+        positions[node.lineageId] = { x, y: Math.max(30, y - overflow) }
+      })
+    }
+  }
+
   effectiveNodes.value
-    .filter((node) => !lockedIds.value.has(node.lineageId))
+    .filter(
+      (node) =>
+        !lockedIds.value.has(node.lineageId) &&
+        node.containerParent !== props.currentStageId
+    )
     .forEach((node, index) => {
       positions[node.lineageId] = freePositions.value[node.lineageId] || {
         x: Math.max(30, currentX - columnGap.value),
@@ -241,6 +394,31 @@ const cardPositions = computed(() => {
       }
     })
   return positions
+})
+
+const containerBounds = computed(() => {
+  if (!hasContainer.value) return null
+  const ids = [
+    props.currentStageId,
+    ...insideContainerNodes.value.map((node) => node.lineageId)
+  ]
+  const placed = ids.map((id) => cardPositions.value[id]).filter(Boolean)
+  const currentPosition = cardPositions.value[props.currentStageId]
+  if (!placed.length || !currentPosition) return null
+  const pad = 30
+  // The top border crosses the parent card at its vertical middle; since the
+  // container renders below the cards, the line is hidden behind the card and
+  // appears to emerge from its left and right sides.
+  const topY = currentPosition.y + (currentCardHeight.value || 95) / 2
+  const minX = Math.min(...placed.map((position) => position.x)) - pad
+  const maxX = Math.max(...placed.map((position) => position.x + cardWidth.value)) + pad
+  const maxY = Math.max(...placed.map((position) => position.y + 195)) + pad
+  return {
+    left: `${minX}px`,
+    top: `${topY - 1}px`,
+    width: `${maxX - minX}px`,
+    height: `${maxY - topY + 1}px`
+  }
 })
 
 const worldStyle = computed(() => ({
@@ -289,8 +467,17 @@ function dateSeconds(value) {
 function updateCardPositions() {
   if (!world.value) return
   const bounds = world.value.getBoundingClientRect()
+  const cardElements = [...world.value.querySelectorAll('[data-lineage-id]')]
+  const currentElement = cardElements.find(
+    (element) => element.dataset.lineageId === props.currentStageId
+  )
+  if (currentElement) {
+    const rect = (currentElement.querySelector('.lineage-stage-card') || currentElement)
+      .getBoundingClientRect()
+    if (rect.height > 0) currentCardHeight.value = rect.height / (zoom.value || 1)
+  }
   const nextPaths = effectiveLinks.value.flatMap((link, index) => {
-    const elements = [...world.value.querySelectorAll('[data-lineage-id]')]
+    const elements = cardElements
     const source = elements.find((element) => element.dataset.lineageId === link.from)
     const target = elements.find((element) => element.dataset.lineageId === link.to)
     if (!source || !target) return []
@@ -814,6 +1001,18 @@ defineExpose({ validateGraph })
       @selectstart.prevent
     >
       <div ref="world" class="lineage-world" :style="worldStyle">
+        <div
+          v-if="containerBounds"
+          class="lineage-constituent-container"
+          :style="containerBounds"
+          aria-hidden="true"
+        >
+          <span class="lineage-constituent-container-label">{{
+            containerParentNode
+              ? $t('directory.partOfState', { name: containerParentNode.constituentEntryName })
+              : $t('directory.constituentStates')
+          }}</span>
+        </div>
         <HistoricalLineageEdges
           :edges="edgePaths"
           :width="worldWidth"

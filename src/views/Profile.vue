@@ -219,6 +219,7 @@ function entryInfo(entry) {
     foundationDateDisplay: formatFoundationDate(entry.foundationDate),
     location: entry.location,
     memberships: entry.memberships || [],
+    constituentOf: entry.constituentOf,
     contactInfo: entry.contactInfo || [],
     websites: entry.websites || [],
     uncertain: entry.uncertain || [],

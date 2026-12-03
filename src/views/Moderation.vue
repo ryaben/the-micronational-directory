@@ -121,6 +121,7 @@ const findPublishedEntry = (entry) => {
                 foundationDate: item.foundationDate,
                 location: item.location,
                 memberships: item.memberships,
+                constituentOf: item.constituentOf,
                 contactInfo: item.contactInfo,
                 websites: item.websites,
                 author: item.author,

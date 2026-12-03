@@ -118,7 +118,9 @@
     "backToPresent": "Volver al presente",
     "present": "Presente",
     "previousStage": "Etapa anterior",
-    "nextStage": "Etapa siguiente"
+    "nextStage": "Etapa siguiente",
+    "constituentStates": "Estados constituyentes",
+    "partOfState": "Parte de {name}"
   },
   "history": {
     "submitted": "Enviado por",
@@ -681,6 +683,10 @@
     "organizationMembership": "Organizaciones supramicronacionales",
     "constituentMembership": "Micronaciones constituyentes",
     "selectMicronations": "Seleccionar micronaciones",
+    "constituentOf": "Estado del que forma parte",
+    "selectConstituentState": "Selecciona el estado del que forma parte",
+    "constituentFrom": "Se integró",
+    "constituentTo": "Se separó",
     "selectedCount": "{count} seleccionadas",
     "noResults": "Sin resultados",
     "otherMembershipPlaceholder": "Otra (nombre completo, sin siglas)",

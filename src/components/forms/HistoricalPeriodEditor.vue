@@ -52,9 +52,46 @@ let flagImageLoadingTimeout = null
 const aiStatus = ref('')
 const inheritedFieldKeys = computed(() =>
   props.entryType === 'micronation'
-    ? ['motto', 'capital', 'currency', 'type', 'location', 'languages', 'memberships', 'contact', 'sources']
+    ? ['motto', 'capital', 'currency', 'type', 'location', 'languages', 'memberships', 'constituentOf', 'contact', 'sources']
     : ['motto', 'languages', 'contact', 'sources']
 )
+
+const supranationalMicronations = computed(() =>
+  (props.micronationsDirectory || []).filter((entry) => entry?.supranational)
+)
+
+const constituentOptions = computed(() =>
+  (props.micronationsDirectory || [])
+    .filter((entry) => entry?.name?.main && !entry?.supranational)
+    .map((entry, index) => ({
+      key: `${entry.id || entry.directoryId || index}:${entry.name.main}`,
+      value: String(entry.id || entry.name.main),
+      label: entry.name.mainAlt ? `${entry.name.main} (${entry.name.mainAlt})` : entry.name.main,
+      image: entry.flag || ''
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
+)
+
+const selectedConstituentIds = computed(() => {
+  const id = props.modelValue.constituentOf?.id
+  return id ? [String(id)] : []
+})
+
+function setConstituentOf(values) {
+  const id = Array.isArray(values) && values.length ? String(values[0]) : ''
+  if (!id) {
+    update('constituentOf', null)
+    return
+  }
+  const previous = props.modelValue.constituentOf || {}
+  update('constituentOf', { id, from: previous.from ?? null, to: previous.to ?? null })
+}
+
+function updateConstituentDate(field, value) {
+  const current = props.modelValue.constituentOf
+  if (!current?.id) return
+  update('constituentOf', { ...current, [field]: value })
+}
 
 function update(field, value) {
   emit('update:modelValue', { ...props.modelValue, [field]: value })
@@ -129,7 +166,7 @@ function applyAiSuggestion(entry) {
     next.flagUrl = image.trim()
   }
   let hasAdditional = false
-  for (const field of ['motto', 'capital', 'currency', 'location', 'languages', 'memberships', 'contactInfo', 'websites']) {
+  for (const field of ['motto', 'capital', 'currency', 'location', 'languages', 'memberships', 'constituentOf', 'contactInfo', 'websites']) {
     if (entry[field] !== undefined) {
       next[field] = entry[field]
       hasAdditional = true
@@ -159,6 +196,7 @@ const additionalFields = [
   'location',
   'languages',
   'memberships',
+  'constituentOf',
   'contactInfo',
   'websites'
 ]
@@ -210,6 +248,9 @@ function toggleAdditionalInheritance(event) {
       typeFictional: (props.inheritedValues.type || []).includes('Fictional'),
       languages: [...(props.inheritedValues.languages || [])],
       memberships: [...(props.inheritedValues.memberships || [])],
+      constituentOf: props.inheritedValues.constituentOf
+        ? { ...props.inheritedValues.constituentOf }
+        : null,
       contactInfo: [...(props.inheritedValues.contactInfo || [])],
       websites: [...(props.inheritedValues.websites || [])]
     })
@@ -236,6 +277,9 @@ function toggleAdditionalInheritance(event) {
     typeFictional: type.includes('Fictional'),
     languages: [...(props.inheritedValues.languages || [])],
     memberships: [...(props.inheritedValues.memberships || [])],
+    constituentOf: props.inheritedValues.constituentOf
+      ? { ...props.inheritedValues.constituentOf }
+      : null,
     contactInfo: [...(props.inheritedValues.contactInfo || [])],
     websites: [...(props.inheritedValues.websites || [])],
     uncertain: [...new Set(uncertain)]
@@ -935,14 +979,14 @@ const refLabel = computed(() => {
                     $t('entryForm.constituentMembership')
                   }}</span>
                   <MultiSelectDropdown
-                    :options="membershipOptions(micronationsDirectory, 'flag')"
-                    :model-value="membershipValues(micronationsDirectory)"
+                    :options="membershipOptions(supranationalMicronations, 'flag')"
+                    :model-value="membershipValues(supranationalMicronations)"
                     :placeholder="$t('entryForm.selectMicronations')"
                     :searchable="true"
                     :search-placeholder="$t('entryForm.selectMicronations')"
                     :selected-count-label="$t('entryForm.selectedCount')"
                     :no-options-label="$t('entryForm.noResults')"
-                    @update:model-value="setDirectoryMemberships(micronationsDirectory, $event)"
+                    @update:model-value="setDirectoryMemberships(supranationalMicronations, $event)"
                   />
                 </div>
               </div>
@@ -955,6 +999,75 @@ const refLabel = computed(() => {
                   :value="membership"
                   @remove-element="removeMembership"
                 />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="entryType === 'micronation'" class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.constituentOf') }}</span>
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(11, 'Constituent state', $event)"
+            />
+          </label>
+          <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('constituentOf')" @toggle="toggleUncertain('constituentOf')" />
+            <div class="new-entry-option-container">
+              <MultiSelectDropdown
+                :options="constituentOptions"
+                :model-value="selectedConstituentIds"
+                :placeholder="$t('entryForm.selectConstituentState')"
+                :searchable="true"
+                :search-placeholder="$t('entryForm.selectConstituentState')"
+                :selected-count-label="$t('entryForm.selectedCount')"
+                :no-options-label="$t('entryForm.noResults')"
+                @update:model-value="setConstituentOf"
+              />
+              <div v-if="modelValue.constituentOf?.id" class="history-field-pair constituent-of-dates">
+                <div class="history-field">
+                  <label class="new-entry-form-text">
+                    <span class="new-entry-label-content">{{ $t('entryForm.constituentFrom') }}</span>
+                  </label>
+                  <VueDatePicker
+                    :model-value="modelValue.constituentOf.from"
+                    :locale="language === 'es' ? 'es-419' : 'en-US'"
+                    :cancel-text="$t('common.cancel')"
+                    :select-text="$t('common.select')"
+                    :enable-time-picker="false"
+                    :dark="dark"
+                    month-name-format="long"
+                    :flow="['year', 'month', 'calendar']"
+                    :utc="'preserve'"
+                    :timezone="'UTC'"
+                    :now-button-label="$t('common.today')"
+                    :max-date="new Date()"
+                    @update:model-value="updateConstituentDate('from', $event)"
+                  />
+                </div>
+                <div class="history-field">
+                  <label class="new-entry-form-text">
+                    <span class="new-entry-label-content">{{ $t('entryForm.constituentTo') }}</span>
+                  </label>
+                  <VueDatePicker
+                    :model-value="modelValue.constituentOf.to"
+                    :locale="language === 'es' ? 'es-419' : 'en-US'"
+                    :cancel-text="$t('common.cancel')"
+                    :select-text="$t('common.select')"
+                    :enable-time-picker="false"
+                    :dark="dark"
+                    month-name-format="long"
+                    :flow="['year', 'month', 'calendar']"
+                    :utc="'preserve'"
+                    :timezone="'UTC'"
+                    :now-button-label="$t('common.today')"
+                    :max-date="new Date()"
+                    @update:model-value="updateConstituentDate('to', $event)"
+                  />
+                </div>
               </div>
             </div>
           </div>

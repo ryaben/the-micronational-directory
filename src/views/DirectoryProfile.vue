@@ -32,6 +32,7 @@ const { micronationsDirectory, organizationsDirectory, supranationalMicronations
             foundationDate: requestedMicronation.info.foundationDate,
             dissolutionDate: requestedMicronation.info.dissolutionDate,
             memberships: requestedMicronation.info.memberships,
+            constituentOf: requestedMicronation.info.constituentOf,
             contactInfo: requestedMicronation.info.contactInfo,
             websites: requestedMicronation.info.websites,
             uncertain: requestedMicronation.info.uncertain,

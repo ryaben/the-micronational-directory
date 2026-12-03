@@ -1,5 +1,6 @@
 import { createFirestoreStyleId } from './firestoreStyleId.js'
 import { normalizeLineageLinks, resolveCurrentStageId, timestampSeconds } from './historicalPeriods.js'
+import { constituentOfDraft } from './constituentOf.js'
 
 let periodDraftKey = 0
 
@@ -24,6 +25,7 @@ function periodHasAdvancedData(period) {
       period?.type?.length ||
       period?.languages?.length ||
       period?.memberships?.length ||
+      period?.constituentOf ||
       period?.contactInfo?.length ||
       period?.websites?.length
   )
@@ -37,6 +39,7 @@ export const PERIOD_ADDITIONAL_FIELDS = [
   'location',
   'languages',
   'memberships',
+  'constituentOf',
   'contactInfo',
   'websites'
 ]
@@ -53,6 +56,7 @@ export function inheritedPeriodFields(entry) {
     type: Array.isArray(entry?.type) ? [...entry.type] : [],
     languages: Array.isArray(entry?.languages) ? [...entry.languages] : [],
     memberships: Array.isArray(entry?.memberships) ? [...entry.memberships] : [],
+    constituentOf: constituentOfDraft(entry?.constituentOf),
     contactInfo: Array.isArray(entry?.contactInfo) ? [...entry.contactInfo] : [],
     websites: Array.isArray(entry?.websites) ? [...entry.websites] : [],
     uncertain: Array.isArray(entry?.uncertain) ? [...entry.uncertain] : []
@@ -86,6 +90,7 @@ export function periodToDraft(period, inherited = {}) {
     location: { ...(inherited.location || { latitude: 0, longitude: 0 }) },
     languages: [],
     memberships: [],
+    constituentOf: null,
     contactInfo: [],
     websites: [],
     typePhysical: false,
@@ -111,7 +116,16 @@ export function periodToDraft(period, inherited = {}) {
     PERIOD_ADDITIONAL_FIELDS.map((field) => [field, period[field] ?? inherited[field] ?? (field === 'location' ? { latitude: 0, longitude: 0 } : ['type', 'languages', 'memberships', 'contactInfo', 'websites'].includes(field) ? [] : '')])
   )
   const hasDifferentAdditionalValues = PERIOD_ADDITIONAL_FIELDS.some(
-    (field) => period[field] !== undefined && !samePeriodValue(period[field], inherited[field])
+    (field) =>
+      period[field] !== undefined &&
+      !samePeriodValue(
+        field === 'constituentOf'
+          ? constituentOfDraft(period[field])
+          : period[field],
+        field === 'constituentOf'
+          ? constituentOfDraft(inherited[field])
+          : inherited[field]
+      )
   )
   const inheritedAdvancedUncertainty = (inherited.uncertain || []).filter((field) =>
     PERIOD_ADDITIONAL_FIELDS.includes(field)
@@ -153,6 +167,7 @@ export function periodToDraft(period, inherited = {}) {
     },
     languages: [...advancedValues.languages],
     memberships: [...advancedValues.memberships],
+    constituentOf: constituentOfDraft(advancedValues.constituentOf),
     contactInfo: [...advancedValues.contactInfo],
     websites: [...advancedValues.websites],
     typePhysical: advancedValues.type.includes('Physical'),
@@ -182,6 +197,7 @@ export function blankPeriodDraft(inherited = {}) {
     location: { ...(inherited.location || { latitude: 0, longitude: 0 }) },
     languages: [...(inherited.languages || [])],
     memberships: [...(inherited.memberships || [])],
+    constituentOf: constituentOfDraft(inherited.constituentOf),
     contactInfo: [...(inherited.contactInfo || [])],
     websites: [...(inherited.websites || [])],
     typePhysical: (inherited.type || []).includes('Physical'),

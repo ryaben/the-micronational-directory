@@ -12,6 +12,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { buildStages, expandConnectedHistoricalLineage, hasHistoricalLineage, periodsOf } from '../../utils/historicalPeriods.js'
 import { navigateToHistoricalStage } from '../../utils/historicalStageNavigation.js'
+import { findConstituentEntries, hasConstituentRelation } from '../../utils/constituentOf.js'
 import { hasMapCoordinates } from '../../utils/geography.mjs'
 
 const normalizeBanknoteCatalogName = (name) =>
@@ -85,7 +86,11 @@ const selectedPeriodKey = ref('current')
 const route = useRoute()
 const router = useRouter()
 const articleInfo = computed(() => viewingPeriod.value || props.info)
-const hasLineage = computed(() => periodsOf(props.info).length > 0 || hasHistoricalLineage(props.info))
+const hasLineage = computed(() => {
+  if (periodsOf(props.info).length > 0 || hasHistoricalLineage(props.info)) return true
+  if (hasConstituentRelation(props.info)) return true
+  return findConstituentEntries(props.info, props.micronationsDirectory).length > 0
+})
 const lineageDirectories = computed(() => ({
   micronations: props.micronationsDirectory,
   organizations: props.organizationsDirectory

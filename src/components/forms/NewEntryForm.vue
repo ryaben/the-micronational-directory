@@ -312,6 +312,7 @@ import {
   buildHistoricalProjectPayload,
   draftToPeriodPayload
 } from '../../utils/entryLineagePayloads.js'
+import { constituentOfDraft, serializeConstituentOf } from '../../utils/constituentOf.js'
 import { publishedFieldChanged } from '../../utils/publishedFieldChanges.js'
 import { buildTooltipTexts } from '../../utils/entryFieldGuidance.js'
 import { createGitHubIssue, extractBase64Image } from '../../utils/githubFunctions.js'
@@ -420,6 +421,7 @@ export default {
         currency: this.formPlaceholders?.newEntryCurrency || '',
         languages: [...(this.formPlaceholders?.newEntryLanguages || [])],
         memberships: [...(this.formPlaceholders?.newEntryMemberships || [])],
+        constituentOf: constituentOfDraft(entry.constituentOf),
         contactInfo: [...(this.formPlaceholders?.newEntryEmails || [])],
         websites: [...(this.formPlaceholders?.newEntryWebsites || [])],
         location: { latitude: Number(location.latitude ?? 0), longitude: Number(location.longitude ?? 0) },
@@ -668,6 +670,7 @@ export default {
         type: [...this.checkTypes],
         languages: [...(this.formPlaceholders.newEntryLanguages || [])],
         memberships: [...(this.formPlaceholders.newEntryMemberships || [])],
+        constituentOf: this.currentStageDraft?.constituentOf || null,
         contactInfo: [...(this.formPlaceholders.newEntryEmails || [])],
         websites: [...(this.formPlaceholders.newEntryWebsites || [])],
         uncertain: this.uncertainFields.filter((field) => PERIOD_ADDITIONAL_FIELDS.includes(field))
@@ -1159,6 +1162,7 @@ export default {
         entryData.capital = this.formPlaceholders.newEntryCapital
         entryData.currency = this.formPlaceholders.newEntryCurrency
         entryData.memberships = [...this.formPlaceholders.newEntryMemberships]
+        entryData.constituentOf = serializeConstituentOf(this.currentStageDraft?.constituentOf)
         entryData.location = this.physicalType
           ? {
               latitude: Number(this.locationPickerMarkerPosition[1]),
@@ -1214,6 +1218,7 @@ export default {
         entryData.capital = this.formPlaceholders.newEntryCapital
         entryData.currency = this.formPlaceholders.newEntryCurrency
         entryData.memberships = this.formPlaceholders.newEntryMemberships
+        entryData.constituentOf = serializeConstituentOf(this.currentStageDraft?.constituentOf)
 
         entryData.location = this.physicalType
           ? {

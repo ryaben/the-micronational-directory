@@ -3,6 +3,7 @@ import {
   PERIOD_ADDITIONAL_FIELDS
 } from './historicalPeriodDrafts.js'
 import { dateToTimestamp, timestampSeconds } from './historicalPeriods.js'
+import { serializeConstituentOf } from './constituentOf.js'
 import { ENTRY_TYPES, ENTRY_TYPE_CONFIG } from '../constants/entries.js'
 import { createFirestoreStyleId } from './firestoreStyleId.js'
 import { MICRONATION_ENTRY_TYPES } from '../constants/entryForm.js'
@@ -77,6 +78,8 @@ export function draftToPeriodPayload(draft, context, currentImagePath = null) {
     period.languages = csvToArray(additional.languages)
     if (entryType === ENTRY_TYPES.MICRONATION) {
       period.memberships = csvToArray(additional.memberships)
+      const constituentOf = serializeConstituentOf(additional.constituentOf)
+      if (constituentOf) period.constituentOf = constituentOf
     }
     period.contactInfo = csvToArray(additional.contactInfo)
     period.websites = csvToArray(additional.websites)
@@ -184,6 +187,8 @@ export function buildHistoricalProjectPayload(context, primaryEntry, currentImag
       entry.capital = period?.capital || ''
       entry.currency = period?.currency || ''
       entry.memberships = period?.memberships || []
+      const constituentOf = serializeConstituentOf(period?.constituentOf || currentNode.constituentOf)
+      if (constituentOf) entry.constituentOf = constituentOf
       entry.location = period?.location || { latitude: 0, longitude: 0 }
     }
     const ancestors = historicalAncestors(historyLineage?.links || [], currentNode.lineageId)
