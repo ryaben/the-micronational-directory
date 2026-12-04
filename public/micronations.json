@@ -46292,14 +46292,19 @@
       "e54IMpKeKVctV0PrRooM"
     ],
     "foundationDate": {
-      "_seconds": 1217548800,
-      "_nanoseconds": 0
+      "_seconds": 1217548800
     },
     "name": {
-      "mainAlt": "Valumar",
-      "titleAlt": "Principality of",
       "main": "Valumar",
-      "title": "Principado de"
+      "mainAlt": "",
+      "alt": [
+        {
+          "main": "Valumar",
+          "title": "Principality of"
+        }
+      ],
+      "title": "Principado de",
+      "titleAlt": "Principality of"
     },
     "motto": "Unidos en la diversidad",
     "currency": "Libra valumar",
@@ -46308,13 +46313,31 @@
       "longitude": -0.8690990021348171
     },
     "websites": [
-      "https://valumar.blogspot.com"
+      "https://valumar.blogspot.com",
+      "https://micronaciones.fandom.com/wiki/Valumar",
+      "https://docs.google.com/file/d/1FSYnlm420S2yE1EUgZnn_MlzdtSAw-EKmrPVrBVcOBNe5Nfpjs2mKoLLg4-C/edit?pli=1"
     ],
     "creationDate": {
       "_seconds": 1693450800,
       "_nanoseconds": 0
     },
-    "id": "uqJAzbE1KyrkD14473d6"
+    "id": "uqJAzbE1KyrkD14473d6",
+    "uncertain": [],
+    "historicalLineage": {
+      "version": 2,
+      "stages": [],
+      "links": []
+    },
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796417595
+        }
+      }
+    ],
+    "createdAt": "2026-12-04T20:53:16Z",
+    "isEdit": true
   },
   {
     "capital": "Cookstown",
