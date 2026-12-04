@@ -46334,10 +46334,27 @@
         "date": {
           "_seconds": 1796417595
         }
+      },
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796418410
+        }
       }
     ],
-    "createdAt": "2026-12-04T20:53:16Z",
-    "isEdit": true
+    "createdAt": "2026-12-04T21:06:50Z",
+    "isEdit": true,
+    "constituentOf": [
+      {
+        "id": "rKBlGP97bLpcNSFZg1Tx",
+        "from": {
+          "_seconds": 1308161160
+        },
+        "to": {
+          "_seconds": 1368381960
+        }
+      }
+    ]
   },
   {
     "capital": "Cookstown",
