@@ -47070,10 +47070,16 @@
         "date": {
           "_seconds": 1795887705
         }
+      },
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796406324
+        }
       }
     ],
     "dissolutionDate": null,
-    "createdAt": "2026-11-28T17:41:46Z",
+    "createdAt": "2026-12-04T17:45:25Z",
     "isEdit": true,
     "historicalLineage": {
       "version": 2,
@@ -47091,7 +47097,7 @@
               "_seconds": 1671054300
             },
             "dissolutionDate": {
-              "_seconds": 1703627160
+              "_seconds": 1672091160
             },
             "flag": "/images/flags/Vinland-qjv4Ka6itQTO5Aj6QBZc-flag-1-1795052271346-7d3bpm.jpg",
             "motto": "Aequalitas, pax, iustitia",
@@ -47324,7 +47330,7 @@
         },
         {
           "from": "Kn1y5BPJTE8THFsmMcm0",
-          "to": "UWnTa05YzStYVrmkPiEx",
+          "to": "$current",
           "linkType": "continuity"
         }
       ]
