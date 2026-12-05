@@ -55905,42 +55905,34 @@
   },
   {
     "name": {
-      "main": "A1",
+      "main": "Acacia",
       "mainAlt": "",
       "alt": [],
-      "title": "Most Glorious People's Republic of",
+      "title": "Republic of",
       "titleAlt": ""
     },
-    "motto": "Heil Pprit!",
+    "motto": "",
     "languages": [
-      "English",
-      "Indonesian"
+      "Australian English"
     ],
-    "contactInfo": [
-      "chairman@republicofa1.net",
-      "foreignaffairs@republicofa1.net",
-      "communications@republicofa1.net"
-    ],
+    "contactInfo": [],
     "websites": [
-      "https://micronations.wiki/wiki/Most_Glorious_People%27s_Republic_of_A1",
-      "https://web.archive.org/web/20091205223334/http://www.republicofa1.net/",
-      "https://web.archive.org/web/20100202044826/http://a1ns.wordpress.com/"
+      "https://micronations.wiki/wiki/Republic_of_Acacia",
+      "http://www.fra1.net/forum/forumdisplay.php?fid=29"
     ],
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
-    "uncertain": [],
-    "flag": "/images/flags/A1-Most Glorious People's Republic of.png",
+    "uncertain": [
+      "capital"
+    ],
+    "flag": "/images/flags/Acacia-1796485281634-vb25mm.jpg",
     "type": [
       "Physical"
     ],
-    "capital": "Ppritville",
-    "currency": "Australian Dollar, Indonesian Rupiah",
-    "memberships": [
-      "6E9Z9sTv8se8pE5PzVC9",
-      "A1"
-    ],
+    "capital": "Mount Isa",
+    "currency": "Australian Dollar",
+    "memberships": [],
     "foundationDate": {
-      "seconds": 1199145600,
-      "_seconds": 1199145600
+      "_seconds": 1288828800
     },
     "location": {
       "latitude": 0,
@@ -55949,9 +55941,88 @@
     "creationDate": {
       "_seconds": 1794268452
     },
-    "createdAt": "2026-11-09T23:54:12Z",
-    "isEdit": false,
-    "id": "r8PjDNtIHkWGaVmLjOfh"
+    "createdAt": "2026-12-05T15:40:39Z",
+    "isEdit": true,
+    "id": "r8PjDNtIHkWGaVmLjOfh",
+    "historicalLineage": {
+      "version": 2,
+      "stages": [
+        {
+          "id": "wNaHKqk6IPiC3spcR36R",
+          "period": {
+            "id": "wNaHKqk6IPiC3spcR36R",
+            "uncertain": [],
+            "name": {
+              "main": "A1",
+              "title": "Most Glorious People's Republic of"
+            },
+            "foundationDate": {
+              "_seconds": 1199145600
+            },
+            "dissolutionDate": {
+              "_seconds": 1288873980
+            },
+            "flag": "/images/flags/A1-Most Glorious People's Republic of.png",
+            "motto": "Heil Pprit!",
+            "capital": "Ppritville",
+            "currency": "Australian Dollar, Indonesian Rupiah",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Indonesian"
+            ],
+            "memberships": [
+              "6E9Z9sTv8se8pE5PzVC9"
+            ],
+            "contactInfo": [
+              "chairman@republicofa1.net",
+              "foreignaffairs@republicofa1.net",
+              "communications@republicofa1.net"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Most_Glorious_People%27s_Republic_of_A1",
+              "https://web.archive.org/web/20091205223334/http://www.republicofa1.net/",
+              "https://web.archive.org/web/20100202044826/http://a1ns.wordpress.com/"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "wNaHKqk6IPiC3spcR36R",
+          "to": "$current",
+          "linkType": "continuity"
+        }
+      ]
+    },
+    "constituentOf": [
+      {
+        "id": "JLkQZ5jE9v5oyGsdUnWL",
+        "from": {
+          "_seconds": 1288874160
+        },
+        "to": {
+          "_seconds": 1337085360
+        }
+      }
+    ],
+    "dissolutionDate": {
+      "_seconds": 1337085300
+    },
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796485239
+        }
+      }
+    ]
   },
   {
     "name": {
