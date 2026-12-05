@@ -55806,7 +55806,9 @@
       "https://web.archive.org/web/20111230202332/http://fra1.net/"
     ],
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
-    "uncertain": [],
+    "uncertain": [
+      "dissolutionDate"
+    ],
     "flag": "/images/flags/A1.png",
     "type": [
       "Physical"
@@ -55828,7 +55830,7 @@
     "creationDate": {
       "_seconds": 1794089896
     },
-    "createdAt": "2026-11-11T21:57:55Z",
+    "createdAt": "2026-12-05T14:22:35Z",
     "isEdit": true,
     "id": "JLkQZ5jE9v5oyGsdUnWL",
     "editHistory": [
@@ -55837,8 +55839,22 @@
         "date": {
           "_seconds": 1794434275
         }
+      },
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796480554
+        }
       }
-    ]
+    ],
+    "historicalLineage": {
+      "version": 2,
+      "stages": [],
+      "links": []
+    },
+    "dissolutionDate": {
+      "_seconds": 1343820120
+    }
   },
   {
     "name": {
