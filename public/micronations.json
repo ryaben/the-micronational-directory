@@ -56451,6 +56451,71 @@
     "id": "T0oRVuFxrTo3MgpS4lbD"
   },
   {
+    "name": {
+      "main": "Lichthalzen",
+      "mainAlt": "",
+      "alt": [],
+      "title": "Republic of",
+      "titleAlt": ""
+    },
+    "motto": "",
+    "languages": [
+      "Bahasa Indonesia",
+      "U.S. English",
+      "Javanese"
+    ],
+    "contactInfo": [
+      "http://fra1.net/forum/forumdisplay.php?fid=30"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Lichthalzen"
+    ],
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "uncertain": [
+      "foundationDate",
+      "dissolutionDate"
+    ],
+    "historicalLineage": {
+      "version": 2,
+      "stages": [],
+      "links": []
+    },
+    "flag": "/images/flags/Lichthalzen-1796491897868-uhlntr.jpg",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Aldebaran",
+    "currency": "",
+    "memberships": [],
+    "constituentOf": [
+      {
+        "id": "JLkQZ5jE9v5oyGsdUnWL",
+        "from": {
+          "_seconds": 1288879320
+        },
+        "to": {
+          "_seconds": 1343829720
+        }
+      }
+    ],
+    "foundationDate": {
+      "_seconds": 1257033600
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "dissolutionDate": {
+      "_seconds": 1346421660
+    },
+    "creationDate": {
+      "_seconds": 1796490238
+    },
+    "createdAt": "2026-12-05T17:03:58Z",
+    "isEdit": false,
+    "id": "OoT9IDqRnrmw0vIVFOtP"
+  },
+  {
     "capital": "Azur",
     "flag": "/images/flags/Azur.jpg",
     "languages": [
