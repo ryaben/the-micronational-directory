@@ -10,9 +10,8 @@ import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
 import store from '../../store'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { buildStages, expandConnectedHistoricalLineage, hasHistoricalLineage, periodsOf } from '../../utils/historicalPeriods.js'
+import { buildStages, expandConnectedHistoricalLineage } from '../../utils/historicalPeriods.js'
 import { navigateToHistoricalStage } from '../../utils/historicalStageNavigation.js'
-import { findConstituentEntries, hasConstituentRelation } from '../../utils/constituentOf.js'
 import { hasMapCoordinates } from '../../utils/geography.mjs'
 
 const normalizeBanknoteCatalogName = (name) =>
@@ -86,11 +85,6 @@ const selectedPeriodKey = ref('current')
 const route = useRoute()
 const router = useRouter()
 const articleInfo = computed(() => viewingPeriod.value || props.info)
-const hasLineage = computed(() => {
-  if (periodsOf(props.info).length > 0 || hasHistoricalLineage(props.info)) return true
-  if (hasConstituentRelation(props.info)) return true
-  return findConstituentEntries(props.info, props.micronationsDirectory).length > 0
-})
 const lineageDirectories = computed(() => ({
   micronations: props.micronationsDirectory,
   organizations: props.organizationsDirectory
@@ -134,22 +128,22 @@ function applyStageFromRoute() {
 }
 
 function onPeriodSelect(payload) {
-  viewingPeriod.value = payload?.isCurrent ? null : payload?.resolved || null
-  selectedPeriodKey.value = payload?.key || ''
-  if (!props.preview) {
-    const stage = payload?.isCurrent
-      ? undefined
-      : payload?.stageId
-        ? `id:${payload.stageId}`
-        : payload?.stageIndex != null
-        ? `index:${payload.stageIndex}`
-        : undefined
+  // When the selection routes to a different directory entry the navigation
+  // itself reloads this article and applyStageFromRoute fills in the period
+  // and selection key. Setting them here too would mount the article twice
+  // (the synthetic keys never match the resolved ones) and flash the wrong
+  // content first.
+  const navigated =
+    !props.preview &&
     navigateToHistoricalStage({
       router, route, entry: props.info, resolvedEntry: payload?.resolved,
       stageId: payload?.stageId, stageIndex: payload?.stageIndex,
       isCurrent: payload?.isCurrent, directories: lineageDirectories.value,
       routeName: 'DirectoryProfile', routeParam: 'micronationName', preview: props.preview
     })
+  if (!navigated) {
+    viewingPeriod.value = payload?.isCurrent ? null : payload?.resolved || null
+    selectedPeriodKey.value = payload?.key || ''
   }
   lineageModalOpen.value = false
 }
@@ -240,7 +234,7 @@ watch(
         </div>
 
         <div class="article-data-grid">
-          <div v-if="hasLineage" class="lineage-row">
+          <div class="lineage-row">
             <div class="lineage-label-cell">
               <span class="data-label lineage-label">{{ $t('directory.lineage') }}</span>
             </div>

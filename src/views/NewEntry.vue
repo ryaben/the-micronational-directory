@@ -8,7 +8,7 @@ import EntryFormModeSwitch from '../components/forms/EntryFormModeSwitch.vue'
 import HelpTooltip from '../components/shared/HelpTooltip.vue'
 import AppModal from '../components/shared/AppModal.vue'
 import EntryGuidelines from '../components/forms/EntryGuidelines.vue'
-import { buildTooltipTexts } from '../utils/entryFieldGuidance.js'
+import { buildTooltipTexts } from '../utils/entryTooltips.js'
 import '@vuepic/vue-datepicker/dist/main.css'
 
 const props = defineProps({ theme: { type: String, default: 'dark' } })

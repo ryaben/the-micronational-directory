@@ -213,6 +213,7 @@ const emit = defineEmits([
               :project-preview-micronations-directory="projectPreviewMicronationsDirectory"
               :project-preview-organizations-directory="projectPreviewOrganizationsDirectory"
               :reusable-stages="reusableStageOptions"
+              :entry-context="lineageEntryContext"
               @update:history-open="historyOpen = $event"
               @update:preview-entry-id="previewEntryId = $event"
               @update:current-stage="updateCurrentStageDraft"
@@ -312,9 +313,9 @@ import {
   buildHistoricalProjectPayload,
   draftToPeriodPayload
 } from '../../utils/entryLineagePayloads.js'
-import { constituentOfDraft, serializeConstituentOf } from '../../utils/constituentOf.js'
+import { constituentOfDraftList, serializeConstituentOfList } from '../../utils/constituentOf.js'
 import { publishedFieldChanged } from '../../utils/publishedFieldChanges.js'
-import { buildTooltipTexts } from '../../utils/entryFieldGuidance.js'
+import { buildTooltipTexts } from '../../utils/entryTooltips.js'
 import { createGitHubIssue, extractBase64Image } from '../../utils/githubFunctions.js'
 import { createFirestoreStyleId } from '../../utils/firestoreStyleId.js'
 import {
@@ -421,7 +422,7 @@ export default {
         currency: this.formPlaceholders?.newEntryCurrency || '',
         languages: [...(this.formPlaceholders?.newEntryLanguages || [])],
         memberships: [...(this.formPlaceholders?.newEntryMemberships || [])],
-        constituentOf: constituentOfDraft(entry.constituentOf),
+        constituentOf: constituentOfDraftList(entry.constituentOf),
         contactInfo: [...(this.formPlaceholders?.newEntryEmails || [])],
         websites: [...(this.formPlaceholders?.newEntryWebsites || [])],
         location: { latitude: Number(location.latitude ?? 0), longitude: Number(location.longitude ?? 0) },
@@ -497,6 +498,42 @@ export default {
         currentStageId: this.currentStageId,
         entryType: this.entryType,
         inheritedPeriodValues: this.inheritedPeriodValues
+      }
+    },
+    /**
+     * Entry-shaped context for the lineage canvas: lets edit mode decorate
+     * the draft graph with constituent/parent stages (containers, inner
+     * links, extension strips) exactly like the read-only profile map.
+     * Stage-level `constituentOf` lives on the period drafts, so each draft
+     * node becomes a stage snapshot carrying its own relation window.
+     */
+    lineageEntryContext() {
+      const stages = (this.historyLineage?.nodes || []).map((node) => ({
+        period: {
+          constituentOf: node.constituentOf,
+          foundationDate: node.from ?? node.foundationDate ?? null,
+          dissolutionDate: node.to ?? node.dissolutionDate ?? null
+        }
+      }))
+      stages.push({
+        current: true,
+        period: {
+          constituentOf: this.currentStageDraft?.constituentOf,
+          foundationDate: this.currentStageDraft?.from ?? this.foundationDate ?? null,
+          dissolutionDate: this.currentStageDraft?.to ?? this.dissolutionDate ?? null
+        }
+      })
+      return {
+        id: this.initialEntry?.id || this.editTargetId || '',
+        name: {
+          main:
+            this.formPlaceholders?.newEntryName ||
+            this.initialEntry?.name?.main ||
+            ''
+        },
+        foundationDate: this.foundationDate,
+        dissolutionDate: this.dissolutionDate,
+        historicalLineage: { stages }
       }
     },
     entryFormTitleKey() {
@@ -885,7 +922,7 @@ export default {
       }
       if (!promotedPeriod || promotedPeriod.ref) return
       const promoted = periodToDraft(promotedPeriod, this.inheritedPeriodValues)
-      promoted.from = now
+      promoted.from = node.from || node.foundationDate || now
       promoted.to = null
       promoted.flagMode = 'url'
       promoted.flagUrl = String(promotedPeriod[imageField] || promotedPeriod.flag || promotedPeriod.logo || currentImage).trim()
@@ -1162,7 +1199,7 @@ export default {
         entryData.capital = this.formPlaceholders.newEntryCapital
         entryData.currency = this.formPlaceholders.newEntryCurrency
         entryData.memberships = [...this.formPlaceholders.newEntryMemberships]
-        entryData.constituentOf = serializeConstituentOf(this.currentStageDraft?.constituentOf)
+        entryData.constituentOf = serializeConstituentOfList(this.currentStageDraft?.constituentOf)
         entryData.location = this.physicalType
           ? {
               latitude: Number(this.locationPickerMarkerPosition[1]),
@@ -1218,7 +1255,7 @@ export default {
         entryData.capital = this.formPlaceholders.newEntryCapital
         entryData.currency = this.formPlaceholders.newEntryCurrency
         entryData.memberships = this.formPlaceholders.newEntryMemberships
-        entryData.constituentOf = serializeConstituentOf(this.currentStageDraft?.constituentOf)
+        entryData.constituentOf = serializeConstituentOfList(this.currentStageDraft?.constituentOf)
 
         entryData.location = this.physicalType
           ? {

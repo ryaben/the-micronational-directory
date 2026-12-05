@@ -120,7 +120,8 @@
     "previousStage": "Previous stage",
     "nextStage": "Next stage",
     "constituentStates": "Constituent states",
-    "partOfState": "Part of {name}"
+    "partOfState": "Part of {name}",
+    "parentState": "Parent state"
   },
   "history": {
     "submitted": "Submitted by",
@@ -680,13 +681,8 @@
     "location": "Location",
     "locationNote": "Drag the pin to the micronation's location. Leave it at the default location (0, 0) if unknown.",
     "memberships": "Memberships",
-    "organizationMembership": "Supranational organizations",
-    "constituentMembership": "Constituent micronations",
-    "selectMicronations": "Select micronations",
     "constituentOf": "Constituent state of",
-    "selectConstituentState": "Select the state this micronation is part of",
-    "constituentFrom": "Joined",
-    "constituentTo": "Left",
+    "selectConstituentState": "Select the states this micronation is or was part of",
     "selectedCount": "{count} selected",
     "noResults": "No results",
     "otherMembershipPlaceholder": "Other (full name, no acronym)",
@@ -734,12 +730,15 @@
         "entryScope": "This map contains the earlier stages that form the history of the current entity in this entry. If a split becomes a separate entity with its own history and current stage, it needs its own entry and map.",
         "addConnectAndEdit": "Choose “Add stage” or import an existing stage from the dropdown. Each card shows the name, flag or logo, and dates for that period. Select a card to edit it below the map; to link it, choose “Link”, select the later stage, and set the relationship.",
         "relationshipTypes": "Continuity or renaming means the same entity continued; refoundation means a new entity succeeded it; merger joins multiple stages; split connects one stage to multiple successors; annexation records an entity absorbed by another.",
-        "branchesAndPositioning": "You can show multiple predecessors and branches, but every branch must connect directly or indirectly to the current stage in this entry. Unlinked cards can be moved freely; linked cards are arranged automatically.",
+        "branchesAndPositioning": "You can show multiple predecessors and branches, but every branch must connect directly or indirectly to the current stage in this entry. Cards are placed automatically by their dates: the foundation date is set in the stage panel, and you can drag a card's right edge to set its dissolution date — leave it open for “present”. Stages without a foundation date wait in the sidebar on the left.",
         "importPromoteAndNavigate": "Choose “Set as current” on a linked stage to make it current and archive the former current stage. Drag the canvas to pan and use the controls or mouse wheel to zoom."
       },
       "addStage": "Add stage",
       "canvasTools": "Stage canvas tools",
       "stageData": "Details for {name}",
+      "sovereignLabel": "Sovereign",
+      "constituentLabel": "Constituent",
+      "constituentOf": "Part of {name}",
       "importStage": "Import stage…",
       "import": "Import",
       "zoomOut": "Zoom out",
@@ -760,7 +759,8 @@
       "newStage": "New stage",
       "stageWithoutName": "Unnamed stage",
       "current": "Current",
-      "dragStage": "Drag to move this stage",
+      "resizeDissolution": "Drag to set the dissolution date",
+      "unstagedTitle": "No foundation date",
       "stageLocked": "Linked and positioned in the historical lineage",
       "linkedBranch": "In historical lineage",
       "unlinked": "Unlinked",
@@ -774,6 +774,11 @@
         "fusion": "Merger",
         "split": "Split",
         "annexation": "Annexation"
+      },
+      "relationEvent": {
+        "fusion": "{a} merges with {b}",
+        "split": "{a} splits into {b}",
+        "annexation": "{a} is annexed by {b}"
       },
       "aiStageTitle": "AI-powered stage autocomplete",
       "empty": "No previous stages recorded yet.",
@@ -839,6 +844,7 @@
       "dissolution": "Dissolution",
       "location": "Location",
       "memberships": "Memberships",
+      "constituentState": "Constituent state",
       "contact": "Contact media",
       "sources": "Info sources",
       "flag": "Flag",
@@ -978,13 +984,14 @@
     "Currency (or currencies) legally adopted and accepted, they could be purported as well, either physical and digital. Some micronations even include macronational fiat currencies, and they are applicable as well. If there's more than one, then add all of them separated by commas. DO NOT include their symbols between parenthesis, e.g. (K$).",
     "The full foundation date. If there's not enough information to input a full date, select the first day of the available timespan data and mark data as uncertain. For instance, if it's only known that it was founded on 1997, input January 1, 1997. If a foundation is stated on August, 2004, select August 1, 2004.",
     "The micronation's location of its territorial claims. There is no possibility for selecting polygonal ranges, only geopoint pins. So, for large territorial claims, you can mark the capital or even the leader's approximate location. In any case not applicable, just leave the blue pin as is.",
-    "Select supramicronational organizations this micronation belongs to now or belonged to in the past, regardless of membership status. You can also select other micronations from the directory when this micronation is their constituent state. Both lists support multiple selections.",
+    "Select supramicronational organizations this micronation belongs to now or belonged to in the past, regardless of membership status. Multiple selections are supported.",
     "Any communication media should be added here. This includes email addresses, social media profiles (adding the full URL, not just the username), links to chat or group invitation, forums and other similar platforms.",
     "Complete the field by adding websites that contain relevant info. This should always include official websites (if available), wiki or news articles, and unofficial websites where data was gathered from. If you come across a dead website, check it out using https://web.archive.org/ and if there is a saved snapshot, add its link here instead.",
     "Provide a direct image URL (JPG, PNG, WebP, GIF or AVIF). Due to technical limitations, only direct image links are accepted: if the source doesn't allow direct linking, re-upload the image to a temporary hosting service (e.g. Imgur or Catbox) and paste the direct URL. In the majority of cases, the national flag should be chosen here, but it could be that the State flag or even civil flag is the prevalent one. There is no possibility for adding more than one flag (e.g. co-official flags), so the most prevalent one should be added. Always add the latest and current version.",
     "Add supported facts about the entry and include the direct URL of the source for each one. Use reliable sources and keep each fact concise.",
     "Normal entries collect detailed information across the full form, including languages, type, location, memberships, contacts, and sources. Limited entries are a shorter submission with the name, an optional image, and concise facts paired with their source links, specially designed for micronations/organizations that barely present data online and it's mostly from third parties. In the majority of cases, you'll create normal entries.",
     "Optional. Only set this when the entry has permanently ceased to exist in its current state (dissolved, disbanded, or defunct). Leave it empty while the entity still exists, even if inactive.",
-    "Optional. A higher-quality or alternate version of the flag, used where supported. Provide a direct image URL — it is imported into the repository during moderation just like the main flag, so use a temporary image host if the source doesn't allow direct linking. See Flag Revival for design guidelines."
+    "Optional. A higher-quality or alternate version of the flag, used where supported. Provide a direct image URL — it is imported into the repository during moderation just like the main flag, so use a temporary image host if the source doesn't allow direct linking. See Flag Revival for design guidelines.",
+    "Select every micronation this entry is a constituent state of, such as the members of a federation, empire, or union. Multiple selections are supported and each state gets its own membership period: choose a start and end date per state. Leaving the end date empty means the relation continues to the present."
   ]
 }

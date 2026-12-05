@@ -681,6 +681,8 @@ onAuthStateChanged(auth, async (authUser) => {
                 <NewEntryForm v-if="profileDraft && profileFormDraft" :key="selectedIssueEntry.issueNumber"
                   :entry-type="selectedIssueEntry.entryType"
                   :directory-data="selectedIssueEntry.entryType === 'micronation' ? micronationsDirectory : organizationsDirectory"
+                  :micronations-directory="micronationsDirectory"
+                  :organizations-directory="organizationsDirectory"
                   :form-placeholders="profileFormDraft" :initial-entry="profileDraft"
                   :limited="selectedIssueEntry.limited" :submitted-entry="profileSubmissionDraft"
                   :initial-image-mode="profileImageMode" :is-moderation-editor="true" :saving="savingIssue"

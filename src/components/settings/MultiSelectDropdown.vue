@@ -125,7 +125,12 @@ function updateNone(checked) {
   emit('update:modelValue', checked ? [] : allValues.value)
 }
 
+function isInsideDatePickerPopup(target) {
+  return Boolean(target?.closest?.('.dp--menu-wrapper, .dp__outer_menu_wrap'))
+}
+
 function handleOutsidePointer(event) {
+  if (isInsideDatePickerPopup(event.target)) return
   if (
     !dropdownRoot.value?.contains(event.target) &&
     !dropdownMenu.value?.contains(event.target)
@@ -204,15 +209,36 @@ onBeforeUnmount(() => {
           role="separator"
         ></div>
         <div class="multi-select-option-list">
-        <label v-for="option in filteredOptions" :key="optionKey(option)" class="multi-select-option">
-          <input
-            type="checkbox"
-            :checked="modelValue.includes(optionValue(option))"
-            @change="updateOption(option, $event.target.checked)"
-          />
-          <img v-if="optionImage(option)" class="multi-select-option-image" :src="optionImage(option)" alt="" loading="lazy" />
-          <span>{{ optionLabel(option) }}</span>
-        </label>
+        <div
+          v-for="option in filteredOptions"
+          :key="optionKey(option)"
+          class="multi-select-option-row"
+          :class="{
+            'multi-select-option-row--expanded':
+              $slots.selection && modelValue.includes(optionValue(option))
+          }"
+        >
+          <label class="multi-select-option">
+            <input
+              type="checkbox"
+              :checked="modelValue.includes(optionValue(option))"
+              @change="updateOption(option, $event.target.checked)"
+            />
+            <img v-if="optionImage(option)" class="multi-select-option-image" :src="optionImage(option)" alt="" loading="lazy" />
+            <span>{{ optionLabel(option) }}</span>
+          </label>
+          <div
+            v-if="$slots.selection && modelValue.includes(optionValue(option))"
+            class="multi-select-option-extra"
+          >
+            <slot
+              name="selection"
+              :value="optionValue(option)"
+              :option="option"
+              :remove="() => updateOption(option, false)"
+            />
+          </div>
+        </div>
         <span v-if="searchable && !filteredOptions.length" class="multi-select-empty">{{ noOptionsLabel }}</span>
         </div>
         </div>
@@ -272,6 +298,36 @@ onBeforeUnmount(() => {
 .multi-select-dropdown.is-open .multi-select-chevron {
   margin-top: 4px;
   transform: rotate(225deg);
+}
+
+.multi-select-option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.multi-select-option-row:hover {
+  background: var(--navbar-tab-background-color-hover);
+}
+
+.multi-select-option-row--expanded {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+}
+
+.multi-select-option-row .multi-select-option {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+
+.multi-select-option-extra {
+  min-width: 0;
 }
 
 .multi-select-options {

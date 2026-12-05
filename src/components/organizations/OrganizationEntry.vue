@@ -190,7 +190,11 @@ export default {
     methods: {
         profileRoute(entry) {
             if (entry.historicalEntryOwnerId && entry.historicalStageId) {
-                return `/organizations/${encodeURIComponent(entry.historicalEntryOwnerId)}?stage=${encodeURIComponent(`id:${entry.historicalStageId}`)}`;
+                const owner = store.getters.organizations.find(
+                    item => String(item.id) === String(entry.historicalEntryOwnerId)
+                );
+                const ownerSlug = owner?.name?.main || entry.historicalEntryOwnerId;
+                return `/organizations/${encodeURIComponent(ownerSlug)}?stage=${encodeURIComponent(`id:${entry.historicalStageId}`)}`;
             }
             const matches = store.getters.organizations.filter(item => item.name.main === entry.name.main);
             const identifier = matches.length > 1 ? entry.id : entry.name.main;

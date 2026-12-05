@@ -6,7 +6,7 @@ import HistoricalLineageEdges from './HistoricalLineageEdges.vue'
 import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
 import { createFirestoreStyleId } from '../../utils/firestoreStyleId.js'
-import { translate } from '../../i18n.js'
+import { translate, useI18n } from '../../i18n.js'
 import { useGraphCanvasNavigation } from '../../composables/useGraphCanvasNavigation.js'
 import {
   findPeriodById,
@@ -15,6 +15,30 @@ import {
   periodImage,
   periodStart
 } from '../../utils/historicalPeriods.js'
+import {
+  SECONDS_PER_YEAR,
+  monthTickSeconds,
+  pickYearTickStep,
+  yearTickSeconds
+} from '../../utils/timelineScale.js'
+import {
+  DEFAULT_HISTORICAL_LINEAGE_RELATION,
+  HISTORICAL_LINEAGE_EVENT_GUIDE_RELATIONS,
+  HISTORICAL_LINEAGE_INNER_LINK_RELATIONS,
+  HISTORICAL_LINEAGE_LAYOUT,
+  HISTORICAL_LINEAGE_RELATIONS_BY_TYPE,
+  HISTORICAL_PARENT_CONTAINER_COLORS
+} from '../../constants/historicalLineage.js'
+import { normalizeConstituentOfList } from '../../utils/constituentOf.js'
+import { withConstituentGraphs, withParentGraphs } from '../../utils/constituentGraphs.js'
+import {
+  buildStateTabMap,
+  dateSeconds,
+  hasHistoricalLineagePath,
+  layoutEndSeconds,
+  layoutStartSeconds,
+  roundedPolygonPath
+} from '../../utils/historicalLineageLayout.js'
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
@@ -36,7 +60,8 @@ const props = defineProps({
   dark: { type: Boolean, default: true },
   micronationsDirectory: { type: Array, default: () => [] },
   organizationsDirectory: { type: Array, default: () => [] },
-  reusableStages: { type: Array, default: () => [] }
+  reusableStages: { type: Array, default: () => [] },
+  entryContext: { type: Object, default: null }
 })
 const emit = defineEmits([
   'update:modelValue',
@@ -49,6 +74,7 @@ const emit = defineEmits([
 ])
 
 const graph = ref(props.modelValue)
+const { locale } = useI18n()
 const selectedId = ref(props.selectedStageId || props.currentStageId)
 const pendingLink = ref(null)
 const instructionsOpen = ref(false)
@@ -60,21 +86,22 @@ const instructionKeys = [
   'branchesAndPositioning',
   'importPromoteAndNavigate'
 ]
-const cardDrag = ref(null)
-const freePositions = ref({})
+const resizeDrag = ref(null)
 const viewport = ref(null)
 const world = ref(null)
 const { zoom, offset, draggingCanvas, startPan, movePan, endPan, zoomAt, wheelZoom } =
   useGraphCanvasNavigation({
     viewport,
     initialOffset: { x: 20, y: 20 },
-    onZoom: updateEdges
+    onZoom: updateEdges,
+    getBounds: panBounds
   })
 const edgePaths = ref([])
+const presentPaths = ref([])
+const endPaths = ref([])
+const cardHeights = ref({})
 const currentCardHeight = ref(0)
 const cardWidth = computed(() => (props.readOnly ? 340 : 430))
-const columnGap = computed(() => (props.readOnly ? 430 : 510))
-const rowGap = 230
 let resizeObserver = null
 let initialViewReady = false
 
@@ -83,85 +110,33 @@ const currentNode = computed(() => ({
   current: true,
   nameMain: props.currentName || 'Etapa vigente',
   nameTitle: props.currentTitle,
-  from: props.currentDate,
+  from: props.currentStage?.from ?? props.currentStage?.foundationDate ?? props.currentDate,
+  to: props.currentStage?.to ?? props.currentStage?.dissolutionDate ?? null,
+  dissolutionDate: props.currentStage?.to ?? props.currentStage?.dissolutionDate ?? null,
   flagUrl: props.currentImage
 }))
-const effectiveNodes = computed(() => graph.value.nodes)
-const effectiveLinks = computed(() => graph.value.links)
-const containerNodes = computed(() =>
-  effectiveNodes.value.filter((node) => node.containerParent === props.currentStageId)
-)
-const insideContainerNodes = computed(() =>
-  containerNodes.value.filter((node) => node.containerInside)
-)
-const hasContainer = computed(() => props.readOnly && insideContainerNodes.value.length > 0)
-const containerColumnOffset = computed(() => (hasContainer.value ? 1 : 0))
-
-function constituentGroupKey(node) {
-  const parts = String(node.lineageId || '').split(':')
-  return parts.length > 2 ? parts[1] : String(node.constituentEntryName || node.lineageId)
-}
-
-/**
- * Constituent cards that fall outside the container are layered by their
- * distance (in lineage links) to the nearest inside card, so each child's
- * own timeline keeps flowing leftwards into the container.
- */
-const outsideContainerLayers = computed(() => {
-  const groups = new Map()
-  for (const node of containerNodes.value) {
-    if (node.containerInside) continue
-    const key = constituentGroupKey(node)
-    if (!groups.has(key)) groups.set(key, { inside: [], outside: [] })
-    groups.get(key).outside.push(node)
+const directories = computed(() => ({
+  micronations: props.micronationsDirectory || [],
+  organizations: props.organizationsDirectory || []
+}))
+const renderedGraph = computed(() => {
+  if (props.readOnly || !props.entryContext) return graph.value
+  const own = {
+    nodes: graph.value.nodes,
+    links: graph.value.links,
+    currentStageId: String(props.currentStageId)
   }
-  for (const node of insideContainerNodes.value) {
-    const key = constituentGroupKey(node)
-    if (groups.has(key)) groups.get(key).inside.push(node)
-  }
-  const layerById = new Map()
-  let maxLayer = 0
-  for (const { inside, outside } of groups.values()) {
-    const insideIds = new Set(inside.map((node) => node.lineageId))
-    const distance = new Map([...insideIds].map((id) => [id, 0]))
-    const predecessors = new Map()
-    for (const link of effectiveLinks.value) {
-      if (!predecessors.has(link.to)) predecessors.set(link.to, [])
-      predecessors.get(link.to).push(link.from)
-    }
-    const queue = [...insideIds]
-    while (queue.length) {
-      const id = queue.shift()
-      for (const from of predecessors.get(id) || []) {
-        if (distance.has(from)) continue
-        distance.set(from, distance.get(id) + 1)
-        queue.push(from)
-      }
-    }
-    let groupMax = 0
-    for (const node of outside) {
-      const layer = distance.has(node.lineageId) ? distance.get(node.lineageId) : null
-      if (layer != null) {
-        layerById.set(node.lineageId, layer)
-        groupMax = Math.max(groupMax, layer)
-      }
-    }
-    // Cards downstream of the container (e.g. after a secession) have no path
-    // back to an inside card; park them one extra column to the left.
-    for (const node of outside) {
-      if (!layerById.has(node.lineageId)) {
-        layerById.set(node.lineageId, groupMax + 1)
-        groupMax += 1
-      }
-    }
-    maxLayer = Math.max(maxLayer, groupMax)
-  }
-  return { layerById, maxLayer }
+  return withParentGraphs(
+    withConstituentGraphs(own, props.entryContext, directories.value),
+    props.entryContext,
+    directories.value
+  )
 })
-const maxOutsideLayer = computed(() => outsideContainerLayers.value.maxLayer)
-const containerParentNode = computed(() =>
-  insideContainerNodes.value.find((node) => node.containerKind === 'parent')
-)
+const effectiveNodes = computed(() => renderedGraph.value.nodes)
+const effectiveLinks = computed(() => renderedGraph.value.links)
+function isForeignStageNode(node) {
+  return Boolean(node?.containerParent)
+}
 const displayNodes = computed(() =>
   effectiveNodes.value.map((node) => {
     if (!node.ref) return node
@@ -181,7 +156,47 @@ const displayNodes = computed(() =>
     }
   })
 )
-const allNodes = computed(() => [...displayNodes.value, currentNode.value])
+const insideContainerNodes = computed(() =>
+  displayNodes.value.filter((node) => node.containerParent && node.containerInside)
+)
+const containerGroups = computed(() => {
+  const groups = new Map()
+  for (const node of insideContainerNodes.value) {
+    const key = String(node.containerParent)
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(node)
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) =>
+      a === String(props.currentStageId)
+        ? -1
+        : b === String(props.currentStageId)
+          ? 1
+          : a.localeCompare(b)
+    )
+    .map(([parentId, members], index) => ({
+      parentId,
+      members,
+      color: HISTORICAL_PARENT_CONTAINER_COLORS[index % HISTORICAL_PARENT_CONTAINER_COLORS.length]
+    }))
+})
+const hasContainer = computed(() => containerGroups.value.length > 0)
+const containerColorById = computed(() => {
+  const map = new Map()
+  for (const group of containerGroups.value) map.set(group.parentId, group.color)
+  return map
+})
+const allNodes = computed(() => {
+  const currentId = String(currentNode.value.lineageId)
+  const nodes = displayNodes.value.map((node) =>
+    String(node.lineageId) === currentId && !node.current
+      ? { ...node, current: true }
+      : node
+  )
+  const ids = new Set(nodes.map((node) => String(node.lineageId)))
+  if (!ids.has(currentId)) nodes.push(currentNode.value)
+  return nodes
+})
 const nodeById = computed(() => new Map(allNodes.value.map((node) => [node.lineageId, node])))
 const selectedNode = computed(() => nodeById.value.get(selectedId.value) || currentNode.value)
 const selectedHistoricalNode = computed(() => selectedNode.value)
@@ -208,217 +223,798 @@ const lockedIds = computed(() => {
   return connected
 })
 
-const rankById = computed(() => {
-  const cache = new Map([
-    [props.currentStageId, 0],
-    ...effectiveNodes.value.filter((node) => node.current).map((node) => [node.lineageId, 0])
-  ])
-  function rank(id, path = new Set()) {
-    if (cache.has(id)) return cache.get(id)
-    if (path.has(id)) return 1
-    const nextPath = new Set(path).add(id)
-    const successors = effectiveLinks.value.filter(
-      (link) => link.from === id && nodeById.value.has(link.to)
-    )
-    const value = successors.length
-      ? Math.max(...successors.map((link) => 1 + rank(link.to, nextPath)))
-      : 1
-    cache.set(id, value)
-    return value
-  }
-  lockedIds.value.forEach((id) => rank(id))
-  return cache
-})
-const maxRank = computed(() =>
-  Math.max(
-    0,
-    ...[...rankById.value.entries()]
-      .filter(([id]) => lockedIds.value.has(id))
-      .map(([, rank]) => rank)
+const layoutNodes = computed(() => {
+  const nodes = displayNodes.value.filter(
+    (node) =>
+      !(node.containerParent && node.containerInside) &&
+      (props.readOnly ||
+        node.containerParent ||
+        node.current ||
+        String(node.lineageId) === String(props.currentStageId) ||
+        layoutStartSeconds(node) != null)
   )
-)
-const maxColumnCount = computed(() => {
-  const counts = new Map([[0, 1]])
-  for (const node of effectiveNodes.value) {
-    const rank = rankById.value.get(node.lineageId) ?? 1
-    counts.set(rank, (counts.get(rank) || 0) + 1)
+  if (!nodes.some((node) => String(node.lineageId) === String(props.currentStageId))) {
+    nodes.push(currentNode.value)
   }
-  return Math.max(1, ...counts.values())
+  return nodes
 })
-const worldWidth = computed(() =>
-  props.readOnly
-    ? Math.max(
-        cardWidth.value + 120,
-        (maxRank.value + containerColumnOffset.value + maxOutsideLayer.value) * columnGap.value +
-          cardWidth.value +
-          120
+
+function isStagedNode(node) {
+  return (
+    props.readOnly ||
+    node.containerParent ||
+    node.current ||
+    String(node.lineageId) === String(props.currentStageId) ||
+    layoutStartSeconds(node) != null
+  )
+}
+
+const mapNodes = computed(() => allNodes.value.filter(isStagedNode))
+const unstagedNodes = computed(() =>
+  props.readOnly ? [] : allNodes.value.filter((node) => !isStagedNode(node))
+)
+
+const timeAxis = computed(() => {
+  const now = Math.floor(Date.now() / 1000)
+  let min = Infinity
+  let max = -Infinity
+  let hasOpenEnded = false
+  for (const node of allNodes.value) {
+    const start = layoutStartSeconds(node)
+    const end = layoutEndSeconds(node)
+    if (start != null) min = Math.min(min, start)
+    if (end != null) max = Math.max(max, end)
+    else hasOpenEnded = true
+  }
+  if (!Number.isFinite(min)) min = now - 10 * SECONDS_PER_YEAR
+  if (hasOpenEnded) max = Math.max(max, now)
+  if (!Number.isFinite(max) || max <= min) max = min + 10 * SECONDS_PER_YEAR
+  const span = max - min
+  const pad = Math.max(span * 0.05, 20 * 24 * 60 * 60)
+  const axisMin = min - span * 0.1
+  const axisMax = max + pad
+  const spanYears = (axisMax - axisMin) / SECONDS_PER_YEAR
+  const pxPerYear = Math.max(140, 2400 / Math.max(spanYears, 0.5))
+  const timeWidth = spanYears * pxPerYear
+  const leftMargin = 60
+  const worldWidth =
+    leftMargin + timeWidth + cardWidth.value + (hasContainer.value ? cardWidth.value + 140 : 80)
+  const xFor = (seconds) =>
+    leftMargin + ((seconds - axisMin) / (axisMax - axisMin)) * timeWidth
+  const secondsForX = (x) =>
+    axisMin + ((x - leftMargin) / timeWidth) * (axisMax - axisMin)
+  return {
+    axisMin,
+    axisMax,
+    xFor,
+    secondsForX,
+    worldWidth,
+    timeWidth,
+    pxPerSecond: timeWidth / Math.max(axisMax - axisMin, 1),
+    now,
+    hasOpenEnded
+  }
+})
+
+const laneIndexById = computed(() => {
+  const axis = timeAxis.value
+  const items = layoutNodes.value
+    .map((node) => {
+      const id = String(node.lineageId)
+      const rawStart = layoutStartSeconds(node)
+      const rawEnd = layoutEndSeconds(node)
+      const start = rawStart ?? axis.axisMin
+      const end = rawEnd == null ? axis.now : Math.max(rawEnd, start)
+      return { node, id, start, end }
+    })
+    .sort((a, b) => a.start - b.start || a.end - b.end || a.id.localeCompare(b.id))
+  const infoById = new Map(items.map((item) => [item.id, item]))
+  const predecessorsById = new Map()
+  for (const link of effectiveLinks.value) {
+    const to = String(link.to)
+    if (!predecessorsById.has(to)) predecessorsById.set(to, [])
+    predecessorsById.get(to).push({
+      id: String(link.from),
+      relation: link.relation || 'continuity'
+    })
+  }
+  const lanes = []
+  const laneOf = new Map()
+  const parentItem = hasContainer.value
+    ? items.find((item) => item.id === String(props.currentStageId))
+    : null
+  const parentSpan = parentItem ? { start: parentItem.start, end: parentItem.end } : null
+  const overlapsParent = (item) =>
+    parentSpan != null && item.start < parentSpan.end && item.end > parentSpan.start
+  for (const item of items) {
+    if (parentItem && item.id === parentItem.id) continue
+    const blockedTop = overlapsParent(item)
+    const predecessors = predecessorsById.get(item.id) || []
+    const splitOnly =
+      predecessors.length > 0 && predecessors.every((pred) => pred.relation === 'split')
+    let preferred = -1
+    let bestEnd = -Infinity
+    if (!splitOnly) {
+      for (const pred of predecessors) {
+        if (pred.relation === 'split') continue
+        const predecessor = infoById.get(pred.id)
+        const predecessorLane = predecessor ? laneOf.get(predecessor.id) : undefined
+        if (predecessorLane == null || predecessor.end <= bestEnd) continue
+        if (predecessorLane === 0 && blockedTop) continue
+        bestEnd = predecessor.end
+        preferred = predecessorLane
+      }
+    }
+    const laneFits = (laneIndex) =>
+      lanes[laneIndex].lastEnd <= item.start + HISTORICAL_LINEAGE_LAYOUT.laneSuccessionToleranceSeconds
+    let lane =
+      !splitOnly && preferred >= 0 && laneFits(preferred)
+        ? preferred
+        : lanes.findIndex(
+            (entry, index) => laneFits(index) && !(index === 0 && blockedTop)
+          )
+    if (lane < 0 || splitOnly) {
+      lane = lanes.length
+      lanes.push({ lastEnd: -Infinity })
+    }
+    lanes[lane].lastEnd = Math.max(lanes[lane].lastEnd, item.end)
+    laneOf.set(item.id, lane)
+  }
+  if (parentItem) {
+    if (!lanes[0]) lanes.push({ lastEnd: -Infinity })
+    laneOf.set(parentItem.id, 0)
+  }
+  return { laneOf, laneCount: lanes.length }
+})
+
+const worldWidth = computed(() => timeAxis.value.worldWidth)
+
+const containerMetrics = computed(() => {
+  if (!hasContainer.value) return null
+  const cardOffset = Math.round((HISTORICAL_LINEAGE_LAYOUT.rowGap - 150) / 2)
+  const parentTop = 30 + cardOffset
+  const memberCount = insideContainerNodes.value.length
+  const memberTop = parentTop + (currentCardHeight.value || 130) + HISTORICAL_LINEAGE_LAYOUT.containerMemberGap
+  const containerBottom =
+    memberTop + Math.max(0, memberCount - 1) * HISTORICAL_LINEAGE_LAYOUT.containerRowGap + 124 + 30
+  return { parentTop, containerBottom, cardOffset }
+})
+
+const worldHeight = computed(() => {
+  const axisStrip = 46
+  const count = laneIndexById.value.laneCount
+  const metrics = containerMetrics.value
+  let base
+  if (props.readOnly || metrics) {
+    if (metrics) {
+      const lastLaneTop =
+        count > 1 ? metrics.containerBottom + 40 + (count - 2) * HISTORICAL_LINEAGE_LAYOUT.rowGap + metrics.cardOffset : metrics.parentTop
+      base = Math.max(380, lastLaneTop + 200 + axisStrip)
+    } else {
+      base = Math.max(380, count * HISTORICAL_LINEAGE_LAYOUT.rowGap + axisStrip + 80)
+    }
+  } else {
+    base = Math.max(1800, effectiveNodes.value.length * HISTORICAL_LINEAGE_LAYOUT.rowGap + 240)
+  }
+  return Math.max(base, insideContainerNodes.value.length * HISTORICAL_LINEAGE_LAYOUT.containerRowGap + 400)
+})
+
+function panBounds() {
+  const el = viewport.value
+  if (!el) return null
+  const w = el.clientWidth
+  const h = el.clientHeight
+  const scale = zoom.value || 1
+  const worldW = worldWidth.value * scale
+  const worldH = worldHeight.value * scale
+  return {
+    minX: HISTORICAL_LINEAGE_LAYOUT.panMargin - worldW,
+    maxX: w - HISTORICAL_LINEAGE_LAYOUT.panMargin,
+    minY: HISTORICAL_LINEAGE_LAYOUT.panMargin - worldH,
+    maxY: h - HISTORICAL_LINEAGE_LAYOUT.panMargin
+  }
+}
+
+function stageFallbackName() {
+  return translate('entryForm.periods.stageWithoutName')
+}
+
+const laneOrigins = computed(() => {
+  const count = laneIndexById.value.laneCount
+  const metrics = containerMetrics.value
+  if (metrics) {
+    const origins = [metrics.parentTop]
+    for (let index = 1; index < count; index++) {
+      origins.push(
+        metrics.containerBottom + 40 + (index - 1) * HISTORICAL_LINEAGE_LAYOUT.rowGap + metrics.cardOffset
       )
-    : Math.max(3000, (maxRank.value + 1) * columnGap.value + cardWidth.value + 120)
-)
-const worldHeight = computed(() =>
-  Math.max(
-    props.readOnly
-      ? Math.max(380, maxColumnCount.value * rowGap + 150)
-      : Math.max(1800, effectiveNodes.value.length * rowGap + 240),
-    insideContainerNodes.value.length * rowGap * 2 + 400
+    }
+    return origins
+  }
+  const available = Math.max(0, worldHeight.value - 46 - 40)
+  const startY = Math.max(30, Math.round((available - count * HISTORICAL_LINEAGE_LAYOUT.rowGap) / 2))
+  const cardOffset = Math.round((HISTORICAL_LINEAGE_LAYOUT.rowGap - 150) / 2)
+  return Array.from({ length: count }, (_, index) => startY + index * HISTORICAL_LINEAGE_LAYOUT.rowGap + cardOffset)
+})
+
+const viewportSize = ref({ width: 0, height: 0 })
+const fusionRootIds = computed(() => {
+  const incoming = new Map()
+  const { laneOf } = laneIndexById.value
+  for (const link of effectiveLinks.value) {
+    if (link.relation !== 'fusion') continue
+    const targetId = String(link.to)
+    if (!incoming.has(targetId)) incoming.set(targetId, [])
+    incoming.get(targetId).push(String(link.from))
+  }
+  const roots = new Set()
+  for (const [targetId, sourceIds] of incoming) {
+    const uniqueSources = [...new Set(sourceIds)]
+    const target = nodeById.value.get(targetId)
+    const targetStart = target ? layoutStartSeconds(target) : null
+    if (uniqueSources.length < 2 || targetStart == null) continue
+    const sourceLanes = new Set(uniqueSources.map((id) => laneOf.get(id)).filter((lane) => lane != null))
+    if (sourceLanes.size < 2) continue
+    const allMergeAtFoundation = uniqueSources.every((id) => {
+      const source = nodeById.value.get(id)
+      const event = source ? layoutEndSeconds(source) : null
+      return event == null || Math.abs(event - targetStart) <= HISTORICAL_LINEAGE_LAYOUT.laneSuccessionToleranceSeconds
+    })
+    if (allMergeAtFoundation) roots.add(targetId)
+  }
+  return roots
+})
+
+const screenGuides = computed(() => {
+  const axis = timeAxis.value
+  const viewZoom = Math.max(zoom.value || 1, 0.01)
+  const viewWidth = viewportSize.value.width || viewport.value?.clientWidth || 800
+  const toScreenX = (seconds) => axis.xFor(seconds) * viewZoom + offset.value.x
+  const viewStart = Math.max(axis.axisMin, axis.secondsForX(-offset.value.x / viewZoom))
+  const viewEnd = Math.min(
+    axis.axisMax,
+    axis.secondsForX((viewWidth - offset.value.x) / viewZoom)
   )
-)
+  const guides = []
+  if (viewEnd > viewStart) {
+    const visibleSpanYears =
+      viewWidth / (viewZoom * axis.pxPerSecond * SECONDS_PER_YEAR)
+    const yearStep = pickYearTickStep(visibleSpanYears)
+    for (const tick of yearTickSeconds(axis.axisMin, axis.axisMax, { step: yearStep })) {
+      guides.push({ ...tick, x: toScreenX(tick.seconds) })
+    }
+    const pxPerMonth = (axis.pxPerSecond * SECONDS_PER_YEAR * viewZoom) / 12
+    if (pxPerMonth >= 14) {
+      const monthsInView = ((viewEnd - viewStart) / SECONDS_PER_YEAR) * 12
+      const monthStep = Math.max(1, Math.ceil(monthsInView / 36))
+      for (const tick of monthTickSeconds(viewStart, viewEnd, {
+        maxTicks: 48,
+        stepMonths: monthStep,
+        locale: locale.value === 'es' ? 'es-419' : 'en-US'
+      })) {
+        guides.push({ ...tick, x: toScreenX(tick.seconds) })
+      }
+    }
+  }
+  const guidedNodeIds = new Set()
+  for (const node of allNodes.value) {
+    const id = String(node.lineageId)
+    if (guidedNodeIds.has(id)) continue
+    guidedNodeIds.add(id)
+    const start = layoutStartSeconds(node)
+    if (start != null && !fusionRootIds.value.has(id)) {
+      guides.push({ key: `foundation-${id}`, kind: 'foundation', x: toScreenX(start), label: '' })
+    }
+    const end = layoutEndSeconds(node)
+    const hasSuccessor = effectiveLinks.value.some(
+      (link) => String(link.from) === id
+    )
+    if (end != null && !hasSuccessor) {
+      guides.push({ key: `dissolution-${id}`, kind: 'dissolution', x: toScreenX(end), label: '' })
+    }
+  }
+  const seenEvents = new Set()
+  for (const link of effectiveLinks.value) {
+    const relation = link.relation || 'continuity'
+    if (!HISTORICAL_LINEAGE_EVENT_GUIDE_RELATIONS.has(relation)) continue
+    const source = nodeById.value.get(link.from)
+    const target = nodeById.value.get(link.to)
+    const targetStart = target ? layoutStartSeconds(target) : null
+    const sourceEnd = source ? layoutEndSeconds(source) : null
+    const eventSeconds =
+      relation === 'split' ? (targetStart ?? sourceEnd) : (sourceEnd ?? targetStart)
+    if (eventSeconds == null) continue
+    const key = relation === 'fusion'
+      ? `${relation}-${link.to}-${eventSeconds}`
+      : `${relation}-${link.from}-${link.to}`
+    if (seenEvents.has(key)) continue
+    seenEvents.add(key)
+    guides.push({
+      key: `event-${key}`,
+      kind: relation,
+      x: toScreenX(eventSeconds),
+      targetId: relation === 'fusion' ? String(link.to) : null,
+      label: ''
+    })
+  }
+  if (axis.hasOpenEnded) {
+    guides.push({
+      key: 'present',
+      kind: 'present',
+      x: toScreenX(axis.now),
+      label: translate('directory.present')
+    })
+  }
+  return guides.sort((a, b) => a.x - b.x)
+})
+const fusionGuideOverlays = computed(() => {
+  const scale = Math.max(zoom.value || 1, 0.01)
+  return screenGuides.value.flatMap((guide) => {
+    if (guide.kind !== 'fusion' || !guide.targetId) return []
+    const position = cardPositions.value[guide.targetId]
+    if (!position) return []
+    const node = nodeById.value.get(guide.targetId)
+    const isMini = miniStageInfo.value.has(guide.targetId)
+    const cardHeight = isMini
+      ? miniStageHeight.value
+      : (cardHeights.value[guide.targetId] ||
+          (guide.targetId === String(props.currentStageId) ? currentCardHeight.value : 0) || 124) + 2
+    return [{
+      key: `${guide.key}-overlay`,
+      x: (guide.x - offset.value.x) / scale,
+      top: position.y,
+      height: cardHeight,
+      borderWidth: 2 / scale,
+      targetId: node?.lineageId || guide.targetId
+    }]
+  })
+})
+const screenGuideLines = computed(() => {
+  const scale = Math.max(zoom.value || 1, 0.01)
+  const viewportHeight = viewportSize.value.height || viewport.value?.clientHeight || 0
+  const overlaysByKey = new Map(fusionGuideOverlays.value.map((guide) => [guide.key, guide]))
+  const lines = []
+  for (const guide of screenGuides.value) {
+    if (guide.kind === 'month') continue
+    const overlay = guide.kind === 'fusion' ? overlaysByKey.get(`${guide.key}-overlay`) : null
+    if (!overlay) {
+      lines.push(guide)
+      continue
+    }
+    const cardTop = overlay.top * scale + offset.value.y
+    const cardBottom = cardTop + overlay.height * scale
+    const upperHeight = Math.min(viewportHeight, Math.max(0, cardTop))
+    const lowerTop = Math.min(viewportHeight, Math.max(0, cardBottom))
+    if (upperHeight > 0) {
+      lines.push({
+        ...guide,
+        key: `${guide.key}-above-target`,
+        segmentTop: 0,
+        segmentHeight: upperHeight
+      })
+    }
+    if (lowerTop < viewportHeight) {
+      lines.push({
+        ...guide,
+        key: `${guide.key}-below-target`,
+        segmentTop: lowerTop,
+        segmentHeight: viewportHeight - lowerTop
+      })
+    }
+  }
+  return lines
+})
 
 const cardPositions = computed(() => {
   const positions = {}
-  const centerY = Math.round((worldHeight.value - 160) / 2)
-  const currentX = worldWidth.value - cardWidth.value - 80
-  const additionalCurrent = effectiveNodes.value.filter((node) => node.current)
-  const currentGroupHeight = additionalCurrent.length * rowGap + 170
-  const currentGroupStart = props.readOnly
-    ? Math.max(30, Math.round((worldHeight.value - currentGroupHeight) / 2))
-    : centerY
-  positions[props.currentStageId] = { x: currentX, y: currentGroupStart }
-  additionalCurrent.forEach((node, index) => {
-    positions[node.lineageId] = freePositions.value[node.lineageId] || {
-      x: currentX,
-      y: currentGroupStart + (index + 1) * rowGap
-    }
-  })
+  const axis = timeAxis.value
+  const laneY = laneOrigins.value
+  const { laneOf } = laneIndexById.value
 
-  for (let rank = 1; rank <= maxRank.value; rank++) {
-    const columnNodes = effectiveNodes.value
-      .filter(
-        (node) => lockedIds.value.has(node.lineageId) && rankById.value.get(node.lineageId) === rank
-      )
-      .map((node) => {
-        const successors = effectiveLinks.value
-          .filter((link) => link.from === node.lineageId && positions[link.to])
-          .map((link) => positions[link.to].y)
-        return {
-          node,
-          anchor: successors.length
-            ? successors.reduce((a, b) => a + b, 0) / successors.length
-            : centerY
-        }
-      })
-      .sort((a, b) => a.anchor - b.anchor || a.node.lineageId.localeCompare(b.node.lineageId))
-    let nextY = -Infinity
-    const placedNodes = columnNodes.map(({ node, anchor }) => {
-      const y = Math.max(anchor, nextY + rowGap)
-      nextY = y
-      return { node, y }
-    })
-    const overflow = placedNodes.length
-      ? Math.max(0, placedNodes[placedNodes.length - 1].y - (worldHeight.value - 190))
-      : 0
-    placedNodes.forEach(({ node, y }) => {
-      positions[node.lineageId] = {
-        x: Math.max(
-          40,
-          currentX - (rank + containerColumnOffset.value) * columnGap.value
-        ),
-        y: Math.max(30, y - overflow)
-      }
-    })
-  }
-
-  if (containerNodes.value.length) {
-    const insideX = currentX - columnGap.value
-    const currentY = positions[props.currentStageId]?.y ?? centerY
-    // The parent card straddles the container's top border, so member cards
-    // stack in a column just below that border line.
-    const borderTop = currentY + (currentCardHeight.value || 95) / 2
-    const inside = [...insideContainerNodes.value].sort((a, b) =>
-      String(a.lineageId).localeCompare(String(b.lineageId))
-    )
-    inside.forEach((node, index) => {
-      positions[node.lineageId] = {
-        x: insideX,
-        y: Math.max(
-          30,
-          Math.min(
-            worldHeight.value - 190,
-            borderTop + 46 + index * rowGap
-          )
-        )
-      }
-    })
-
-    const { layerById } = outsideContainerLayers.value
-    const layers = new Map()
-    for (const node of containerNodes.value) {
-      if (node.containerInside) continue
-      const layer = layerById.get(node.lineageId) ?? 1
-      if (!layers.has(layer)) layers.set(layer, [])
-      layers.get(layer).push(node)
-    }
-    for (const layer of [...layers.keys()].sort((a, b) => a - b)) {
-      const layerNodes = layers.get(layer)
-        .map((node) => {
-          const successors = effectiveLinks.value
-            .filter((link) => link.from === node.lineageId && positions[link.to])
-            .map((link) => positions[link.to].y)
-          return {
-            node,
-            anchor: successors.length
-              ? successors.reduce((a, b) => a + b, 0) / successors.length
-              : centerY
-          }
-        })
-        .sort((a, b) => a.anchor - b.anchor || String(a.node.lineageId).localeCompare(String(b.node.lineageId)))
-      let nextY = -Infinity
-      const placed = layerNodes.map(({ node, anchor }) => {
-        const y = Math.max(anchor, nextY + rowGap)
-        nextY = y
-        return { node, y }
-      })
-      const overflow = placed.length
-        ? Math.max(0, placed[placed.length - 1].y - (worldHeight.value - 190))
-        : 0
-      const x = Math.max(
-        40,
-        currentX - (maxRank.value + containerColumnOffset.value + layer) * columnGap.value
-      )
-      placed.forEach(({ node, y }) => {
-        positions[node.lineageId] = { x, y: Math.max(30, y - overflow) }
-      })
+  for (const node of layoutNodes.value) {
+    const id = String(node.lineageId)
+    const lane = laneOf.get(id)
+    const rawStart = layoutStartSeconds(node)
+    positions[id] = {
+      x:
+        rawStart == null
+          ? 40
+          : Math.max(
+              40,
+              Math.min(axis.worldWidth - cardWidth.value - 40, axis.xFor(rawStart))
+            ),
+      y: lane != null ? laneY[lane] : 90
     }
   }
 
-  effectiveNodes.value
-    .filter(
-      (node) =>
-        !lockedIds.value.has(node.lineageId) &&
-        node.containerParent !== props.currentStageId
-    )
-    .forEach((node, index) => {
-      positions[node.lineageId] = freePositions.value[node.lineageId] || {
-        x: Math.max(30, currentX - columnGap.value),
-        y: 90 + index * rowGap
-      }
+  for (const group of containerGroups.value) {
+    const parentPosition = positions[group.parentId]
+    if (!parentPosition) continue
+    const inside = [...group.members].sort((a, b) => {
+      const aStart = layoutStartSeconds(a) ?? Infinity
+      const bStart = layoutStartSeconds(b) ?? Infinity
+      return aStart - bStart || String(a.lineageId).localeCompare(String(b.lineageId))
     })
+    const parentHeight =
+      cardHeights.value[group.parentId] ||
+      (group.parentId === props.currentStageId ? currentCardHeight.value : 0) ||
+      130
+    let cursorY = parentPosition.y + parentHeight + HISTORICAL_LINEAGE_LAYOUT.containerMemberGap
+    inside.forEach((node) => {
+      const id = String(node.lineageId)
+      const rawStart = layoutStartSeconds(node)
+      positions[id] = {
+        x:
+          rawStart == null
+            ? 40
+            : Math.max(
+                40,
+                Math.min(axis.worldWidth - cardWidth.value - 40, axis.xFor(rawStart))
+              ),
+        y: Math.max(30, Math.min(worldHeight.value - 190, cursorY))
+      }
+      cursorY += (cardHeights.value[node.lineageId] || 124) + HISTORICAL_LINEAGE_LAYOUT.containerMemberGap
+    })
+  }
   return positions
 })
 
-const containerBounds = computed(() => {
-  if (!hasContainer.value) return null
-  const ids = [
-    props.currentStageId,
-    ...insideContainerNodes.value.map((node) => node.lineageId)
-  ]
-  const placed = ids.map((id) => cardPositions.value[id]).filter(Boolean)
-  const currentPosition = cardPositions.value[props.currentStageId]
-  if (!placed.length || !currentPosition) return null
-  const pad = 30
-  // The top border crosses the parent card at its vertical middle; since the
-  // container renders below the cards, the line is hidden behind the card and
-  // appears to emerge from its left and right sides.
-  const topY = currentPosition.y + (currentCardHeight.value || 95) / 2
-  const minX = Math.min(...placed.map((position) => position.x)) - pad
-  const maxX = Math.max(...placed.map((position) => position.x + cardWidth.value)) + pad
-  const maxY = Math.max(...placed.map((position) => position.y + 195)) + pad
-  return {
-    left: `${minX}px`,
-    top: `${topY - 1}px`,
-    width: `${maxX - minX}px`,
-    height: `${maxY - topY + 1}px`
+const stateTabById = computed(() => {
+  return buildStateTabMap({
+    nodes: allNodes.value,
+    links: effectiveLinks.value,
+    hasContainer: hasContainer.value,
+    isStaged: isStagedNode
+  })
+})
+
+function stateTabRole(node) {
+  return stateTabById.value.get(String(node.lineageId)) || ''
+}
+
+const miniStageInfo = computed(() => {
+  const map = new Map()
+  const axis = timeAxis.value
+  const { laneOf } = laneIndexById.value
+  const candidates = []
+  for (const node of allNodes.value) {
+    if (node.current || node.contextOnly || String(node.lineageId) === String(props.currentStageId))
+      continue
+    const id = String(node.lineageId)
+    const start = layoutStartSeconds(node)
+    const end = layoutEndSeconds(node)
+    if (start == null || end == null || end <= start) continue
+    const spanPx = (end - start) * axis.pxPerSecond
+    if (spanPx >= cardWidth.value) continue
+    candidates.push({ id, start, spanPx, lane: laneOf.get(id) })
   }
+  const miniIds = new Set(candidates.map((candidate) => candidate.id))
+  for (const { id, start, spanPx, lane } of candidates) {
+    let width = Math.max(HISTORICAL_LINEAGE_LAYOUT.miniStageMinWidth, spanPx)
+    const posX = cardPositions.value[id]?.x
+    if (lane != null && posX != null) {
+      let nextX = Infinity
+      let nextIsMini = false
+      for (const other of allNodes.value) {
+        const otherId = String(other.lineageId)
+        if (otherId === id || laneOf.get(otherId) !== lane) continue
+        const otherX = cardPositions.value[otherId]?.x
+        if (otherX != null && otherX > posX + 0.5 && otherX < nextX) {
+          nextX = otherX
+          nextIsMini = miniIds.has(otherId)
+        }
+      }
+      if (Number.isFinite(nextX) && !nextIsMini) {
+        width = Math.min(width, Math.max(spanPx, nextX - posX - 1))
+      }
+    }
+    map.set(id, { width, start })
+  }
+  return map
+})
+const miniZIndexById = computed(() => {
+  const ids = [...miniStageInfo.value.entries()]
+    .sort((a, b) => (a[1].start ?? 0) - (b[1].start ?? 0))
+    .map(([id]) => id)
+  const zIndex = new Map()
+  ids.forEach((id, index) => zIndex.set(id, ids.length - index))
+  return zIndex
+})
+const miniStageHeight = computed(() => {
+  const miniIds = miniStageInfo.value
+  const cardHeightsOnly = Object.entries(cardHeights.value)
+    .filter(([id]) => !miniIds.has(id))
+    .map(([, height]) => height)
+  const allHeights = Object.values(cardHeights.value)
+  const source = cardHeightsOnly.length ? cardHeightsOnly : allHeights
+  if (!source.length) return 124
+  const average = source.reduce((total, height) => total + height, 0) / source.length
+  return Math.round(average) + (cardHeightsOnly.length ? 2 : 0)
+})
+
+function cardContentWidth(node) {
+  if (props.readOnly || isForeignStageNode(node)) return HISTORICAL_LINEAGE_LAYOUT.stageCardContentWidth
+  return cardWidth.value
+}
+
+const cardWidths = computed(() => {
+  const widths = {}
+  const axis = timeAxis.value
+  for (const node of allNodes.value) {
+    const id = String(node.lineageId)
+    if (resizeDrag.value?.id === id) {
+      widths[id] = resizeDrag.value.width
+      continue
+    }
+    const contentWidth = cardContentWidth(node)
+    if (miniStageInfo.value.has(id)) {
+      widths[id] = miniStageInfo.value.get(id).width
+      continue
+    }
+    const position = cardPositions.value[id]
+    const start = layoutStartSeconds(node)
+    if (!position || start == null) {
+      widths[id] = contentWidth
+      continue
+    }
+    const end = layoutEndSeconds(node) ?? axis.now
+    const spanPx = (end - start) * axis.pxPerSecond
+    const maxWidth = Math.max(contentWidth, axis.worldWidth - position.x - 20)
+    widths[id] =
+      spanPx > contentWidth + 24 ? Math.min(spanPx, maxWidth) : contentWidth
+  }
+  return widths
+})
+
+const joinedSidesById = computed(() => {
+  const joined = { left: new Set(), right: new Set() }
+  const { laneOf } = laneIndexById.value
+  for (const link of effectiveLinks.value) {
+    const relation = link.relation || 'continuity'
+    if (relation !== 'continuity' && relation !== 'refoundation') continue
+    const fromId = String(link.from)
+    const toId = String(link.to)
+    if (laneOf.get(fromId) !== laneOf.get(toId)) continue
+    const fromPos = cardPositions.value[fromId]
+    const toPos = cardPositions.value[toId]
+    if (!fromPos || !toPos) continue
+    const fromNode = nodeById.value.get(fromId)
+    const fromEnd = fromNode ? layoutEndSeconds(fromNode) : null
+    if (fromEnd == null) continue
+    const fromEndX = timeAxis.value.xFor(fromEnd)
+    if (Math.abs(toPos.x - fromEndX) > 2) continue
+    joined.right.add(fromId)
+    joined.left.add(toId)
+  }
+  return joined
+})
+
+const innerLinkInfoById = computed(() => {
+  const map = new Map()
+  const { laneOf } = laneIndexById.value
+  const styleFor = (id) => {
+    const lane = laneOf.get(id)
+    const outgoing = effectiveLinks.value.filter((link) => String(link.from) === id)
+    const drawable = outgoing.filter((link) =>
+      HISTORICAL_LINEAGE_INNER_LINK_RELATIONS.has(link.relation || 'continuity')
+    )
+    const sameLane =
+      lane != null ? drawable.find((link) => laneOf.get(String(link.to)) === lane) : null
+    const chosen = sameLane || drawable[0] || null
+    const relation = chosen ? chosen.relation || 'continuity' : 'continuity'
+    const config =
+      HISTORICAL_LINEAGE_RELATIONS_BY_TYPE[relation] || DEFAULT_HISTORICAL_LINEAGE_RELATION
+    return {
+      color: config.color,
+      dash: config.dashArray || '',
+      arrow: chosen ? `url(#lineage-arrow-${config.type})` : null
+    }
+  }
+  for (const [id, info] of miniStageInfo.value) {
+    const height = miniStageHeight.value
+    const midY = height / 2
+    const wide = info.width >= 20
+    map.set(id, {
+      kind: 'mini',
+      width: info.width,
+      height,
+      midY,
+      showLine: wide,
+      lineX1: 6,
+      lineX2: Math.max(6, info.width - 11),
+      arrowD: `M ${info.width - 11} ${midY - 4.5} L ${info.width - 2} ${midY} L ${info.width - 11} ${midY + 4.5} Z`,
+      link: info.width >= 11 ? styleFor(id) : null
+    })
+  }
+  for (const [id, width] of Object.entries(cardWidths.value)) {
+    const node = nodeById.value.get(id)
+    const contentWidth = node ? cardContentWidth(node) : HISTORICAL_LINEAGE_LAYOUT.stageCardContentWidth
+    if (width <= contentWidth + 24) continue
+    const height =
+      cardHeights.value[id] ||
+      (id === String(props.currentStageId) ? currentCardHeight.value : 0) ||
+      124
+    const stripWidth = width - contentWidth
+    map.set(id, {
+      kind: 'extension',
+      width: stripWidth,
+      height,
+      midY: height / 2,
+      lineX1: 18,
+      lineX2: stripWidth - 11,
+      arrowD: `M ${stripWidth - 11} ${height / 2 - 4.5} L ${stripWidth - 2} ${height / 2} L ${stripWidth - 11} ${height / 2 + 4.5} Z`,
+      link: stripWidth > 36 ? styleFor(id) : null
+    })
+  }
+  return map
+})
+const miniTooltip = ref(null)
+const miniTooltipEl = ref(null)
+
+
+async function showMiniTooltip(node, event) {
+  const rect = event.currentTarget.getBoundingClientRect()
+  const slabCenterX = rect.left + rect.width / 2
+  miniTooltip.value = { node, left: -9999, top: -9999 }
+  await nextTick()
+  const el = miniTooltipEl.value
+  if (!el) {
+    miniTooltip.value = null
+    return
+  }
+  const w = el.offsetWidth
+  const h = el.offsetHeight
+  const left = Math.min(
+    Math.max(8, slabCenterX - w / 2),
+    window.innerWidth - w - 8
+  )
+  const fitsAbove = rect.top - h - HISTORICAL_LINEAGE_LAYOUT.miniTooltipGap >= 8
+  const top = fitsAbove
+    ? rect.top - h - HISTORICAL_LINEAGE_LAYOUT.miniTooltipGap
+    : Math.min(rect.bottom + HISTORICAL_LINEAGE_LAYOUT.miniTooltipGap, window.innerHeight - h - 8)
+  const stemTop = fitsAbove ? top + h : rect.bottom
+  const stemHeight = fitsAbove ? rect.top - stemTop : top - rect.bottom
+  miniTooltip.value = {
+    node,
+    left,
+    top,
+    stemLeft: slabCenterX - 1,
+    stemTop,
+    stemHeight: Math.max(4, stemHeight)
+  }
+}
+function hideMiniTooltip() {
+  miniTooltip.value = null
+}
+
+const containerBands = computed(() => {
+  const axis = timeAxis.value
+  const bands = []
+  for (const group of containerGroups.value) {
+    const parentNode = nodeById.value.get(group.parentId)
+    const parentStart = parentNode ? layoutStartSeconds(parentNode) : null
+    const parentEnd = parentNode ? layoutEndSeconds(parentNode) : null
+    const parentRight = parentEnd != null ? axis.xFor(parentEnd) : axis.xFor(axis.now)
+    const parentPosition = cardPositions.value[group.parentId]
+    if (!parentPosition) continue
+    const parentCardHeight =
+      cardHeights.value[group.parentId] ||
+      (group.parentId === props.currentStageId ? currentCardHeight.value : 0) ||
+      130
+
+    const memberRows = group.members
+      .map((node) => ({ node, position: cardPositions.value[String(node.lineageId)] }))
+      .filter((row) => row.position)
+      .sort(
+        (a, b) =>
+          a.position.y - b.position.y ||
+          String(a.node.lineageId).localeCompare(String(b.node.lineageId))
+      )
+      .map((row, index, rows) => {
+        const { node, position } = row
+        const relation =
+          node.containerKind === 'constituent'
+            ? node.constituentRelation ||
+              normalizeConstituentOfList(
+                node.constituentOf ?? node.constituentEntry?.constituentOf
+              )[0] ||
+              null
+            : null
+        const memberStart = layoutStartSeconds(node)
+        const memberEnd = layoutEndSeconds(node)
+        const insideStart = Math.max(
+          memberStart ?? -Infinity,
+          parentStart ?? -Infinity,
+          relation?.from ?? -Infinity
+        )
+        const insideEnd = Math.min(
+          memberEnd ?? Infinity,
+          parentEnd ?? axis.now,
+          relation?.to ?? Infinity
+        )
+        const next = rows[index + 1]
+        const cardHeight = cardHeights.value[node.lineageId] || 124
+        const yTop = position.y - 8
+        const yBot = next
+          ? next.position.y - 8
+          : position.y + cardHeight + 24
+        let x1 = Number.isFinite(insideStart) ? axis.xFor(insideStart) : position.x
+        let x2 = Number.isFinite(insideEnd) ? axis.xFor(insideEnd) : parentRight
+        x1 = Math.min(Math.max(x1, 0), parentRight - 10)
+        x2 = Math.min(parentRight, Math.max(x2, x1 + 10))
+        return { node, position, x1, x2, yTop, yBot }
+      })
+
+    const parentRow = {
+      x1: Math.min(
+        Math.max(parentStart != null ? axis.xFor(parentStart) : parentPosition.x, 0),
+        parentRight - 10
+      ),
+      x2: parentRight,
+      yTop: parentPosition.y,
+      yBot:
+        memberRows[0]?.yTop ?? parentPosition.y + parentCardHeight + 24
+    }
+
+    bands.push({
+      key: group.parentId,
+      color: group.color,
+      parentPosition,
+      parentCardHeight,
+      parentRow,
+      memberRows
+    })
+  }
+  return bands
+})
+
+const containerShapes = computed(() => {
+  const num = (value) => Math.round(value * 10) / 10
+  const shapes = []
+  for (const band of containerBands.value) {
+    const rows = [band.parentRow, ...band.memberRows]
+    const vertices = []
+    for (const row of rows) {
+      vertices.push([row.x2, row.yTop], [row.x2, row.yBot])
+    }
+    const lastRow = rows[rows.length - 1]
+    vertices.push([lastRow.x1, lastRow.yBot])
+    for (let index = rows.length - 1; index >= 0; index--) {
+      vertices.push([rows[index].x1, rows[index].yBot], [rows[index].x1, rows[index].yTop])
+    }
+    const points = []
+    for (const point of vertices) {
+      const previous = points[points.length - 1]
+      if (!previous || previous[0] !== point[0] || previous[1] !== point[1]) points.push(point)
+    }
+    if (points.length > 1) {
+      const first = points[0]
+      const tail = points[points.length - 1]
+      if (first[0] === tail[0] && first[1] === tail[1]) points.pop()
+    }
+    const d = roundedPolygonPath(points, 12, num)
+    shapes.push({
+      key: band.key,
+      color: band.color,
+      d
+    })
+  }
+  return shapes
+})
+
+const containerCoverageById = computed(() => {
+  const map = new Map()
+  for (const band of containerBands.value) {
+    for (const row of band.memberRows) {
+      const id = String(row.node.lineageId)
+      map.set(id, {
+        color: band.color,
+        left: row.x1 - row.position.x,
+        width: Math.max(0, row.x2 - row.x1)
+      })
+    }
+  }
+  return map
 })
 
 const worldStyle = computed(() => ({
@@ -448,26 +1044,40 @@ function updateDetails(value) {
 function cardNode(node) {
   if (node.current || node.to || node.dissolutionDate) return node
   const nextStart = effectiveLinks.value
-    .filter((link) => link.from === node.lineageId)
+    .filter((link) => link.from === node.lineageId && link.relation !== 'split')
     .map((link) => nodeById.value.get(link.to)?.from ?? nodeById.value.get(link.to)?.foundationDate)
     .filter((value) => value != null && value !== '')
     .sort((a, b) => dateSeconds(a) - dateSeconds(b))[0]
   return nextStart ? { ...node, to: nextStart } : node
 }
 
-function dateSeconds(value) {
-  if (value instanceof Date) return Math.floor(value.getTime() / 1000)
-  if (value?._seconds != null) return Number(value._seconds)
-  if (value?.seconds != null) return Number(value.seconds)
-  if (value == null || value === '') return null
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? null : Math.floor(date.getTime() / 1000)
+function containerParentName(node) {
+  if (node.containerKind !== 'constituent') return ''
+  const parent = nodeById.value.get(String(node.containerParent))
+  return parent
+    ? [parent.nameMain, parent.nameTitle].filter(Boolean).join(', ')
+    : node.constituentEntryName || ''
+}
+
+function containerParentColor(node) {
+  return node.containerKind === 'constituent'
+    ? containerColorById.value.get(String(node.containerParent)) || ''
+    : ''
 }
 
 function updateCardPositions() {
   if (!world.value) return
   const bounds = world.value.getBoundingClientRect()
   const cardElements = [...world.value.querySelectorAll('[data-lineage-id]')]
+  const nextHeights = {}
+  for (const element of cardElements) {
+    const id = element.dataset.lineageId
+    const rect = (element.querySelector('.lineage-stage-card') || element).getBoundingClientRect()
+    if (id && rect.height > 0) nextHeights[id] = rect.height / (zoom.value || 1)
+  }
+  if (JSON.stringify(nextHeights) !== JSON.stringify(cardHeights.value)) {
+    cardHeights.value = nextHeights
+  }
   const currentElement = cardElements.find(
     (element) => element.dataset.lineageId === props.currentStageId
   )
@@ -476,33 +1086,157 @@ function updateCardPositions() {
       .getBoundingClientRect()
     if (rect.height > 0) currentCardHeight.value = rect.height / (zoom.value || 1)
   }
+  const axis = timeAxis.value
   const nextPaths = effectiveLinks.value.flatMap((link, index) => {
     const elements = cardElements
     const source = elements.find((element) => element.dataset.lineageId === link.from)
     const target = elements.find((element) => element.dataset.lineageId === link.to)
     if (!source || !target) return []
-    const a = (source.querySelector('.lineage-stage-card') || source).getBoundingClientRect()
-    const b = (target.querySelector('.lineage-stage-card') || target).getBoundingClientRect()
-    const sourceCenter = a.left + a.width / 2
-    const targetCenter = b.left + b.width / 2
-    const direction = targetCenter >= sourceCenter ? 1 : -1
-    const x1 = ((direction > 0 ? a.right : a.left) - bounds.left) / zoom.value
-    const y1 = (a.top + a.height / 2 - bounds.top) / zoom.value
-    const x2 = ((direction > 0 ? b.left : b.right) - bounds.left) / zoom.value
-    const y2 = (b.top + b.height / 2 - bounds.top) / zoom.value
-    if (![x1, y1, x2, y2].every(Number.isFinite)) return []
-    const bend = Math.max(35, Math.abs(x2 - x1) * 0.45)
+    const a = source.getBoundingClientRect()
+    const b = target.getBoundingClientRect()
+    const toWorldX = (value) => (value - bounds.left) / zoom.value
+    const toWorldY = (value) => (value - bounds.top) / zoom.value
+    const cardLeft = toWorldX(a.left)
+    const cardRight = toWorldX(a.right)
+    let x1 = cardRight
+    const y1 = toWorldY(a.top + a.height / 2)
+    const worldLeft = toWorldX(b.left)
+    const worldRight = toWorldX(b.right)
+    const top = toWorldY(b.top)
+    const bottom = toWorldY(b.bottom)
+    const centerY = toWorldY(b.top + b.height / 2)
+    const sourceNode = nodeById.value.get(link.from)
+    const targetNode = nodeById.value.get(link.to)
+    const linkSeconds =
+      (sourceNode && layoutEndSeconds(sourceNode)) ??
+      (targetNode && layoutStartSeconds(targetNode))
+    const eventSeconds =
+      link.relation === 'split'
+        ? (targetNode && layoutStartSeconds(targetNode)) ?? linkSeconds
+        : linkSeconds
+    if (link.relation === 'split' || link.relation === 'fusion') {
+      const inner = innerLinkInfoById.value.get(String(link.from))
+      const sourceContentWidth = sourceNode ? cardContentWidth(sourceNode) : 0
+      const innerStart = inner?.kind === 'mini'
+        ? cardLeft + inner.lineX1
+        : inner?.kind === 'extension'
+          ? cardLeft + sourceContentWidth + inner.lineX1
+          : eventSeconds != null
+            ? axis.xFor(eventSeconds)
+            : cardRight
+      x1 = Math.min(cardRight - 2, Math.max(cardLeft + 2, innerStart))
+    }
+    const contactX =
+      eventSeconds != null
+        ? Math.min(worldRight - 6, Math.max(worldLeft + 6, axis.xFor(eventSeconds)))
+        : worldLeft
+    const laneOffset = centerY - y1
+    const linkLabel = HISTORICAL_LINEAGE_EVENT_GUIDE_RELATIONS.has(link.relation || 'continuity')
+      ? translate(`entryForm.periods.relationEvent.${link.relation}`, {
+          a: nodeById.value.get(link.from)?.nameMain || stageFallbackName(),
+          b: nodeById.value.get(link.to)?.nameMain || stageFallbackName()
+        })
+      : null
+    let d
+    let guideX = null
+    if (link.relation === 'split' || link.relation === 'fusion') {
+      const branchTargetX = link.relation === 'fusion' ? contactX : worldLeft
+      if (![x1, y1, branchTargetX, centerY].every(Number.isFinite)) return []
+      d = `M ${x1} ${y1} L ${branchTargetX} ${centerY}`
+      guideX = eventSeconds != null
+        ? Math.min(axis.worldWidth, Math.max(0, axis.xFor(eventSeconds)))
+        : contactX
+      return [{
+        id: `${link.from}-${link.to}-${index}`,
+        relation: link.relation || 'continuity',
+        label: linkLabel,
+        d,
+        guideX
+      }]
+    } else if (Math.abs(laneOffset) < 40) {
+      if (worldLeft <= x1 + 2) return []
+      const bend = Math.max(35, Math.abs(worldLeft - x1) * 0.45, Math.abs(centerY - y1) * 0.4)
+      if (![x1, y1, worldLeft, centerY].every(Number.isFinite)) return []
+      d = `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${worldLeft - bend} ${centerY}, ${worldLeft} ${centerY}`
+      if (HISTORICAL_LINEAGE_EVENT_GUIDE_RELATIONS.has(link.relation || 'continuity') && eventSeconds != null) {
+        guideX = Math.min(axis.worldWidth, Math.max(0, axis.xFor(eventSeconds)))
+      }
+    } else {
+      const s = laneOffset > 0 ? 1 : -1
+      const edgeY = s > 0 ? top : bottom
+      const run = Math.abs(edgeY - y1)
+      const k1 = Math.min(140, Math.max(36, Math.abs(contactX - x1) * 0.35))
+      const k2 = Math.min(120, Math.max(24, run * 0.35))
+      const c1x = x1 + k1
+      const c1y = y1 + s * k1 * 0.5
+      const c2y = edgeY - s * k2
+      if (![x1, y1, contactX, edgeY, c1x, c1y, c2y].every(Number.isFinite)) return []
+      d = `M ${x1} ${y1} C ${c1x} ${c1y}, ${contactX} ${c2y}, ${contactX} ${edgeY}`
+      guideX =
+        eventSeconds != null
+          ? Math.min(axis.worldWidth, Math.max(0, axis.xFor(eventSeconds)))
+          : contactX
+      return [
+        {
+          id: `${link.from}-${link.to}-${index}`,
+          relation: link.relation || 'continuity',
+          label: linkLabel,
+          d,
+          guideX
+        }
+      ]
+    }
     return [
       {
         id: `${link.from}-${link.to}-${index}`,
         relation: link.relation || 'continuity',
-        d: `M ${x1} ${y1} C ${x1 + direction * bend} ${y1}, ${
-          x2 - direction * bend
-        } ${y2}, ${x2} ${y2}`
+        label: linkLabel,
+        d,
+        guideX
       }
     ]
   })
   if (JSON.stringify(nextPaths) !== JSON.stringify(edgePaths.value)) edgePaths.value = nextPaths
+
+  const nextPresent = []
+  const seenPresentIds = new Set()
+  for (const node of allNodes.value) {
+    const id = String(node.lineageId)
+    if (seenPresentIds.has(id)) continue
+    seenPresentIds.add(id)
+    if (layoutEndSeconds(node) != null) continue
+    const element = cardElements.find((item) => item.dataset.lineageId === node.lineageId)
+    if (!element) continue
+    const rect = element.getBoundingClientRect()
+    const x1 = (rect.right - bounds.left) / zoom.value
+    const y = (rect.top + rect.height / 2 - bounds.top) / zoom.value
+    const x2 = axis.xFor(axis.now)
+    if (![x1, y, x2].every(Number.isFinite) || x2 <= x1 + 8) continue
+    nextPresent.push({ id: `present-${id}`, d: `M ${x1} ${y} L ${x2} ${y}` })
+  }
+  if (JSON.stringify(nextPresent) !== JSON.stringify(presentPaths.value))
+    presentPaths.value = nextPresent
+
+  const nextEnds = []
+  const linkedFrom = new Set(effectiveLinks.value.map((link) => String(link.from)))
+  const seenEndIds = new Set()
+  for (const node of allNodes.value) {
+    const id = String(node.lineageId)
+    if (seenEndIds.has(id)) continue
+    seenEndIds.add(id)
+    if (miniStageInfo.value.has(id) || linkedFrom.has(id)) continue
+    const end = layoutEndSeconds(node)
+    if (end == null) continue
+    const element = cardElements.find((item) => item.dataset.lineageId === node.lineageId)
+    if (!element) continue
+    const rect = element.getBoundingClientRect()
+    const x1 = (rect.right - bounds.left) / zoom.value
+    const y = (rect.top + rect.height / 2 - bounds.top) / zoom.value
+    const x2 = axis.xFor(end)
+    if (![x1, y, x2].every(Number.isFinite) || x2 <= x1 + 8) continue
+    nextEnds.push({ id: `end-${id}`, d: `M ${x1} ${y} L ${x2} ${y}`, x: x2, y })
+  }
+  if (JSON.stringify(nextEnds) !== JSON.stringify(endPaths.value)) endPaths.value = nextEnds
 }
 
 function updateEdges() {
@@ -512,40 +1246,6 @@ function updateEdges() {
 function startStageDraft(draft) {
   const id = draft.lineageId || createFirestoreStyleId()
   graph.value.nodes.push({ ...draft, id, lineageId: id })
-  const selected =
-    cardPositions.value[selectedId.value] || cardPositions.value[props.currentStageId]
-  const occupied = Object.values(cardPositions.value)
-  const anchorX = Math.max(30, selected.x - columnGap.value)
-  const anchorY = Math.min(worldHeight.value - 190, selected.y + rowGap)
-  let placement = { x: anchorX, y: anchorY }
-  for (let step = 0; step < 40; step++) {
-    const row = step === 0 ? 0 : Math.ceil(step / 2) * (step % 2 ? 1 : -1)
-    const candidate = {
-      x: Math.max(
-        30,
-        Math.min(
-          worldWidth.value - cardWidth.value - 30,
-          anchorX - (step >= 10 ? Math.floor((step - 1) / 10) * columnGap.value : 0)
-        )
-      ),
-      y: Math.max(30, Math.min(worldHeight.value - 190, anchorY + row * rowGap))
-    }
-    const overlaps = occupied.some(
-      (position) =>
-        candidate.x < position.x + cardWidth.value + 24 &&
-        candidate.x + cardWidth.value + 24 > position.x &&
-        candidate.y < position.y + 190 &&
-        candidate.y + 190 > position.y
-    )
-    if (!overlaps) {
-      placement = candidate
-      break
-    }
-  }
-  freePositions.value = {
-    ...freePositions.value,
-    [id]: placement
-  }
   selectedId.value = id
   pendingLink.value = null
   commit()
@@ -661,12 +1361,6 @@ function setCurrentStage(node) {
     if (!node.current && node.ref) return
     const hasSuccessor = effectiveLinks.value.some((link) => link.from === node.lineageId)
     if (!node.current && hasSuccessor) return
-    if (!node.current && cardPositions.value[node.lineageId]) {
-      freePositions.value = {
-        ...freePositions.value,
-        [node.lineageId]: cardPositions.value[node.lineageId]
-      }
-    }
     emit('set-current', node)
     selectedId.value = node.lineageId
     return
@@ -680,29 +1374,20 @@ function setCurrentStage(node) {
   selectedId.value = props.currentStageId
 }
 
-function pathExists(fromId, toId) {
-  const visited = new Set()
-  const stack = [fromId]
-  while (stack.length) {
-    const id = stack.pop()
-    if (id === toId) return true
-    if (visited.has(id)) continue
-    visited.add(id)
-    graph.value.links.filter((link) => link.from === id).forEach((link) => stack.push(link.to))
-  }
-  return false
-}
-
 function selectNode(node) {
   if (props.readOnly) {
     selectedId.value = node.lineageId
     emit('select-stage', node)
     return
   }
+  if (isForeignStageNode(node)) {
+    emit('select-stage', node)
+    return
+  }
   if (node.contextOnly && !pendingLink.value) return
   if (pendingLink.value && node.lineageId !== pendingLink.value.source) {
     const { source, relation } = pendingLink.value
-    if (pathExists(node.lineageId, source)) return
+    if (hasHistoricalLineagePath(graph.value.links, node.lineageId, source)) return
     const promotesSuccessor = source === props.currentStageId
     const linkFrom = promotesSuccessor ? node.lineageId : source
     const linkTo = promotesSuccessor ? props.currentStageId : node.lineageId
@@ -715,7 +1400,7 @@ function selectNode(node) {
       const sourceIndex = graph.value.nodes.findIndex((item) => item.lineageId === linkFrom)
       const target = nodeById.value.get(linkTo)
       const targetStart = target?.from ?? target?.foundationDate
-      if (sourceIndex >= 0 && targetStart != null && targetStart !== '') {
+      if (relation !== 'split' && sourceIndex >= 0 && targetStart != null && targetStart !== '') {
         const sourceNode = graph.value.nodes[sourceIndex]
         if (sourceNode.to == null && sourceNode.dissolutionDate == null) {
           graph.value.nodes[sourceIndex] = { ...sourceNode, to: targetStart }
@@ -724,13 +1409,6 @@ function selectNode(node) {
     }
     pendingLink.value = null
     if (!node.contextOnly) selectedId.value = node.lineageId
-    for (const id of Object.keys(freePositions.value)) {
-      if (lockedIds.value.has(id)) {
-        const copy = { ...freePositions.value }
-        delete copy[id]
-        freePositions.value = copy
-      }
-    }
     commit()
     if (node.contextOnly) return
     if (promotesSuccessor) {
@@ -766,9 +1444,6 @@ function removeSelected(node) {
       list.findIndex((item) => item.from === link.from && item.to === link.to) === index
   )
   graph.value.nodes = graph.value.nodes.filter((item) => item.lineageId !== id)
-  const nextPositions = { ...freePositions.value }
-  delete nextPositions[id]
-  freePositions.value = nextPositions
   if (selectedId.value === id) selectedId.value = outgoing[0]?.to || props.currentStageId
   if (pendingLink.value?.source === id) pendingLink.value = null
   commit()
@@ -778,40 +1453,69 @@ function startCanvasPan(event) {
   startPan(event, { ignore: '[data-canvas-card], button, input, select' })
 }
 
-function startCardDrag(event, node) {
+function stageNodeIndex(id) {
+  return graph.value.nodes.findIndex((item) => String(item.lineageId) === String(id))
+}
+
+function daySeconds(seconds) {
+  return Math.round(seconds / HISTORICAL_LINEAGE_LAYOUT.secondsPerDay) * HISTORICAL_LINEAGE_LAYOUT.secondsPerDay
+}
+
+function startResize(event, node) {
   if (props.readOnly) return
-  if (lockedIds.value.has(node.lineageId) || event.button !== 0) return
+  if (isForeignStageNode(node)) return
+  if (lockedIds.value.has(node.lineageId) || node.contextOnly || event.button !== 0) return
+  if (stageNodeIndex(node.lineageId) < 0) return
   event.preventDefault()
   event.stopPropagation()
   const position = cardPositions.value[node.lineageId]
-  cardDrag.value = {
+  const width = cardWidths.value[node.lineageId] ?? cardWidth.value
+  resizeDrag.value = {
     id: node.lineageId,
     pointerX: event.clientX,
-    pointerY: event.clientY,
-    x: position.x,
-    y: position.y
+    startRightX: position.x + width,
+    width
   }
   event.currentTarget.setPointerCapture(event.pointerId)
 }
 
 function movePointer(event) {
   if (movePan(event)) return
-  if (cardDrag.value) {
-    const dx = (event.clientX - cardDrag.value.pointerX) / zoom.value
-    const dy = (event.clientY - cardDrag.value.pointerY) / zoom.value
-    freePositions.value = {
-      ...freePositions.value,
-      [cardDrag.value.id]: {
-        x: Math.max(0, Math.min(worldWidth.value - cardWidth.value, cardDrag.value.x + dx)),
-        y: Math.max(0, Math.min(worldHeight.value - 190, cardDrag.value.y + dy))
-      }
+  if (resizeDrag.value) {
+    const dx = (event.clientX - resizeDrag.value.pointerX) / zoom.value
+    const position = cardPositions.value[resizeDrag.value.id]
+    if (position) {
+      const rightX = Math.max(
+        position.x + cardWidth.value,
+        Math.min(worldWidth.value - 20, resizeDrag.value.startRightX + dx)
+      )
+      resizeDrag.value = { ...resizeDrag.value, width: rightX - position.x }
     }
   }
 }
 
 function endPointer() {
   endPan()
-  cardDrag.value = null
+  if (resizeDrag.value) commitStageTo(resizeDrag.value)
+  resizeDrag.value = null
+}
+
+function commitStageTo(drag) {
+  const axis = timeAxis.value
+  const position = cardPositions.value[drag.id]
+  if (!position) return
+  const index = stageNodeIndex(drag.id)
+  if (index < 0) return
+  const node = graph.value.nodes[index]
+  const seconds = daySeconds(axis.secondsForX(position.x + drag.width))
+  const startSeconds = dateSeconds(node.from ?? node.foundationDate ?? node.start)
+  const clamped = startSeconds != null ? Math.max(seconds, startSeconds) : seconds
+  const currentEnd = dateSeconds(
+    node.to ?? node.dissolutionDate ?? node.defunctionDate ?? node.end
+  )
+  if (currentEnd === clamped) return
+  graph.value.nodes[index] = { ...node, to: new Date(clamped * 1000) }
+  commit()
 }
 
 function centerView(initialZoom) {
@@ -859,15 +1563,13 @@ function centerView(initialZoom) {
 }
 
 function validateGraph() {
-  const stageIds = new Set(effectiveNodes.value.map((node) => node.lineageId))
+  const stageIds = new Set(graph.value.nodes.map((node) => node.lineageId))
   const knownIds = new Set([...stageIds, props.currentStageId])
-  const links = effectiveLinks.value
+  const links = graph.value.links
   if (links.some((link) => !knownIds.has(link.from) || !knownIds.has(link.to))) return false
-  // Walk backwards from every current stage. This rejects unlinked cards while
-  // allowing historical projects to finish in several independent branches.
   const currentIds = new Set([
     props.currentStageId,
-    ...effectiveNodes.value.filter((node) => node.current).map((node) => node.lineageId)
+    ...graph.value.nodes.filter((node) => node.current).map((node) => node.lineageId)
   ])
   const connected = new Set(currentIds)
   let frontier = new Set(currentIds)
@@ -890,7 +1592,17 @@ onMounted(() => {
     initialViewReady = true
   })
   if (typeof ResizeObserver !== 'undefined' && viewport.value) {
+    const measureViewport = () => {
+      if (viewport.value) {
+        viewportSize.value = {
+          width: viewport.value.clientWidth,
+          height: viewport.value.clientHeight
+        }
+      }
+    }
+    measureViewport()
     resizeObserver = new ResizeObserver(() => {
+      measureViewport()
       if (props.readOnly && props.expandedReadOnly && initialViewReady) {
         nextTick(() => centerView(zoom.value))
       } else updateEdges()
@@ -904,6 +1616,7 @@ watch(
     if (id) selectedId.value = id
   }
 )
+watch([zoom, () => offset.value.x, () => offset.value.y], hideMiniTooltip)
 watch(
   () => props.modelValue,
   (value) => {
@@ -988,77 +1701,274 @@ defineExpose({ validateGraph })
         {{ $t('entryForm.periods.cancelLink') }}
       </button>
     </div>
-    <div
-      ref="viewport"
-      class="lineage-viewport graph-canvas-viewport dot-grid-canvas"
-      :class="{ 'is-panning': draggingCanvas || !!cardDrag }"
-      @pointerdown="startCanvasPan($event)"
-      @pointermove="movePointer"
-      @pointerup="endPointer"
-      @pointercancel="endPointer"
-      @wheel="wheelZoom($event)"
-      @dragstart.prevent
-      @selectstart.prevent
-    >
-      <div ref="world" class="lineage-world" :style="worldStyle">
-        <div
-          v-if="containerBounds"
-          class="lineage-constituent-container"
-          :style="containerBounds"
-          aria-hidden="true"
-        >
-          <span class="lineage-constituent-container-label">{{
-            containerParentNode
-              ? $t('directory.partOfState', { name: containerParentNode.constituentEntryName })
-              : $t('directory.constituentStates')
-          }}</span>
+    <div class="lineage-map-body">
+      <aside
+        v-if="!readOnly && unstagedNodes.length"
+        class="lineage-unstaged"
+        :aria-label="$t('entryForm.periods.unstagedTitle')"
+      >
+        <div class="lineage-unstaged-header">{{ $t('entryForm.periods.unstagedTitle') }}</div>
+        <div class="lineage-unstaged-list">
+          <HistoricalLineageStageCard
+            v-for="node in unstagedNodes"
+            :key="node.lineageId"
+            :node="cardNode(node)"
+            :selected="selectedId === node.lineageId"
+            :image="node.flagUrl || currentImage"
+            :read-only="true"
+            :sidebar="true"
+            :context-only="Boolean(node.contextOnly)"
+            @select="selectNode(node)"
+            @remove="removeSelected(node)"
+          />
         </div>
+      </aside>
+      <div
+        ref="viewport"
+        class="lineage-viewport graph-canvas-viewport dot-grid-canvas"
+        :class="{ 'is-panning': draggingCanvas }"
+        @pointerdown="startCanvasPan($event)"
+        @pointermove="movePointer"
+        @pointerup="endPointer"
+        @pointercancel="endPointer"
+        @wheel="wheelZoom($event)"
+        @dragstart.prevent
+        @selectstart.prevent
+      >
+      <div class="lineage-screen-guides" aria-hidden="true">
+        <div
+          v-for="guide in screenGuideLines"
+          :key="guide.key"
+          class="lineage-screen-guide"
+          :class="[
+            `is-${guide.kind}`,
+            { 'is-year-start': guide.isYearStart, 'is-segment': guide.segmentHeight != null }
+          ]"
+          :style="{
+            left: `${guide.x}px`,
+            top: guide.segmentTop == null ? undefined : `${guide.segmentTop}px`,
+            height: guide.segmentHeight == null ? undefined : `${guide.segmentHeight}px`
+          }"
+        ></div>
+      </div>
+      <div ref="world" class="lineage-world" :style="worldStyle">
         <HistoricalLineageEdges
           :edges="edgePaths"
+          :present="presentPaths"
+          :ends="endPaths"
+          :containers="containerShapes"
           :width="worldWidth"
           :height="worldHeight"
         />
         <div
-          v-for="node in allNodes"
+          v-for="node in mapNodes"
           :key="node.lineageId"
           data-canvas-card
           :data-lineage-id="node.lineageId"
           class="lineage-card-position"
           :class="{
-            'is-dragging': cardDrag?.id === node.lineageId,
-            'is-selected': selectedId === node.lineageId
+            'is-selected': selectedId === node.lineageId,
+            'has-container-color': containerColorById.has(String(node.lineageId)),
+            'has-state-tab': Boolean(stateTabRole(node)),
+            'joined-left': joinedSidesById.left.has(String(node.lineageId)),
+            'joined-right': joinedSidesById.right.has(String(node.lineageId))
           }"
           :style="{
             left: `${cardPositions[node.lineageId]?.x || 0}px`,
             top: `${cardPositions[node.lineageId]?.y || 0}px`,
-            width: `${cardWidth}px`
+            width: `${cardWidths[node.lineageId] ?? cardWidth}px`,
+            zIndex: miniZIndexById.get(String(node.lineageId)),
+            '--container-color':
+              containerColorById.get(String(node.lineageId)) ||
+              containerColorById.get(String(node.containerParent)) ||
+              undefined
           }"
         >
+          <button
+            v-if="miniStageInfo.has(String(node.lineageId))"
+            type="button"
+            class="lineage-stage-mini"
+            :class="{ 'is-current': node.current, 'is-selected': selectedId === node.lineageId }"
+            :style="{ height: `${miniStageHeight}px` }"
+            :aria-label="node.nameMain || $t('entryForm.periods.stageWithoutName')"
+            @click="selectNode(node)"
+            @mouseenter="showMiniTooltip(node, $event)"
+            @mouseleave="hideMiniTooltip"
+          >
+            <svg
+              v-if="
+                innerLinkInfoById.get(String(node.lineageId))?.kind === 'mini' &&
+                innerLinkInfoById.get(String(node.lineageId))?.link
+              "
+              class="lineage-stage-mini-link"
+              preserveAspectRatio="none"
+              :viewBox="`0 0 ${innerLinkInfoById.get(String(node.lineageId)).width} ${innerLinkInfoById.get(String(node.lineageId)).height}`"
+            >
+              <line
+                v-if="innerLinkInfoById.get(String(node.lineageId)).showLine"
+                :x1="innerLinkInfoById.get(String(node.lineageId)).lineX1"
+                :y1="innerLinkInfoById.get(String(node.lineageId)).midY"
+                :x2="innerLinkInfoById.get(String(node.lineageId)).lineX2"
+                :y2="innerLinkInfoById.get(String(node.lineageId)).midY"
+                :stroke="innerLinkInfoById.get(String(node.lineageId)).link.color"
+                stroke-width="3"
+                :stroke-dasharray="
+                  innerLinkInfoById.get(String(node.lineageId)).link.dash || undefined
+                "
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                v-if="innerLinkInfoById.get(String(node.lineageId)).link.arrow"
+                :d="innerLinkInfoById.get(String(node.lineageId)).arrowD"
+                :fill="innerLinkInfoById.get(String(node.lineageId)).link.color"
+              />
+            </svg>
+          </button>
           <HistoricalLineageStageCard
+            v-else
             :node="cardNode(node)"
             :selected="selectedId === node.lineageId"
             :locked="lockedIds.has(node.lineageId)"
             :target-mode="Boolean(pendingLink && pendingLink.source !== node.lineageId)"
             :image="node.flagUrl || currentImage"
-            :read-only="readOnly"
+            :read-only="readOnly || isForeignStageNode(node)"
             :context-only="Boolean(node.contextOnly)"
             :project-current="
               multiCurrent && effectiveNodes.some((item) => item.lineageId === node.lineageId)
             "
+            :parent-state="stateTabRole(node) === 'sovereign'"
+            :container-color="containerColorById.get(String(node.lineageId)) || ''"
+            :container-parent-name="stateTabRole(node) === 'constituent' ? containerParentName(node) : ''"
+            :container-parent-color="containerParentColor(node)"
+            :embedded="true"
             :can-set-project-current="
               Boolean(node.current) || !effectiveLinks.some((link) => link.from === node.lineageId)
             "
             :can-clear-links="effectiveLinks.some((link) => link.from === node.lineageId)"
             @select="selectNode(node)"
-            @drag-start="startCardDrag($event, node)"
             @link="chooseLinkSource(node, $event)"
             @clear-links="clearOutgoingLinks(node)"
             @set-current="setCurrentStage(node)"
             @remove="removeSelected(node)"
           />
+          <div
+            v-if="innerLinkInfoById.get(String(node.lineageId))?.kind === 'extension'"
+            class="lineage-stage-extension"
+            :style="{
+              left: `${cardContentWidth(node)}px`,
+              width: `${innerLinkInfoById.get(String(node.lineageId)).width}px`
+            }"
+            @click.stop="selectNode(node)"
+          >
+            <svg
+              v-if="innerLinkInfoById.get(String(node.lineageId))?.link"
+              class="lineage-stage-extension-link"
+              preserveAspectRatio="none"
+              :viewBox="`0 0 ${innerLinkInfoById.get(String(node.lineageId)).width} ${innerLinkInfoById.get(String(node.lineageId)).height}`"
+            >
+              <line
+                :x1="innerLinkInfoById.get(String(node.lineageId)).lineX1"
+                :y1="innerLinkInfoById.get(String(node.lineageId)).midY"
+                :x2="innerLinkInfoById.get(String(node.lineageId)).lineX2"
+                :y2="innerLinkInfoById.get(String(node.lineageId)).midY"
+                :stroke="innerLinkInfoById.get(String(node.lineageId)).link.color"
+                stroke-width="3"
+                :stroke-dasharray="
+                  innerLinkInfoById.get(String(node.lineageId)).link.dash || undefined
+                "
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                v-if="innerLinkInfoById.get(String(node.lineageId)).link.arrow"
+                :d="innerLinkInfoById.get(String(node.lineageId)).arrowD"
+                :fill="innerLinkInfoById.get(String(node.lineageId)).link.color"
+              />
+            </svg>
+          </div>
+          <div
+            v-if="containerCoverageById.has(String(node.lineageId))"
+            class="lineage-container-coverage"
+            :style="{
+              left: `${containerCoverageById.get(String(node.lineageId)).left}px`,
+              width: `${containerCoverageById.get(String(node.lineageId)).width}px`,
+              '--container-color': containerCoverageById.get(String(node.lineageId)).color
+            }"
+          ></div>
+          <div
+            v-if="
+              !readOnly &&
+              !isForeignStageNode(node) &&
+              !lockedIds.has(String(node.lineageId)) &&
+              !node.contextOnly &&
+              (cardWidths[node.lineageId] ?? cardWidth) > cardContentWidth(node) + 1
+            "
+            class="lineage-resize-handle"
+            :style="{ left: `${(cardWidths[node.lineageId] ?? cardWidth) - 7}px` }"
+            :title="$t('entryForm.periods.resizeDissolution')"
+            :aria-label="$t('entryForm.periods.resizeDissolution')"
+            @pointerdown="startResize($event, node)"
+          ></div>
+        </div>
+        <HistoricalLineageEdges
+          class="lineage-edges-foreground"
+          :edges="edgePaths"
+          :width="worldWidth"
+          :height="worldHeight"
+          foreground
+        />
+        <div class="lineage-fusion-guide-overlays" aria-hidden="true">
+          <div
+            v-for="guide in fusionGuideOverlays"
+            :key="guide.key"
+            class="lineage-fusion-guide-overlay"
+            :style="{
+              left: `${guide.x}px`,
+              top: `${guide.top}px`,
+              height: `${guide.height}px`,
+              borderLeftWidth: `${guide.borderWidth}px`
+            }"
+          ></div>
+        </div>
+      </div>
+        <div class="lineage-time-axis" aria-hidden="true">
+          <div
+            v-for="guide in screenGuides"
+            :key="guide.key"
+            class="lineage-axis-tick"
+            :class="[`is-${guide.kind}`, { 'is-year-start': guide.isYearStart }]"
+            :style="{ left: `${guide.x}px` }"
+          >
+            <span v-if="guide.label" class="lineage-axis-tick-label">{{ guide.label }}</span>
+          </div>
         </div>
       </div>
     </div>
+    <Teleport to="body">
+      <div
+        v-if="miniTooltip"
+        class="lineage-mini-tooltip-stem"
+        :style="{
+          left: `${miniTooltip.stemLeft}px`,
+          top: `${miniTooltip.stemTop}px`,
+          height: `${miniTooltip.stemHeight}px`
+        }"
+        aria-hidden="true"
+      ></div>
+      <div
+        v-if="miniTooltip"
+        ref="miniTooltipEl"
+        class="lineage-mini-tooltip"
+        :style="{ left: `${miniTooltip.left}px`, top: `${miniTooltip.top}px` }"
+        aria-hidden="true"
+      >
+        <HistoricalLineageStageCard
+          :node="cardNode(miniTooltip.node)"
+          :image="miniTooltip.node.flagUrl || currentImage"
+          :read-only="true"
+          :context-only="Boolean(miniTooltip.node.contextOnly)"
+        />
+      </div>
+    </Teleport>
     <section v-if="!readOnly" class="lineage-footer">
       <button
         type="button"

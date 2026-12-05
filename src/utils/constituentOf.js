@@ -45,6 +45,21 @@ export function normalizeConstituentOf(value) {
   }
 }
 
+/**
+ * Normalizes any stored `constituentOf` value into a list of
+ * `{ id, from, to }` relations where `from`/`to` are unix seconds (or null).
+ * Accepts the legacy single relation (string or object) and arrays of them.
+ */
+export function normalizeConstituentOfList(value) {
+  const items = Array.isArray(value) ? value : [value]
+  return items.map(normalizeConstituentOf).filter(Boolean)
+}
+
+/** True when the value carries at least one usable relation. */
+export function hasConstituentOfValue(value) {
+  return normalizeConstituentOfList(value).length > 0
+}
+
 /** Draft shape used by the entry form: Dates instead of timestamps. */
 export function constituentOfDraft(value) {
   const normalized = normalizeConstituentOf(value)
@@ -54,6 +69,15 @@ export function constituentOfDraft(value) {
     from: normalized.from == null ? null : new Date(normalized.from * 1000),
     to: normalized.to == null ? null : new Date(normalized.to * 1000)
   }
+}
+
+/** Draft list shape: one `{ id, from, to }` entry per selected state. */
+export function constituentOfDraftList(value) {
+  return normalizeConstituentOfList(value).map((relation) => ({
+    id: relation.id,
+    from: relation.from == null ? null : new Date(relation.from * 1000),
+    to: relation.to == null ? null : new Date(relation.to * 1000)
+  }))
 }
 
 /** Serializes a draft or stored value back to the persisted JSON shape. */
@@ -69,6 +93,17 @@ export function serializeConstituentOf(value) {
   if (from != null) relation.from = { _seconds: from }
   if (to != null) relation.to = { _seconds: to }
   return relation
+}
+
+/**
+ * Serializes a draft list (or any stored value) into the persisted JSON
+ * shape: an array of relations, or null when empty.
+ */
+export function serializeConstituentOfList(value) {
+  const items = (Array.isArray(value) ? value : [value])
+    .map((item) => serializeConstituentOf(item))
+    .filter(Boolean)
+  return items.length ? items : null
 }
 
 /** Every identifier a directory entry answers to (ids and display names). */
@@ -138,8 +173,9 @@ function periodRangeSeconds(period) {
 export function entryConstituentRelations(entry) {
   const relations = []
   const push = (value, range) => {
-    const relation = normalizeConstituentOf(value)
-    if (relation) relations.push({ ...relation, range })
+    for (const relation of normalizeConstituentOfList(value)) {
+      relations.push({ ...relation, range })
+    }
   }
   push(entry?.constituentOf, {
     start: timestampSeconds(entry?.foundationDate),

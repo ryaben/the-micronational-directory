@@ -95,6 +95,7 @@ function onSuccess() {
         :theme="theme"
         :form-placeholders="placeholders"
         :directory-data="directory"
+        :micronations-directory="store.getters.micronations"
         :organizations-directory="store.getters.organizations"
         :visible-organizations="store.getters.organizations.filter(item => item.searchDisplay && item.filterDisplay)"
         @submission-success="onSuccess"

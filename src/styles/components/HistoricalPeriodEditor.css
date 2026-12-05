@@ -155,20 +155,6 @@
   gap: 6px;
   margin-top: 8px;
 }
-.membership-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  align-items: start;
-}
-.membership-option {
-  min-width: 0;
-}
-.membership-option__label {
-  display: block;
-  margin: 0 0 6px;
-  font-size: 13px;
-}
 .history-flag-modes {
   display: flex;
   flex-wrap: wrap;
@@ -225,8 +211,7 @@
 }
 .history-ai-status { margin: 0 0 10px; color: var(--color-accent); font-size: 13px; }
 @media (max-width: 600px) {
-  .history-field-pair,
-  .membership-options {
+  .history-field-pair {
     grid-template-columns: minmax(0, 1fr);
   }
   .new-entry-select-controls {

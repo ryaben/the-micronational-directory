@@ -10,7 +10,7 @@ import UncertaintyToggle from '../settings/UncertaintyToggle.vue';
 import store from '../../store';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { buildStages, expandConnectedHistoricalLineage, hasHistoricalLineage, periodsOf } from '../../utils/historicalPeriods.js';
+import { buildStages, expandConnectedHistoricalLineage } from '../../utils/historicalPeriods.js';
 import { navigateToHistoricalStage } from '../../utils/historicalStageNavigation.js';
 
 const props = defineProps({
@@ -41,7 +41,6 @@ const selectedPeriodKey = ref('current');
 const route = useRoute();
 const router = useRouter();
 const articleInfo = computed(() => viewingPeriod.value || props.info);
-const hasLineage = computed(() => periodsOf(props.info).length > 0 || hasHistoricalLineage(props.info));
 const lineageDirectories = computed(() => ({
     micronations: props.micronationsDirectory,
     organizations: props.organizationsDirectory
@@ -141,7 +140,7 @@ watch(
 
                 <div class="organization-info-table">
                     <div class="organization-data-grid">
-                    <div v-if="hasLineage" class="lineage-row">
+                    <div class="lineage-row">
                         <div class="lineage-label-cell">
                             <span class="organization-data-label lineage-label">{{ $t('directory.lineage') }}</span>
                         </div>

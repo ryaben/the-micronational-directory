@@ -7,6 +7,7 @@ import CancelIcon from '../components/icons/CancelIcon.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import { translate, useI18n } from '../i18n.js'
 import { theme } from '../composables/userSettings.js'
+import { monthTickSeconds, yearTickSeconds } from '../utils/timelineScale.js'
 
 const { micronationsApprovedDirectory, organizationsApprovedDirectory } = useDirectoryData()
 const { locale } = useI18n()
@@ -27,16 +28,7 @@ const TIMELINE_CONFIG = Object.freeze({
   historyPaddingYears: 5,
   emptyTimelineYears: 50,
   monthTickMaximumSpanYears: 2,
-  maximumMonthTicks: 25,
-  yearTickIntervals: [
-    { maximumSpan: 6, step: 1 },
-    { maximumSpan: 12, step: 2 },
-    { maximumSpan: 25, step: 5 },
-    { maximumSpan: 60, step: 10 },
-    { maximumSpan: 120, step: 20 },
-    { maximumSpan: 300, step: 50 },
-    { maximumSpan: Infinity, step: 100 }
-  ]
+  maximumMonthTicks: 25
 })
 const MIN_ZOOM_SPAN = TIMELINE_CONFIG.minimumZoomDays * TIMELINE_CONFIG.millisecondsPerDay
 const MAX_ZOOM_SPAN =
@@ -190,20 +182,12 @@ const positionFor = (date) =>
     Math.max(0, ((date.getTime() - visibleRange.value.min) / rangeSpan.value) * 100)
   )}%`
 
-const ticks = computed(() => {
-  const startYear = new Date(visibleRange.value.min).getUTCFullYear()
-  const endYear = new Date(visibleRange.value.max).getUTCFullYear()
-  const span = Math.max(endYear - startYear, 1)
-  const step =
-    TIMELINE_CONFIG.yearTickIntervals.find((interval) => span <= interval.maximumSpan)?.step || 1
-  const firstYear = Math.ceil(startYear / step) * step
-  const result = []
-  for (let year = firstYear; year <= endYear; year += step) {
-    const date = new Date(Date.UTC(year, 0, 1))
-    result.push({ year, left: positionFor(date) })
-  }
-  return result
-})
+const ticks = computed(() =>
+  yearTickSeconds(visibleRange.value.min / 1000, visibleRange.value.max / 1000).map((tick) => ({
+    year: Number(tick.label),
+    left: positionFor(new Date(tick.seconds * 1000))
+  }))
+)
 
 const monthTicks = computed(() => {
   if (
@@ -212,24 +196,17 @@ const monthTicks = computed(() => {
       TIMELINE_CONFIG.averageDaysPerYear *
       TIMELINE_CONFIG.millisecondsPerDay
   ) return []
-  const start = new Date(visibleRange.value.min)
-  const end = new Date(Math.min(visibleRange.value.max, todayTimestamp))
-  const date = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1))
-  const formatter = new Intl.DateTimeFormat(locale.value === 'es' ? 'es-419' : 'en-US', {
-    month: 'short',
-    timeZone: 'UTC'
-  })
-  const result = []
-  while (date <= end && result.length < TIMELINE_CONFIG.maximumMonthTicks) {
-    result.push({
-      key: `${date.getUTCFullYear()}-${date.getUTCMonth()}`,
-      label: formatter.format(date),
-      isYearStart: date.getUTCMonth() === 0,
-      left: positionFor(date)
-    })
-    date.setUTCMonth(date.getUTCMonth() + 1)
-  }
-  return result
+  return monthTickSeconds(
+    visibleRange.value.min / 1000,
+    Math.min(visibleRange.value.max, todayTimestamp) / 1000,
+    {
+      maxTicks: TIMELINE_CONFIG.maximumMonthTicks,
+      locale: locale.value === 'es' ? 'es-419' : 'en-US'
+    }
+  ).map((tick) => ({
+    ...tick,
+    left: positionFor(new Date(tick.seconds * 1000))
+  }))
 })
 
 const clampToTimeline = (nextRange) => {

@@ -1,11 +1,29 @@
 import { ref } from 'vue'
 
 /** Shared pointer panning and cursor anchored zoom for graph canvases. */
-export function useGraphCanvasNavigation({ viewport, initialOffset = { x: 0, y: 0 }, onZoom } = {}) {
+export function useGraphCanvasNavigation({
+  viewport,
+  initialOffset = { x: 0, y: 0 },
+  onZoom,
+  getBounds
+} = {}) {
   const zoom = ref(1)
   const offset = ref({ ...initialOffset })
   const draggingCanvas = ref(false)
   const canvasPointer = ref({ x: 0, y: 0 })
+
+  // Optional screen-space clamp for the world offset so canvases cannot be
+  // panned infinitely far away from their content.
+  function clampOffset(next) {
+    const bounds = getBounds?.()
+    if (!bounds) return next
+    const clampAxis = (value, min, max) =>
+      min > max ? (min + max) / 2 : Math.min(max, Math.max(min, value))
+    return {
+      x: clampAxis(next.x, bounds.minX, bounds.maxX),
+      y: clampAxis(next.y, bounds.minY, bounds.maxY)
+    }
+  }
 
   function startPan(event, { ignore = '[data-canvas-card], button, input, select', primaryOnly = true } = {}) {
     if (primaryOnly && event.button !== 0) return
@@ -17,10 +35,10 @@ export function useGraphCanvasNavigation({ viewport, initialOffset = { x: 0, y: 
 
   function movePan(event) {
     if (!draggingCanvas.value) return false
-    offset.value = {
+    offset.value = clampOffset({
       x: offset.value.x + event.clientX - canvasPointer.value.x,
       y: offset.value.y + event.clientY - canvasPointer.value.y
-    }
+    })
     canvasPointer.value = { x: event.clientX, y: event.clientY }
     return true
   }
@@ -38,7 +56,10 @@ export function useGraphCanvasNavigation({ viewport, initialOffset = { x: 0, y: 
     const nextZoom = Math.min(2.5, Math.max(0.3, currentZoom * factor))
     const worldX = (anchorX - offset.value.x) / currentZoom
     const worldY = (anchorY - offset.value.y) / currentZoom
-    offset.value = { x: anchorX - worldX * nextZoom, y: anchorY - worldY * nextZoom }
+    offset.value = clampOffset({
+      x: anchorX - worldX * nextZoom,
+      y: anchorY - worldY * nextZoom
+    })
     zoom.value = nextZoom
     onZoom?.()
   }

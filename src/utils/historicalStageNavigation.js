@@ -1,4 +1,4 @@
-import { findPeriodById } from './historicalPeriods.js'
+import { findPeriodById, resolveCurrentStageId } from './historicalPeriods.js'
 
 /** Keep profile routes aligned with the entry that owns the selected stage. */
 export function navigateToHistoricalStage({
@@ -22,7 +22,14 @@ export function navigateToHistoricalStage({
   const destination = isCurrent ? resolvedEntry || entry : stageOwner || resolvedEntry || entry
   if (!destination) return false
 
-  const stage = isCurrent
+  // A stage that is current in the destination entry needs no ?stage param:
+  // emitting one anyway makes the destination canonicalize the URL with a
+  // second navigation (the double load users see when jumping between
+  // connected entries).
+  const stageIsCurrent =
+    isCurrent ||
+    (stageId != null && String(stageId) === resolveCurrentStageId(destination))
+  const stage = stageIsCurrent
     ? undefined
     : stageId
       ? `id:${stageId}`
@@ -36,6 +43,11 @@ export function navigateToHistoricalStage({
     : destination?.name?.main === entry?.name?.main
 
   if (sameEntry) {
+    const currentStage = route.query.stage
+    const currentStageValue = Array.isArray(currentStage) ? currentStage[0] : currentStage
+    const nextStageValue = stage == null ? undefined : String(stage)
+    const currentStageText = currentStageValue == null ? undefined : String(currentStageValue)
+    if (nextStageValue === currentStageText) return false
     router.replace({ query: { ...route.query, stage } })
     return false
   }

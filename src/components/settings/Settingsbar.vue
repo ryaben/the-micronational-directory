@@ -667,7 +667,7 @@ export default {
               ...resolved,
               id: `${owner.id || owner.name?.main}::historical::${stageId}`,
               directoryId: stageId,
-              historicalEntryOwnerId: owner.id || '',
+              historicalEntryOwnerId: resolved.id || owner.id || '',
               historicalStageId: stageId,
               periods: [],
               historicalLineage: null,
@@ -1292,7 +1292,7 @@ export default {
   margin: 0;
   accent-color: var(--color-accent);
 }
-.settings-panel-filter :deep(.stage-filter-options) {
+.settings-panel-filter :deep(div.stage-filter-options) {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1300,7 +1300,7 @@ export default {
   align-items: flex-start;
   justify-content: center;
 }
-.settings-panel-filter :deep(.stage-filter-options label) {
+.settings-panel-filter :deep(div.stage-filter-options label) {
   display: flex;
   min-height: 19px;
   align-items: center;
@@ -1308,7 +1308,7 @@ export default {
   line-height: 1.35;
   white-space: nowrap;
 }
-.settings-panel-filter :deep(.stage-filter-options input[type='radio']) {
+.settings-panel-filter :deep(div.stage-filter-options input[type='radio']) {
   flex: 0 0 16px;
   width: 16px;
   height: 16px;

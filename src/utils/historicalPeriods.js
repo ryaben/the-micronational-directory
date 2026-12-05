@@ -244,6 +244,8 @@ function resolvePeriodObject(entry, period, directories, depth = 0) {
     if (!found) return null
     const resolved = resolvePeriodObject(found.owner || entry, found.period, directories, depth + 1)
     if (!resolved) return null
+    const foundationDate = period.foundationDate ?? period.from
+    if (foundationDate !== undefined) resolved.foundationDate = foundationDate
     const dissolutionDate = period.dissolutionDate ?? period.defunctionDate ?? period.to
     if (dissolutionDate !== undefined) resolved.dissolutionDate = dissolutionDate
     return resolved

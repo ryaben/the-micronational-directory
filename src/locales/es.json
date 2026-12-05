@@ -120,7 +120,8 @@
     "previousStage": "Etapa anterior",
     "nextStage": "Etapa siguiente",
     "constituentStates": "Estados constituyentes",
-    "partOfState": "Parte de {name}"
+    "partOfState": "Parte de {name}",
+    "parentState": "Estado padre"
   },
   "history": {
     "submitted": "Enviado por",
@@ -680,13 +681,8 @@
     "location": "Ubicación",
     "locationNote": "Arrastra el marcador hasta la ubicación de la micronación. Si la desconoces, déjalo en la ubicación predeterminada (0, 0).",
     "memberships": "Membresías",
-    "organizationMembership": "Organizaciones supramicronacionales",
-    "constituentMembership": "Micronaciones constituyentes",
-    "selectMicronations": "Seleccionar micronaciones",
     "constituentOf": "Estado del que forma parte",
-    "selectConstituentState": "Selecciona el estado del que forma parte",
-    "constituentFrom": "Se integró",
-    "constituentTo": "Se separó",
+    "selectConstituentState": "Selecciona los estados de los que forma o formó parte",
     "selectedCount": "{count} seleccionadas",
     "noResults": "Sin resultados",
     "otherMembershipPlaceholder": "Otra (nombre completo, sin siglas)",
@@ -734,12 +730,15 @@
         "entryScope": "Este mapa reúne las etapas anteriores que forman la historia de la entidad vigente de esta entrada. Si una escisión se convierte en otra entidad con su propia historia y etapa vigente, debe tener su propia entrada y su propio mapa.",
         "addConnectAndEdit": "Pulsa «Añadir etapa» o importa una existente desde el desplegable. Cada tarjeta muestra el nombre, la bandera o el logo y las fechas del período. Selecciónala para editar sus datos debajo del mapa; para vincularla, pulsa «Vincular», elige la etapa posterior y define la relación.",
         "relationshipTypes": "Continuidad o renombre indica que sigue la misma entidad; refundación, que una nueva entidad la sucede; fusión, que varias etapas se unen; escisión, que una etapa da lugar a varias; anexión, que una entidad es absorbida por otra.",
-        "branchesAndPositioning": "Puedes representar varios antecedentes y ramas, pero todas deben conectarse directa o indirectamente con la etapa vigente de esta entrada. Las tarjetas sin vínculo se mueven libremente; al vincularlas, se ordenan automáticamente.",
+        "branchesAndPositioning": "Puedes representar varios antecedentes y ramas, pero todas deben conectarse directa o indirectamente con la etapa vigente de esta entrada. Las tarjetas se colocan automáticamente según sus fechas: la fecha de fundación se define en el panel de la etapa y puedes arrastrar el borde derecho de una tarjeta para definir su disolución — déjala abierta para «presente». Las etapas sin fecha de fundación esperan en la barra lateral de la izquierda.",
         "importPromoteAndNavigate": "Usa «Establecer como vigente» en una etapa vinculada para convertirla en la vigente y archivar la anterior. Arrastra el lienzo para desplazarte y usa los controles o la rueda del ratón para acercar o alejar."
       },
       "addStage": "Añadir etapa",
       "canvasTools": "Herramientas del lienzo de etapas",
       "stageData": "Datos de {name}",
+      "sovereignLabel": "Soberana",
+      "constituentLabel": "Constituyente",
+      "constituentOf": "Parte de {name}",
       "importStage": "Importar etapa…",
       "import": "Importar",
       "zoomOut": "Alejar",
@@ -760,7 +759,8 @@
       "newStage": "Nueva etapa",
       "stageWithoutName": "Etapa sin nombre",
       "current": "Vigente",
-      "dragStage": "Arrastra para mover esta etapa",
+      "resizeDissolution": "Arrastra para definir la fecha de disolución",
+      "unstagedTitle": "Sin fecha de fundación",
       "stageLocked": "Vinculada y posicionada en la rama histórica",
       "linkedBranch": "En la rama histórica",
       "unlinked": "Sin vínculo",
@@ -774,6 +774,11 @@
         "fusion": "Fusión",
         "split": "Escisión",
         "annexation": "Anexión"
+      },
+      "relationEvent": {
+        "fusion": "{a} se fusiona con {b}",
+        "split": "{a} se escinde en {b}",
+        "annexation": "{a} es anexado por {b}"
       },
       "aiStageTitle": "Autocompletar etapa con IA",
       "empty": "Aún no hay etapas anteriores registradas.",
@@ -839,6 +844,7 @@
       "dissolution": "Disolución",
       "location": "Ubicación",
       "memberships": "Membresías",
+      "constituentState": "Estado constituyente",
       "contact": "Medios de contacto",
       "sources": "Fuentes de información",
       "flag": "Bandera",
@@ -978,13 +984,14 @@
     "Indica las monedas adoptadas o propuestas, físicas, digitales o de otros países. Si hay varias, sepáralas con comas. No agregues sus símbolos entre paréntesis.",
     "Indica la fecha de fundación completa si se conoce. Si solo se conoce el año, selecciona el 1 de enero; si se conoce el mes y el año, selecciona el primer día del mes. Marca el dato como incierto cuando falte precisión.",
     "Indica la ubicación del reclamo territorial. Solo se pueden agregar puntos en el mapa, no polígonos. Para territorios extensos, puedes marcar la capital o una ubicación aproximada de su líder.",
-    "Selecciona las organizaciones supramicronacionales de las que esta micronación es miembro actualmente o lo fue en el pasado, sin importar su categoría de membresía. También puedes elegir otras micronaciones del directorio cuando esta micronación sea un estado constituyente suyo. Ambas listas permiten selecciones múltiples.",
+    "Selecciona las organizaciones supramicronacionales de las que esta micronación es miembro actualmente o lo fue en el pasado, sin importar su categoría de membresía. Se admiten selecciones múltiples.",
     "Agrega medios públicos de contacto, como correos, perfiles sociales con la URL completa, foros y enlaces a grupos o chats.",
     "Agrega sitios web con información relevante: sitios oficiales, wikis, noticias y otras fuentes consultadas. Si un sitio dejó de funcionar, busca una copia en https://web.archive.org/ y agrega su enlace si existe.",
     "Indica una URL directa a la imagen (JPG, PNG, WebP, GIF o AVIF). Por limitaciones técnicas solo se aceptan enlaces directos: si la fuente no permite enlazarla directamente, subila a un servicio temporal de alojamiento (por ejemplo Imgur o Catbox) y pegá la URL directa. Normalmente se usa la bandera nacional actual y más representativa; solo se puede agregar una, así que elegí la más prevalente. Agregá siempre la versión más reciente y actual.",
     "Agrega datos respaldados sobre la entrada e incluye la URL directa de la fuente para cada uno. Usa fuentes confiables y redacta cada dato de forma concisa.",
     "Las entradas normales recopilan información detallada en todo el formulario, como idiomas, tipo, ubicación, membresías, contactos y fuentes. Las entradas limitadas permiten enviar una versión breve con el nombre, una imagen opcional y datos concisos acompañados por sus enlaces a las fuentes, y están especialmente diseñadas para micronaciones u organizaciones que apenas presentan datos en línea y son principalmente de terceros. En la gran mayoría de los casos, vas a crear entradas normales.",
     "Opcional. Solo completa este campo cuando la entrada haya dejado de existir definitivamente en su estado actual (disuelta, desbandada o extinta). Déjalo vacío mientras la entidad siga existiendo, aunque esté inactiva.",
-    "Opcional. Una versión mejorada o alternativa de la bandera, usada donde se admite. Indicá una URL directa: se importa al repositorio durante la moderación igual que la bandera principal, así que usá un alojamiento temporal si la fuente no permite enlazarla. Consultá Flag Revival para las pautas de diseño."
+    "Opcional. Una versión mejorada o alternativa de la bandera, usada donde se admite. Indicá una URL directa: se importa al repositorio durante la moderación igual que la bandera principal, así que usá un alojamiento temporal si la fuente no permite enlazarla. Consultá Flag Revival para las pautas de diseño.",
+    "Selecciona cada micronación de la que esta entrada es un estado constituyente, como los miembros de una federación, imperio o unión. Se admiten selecciones múltiples y cada estado tiene su propio período de membresía: elige una fecha de inicio y una de fin por estado. Si dejas la fecha de fin vacía, la relación continúa hasta el presente."
   ]
 }

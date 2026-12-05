@@ -3,7 +3,7 @@ import {
   PERIOD_ADDITIONAL_FIELDS
 } from './historicalPeriodDrafts.js'
 import { dateToTimestamp, timestampSeconds } from './historicalPeriods.js'
-import { serializeConstituentOf } from './constituentOf.js'
+import { serializeConstituentOfList } from './constituentOf.js'
 import { ENTRY_TYPES, ENTRY_TYPE_CONFIG } from '../constants/entries.js'
 import { createFirestoreStyleId } from './firestoreStyleId.js'
 import { MICRONATION_ENTRY_TYPES } from '../constants/entryForm.js'
@@ -13,6 +13,8 @@ export function draftToPeriodPayload(draft, context, currentImagePath = null) {
   const { entryType, inheritedPeriodValues } = context
   if (draft.ref) {
     const reference = { ref: draft.ref }
+    const foundationSeconds = timestampSeconds(draft.from)
+    if (foundationSeconds != null) reference.foundationDate = { _seconds: foundationSeconds }
     const dissolutionSeconds = timestampSeconds(draft.to)
     if (dissolutionSeconds != null) reference.dissolutionDate = { _seconds: dissolutionSeconds }
     if (draft.uncertain?.includes('dissolutionDate')) reference.uncertain = ['dissolutionDate']
@@ -78,7 +80,7 @@ export function draftToPeriodPayload(draft, context, currentImagePath = null) {
     period.languages = csvToArray(additional.languages)
     if (entryType === ENTRY_TYPES.MICRONATION) {
       period.memberships = csvToArray(additional.memberships)
-      const constituentOf = serializeConstituentOf(additional.constituentOf)
+      const constituentOf = serializeConstituentOfList(additional.constituentOf)
       if (constituentOf) period.constituentOf = constituentOf
     }
     period.contactInfo = csvToArray(additional.contactInfo)
@@ -111,6 +113,8 @@ export function buildHistoricalLineagePayload(context, currentImagePath = null, 
   const stages = stageDrafts.map((draft) => {
     if (draft.contextOnly || sharedStageIds.has(draft.lineageId)) {
       const period = { ref: draft.ref || draft.lineageId }
+      const from = draft.from ?? draft.foundationDate
+      if (from != null) period.foundationDate = dateToTimestamp(from)
       const to = draft.to ?? draft.dissolutionDate
       if (to != null) period.dissolutionDate = dateToTimestamp(to)
       return { id: draft.lineageId, period }
@@ -187,7 +191,7 @@ export function buildHistoricalProjectPayload(context, primaryEntry, currentImag
       entry.capital = period?.capital || ''
       entry.currency = period?.currency || ''
       entry.memberships = period?.memberships || []
-      const constituentOf = serializeConstituentOf(period?.constituentOf || currentNode.constituentOf)
+      const constituentOf = serializeConstituentOfList(period?.constituentOf || currentNode.constituentOf)
       if (constituentOf) entry.constituentOf = constituentOf
       entry.location = period?.location || { latitude: 0, longitude: 0 }
     }

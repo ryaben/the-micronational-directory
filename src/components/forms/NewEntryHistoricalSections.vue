@@ -34,7 +34,8 @@ defineProps({
   supranationalMicronations: { type: Array, default: () => [] },
   projectPreviewMicronationsDirectory: { type: Array, default: () => [] },
   projectPreviewOrganizationsDirectory: { type: Array, default: () => [] },
-  reusableStages: { type: Array, default: () => [] }
+  reusableStages: { type: Array, default: () => [] },
+  entryContext: { type: Object, default: null }
 })
 
 const emit = defineEmits([
@@ -72,6 +73,7 @@ defineExpose({ validateGraph })
       :micronations-directory="micronationsDirectory"
       :organizations-directory="organizationsDirectory"
       :reusable-stages="reusableStages"
+      :entry-context="entryContext"
       @update:model-value="emit('update:modelValue', $event)"
       @update:current-stage="emit('update:current-stage', $event)"
       @current-image-change="emit('current-image-change', $event)"
@@ -145,6 +147,7 @@ defineExpose({ validateGraph })
           :micronations-directory="micronationsDirectory"
           :organizations-directory="organizationsDirectory"
           :reusable-stages="reusableStages"
+          :entry-context="entryContext"
           @update:model-value="emit('update:modelValue', $event)"
           @set-current="emit('set-current-edit', $event)"
           @update:current-enhanced-image="emit('update:current-enhanced-image', $event)"

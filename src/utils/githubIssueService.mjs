@@ -82,6 +82,7 @@ function formatEntryForJSON(entryData, entryType, options = {}) {
     formatted.capital = entryData.capital || ''
     formatted.currency = entryData.currency || ''
     formatted.memberships = entryData.memberships || ''
+    if (entryData.constituentOf) formatted.constituentOf = entryData.constituentOf
     formatted.foundationDate = normalizeDate(entryData.foundationDate)
     if (entryData.location) {
       formatted.location = {

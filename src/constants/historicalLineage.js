@@ -3,7 +3,7 @@ export const HISTORICAL_LINEAGE_RELATIONS = [
     type: 'continuity',
     icon: '↪',
     color: '#94a3b8',
-    strokeWidth: 2.5,
+    strokeWidth: 3.5,
     dashArray: '',
     translationKey: 'entryForm.periods.relation.continuity'
   },
@@ -11,7 +11,7 @@ export const HISTORICAL_LINEAGE_RELATIONS = [
     type: 'refoundation',
     icon: '✳',
     color: '#dab653',
-    strokeWidth: 3,
+    strokeWidth: 3.5,
     dashArray: '10 5',
     translationKey: 'entryForm.periods.relation.refoundation'
   },
@@ -19,7 +19,7 @@ export const HISTORICAL_LINEAGE_RELATIONS = [
     type: 'fusion',
     icon: '⇉',
     color: '#bf8cdd',
-    strokeWidth: 3,
+    strokeWidth: 3.5,
     dashArray: '',
     translationKey: 'entryForm.periods.relation.fusion'
   },
@@ -27,7 +27,7 @@ export const HISTORICAL_LINEAGE_RELATIONS = [
     type: 'split',
     icon: '⑂',
     color: '#64b5a5',
-    strokeWidth: 3,
+    strokeWidth: 3.5,
     dashArray: '7 4',
     translationKey: 'entryForm.periods.relation.split'
   },
@@ -35,7 +35,7 @@ export const HISTORICAL_LINEAGE_RELATIONS = [
     type: 'annexation',
     icon: '↳',
     color: '#db9b70',
-    strokeWidth: 3,
+    strokeWidth: 3.5,
     dashArray: '3 3',
     translationKey: 'entryForm.periods.relation.annexation'
   }
@@ -46,3 +46,36 @@ export const HISTORICAL_LINEAGE_RELATIONS_BY_TYPE = Object.fromEntries(
 )
 
 export const DEFAULT_HISTORICAL_LINEAGE_RELATION = HISTORICAL_LINEAGE_RELATIONS_BY_TYPE.continuity
+
+export const HISTORICAL_PARENT_CONTAINER_COLORS = [
+  '#ef4444',
+  '#3b82f6',
+  '#dc2626',
+  '#eab308',
+  '#22c55e',
+  '#f97316',
+  '#8b5cf6'
+]
+
+export const HISTORICAL_LINEAGE_LAYOUT = {
+  stageCardContentWidth: 340,
+  miniStageMinWidth: 12,
+  laneSuccessionToleranceSeconds: 24 * 60 * 60,
+  secondsPerDay: 24 * 60 * 60,
+  rowGap: 230,
+  containerRowGap: 164,
+  containerMemberGap: 40,
+  panMargin: 60,
+  miniTooltipGap: 22
+}
+
+export const HISTORICAL_LINEAGE_EVENT_GUIDE_RELATIONS = new Set([
+  'split',
+  'fusion',
+  'annexation'
+])
+
+export const HISTORICAL_LINEAGE_INNER_LINK_RELATIONS = new Set([
+  'continuity',
+  'refoundation'
+])
