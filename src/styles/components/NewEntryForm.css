@@ -60,6 +60,15 @@
   outline-offset: 2px;
 }
 
+.new-entry-container--modal {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .new-entry-container--moderation {
   display: block;
   margin: 0;

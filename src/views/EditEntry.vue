@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
-import { useRouter } from 'vue-router'
 import NewEntryForm from '../components/forms/NewEntryForm.vue'
 import DirectoryArticle from '../components/directory/DirectoryArticle.vue'
 import OrganizationArticle from '../components/organizations/OrganizationArticle.vue'
@@ -9,8 +8,11 @@ import store from '../store'
 import { auth } from '../firebase/auth.js'
 import { theme } from '../composables/userSettings.js'
 
-const props = defineProps({ entryId: { type: String, required: true }, entryType: { type: String, required: true } })
-const router = useRouter()
+const props = defineProps({
+  entryId: { type: String, required: true },
+  entryType: { type: String, required: true }
+})
+const emit = defineEmits(['saved'])
 const user = ref(auth.currentUser)
 const directoryLoaded = ref(props.entryType === 'micronation' ? store.getters.micronations.length > 0 : store.getters.organizations.length > 0)
 let unsubscribe
@@ -54,14 +56,12 @@ function setFormValues(item) {
 }
 watch(entry, setFormValues, { immediate: true })
 function onSuccess() {
-  const duplicateNames = directory.value.filter(item => item.name.main === entry.value.name.main).length > 1
-  const identifier = duplicateNames ? entry.value.id : entry.value.name.main
-  router.push(`/${props.entryType === 'micronation' ? 'directory' : 'organizations'}/${encodeURIComponent(identifier)}`)
+  emit('saved')
 }
 </script>
 
 <template>
-  <section class="site-section">
+  <section>
     <div v-if="!user?.emailVerified" class="edit-entry-message">
       <h2>{{ $t('editEntry.verifyTitle') }}</h2>
       <p>{{ $t('editEntry.verifyBody') }}</p>
@@ -73,39 +73,34 @@ function onSuccess() {
       <p>{{ $t('editEntry.notFoundBody') }}</p>
     </div>
     <div v-else>
-      <h2>{{ $t('editEntry.suggest', { name: entry.name.main }) }}</h2>
-      <p>{{ $t('editEntry.approval') }}</p>
-      <section class="approved-entry-reference" aria-labelledby="approved-entry-heading">
-      <h3 id="approved-entry-heading">{{ $t('editEntry.current') }}</h3>
-        <DirectoryArticle v-if="entryType === 'micronation'" :info="entry" :preview="true" />
-        <OrganizationArticle
-          v-else
-          :info="entry"
-          :micronations-directory="store.getters.micronations"
-          :preview="true"
-        />
-      </section>
-      <NewEntryForm
-        v-if="placeholders"
-        :key="entry.id"
-        :entry-type="entryType"
-        :directory-edit="true"
-        :edit-target-id="entry.id"
-        :initial-entry="initialEntry"
-        :theme="theme"
-        :form-placeholders="placeholders"
-        :directory-data="directory"
-        :micronations-directory="store.getters.micronations"
-        :organizations-directory="store.getters.organizations"
+      <h3 class="approved-entry-heading" id="approved-entry-heading">{{ $t('editEntry.current') }}</h3>
+      <DirectoryArticle v-if="entryType === 'micronation'" :info="entry" :preview="true" />
+      <OrganizationArticle v-else :info="entry" :micronations-directory="store.getters.micronations" :preview="true" />
+      <NewEntryForm v-if="placeholders" :key="entry.id" :entry-type="entryType" :directory-edit="true"
+        :edit-target-id="entry.id" :in-modal="true" :initial-entry="initialEntry" :theme="theme"
+        :form-placeholders="placeholders" :directory-data="directory"
+        :micronations-directory="store.getters.micronations" :organizations-directory="store.getters.organizations"
         :visible-organizations="store.getters.organizations.filter(item => item.searchDisplay && item.filterDisplay)"
-        @submission-success="onSuccess"
-      />
+        @submission-success="onSuccess" />
     </div>
   </section>
 </template>
 
 <style scoped>
-.edit-entry-message { max-width: 720px; margin: 2rem auto; padding: 1.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
-.approved-entry-reference { margin: 1.5rem 0 2rem; }
-.approved-entry-reference h3 { margin: 0 0 0.75rem; color: var(--color-heading); }
+.edit-entry-message {
+  max-width: 720px;
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.approved-entry-heading {
+  margin: 0 0 0.75rem;
+  color: var(--color-heading);
+}
+
+:deep(.directory-article-container) {
+  margin-bottom: 1.5rem;
+}
 </style>

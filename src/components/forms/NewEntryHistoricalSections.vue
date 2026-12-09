@@ -41,7 +41,7 @@ defineProps({
 const emit = defineEmits([
   'update:modelValue', 'update:history-open', 'update:preview-entry-id',
   'update:current-stage', 'current-image-change', 'update:current-enhanced-image',
-  'set-current-unified', 'set-current-edit', 'select-stage', 'activate-tooltip'
+  'remove-current-stage', 'select-stage', 'activate-tooltip'
 ])
 
 const canvas = ref(null)
@@ -57,7 +57,6 @@ defineExpose({ validateGraph })
     <HistoricalLineageCanvas
       ref="canvas"
       :model-value="modelValue"
-      :multi-current="projectMode"
       :current-stage-id="currentStageId"
       :current-name="currentName"
       :current-title="currentTitle"
@@ -76,9 +75,9 @@ defineExpose({ validateGraph })
       :entry-context="entryContext"
       @update:model-value="emit('update:modelValue', $event)"
       @update:current-stage="emit('update:current-stage', $event)"
+      @remove-current-stage="emit('remove-current-stage', $event)"
       @current-image-change="emit('current-image-change', $event)"
       @update:current-enhanced-image="emit('update:current-enhanced-image', $event)"
-      @set-current="emit('set-current-unified', $event)"
       @select-stage="emit('select-stage', $event)"
       @activate-tooltip="(...args) => emit('activate-tooltip', ...args)"
     >
@@ -149,7 +148,6 @@ defineExpose({ validateGraph })
           :reusable-stages="reusableStages"
           :entry-context="entryContext"
           @update:model-value="emit('update:modelValue', $event)"
-          @set-current="emit('set-current-edit', $event)"
           @update:current-enhanced-image="emit('update:current-enhanced-image', $event)"
           @activate-tooltip="(...args) => emit('activate-tooltip', ...args)"
         />

@@ -154,7 +154,10 @@ export default {
             }
         },
         historyStages() {
-            return buildStages(this.info);
+            return buildStages(this.info, {
+                micronations: this.micronationsDirectory,
+                organizations: this.organizationsDirectory
+            });
         },
         hasHistoryStages() {
             return this.historyStages.length > 1;

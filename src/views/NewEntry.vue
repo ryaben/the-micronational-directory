@@ -7,6 +7,7 @@ import { ENTRY_TYPES } from '../constants/entries.js'
 import EntryFormModeSwitch from '../components/forms/EntryFormModeSwitch.vue'
 import HelpTooltip from '../components/shared/HelpTooltip.vue'
 import AppModal from '../components/shared/AppModal.vue'
+import FileIcon from '../components/icons/FileIcon.vue'
 import EntryGuidelines from '../components/forms/EntryGuidelines.vue'
 import { buildTooltipTexts } from '../utils/entryTooltips.js'
 import '@vuepic/vue-datepicker/dist/main.css'
@@ -29,8 +30,7 @@ function showModeTooltip(event) {
 
 <template>
   <section class="site-section">
-    <Transition name="entry-flow" mode="out-in">
-      <div v-if="!formStarted" key="entry-guidelines" class="dropdown-info-box color-transition new-entry-guidelines">
+    <div class="dropdown-info-box color-transition new-entry-guidelines">
         <div class="guidelines-heading">
           <span class="guidelines-icon" aria-hidden="true">⚠️</span>
           <h3>{{ $t('newEntry.title') }}</h3>
@@ -57,6 +57,8 @@ function showModeTooltip(event) {
             <div class="entry-actions">
               <button class="login-button short color-transition" :class="{ active: newMicronationView }" :disabled="!guidelinesAccepted" @click="setEntryView(ENTRY_TYPES.MICRONATION)">{{ $t('newEntry.addMicronation') }}</button>
               <button class="login-button short color-transition" :class="{ active: newOrganizationView }" :disabled="!guidelinesAccepted" @click="setEntryView(ENTRY_TYPES.ORGANIZATION)">{{ $t('newEntry.addOrganization') }}</button>
+              <button class="login-button short color-transition entry-snapshot-load" :disabled="!guidelinesAccepted" @click="$refs.snapshotInput.click()"><FileIcon aria-hidden="true" />{{ $t('newEntry.loadSnapshot') }}</button>
+              <input ref="snapshotInput" type="file" accept=".txt,text/plain" hidden @change="loadLineageSnapshot" />
             </div>
           </template>
           <div v-else class="entry-actions">
@@ -74,11 +76,18 @@ function showModeTooltip(event) {
         </Transition>
       </div>
 
+    <AppModal
+      :open="formStarted"
+      size="wide"
+      :near-fullscreen="true"
+      :scroll-content="true"
+      :title="entryFormModalTitle"
+      @close="resetEntryForm"
+    >
       <component
-        v-else
         :is="currentFormComponent"
         :key="`${newMicronationView ? ENTRY_TYPES.MICRONATION : ENTRY_TYPES.ORGANIZATION}-${componentKey}`"
-        class="new-entry-container"
+        in-modal
         :directory-data="newMicronationView ? micronationsDirectory : organizationsDirectory"
         :micronations-directory="micronationsDirectory"
         :limited="entryMode"
@@ -87,11 +96,12 @@ function showModeTooltip(event) {
         :visible-organizations="visibleOrganizations"
         :theme="props.theme"
         :form-placeholders="formPlaceholder"
+        :initial-lineage="pendingLineageSnapshot"
         @open-guidelines="guidelinesModalVisible = true"
         @update:limited="entryMode = $event"
-        @submission-success="resetEntryForm"
+        @submission-success="handleSubmissionSuccess"
       />
-    </Transition>
+    </AppModal>
     <AppModal :open="guidelinesModalVisible" :title="$t('newEntry.title')" @close="guidelinesModalVisible = false">
       <EntryGuidelines />
     </AppModal>
@@ -100,6 +110,8 @@ function showModeTooltip(event) {
 
 <script>
 import { ENTRY_TYPES as ENTRY_TYPE_VALUES } from '../constants/entries.js'
+import { parseLineageSnapshot } from '../utils/lineageSnapshot.js'
+import { notify } from '@kyvg/vue3-notification'
 
 export default {
   components: {
@@ -113,6 +125,7 @@ export default {
       guidelinesAccepted: false,
       entryMode: false,
       componentKey: 0,
+      pendingLineageSnapshot: null,
       formPlaceholder: {
         newEntryFlag: '',
         newEntryEnhancedFlag: '',
@@ -135,6 +148,33 @@ export default {
     }
   },
   methods: {
+    async loadLineageSnapshot(event) {
+      const input = event.target
+      const file = input.files?.[0]
+      input.value = ''
+      if (!file) return
+      try {
+        const snapshot = parseLineageSnapshot(await file.text())
+        this.pendingLineageSnapshot = snapshot
+        this.setEntryView(
+          snapshot.entryType === ENTRY_TYPE_VALUES.ORGANIZATION
+            ? ENTRY_TYPE_VALUES.ORGANIZATION
+            : ENTRY_TYPE_VALUES.MICRONATION
+        )
+        notify({
+          title: this.$t('newEntry.snapshotLoaded'),
+          text: this.$t('newEntry.snapshotLoadedText'),
+          type: 'success'
+        })
+      } catch {
+        this.pendingLineageSnapshot = null
+        notify({ title: this.$t('newEntry.snapshotInvalid'), type: 'error' })
+      }
+    },
+    handleSubmissionSuccess() {
+      this.pendingLineageSnapshot = null
+      this.resetEntryForm()
+    },
     setEntryView(entryType) {
       if (!this.guidelinesAccepted) return
       this.newMicronationView = entryType === ENTRY_TYPE_VALUES.MICRONATION
@@ -172,6 +212,11 @@ export default {
     },
     currentFormComponent() {
       return this.newMicronationView ? MicronationEntryForm : OrganizationEntryForm
+    },
+    entryFormModalTitle() {
+      const mode = this.entryMode ? 'limited' : 'normal'
+      const kind = this.newMicronationView ? 'Micronation' : 'Organization'
+      return this.$t(`newEntry.titles.${mode}${kind}`)
     }
   }
 }
@@ -188,7 +233,7 @@ export default {
 }
 .entry-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   align-items: stretch;
   width: 100%;
@@ -263,10 +308,6 @@ export default {
   .guidelines-icon { flex-basis: 40px; width: 40px; height: 40px; border-radius: 12px; font-size: 19px; }
 }
 
-.new-entry-container {
-  margin-top: 10px;
-}
-
 .entry-mode-switch-row--external {
   display: flex;
   align-items: center;
@@ -303,28 +344,25 @@ export default {
 .guidelines-acceptance input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); }
 .entry-actions button { min-width: 0; min-height: 48px; width: 100%; }
 .entry-actions button:disabled { cursor: not-allowed; opacity: .5; }
-.entry-flow-enter-active,
-.entry-flow-leave-active { transition: opacity 220ms ease, transform 220ms ease; }
-.entry-flow-enter-from { opacity: 0; transform: translateY(12px); }
-.entry-flow-leave-to { opacity: 0; transform: translateY(-8px); }
-
-.entry-form-enter-active,
-.entry-form-leave-active {
+.entry-snapshot-load {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: 700;
   transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+    transform var(--transition-base) ease,
+    background var(--transition-base) ease;
 }
-
-.entry-form-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
+.entry-snapshot-load svg { width: 18px; height: 18px; flex: none; }
+.entry-snapshot-load:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--navbar-tab-background-color-hover);
+  color: var(--color-text);
 }
-
-.entry-form-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-
 .login-button.short {
   padding: 10px 20px;
 }

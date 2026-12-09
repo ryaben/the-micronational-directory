@@ -8,9 +8,11 @@ import {
 import {
   constituentOfMatchesEntry,
   entryConstituentRelations,
+  entryLevelConstituentOf,
   findConstituentEntries,
   findEntryByReference,
   normalizeConstituentOfList,
+  constituentRelationPhases,
   rangesOverlap
 } from './constituentOf.js'
 
@@ -40,11 +42,11 @@ export function buildEntryGraph(entry, dirs, currentIdOverride = null) {
     const cardsById = new Map(stagesForGraph.flatMap((stage) => stage.cards)
       .filter((card) => card.lineageId)
       .map((card) => [String(card.lineageId), card]))
-    const nodes = (lineage.stages || []).map((stage, index) => {
+    const nodes = (lineage.stages || []).flatMap((stage, index) => {
       const id = String(stage.id || stage.period?.id || `historical-${index}`)
       const period = stage.period || {}
       const card = cardsById.get(id)
-      return graphNodeFromParts({
+      const stageNode = graphNodeFromParts({
         ...period,
         id,
         lineageId: id,
@@ -55,8 +57,28 @@ export function buildEntryGraph(entry, dirs, currentIdOverride = null) {
         to: period.dissolutionDate ?? period.defunctionDate ?? period.to ?? (card?.to == null ? null : { _seconds: card.to }),
         flagMode: period.flag || period.logo ? 'url' : 'inherit',
         flagUrl: period.flag || period.logo || card?.image || '',
-        constituentOf: period.constituentOf
+        constituentOf: period.constituentOf,
+        entryId: stage.entryId || ''
       }, { current: Boolean(stage.current) })
+      const occurrenceNodes = (stage.occurrences || []).map((occurrence, occurrenceIndex) => {
+        const occurrenceId = String(occurrence.id || `occurrence-${index}-${occurrenceIndex}`)
+        const occurrenceCard = cardsById.get(occurrenceId)
+        return graphNodeFromParts({
+          id: occurrenceId,
+          lineageId: occurrenceId,
+          occurrence: true,
+          occurrenceStageId: id,
+          nameMain: occurrenceCard?.name || stageNode.nameMain,
+          nameTitle: stageNode.nameTitle,
+          from: occurrence.foundationDate ?? occurrence.from ?? (occurrenceCard?.from == null ? null : { _seconds: occurrenceCard.from }),
+          to: occurrence.dissolutionDate ?? occurrence.to ?? (occurrenceCard?.to == null ? null : { _seconds: occurrenceCard.to }),
+          flagUrl: occurrenceCard?.image || stageNode.flagUrl,
+          memberships: occurrence.memberships ?? stageNode.memberships,
+          constituentOf: occurrence.constituentOf ?? stageNode.constituentOf,
+          uncertain: occurrence.uncertain ?? []
+        })
+      })
+      return [stageNode, ...occurrenceNodes]
     })
     const links = normalizeLineageLinks(
       lineage,
@@ -141,7 +163,7 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs) {
         from: child.foundationDate ?? null,
         to: child.dissolutionDate ?? null,
         flagUrl: child.flag || child.logo || '',
-        constituentOf: child.constituentOf
+        constituentOf: entryLevelConstituentOf(child)
       }))
     }
 
@@ -151,7 +173,7 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs) {
       idMap.set(originalId, prefixedId)
 
       const relationCandidates = normalizeConstituentOfList(
-        node.constituentOf !== undefined ? node.constituentOf : child.constituentOf
+        node.constituentOf !== undefined ? node.constituentOf : entryLevelConstituentOf(child)
       )
       const effectiveRelation = relationCandidates.find((relation) =>
         constituentOfMatchesEntry(relation, parentEntry)
@@ -159,12 +181,14 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs) {
       let inside = false
       if (effectiveRelation) {
         const range = nodeRangeSeconds(node)
-        inside = rangesOverlap(
-          range.start,
-          range.end,
-          Math.max(parentStart ?? -Infinity, effectiveRelation.from ?? -Infinity),
-          Math.min(parentEnd ?? Infinity, effectiveRelation.to ?? Infinity)
-        ) || (range.start == null && parentStart == null && effectiveRelation.from == null)
+        inside = constituentRelationPhases(effectiveRelation).some((phase) =>
+          rangesOverlap(
+            range.start,
+            range.end,
+            Math.max(parentStart ?? -Infinity, phase.from ?? -Infinity),
+            Math.min(parentEnd ?? Infinity, phase.to ?? Infinity)
+          ) || (range.start == null && parentStart == null && phase.from == null)
+        )
       }
 
       nodes.push({
@@ -227,7 +251,7 @@ export function withParentGraphs(ownGraph, entry, dirs) {
         from: parent.foundationDate ?? null,
         to: parent.dissolutionDate ?? null,
         flagUrl: parent.flag || parent.logo || '',
-        constituentOf: parent.constituentOf
+        constituentOf: entryLevelConstituentOf(parent)
       }))
     }
 
@@ -237,17 +261,39 @@ export function withParentGraphs(ownGraph, entry, dirs) {
       idMap.set(originalId, prefixedId)
 
       const range = nodeRangeSeconds(node)
-      const inside = parentRelations.some((relation) => {
-        const windowStart = Math.max(
-          relation.from ?? -Infinity,
-          relation.range?.start ?? -Infinity
+      const matchingRelations = parentRelations.filter((relation) => {
+        const phases = constituentRelationPhases(relation)
+        const activePhases = phases.filter((phase) =>
+          rangesOverlap(
+            relation.range?.start,
+            relation.range?.end,
+            phase.from,
+            phase.to
+          )
         )
-        const windowEnd = Math.min(
-          relation.to ?? Infinity,
-          relation.range?.end ?? Infinity
-        )
-        return rangesOverlap(range.start, range.end, windowStart, windowEnd)
+        return activePhases.some((phase) => rangesOverlap(
+          range.start,
+          range.end,
+          Math.max(phase.from ?? -Infinity, relation.range?.start ?? -Infinity),
+          Math.min(phase.to ?? Infinity, relation.range?.end ?? Infinity)
+        )) || (originalId === parentCurrentId && phases.length > 0)
       })
+      const constituentRelation = {
+        phases: matchingRelations.flatMap((relation) => constituentRelationPhases(relation).map((phase) => {
+          // The current sovereign stage anchors historical membership in the
+          // editor; the member stage and phase bound the actual coverage.
+          if (originalId === parentCurrentId) return phase
+          return {
+            from: Number.isFinite(Math.max(phase.from ?? -Infinity, relation.range?.start ?? -Infinity))
+              ? Math.max(phase.from ?? -Infinity, relation.range?.start ?? -Infinity) : null,
+            to: Number.isFinite(Math.min(phase.to ?? Infinity, relation.range?.end ?? Infinity))
+              ? Math.min(phase.to ?? Infinity, relation.range?.end ?? Infinity) : null
+          }
+        }))
+      }
+      const inside = constituentRelation.phases.some((phase) => rangesOverlap(
+        range.start, range.end, phase.from, phase.to
+      )) || (originalId === parentCurrentId && constituentRelation.phases.length > 0)
 
       nodes.push({
         ...node,
@@ -257,6 +303,7 @@ export function withParentGraphs(ownGraph, entry, dirs) {
         containerParent: ownGraph.currentStageId,
         containerKind: 'parent',
         containerInside: inside,
+        constituentRelation,
         constituentEntry: parent,
         constituentEntryName: parent.name?.main || '',
         constituentStageId: originalId,

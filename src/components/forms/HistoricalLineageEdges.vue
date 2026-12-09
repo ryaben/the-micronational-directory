@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, useAttrs } from 'vue'
 import {
   DEFAULT_HISTORICAL_LINEAGE_RELATION,
   HISTORICAL_LINEAGE_RELATIONS,
@@ -16,6 +16,8 @@ const props = defineProps({
   width: { type: Number, required: true },
   height: { type: Number, required: true }
 })
+defineOptions({ inheritAttrs: false })
+const attrs = useAttrs()
 
 const renderedEdges = computed(() =>
   props.edges.map((edge) => ({
@@ -28,10 +30,14 @@ const renderedEdges = computed(() =>
 const guidedEdges = computed(() => renderedEdges.value.filter((edge) => edge.guideX != null))
 
 const linkTip = ref(null)
+// Teleported overlays must live inside the fullscreen element: the browser
+// top layer hides anything teleported to body while fullscreen is active.
+const linkTipTeleportTarget = ref('body')
 const TIP_WIDTH = 280
 
 function showLinkTip(event, label) {
   if (!label) return
+  linkTipTeleportTarget.value = document.fullscreenElement || 'body'
   moveLinkTip(event, label)
 }
 
@@ -53,6 +59,7 @@ function hideLinkTip() {
 
 <template>
   <svg
+    v-bind="attrs"
     class="lineage-edges"
     :class="{ 'is-foreground': foreground }"
     :viewBox="`0 0 ${width} ${height}`"
@@ -147,11 +154,11 @@ function hideLinkTip() {
         :stroke-dasharray="edge.relationConfig.dashArray || undefined"
         fill="none"
         stroke-linecap="round"
-        :marker-end="`url(#lineage-arrow-${edge.relationConfig.type})`"
+        :marker-end="edge.showArrow === false ? undefined : `url(#lineage-arrow-${edge.relationConfig.type})`"
       />
     </g>
   </svg>
-  <Teleport to="body">
+  <Teleport :to="linkTipTeleportTarget">
     <div
       v-if="linkTip"
       class="lineage-link-tooltip"

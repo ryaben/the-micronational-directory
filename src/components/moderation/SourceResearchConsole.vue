@@ -3,6 +3,7 @@ import { onBeforeUnmount, ref } from 'vue'
 import { auth } from '../../firebase/auth.js'
 import HelpTooltip from '../shared/HelpTooltip.vue'
 import { translate } from '../../i18n.js'
+import { calculateTooltipPosition } from '../../utils/tooltipPosition.js'
 
 const sources = [
   { id: 'microwiki', label: 'MicroWiki' },
@@ -35,10 +36,10 @@ function openTooltip(key, event) {
     title: translate(`sourceResearch.${titleKey}`),
     text: translate(`sourceResearch.${textKey}`)
   }
-  tooltipPosition.value = {
-    x: Math.max(12, Math.min(event.clientX + 12, window.innerWidth - 352)),
-    y: Math.max(12, Math.min(event.clientY + 12, window.innerHeight * 0.3))
-  }
+  tooltipPosition.value = calculateTooltipPosition(
+    { x: event.clientX, y: event.clientY },
+    { width: 352, offsetX: 12, offsetY: 12, rightInset: 0, maxTopRatio: 0.3 }
+  )
 }
 
 async function apiRequest(method, url, body) {

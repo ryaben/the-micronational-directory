@@ -17,7 +17,7 @@
   pointer-events: none;
 }
 .lineage-container-shape {
-  fill: color-mix(in srgb, var(--container-color, var(--color-accent)) 8%, transparent);
+  fill: transparent;
   stroke: var(--container-color, var(--color-accent));
   stroke-width: 1.5;
   stroke-dasharray: 6 4;

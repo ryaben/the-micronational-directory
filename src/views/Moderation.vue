@@ -181,6 +181,7 @@ const findPublishedEntry = (entry) => {
           </div>
           <AppModal
             size="wide"
+            :near-fullscreen="true"
             :scroll-content="true"
             :open="Boolean(selectedProfileEntry)"
             :eyebrow="selectedProfileEntry ? $t('moderation.submissionNumber', { number: selectedProfileEntry.issueNumber }) : ''"
@@ -207,7 +208,7 @@ const findPublishedEntry = (entry) => {
                   <h3>{{ $t('newEntry.modeProject') }} · {{ selectedProfileEntry.historicalProject.entries.length }} {{ $t('moderation.projectEntries') }}</h3>
                   <p>{{ $t('moderation.projectReviewNote') }}</p>
                   <div class="historical-project-review-entries">
-                    <div v-for="projectEntry in selectedProfileEntry.historicalProject.entries" :key="projectEntry.id" class="historical-project-review-entry">
+                    <div v-for="projectEntry in projectReviewEntries" :key="projectEntry.id" class="historical-project-review-entry">
                       <DirectoryEntry
                         v-if="selectedProfileEntry.entryType === 'micronation'"
                         :width="entryWidth" :flag-height="entryWidth * 0.6" :micronations-directory="projectMicronationsDirectory"
@@ -400,6 +401,7 @@ const findPublishedEntry = (entry) => {
 import { formatDate, dateFormats } from '../i18n.js'
 import { language } from '../composables/userSettings.js'
 import { repoFileExists } from '../utils/githubFunctions.js'
+import { projectCurrentStage, removeProjectedStageFields, setCurrentStageField } from '../utils/entryCurrentStage.js'
 
 export default {
   components: {
@@ -431,17 +433,27 @@ export default {
     }
   },
   computed: {
+    projectReviewEntries() {
+      const parent = this.selectedProfileEntry
+      const entries = parent?.historicalProject?.entries || []
+      // The primary entry's lineage is stored once at the top level; project
+      // entries may omit their copy to keep the issue body small.
+      return entries.map((entry) => {
+        const resolved = entry?.historicalLineage
+          ? entry
+          : { ...entry, historicalLineage: parent?.historicalLineage }
+        // Marked so lineage graph expansion never treats a sibling project
+        // entry as an external sovereign/constituent parent.
+        return { ...projectCurrentStage(resolved, entries), projectPreviewEntry: true }
+      })
+    },
     projectMicronationsDirectory() {
-      const entries = Array.isArray(this.selectedProfileEntry?.historicalProject?.entries)
-        ? this.selectedProfileEntry.historicalProject.entries
-        : []
+      const entries = this.projectReviewEntries
       const directory = Array.isArray(store.getters.micronations) ? store.getters.micronations : []
       return [...directory, ...entries.filter((entry) => entry.type || entry.flag)]
     },
     projectOrganizationsDirectory() {
-      const entries = Array.isArray(this.selectedProfileEntry?.historicalProject?.entries)
-        ? this.selectedProfileEntry.historicalProject.entries
-        : []
+      const entries = this.projectReviewEntries
       const directory = Array.isArray(store.getters.organizations) ? store.getters.organizations : []
       return [...directory, ...entries.filter((entry) => entry.logo && !entry.flag)]
     },
@@ -450,7 +462,8 @@ export default {
         .map((issue) => convertIssueToEntry(issue))
         .filter((entry) => entry && entry.entryType === 'micronation' && !entry.approved)
         .map((entry) => {
-          const { issueBody, ...rest } = entry
+          const rest = { ...entry }
+          delete rest.issueBody
           return rest
         })
     },
@@ -459,7 +472,8 @@ export default {
         .map((issue) => convertIssueToEntry(issue))
         .filter((entry) => entry && entry.entryType === 'organization' && !entry.approved)
         .map((entry) => {
-          const { issueBody, ...rest } = entry
+          const rest = { ...entry }
+          delete rest.issueBody
           return rest
         })
     }
@@ -535,10 +549,10 @@ export default {
     },
     async selectEntry(item, type) {
       if (this.moderationAction) return
-      const selectedEntry = this.findFullIssueEntry(item) || item
+      const selectedEntry = projectCurrentStage(this.findFullIssueEntry(item) || item)
       const requestId = ++this.authorLookupRequest
       this.selectedEntry = selectedEntry
-      this.selectedEntryName = item.name?.main || this.$t('moderation.selectedEntry')
+      this.selectedEntryName = selectedEntry.name?.main || this.$t('moderation.selectedEntry')
       this.selectedEntryType = type
 
       const authorIds = [...new Set([
@@ -627,7 +641,8 @@ export default {
     async saveProfileEdits(formData) {
       if (!this.profileDraft || !formData || this.savingProfile || this.profileImageProcessing)
         return
-      if (!formData.name?.main?.trim()) {
+      const currentStageName = projectCurrentStage(formData)?.name?.main
+      if (!currentStageName?.trim()) {
         notify({
           title: this.$t('moderation.notifications.cannotSaveTitle'),
           text: this.$t('moderation.notifications.nameRequired'),
@@ -662,7 +677,7 @@ export default {
         this.githubIssues = this.githubIssues.map((issue) =>
           issue.number === updatedIssue.number ? updatedIssue : issue
         )
-        const updatedEntry = convertIssueToEntry(updatedIssue)
+        const updatedEntry = projectCurrentStage(convertIssueToEntry(updatedIssue))
         this.selectedEntry = updatedEntry
         this.selectedProfileEntry = updatedEntry
         this.selectedEntryName = updatedEntry.name.main
@@ -835,6 +850,9 @@ export default {
         }
 
         // Prepare the entry data for the JSON file
+        const relatedProjectEntries = Array.isArray(entry.historicalProject?.entries)
+          ? entry.historicalProject.entries
+          : []
         const entryForJson = { ...entry }
         if (entryForJson.author) {
           entryForJson.author = this.resolveAuthorId(entryForJson.author)
@@ -882,27 +900,27 @@ export default {
           if (!base64Image) throw new Error(this.$t('moderation.errors.imageDataMissing'))
           fileMetadata.path = await this.disambiguatedMediaPath(fileMetadata.path, entryForJson)
           if (isMicronation) {
-            entryForJson.flag = getPublicAssetPath(fileMetadata.path)
+            setCurrentStageField(entryForJson, 'flag', getPublicAssetPath(fileMetadata.path), relatedProjectEntries)
           } else {
-            entryForJson.logo = getPublicAssetPath(fileMetadata.path)
+            setCurrentStageField(entryForJson, 'logo', getPublicAssetPath(fileMetadata.path), relatedProjectEntries)
           }
         }
         if (enhancedFileMetadata && isMicronation) {
           if (!enhancedBase64Image) throw new Error(this.$t('moderation.errors.imageDataMissing'))
           enhancedFileMetadata.path = await this.disambiguatedMediaPath(enhancedFileMetadata.path, entryForJson)
-          entryForJson.flagEnhanced = getPublicAssetPath(enhancedFileMetadata.path)
+          setCurrentStageField(entryForJson, 'flagEnhanced', getPublicAssetPath(enhancedFileMetadata.path), relatedProjectEntries)
         }
 
         const imageField = isMicronation ? 'flag' : 'logo'
         const imageValue = String(entryForJson[imageField] || '').trim()
         if (!fileMetadata && /^https?:\/\//i.test(imageValue)) {
           const imported = await importExternalImage(imageValue, entryTypeName, entry.name.main)
-          entryForJson[imageField] = getPublicAssetPath(imported.path)
+          setCurrentStageField(entryForJson, imageField, getPublicAssetPath(imported.path), relatedProjectEntries)
         }
         const enhancedFlag = String(entryForJson.flagEnhanced || '').trim()
         if (isMicronation && /^https?:\/\//i.test(enhancedFlag)) {
           const imported = await importExternalImage(enhancedFlag, entryTypeName, `${entry.name.main}-enhanced`)
-          entryForJson.flagEnhanced = getPublicAssetPath(imported.path)
+          setCurrentStageField(entryForJson, 'flagEnhanced', getPublicAssetPath(imported.path), relatedProjectEntries)
         }
 
         // Import external images referenced by historical periods, including
@@ -932,7 +950,7 @@ export default {
         }
 
         // Match the JSON representation GitHub will store, excluding undefined fields.
-        const persistedEntry = JSON.parse(JSON.stringify(entryForJson))
+        const persistedEntry = JSON.parse(JSON.stringify(removeProjectedStageFields(entryForJson)))
         const integratedEntryIds = new Set(
           (persistedEntry.historicalLineage?.stages || [])
             .map((stage) => String(stage?.period?.sourceEntryId || ''))
@@ -952,8 +970,12 @@ export default {
           }
         }
         const entriesToPublish = [persistedEntry]
+        const primaryProjectId = String(entry.historicalProject?.primaryEntryId || '')
         for (const projectEntry of projectEntries) {
-          if (String(projectEntry.id) === String(persistedEntry.id)) continue
+          if (
+            String(projectEntry.id) === String(persistedEntry.id) ||
+            (primaryProjectId && String(projectEntry.id) === primaryProjectId)
+          ) continue
           const secondary = { ...projectEntry }
           delete secondary.approved
           delete secondary.directoryId

@@ -20,6 +20,7 @@ const props = defineProps({
   modelValue: { type: Object, required: true },
   heading: { type: String, default: '' },
   isCurrentStage: { type: Boolean, default: false },
+  occurrenceMode: { type: Boolean, default: false },
   entryType: { type: String, default: 'micronation' },
   removable: { type: Boolean, default: true },
   stageNumber: { type: Number, default: 0 },
@@ -59,11 +60,21 @@ const inheritedFieldKeys = computed(() =>
 
 const constituentOptions = computed(() =>
   (props.micronationsDirectory || [])
-    .filter((entry) => entry?.name?.main && !entry?.supranational)
+    .filter((entry) => {
+      if (!entry?.name?.main || entry.supranational) return false
+      const ownId = String(props.modelValue.id || props.modelValue.ref || '')
+      const entryId = String(entry.id || entry.directoryId || '')
+      if (ownId && entryId && ownId === entryId) return false
+      const ownMain = String(props.modelValue.nameMain || props.modelValue.name?.main || '').trim().toLocaleLowerCase()
+      const ownTitle = String(props.modelValue.nameTitle || props.modelValue.name?.title || '').trim().toLocaleLowerCase()
+      const entryMain = String(entry.name.main).trim().toLocaleLowerCase()
+      const entryTitle = String(entry.name.title || '').trim().toLocaleLowerCase()
+      return !(ownMain && entryMain === ownMain && entryTitle === ownTitle)
+    })
     .map((entry, index) => ({
       key: `${entry.id || entry.directoryId || index}:${entry.name.main}`,
       value: String(entry.id || entry.name.main),
-      label: entry.name.mainAlt ? `${entry.name.main} (${entry.name.mainAlt})` : entry.name.main,
+      label: [entry.name.main, entry.name.title].filter(Boolean).join(', '),
       image: entry.flag || ''
     }))
     .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
@@ -76,18 +87,21 @@ const constituentRelations = computed(() => {
 })
 
 const selectedConstituentIds = computed(() =>
-  constituentRelations.value.map((relation) => String(relation.id))
+  constituentRelations.value
+    .map((relation) => String(relation.id))
+    .filter((id) => constituentOptions.value.some((option) => option.value === id))
 )
 
 function setConstituentOf(values) {
-  const ids = [...new Set((Array.isArray(values) ? values : []).map(String).filter(Boolean))]
+  const allowedIds = new Set(constituentOptions.value.map((option) => option.value))
+  const ids = [...new Set((Array.isArray(values) ? values : []).map(String).filter((id) => id && allowedIds.has(id)))]
   update(
     'constituentOf',
     ids.map((id) => {
       const existing = constituentRelations.value.find(
         (relation) => String(relation.id) === id
       )
-      return existing ? { ...existing } : { id, from: null, to: null }
+      return existing ? { ...existing, phases: existing.phases || [{ from: existing.from || null, to: existing.to || null }] } : { id, from: null, to: null, phases: [{ from: null, to: null }] }
     })
   )
 }
@@ -98,18 +112,27 @@ function findConstituentRelation(id) {
   ) || null
 }
 
-function constituentRangeModel(relation) {
-  if (!relation || (!relation.from && !relation.to)) return null
-  return [relation.from || null, relation.to || null]
-}
-
-function setConstituentRange(id, rangeValue) {
+function setConstituentPhaseCount(id, count) {
   const relations = constituentRelations.value.map((relation) => ({ ...relation }))
   const target = relations.find((relation) => String(relation.id) === String(id))
   if (!target) return
+  const phases = target.phases || [{ from: target.from || null, to: target.to || null }]
+  target.phases = Array.from({ length: Number(count) }, (_, index) => phases[index] || { from: null, to: null })
+  update('constituentOf', relations)
+}
+
+function constituentPhaseCount(relation) {
+  return Math.max(1, relation?.phases?.length || 1)
+}
+
+function setConstituentPhaseRange(id, phaseIndex, rangeValue) {
+  const relations = constituentRelations.value.map((relation) => ({ ...relation }))
+  const target = relations.find((relation) => String(relation.id) === String(id))
+  if (!target) return
+  const phases = [...(target.phases || [{ from: target.from || null, to: target.to || null }])]
   const [from, to] = Array.isArray(rangeValue) ? rangeValue : [rangeValue, null]
-  target.from = from || null
-  target.to = to || null
+  phases[phaseIndex] = { from: from || null, to: to || null }
+  target.phases = phases
   update('constituentOf', relations)
 }
 
@@ -117,7 +140,11 @@ function copyConstituentRelations(value) {
   const list = Array.isArray(value) ? value : value ? [value] : []
   return list
     .filter((relation) => relation?.id)
-    .map((relation) => ({ ...relation }))
+    .map((relation) => ({
+      ...relation,
+      phases: (relation.phases || [{ from: relation.from || null, to: relation.to || null }])
+        .map((phase) => ({ ...phase }))
+    }))
 }
 
 function update(field, value) {
@@ -449,8 +476,9 @@ const refLabel = computed(() => {
 <template>
   <div class="history-period-editor-fields">
     <h3 v-if="heading" class="history-period-editor-title">{{ heading }}</h3>
+    <slot name="actions" />
     <AiEntryAssistant
-      v-if="!modelValue.ref"
+      v-if="!modelValue.ref && !occurrenceMode"
       bordered
       title="entryForm.periods.aiStageTitle"
       :entry-type="entryType"
@@ -492,7 +520,152 @@ const refLabel = computed(() => {
       </div>
     </div>
 
-    <div v-if="modelValue.ref" class="history-period-ref">
+    <div v-if="occurrenceMode" class="history-period-fields">
+      <p class="history-period-ref">{{ $t('entryForm.periods.occurrenceHelp') }}</p>
+      <div class="history-field-pair">
+        <div class="history-field">
+          <label :for="'occurrenceFrom-' + modelValue._key" class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.foundation') }}</span>
+          </label>
+          <VueDatePicker
+            :model-value="modelValue.from"
+            :locale="language === 'es' ? 'es-419' : 'en-US'"
+            :cancel-text="$t('common.cancel')"
+            :select-text="$t('common.select')"
+            :enable-time-picker="false"
+            :dark="dark"
+            month-name-format="long"
+            :flow="['year', 'month', 'calendar']"
+            :utc="'preserve'"
+            :timezone="'UTC'"
+            @update:model-value="update('from', $event)"
+          />
+        </div>
+        <div class="history-field">
+          <label :for="'occurrenceTo-' + modelValue._key" class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.dissolution') }}</span>
+          </label>
+          <VueDatePicker
+            :model-value="modelValue.to"
+            :locale="language === 'es' ? 'es-419' : 'en-US'"
+            :cancel-text="$t('common.cancel')"
+            :select-text="$t('common.select')"
+            :enable-time-picker="false"
+            :dark="dark"
+            month-name-format="long"
+            :flow="['year', 'month', 'calendar']"
+            :utc="'preserve'"
+            :timezone="'UTC'"
+            @update:model-value="update('to', $event)"
+          />
+        </div>
+      </div>
+      <div v-if="entryType === 'micronation'" class="history-period-occurrence-relations">
+        <div class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.memberships') }}</span>
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(11, 'Memberships', $event)"
+            />
+          </label>
+          <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('memberships')" @toggle="toggleUncertain('memberships')" />
+            <div class="new-entry-option-container">
+              <MultiSelectDropdown
+                teleport
+                :options="membershipOptions(organizationsDirectory, 'logo')"
+                :model-value="membershipValues(organizationsDirectory)"
+                :placeholder="$t('entryForm.selectOrganization')"
+                :searchable="true"
+                :search-placeholder="$t('entryForm.selectOrganization')"
+                :selected-count-label="$t('entryForm.selectedCount')"
+                :no-options-label="$t('entryForm.noResults')"
+                @update:model-value="setDirectoryMemberships(organizationsDirectory, $event)"
+              />
+              <div class="selected-elements-container">
+                <SelectedElement
+                  class="selection margin-top"
+                  v-for="(membership, i) in listOf('memberships')"
+                  :key="i"
+                  :element-text="membershipLabel(membership)"
+                  :value="membership"
+                  @remove-element="removeMembership"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.constituentOf') }}</span>
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(19, 'Constituent state', $event)"
+            />
+          </label>
+          <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="isUncertain('constituentOf')" @toggle="toggleUncertain('constituentOf')" />
+            <MultiSelectDropdown
+              teleport
+              :options="constituentOptions"
+              :model-value="selectedConstituentIds"
+              :inline-selection="true"
+              :placeholder="$t('entryForm.selectConstituentState')"
+              :searchable="true"
+              :search-placeholder="$t('entryForm.selectConstituentState')"
+              :selected-count-label="$t('entryForm.selectedCount')"
+              :no-options-label="$t('entryForm.noResults')"
+              @update:model-value="setConstituentOf"
+            >
+              <template #selection-inline="{ value }">
+                <div class="constituent-phase-count-control">
+                  <label class="constituent-phase-count-label">{{ $t('entryForm.constituentPhases') }}</label>
+                  <select
+                    class="constituent-phase-count"
+                    :aria-label="$t('entryForm.constituentPhases')"
+                    :value="constituentPhaseCount(findConstituentRelation(value))"
+                    @change="setConstituentPhaseCount(value, $event.target.value)"
+                  >
+                    <option v-for="count in 10" :key="count" :value="count">{{ count }}</option>
+                  </select>
+                </div>
+              </template>
+              <template #selection="{ value }">
+                <div class="constituent-phases-control">
+                  <VueDatePicker
+                    v-for="(phase, phaseIndex) in (findConstituentRelation(value)?.phases || [])"
+                    :key="`${value}-occurrence-phase-${phaseIndex}`"
+                    :model-value="phase.from || phase.to ? [phase.from || null, phase.to || null] : null"
+                    :placeholder="$t('entryForm.constituentPhaseRange', { phase: phaseIndex + 1 })"
+                    :teleport="true"
+                    :locale="language === 'es' ? 'es-419' : 'en-US'"
+                    :cancel-text="$t('common.cancel')"
+                    :select-text="$t('common.select')"
+                    :enable-time-picker="false"
+                    :range="true"
+                    :dark="dark"
+                    month-name-format="long"
+                    :flow="['year', 'month', 'calendar']"
+                    :utc="'preserve'"
+                    :timezone="'UTC'"
+                    :now-button-label="$t('common.today')"
+                    :max-date="new Date()"
+                    @update:model-value="setConstituentPhaseRange(value, phaseIndex, $event)"
+                  />
+                </div>
+              </template>
+            </MultiSelectDropdown>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div v-else-if="modelValue.ref" class="history-period-ref">
       <p>{{ $t('entryForm.periods.sharedStage') }}: <strong>{{ refLabel }}</strong></p>
       <div class="history-field history-period-ref-end">
         <label :for="'periodTo-' + modelValue._key" class="new-entry-form-text">
@@ -763,6 +936,16 @@ const refLabel = computed(() => {
               @load="finishFlagImageLoading"
               @error="finishFlagImageLoading"
             />
+            <small
+              v-if="isCurrentStage || modelValue.flagMode === 'url'"
+              class="history-field-hint"
+            >
+              <span>({{ $t('entryForm.imageUnavailable') }}:</span>
+              <a href="/images/missing-flag.png" target="_blank" rel="noopener noreferrer">
+                {{ $t('entryForm.templateLink') }}
+              </a>
+              <span>)</span>
+            </small>
           </div>
         </div>
       </div>
@@ -1024,6 +1207,7 @@ const refLabel = computed(() => {
               teleport
               :options="constituentOptions"
               :model-value="selectedConstituentIds"
+              :inline-selection="true"
               :placeholder="$t('entryForm.selectConstituentState')"
               :searchable="true"
               :search-placeholder="$t('entryForm.selectConstituentState')"
@@ -1031,24 +1215,42 @@ const refLabel = computed(() => {
               :no-options-label="$t('entryForm.noResults')"
               @update:model-value="setConstituentOf"
             >
+              <template #selection-inline="{ value }">
+                <div class="constituent-phase-count-control">
+                  <label class="constituent-phase-count-label">{{ $t('entryForm.constituentPhases') }}</label>
+                  <select
+                    class="constituent-phase-count"
+                    :aria-label="$t('entryForm.constituentPhases')"
+                    :value="constituentPhaseCount(findConstituentRelation(value))"
+                    @change="setConstituentPhaseCount(value, $event.target.value)"
+                  >
+                    <option v-for="count in 10" :key="count" :value="count">{{ count }}</option>
+                  </select>
+                </div>
+              </template>
               <template #selection="{ value }">
-                <VueDatePicker
-                  :model-value="constituentRangeModel(findConstituentRelation(value))"
-                  :teleport="true"
-                  :locale="language === 'es' ? 'es-419' : 'en-US'"
-                  :cancel-text="$t('common.cancel')"
-                  :select-text="$t('common.select')"
-                  :enable-time-picker="false"
-                  :range="true"
-                  :dark="dark"
-                  month-name-format="long"
-                  :flow="['year', 'month', 'calendar']"
-                  :utc="'preserve'"
-                  :timezone="'UTC'"
-                  :now-button-label="$t('common.today')"
-                  :max-date="new Date()"
-                  @update:model-value="setConstituentRange(value, $event)"
-                />
+                <div class="constituent-phases-control">
+                  <VueDatePicker
+                    v-for="(phase, phaseIndex) in (findConstituentRelation(value)?.phases || [])"
+                    :key="`${value}-phase-${phaseIndex}`"
+                    :model-value="phase.from || phase.to ? [phase.from || null, phase.to || null] : null"
+                    :placeholder="$t('entryForm.constituentPhaseRange', { phase: phaseIndex + 1 })"
+                    :teleport="true"
+                    :locale="language === 'es' ? 'es-419' : 'en-US'"
+                    :cancel-text="$t('common.cancel')"
+                    :select-text="$t('common.select')"
+                    :enable-time-picker="false"
+                    :range="true"
+                    :dark="dark"
+                    month-name-format="long"
+                    :flow="['year', 'month', 'calendar']"
+                    :utc="'preserve'"
+                    :timezone="'UTC'"
+                    :now-button-label="$t('common.today')"
+                    :max-date="new Date()"
+                    @update:model-value="setConstituentPhaseRange(value, phaseIndex, $event)"
+                  />
+                </div>
               </template>
             </MultiSelectDropdown>
           </div>

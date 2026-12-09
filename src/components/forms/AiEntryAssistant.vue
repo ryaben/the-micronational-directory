@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { notify } from '@kyvg/vue3-notification'
 import LoadingSpinner from '../icons/LoadingSpinner.vue'
 import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
 import { translate } from '../../i18n.js'
@@ -15,11 +16,12 @@ const panelOpen = ref(false)
 const sourceText = ref('')
 const sourceFile = ref(null)
 const busy = ref(false)
-const errorMessage = ref('')
-
-function displayError(message) {
-  const translated = translate(message)
-  return translated === message ? message : translated
+function notifyError(message = 'entryForm.messages.couldNotAnalyze') {
+  notify({
+    title: translate('entryForm.messages.submitError'),
+    text: translate(message),
+    type: 'error'
+  })
 }
 
 function onFileChange(event) {
@@ -27,11 +29,10 @@ function onFileChange(event) {
   if (file && file.size > 3 * 1024 * 1024) {
     event.target.value = ''
     sourceFile.value = null
-    errorMessage.value = 'entryForm.messages.imageTooLarge'
+    notifyError('entryForm.messages.imageTooLarge')
     return
   }
   sourceFile.value = file
-  errorMessage.value = ''
 }
 
 function fileToBase64(file) {
@@ -46,7 +47,6 @@ function fileToBase64(file) {
 async function extract() {
   if (busy.value || (!sourceText.value.trim() && !sourceFile.value)) return
   busy.value = true
-  errorMessage.value = ''
   try {
     let file
     if (sourceFile.value) {
@@ -69,7 +69,9 @@ async function extract() {
     emit('suggestion', payload.entry)
     panelOpen.value = false
   } catch (error) {
-    errorMessage.value = error.message || 'entryForm.messages.couldNotAnalyze'
+    // Provider/API errors may contain internal model, quota, or billing details.
+    // Keep those out of the UI and show a localized generic notification.
+    notifyError()
   } finally {
     busy.value = false
   }
@@ -96,7 +98,6 @@ async function extract() {
             <textarea v-model="sourceText" rows="4" maxlength="12000" :placeholder="$t('entryForm.aiPlaceholder')"></textarea>
             <input type="file" accept="image/png,image/jpeg,image/webp,.pdf" @change="onFileChange" />
           </div>
-          <p v-if="errorMessage" class="ai-assistant-error" role="alert">{{ displayError(errorMessage) }}</p>
           <button type="button" class="login-button short color-transition ai-action-button" :disabled="busy || (!sourceText.trim() && !sourceFile)" @click="extract">
             <LoadingSpinner v-if="busy" class="submit-spinner" :label="$t('entryForm.analyzing')" :size="18" />
             <span :role="busy ? 'status' : null">{{ $t(busy ? 'entryForm.analyzing' : 'entryForm.suggestValues') }}</span>

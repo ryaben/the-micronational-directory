@@ -24,15 +24,39 @@ export function layoutEndSeconds(node) {
   return dateSeconds(node.to ?? node.dissolutionDate ?? node.defunctionDate ?? node.end)
 }
 
-export function buildStateTabMap({ nodes, links, hasContainer, isStaged }) {
-  const roleFor = (node) =>
-    node.containerKind === 'parent' || (hasContainer && !node.containerParent)
-      ? 'sovereign'
-      : node.containerKind === 'constituent'
-        ? 'constituent'
-        : ''
+export function buildStateTabMap({ nodes, links, isStaged, hasInMapSovereign = false, inMapSovereignIds = null }) {
+  const hasSovereignContainer = nodes.some((node) => node.containerKind === 'parent')
+  const hasConstituentBranches = nodes.some((node) => node.containerKind === 'constituent')
+  const hasSovereignContext = hasSovereignContainer || hasInMapSovereign
+  const ownMembershipIsActive = (node) => {
+    const values = Array.isArray(node.constituentOf) ? node.constituentOf : [node.constituentOf]
+    const start = layoutStartSeconds(node)
+    const end = layoutEndSeconds(node)
+    return values.some((value) => {
+      if (!value) return false
+      const phases = Array.isArray(value?.phases) && value.phases.length
+        ? value.phases
+        : [value]
+      return phases.some((phase) => {
+        const from = dateSeconds(phase?.from ?? phase?.joinedDate ?? phase?.foundationDate)
+        const to = dateSeconds(phase?.to ?? phase?.leftDate ?? phase?.dissolutionDate)
+        return (start ?? -Infinity) < (to ?? Infinity) && (end ?? Infinity) > (from ?? -Infinity)
+      })
+    })
+  }
+  const roleFor = (node) => {
+    if (node.containerKind === 'parent') return 'sovereign'
+    if (node.containerKind === 'constituent') return 'constituent'
+    // An in-map sovereign (a stage/occurrence sovereign over another branch
+    // of the same project) is marked even when it is itself a constituent of
+    // an imported sovereign during other phases.
+    if (inMapSovereignIds?.has(String(node.lineageId))) return 'sovereign'
+    if (hasConstituentBranches) return 'sovereign'
+    if (hasSovereignContext && ownMembershipIsActive(node)) return 'constituent'
+    return ''
+  }
   const cohortFor = (node, role) =>
-    `${role}:${node.containerParent || 'own'}:${node.constituentEntry?.id || node.constituentEntryName || ''}`
+    `${role}:${node.containerParent || (inMapSovereignIds?.has(String(node.lineageId)) ? `inmap:${node.lineageId}` : 'own')}:${node.constituentEntry?.id || node.constituentEntryName || ''}`
   const groups = new Map()
 
   for (const node of nodes) {
@@ -69,11 +93,21 @@ export function buildStateTabMap({ nodes, links, hasContainer, isStaged }) {
       const branchNodes = [...branch].map((id) => groupNodes.get(id)).filter(Boolean)
       const qualifies = role === 'sovereign'
         ? (groupNodes.get(rootId)?.containerKind !== 'parent' || branchNodes.some((node) => node.containerInside))
-        : branchNodes.some((node) => node.containerInside)
-      const firstVisibleStage = branchNodes
+        : branchNodes.some((node) => node.containerInside || ownMembershipIsActive(node))
+      const visibleStages = branchNodes
         .filter(isStaged)
         .sort((a, b) => (layoutStartSeconds(a) ?? Infinity) - (layoutStartSeconds(b) ?? Infinity))[0]
-      if (qualifies && firstVisibleStage) tabs.set(String(firstVisibleStage.lineageId), role)
+      if (!qualifies) continue
+      if (role === 'constituent') {
+        for (const node of branchNodes.filter(isStaged)) {
+          const isConstituent = node.containerKind === 'constituent'
+            ? node.containerInside
+            : ownMembershipIsActive(node)
+          if (isConstituent) tabs.set(String(node.lineageId), role)
+        }
+      } else if (visibleStages) {
+        tabs.set(String(visibleStages.lineageId), role)
+      }
     }
   }
   return tabs

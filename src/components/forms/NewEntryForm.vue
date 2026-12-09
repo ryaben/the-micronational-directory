@@ -23,6 +23,8 @@ defineProps({
   },
   limited: { type: Boolean, default: false },
   externalModeSwitch: { type: Boolean, default: false },
+  inModal: { type: Boolean, default: false },
+  initialLineage: { type: Object, default: null },
   isModerationEditor: { type: Boolean, default: false },
   initialEntry: { type: Object, default: null },
   submittedEntry: { type: Object, default: null },
@@ -95,7 +97,7 @@ const emit = defineEmits([
   <Transition name="opacity">
     <div
       class="new-entry-container"
-      :class="{ 'new-entry-container--moderation': isModerationEditor, 'new-entry-container--unified': unifiedStageForm }"
+      :class="{ 'new-entry-container--moderation': isModerationEditor, 'new-entry-container--unified': unifiedStageForm, 'new-entry-container--modal': inModal }"
     >
       <div v-if="!externalModeSwitch && !isModerationEditor && !directoryEdit" class="entry-mode-switch-row">
         <EntryFormModeSwitch
@@ -113,7 +115,7 @@ const emit = defineEmits([
         </button>
       </div>
       <div class="new-entry-content">
-        <h2 v-if="!isModerationEditor" class="new-entry-form-heading">{{ $t(entryFormTitleKey) }}</h2>
+        <h2 v-if="!isModerationEditor && !inModal" class="new-entry-form-heading">{{ $t(entryFormTitleKey) }}</h2>
         <p v-if="!isModerationEditor && !limited" class="new-entry-intro">
           {{ $t('entryForm.readInstructionsBeforeUncertainty') }}
           <UncertaintyToggle :active="true" disabled style="margin: 0 4px" />
@@ -217,10 +219,9 @@ const emit = defineEmits([
               @update:history-open="historyOpen = $event"
               @update:preview-entry-id="previewEntryId = $event"
               @update:current-stage="updateCurrentStageDraft"
+              @remove-current-stage="removeCurrentStage"
               @current-image-change="updateModerationCurrentImage"
               @update:current-enhanced-image="updateEnhancedImage"
-              @set-current-unified="handleSetCurrent"
-              @set-current-edit="setCurrentFromStage"
               @select-stage="handlePreviewStageSelected"
               @activate-tooltip="activateTooltip"
             />
@@ -231,12 +232,12 @@ const emit = defineEmits([
             </FormAlert>
 
             <div class="wide-row">
-              <FormAlert v-if="usesHistoricalLineage && stageRequiredErrors.length" class="stage-required-error" variant="warning">
+              <FormAlert v-if="usesHistoricalLineage && stageRequiredErrors?.length" class="stage-required-error" variant="warning">
                 <template #title>{{ $t('entryForm.messages.incompleteStagesTitle') }}</template>
                 <template #description>{{ $t('entryForm.messages.incompleteStagesIntro') }}</template>
                 <ul>
-                  <li v-for="issue in stageRequiredErrors" :key="issue.name">
-                    <strong>{{ issue.name }}</strong>: <template v-if="issue.unlinked">{{ $t('entryForm.periods.unlinkedFromLineage') }}<template v-if="issue.fields.length">; </template></template>{{ stageRequiredFieldsText(issue.fields) }}.
+                  <li v-for="issue in (stageRequiredErrors || [])" :key="`${issue.name}-${issue.title || ''}-${(issue.fields || []).join(',')}-${issue.unlinked ? 'unlinked' : ''}`">
+                    <strong>{{ issue.name }}</strong><template v-if="issue.title">, {{ issue.title }}</template>: <template v-if="issue.unlinked">{{ $t('entryForm.periods.unlinkedFromLineage') }}<template v-if="issue.fields?.length">; </template></template>{{ stageRequiredFieldsText(issue.fields || []) }}.
                   </li>
                 </ul>
               </FormAlert>
@@ -245,7 +246,7 @@ const emit = defineEmits([
                 id="addEntryButton"
                 type="submit"
                 :disabled="
-                  isModerationEditor ? saving || imageProcessing || stageRequiredErrors.length > 0 : !passedRecaptcha || isSubmitting || (usesHistoricalLineage && stageRequiredErrors.length > 0)
+                  isModerationEditor ? saving || imageProcessing || (stageRequiredErrors?.length || 0) > 0 : !passedRecaptcha || isSubmitting || (usesHistoricalLineage && (stageRequiredErrors?.length || 0) > 0)
                 "
                 :aria-busy="isModerationEditor ? saving : isSubmitting"
                 class="login-button short color-transition"
@@ -297,8 +298,8 @@ import {
   blankPeriodDraft,
   historicalLineageDraftFromEntry,
   inheritedPeriodFields,
-  PERIOD_ADDITIONAL_FIELDS,
-  periodToDraft
+  periodToDraft,
+  PERIOD_ADDITIONAL_FIELDS
 } from '../../utils/historicalPeriodDrafts.js'
 import {
   collectReusablePeriods,
@@ -310,14 +311,21 @@ import {
 } from '../../utils/historicalPeriods.js'
 import {
   buildHistoricalLineagePayload,
-  buildHistoricalProjectPayload,
-  draftToPeriodPayload
+  buildHistoricalProjectPayload
 } from '../../utils/entryLineagePayloads.js'
 import { constituentOfDraftList, serializeConstituentOfList } from '../../utils/constituentOf.js'
 import { publishedFieldChanged } from '../../utils/publishedFieldChanges.js'
 import { buildTooltipTexts } from '../../utils/entryTooltips.js'
+import { calculateTooltipPosition } from '../../utils/tooltipPosition.js'
 import { createGitHubIssue, extractBase64Image } from '../../utils/githubFunctions.js'
 import { createFirestoreStyleId } from '../../utils/firestoreStyleId.js'
+import { projectCurrentStage, removeProjectedStageFields } from '../../utils/entryCurrentStage.js'
+import { lineageSnapshotToDraft } from '../../utils/lineageSnapshot.js'
+import {
+  connectedLineageIds,
+  historicalLineageTerminalIds,
+  reachableLineageTerminalIds
+} from '../../utils/historicalLineageGraph.js'
 import {
   matchesWholeWords as matchWholeNameWords,
   micronationNameVariants
@@ -341,7 +349,27 @@ export default {
     const foundationSeconds = foundationDate?._seconds ?? foundationDate?.seconds
     const dissolutionDate = entry.dissolutionDate
     const dissolutionSeconds = dissolutionDate?._seconds ?? dissolutionDate?.seconds
-    const currentStageId = resolveCurrentStageId(entry, this.editTargetId, createFirestoreStyleId())
+    const entryId = entry.id || this.editTargetId || createFirestoreStyleId()
+    const currentStageId = resolveCurrentStageId(entry, '', createFirestoreStyleId())
+    const snapshotStage = this.initialLineage?.currentStage || null
+    if (snapshotStage && this.formPlaceholders) {
+      const placeholders = this.formPlaceholders
+      placeholders.newEntryName = snapshotStage.nameMain || ''
+      placeholders.newEntryTitle = snapshotStage.nameTitle || ''
+      placeholders.newEntryNameAlt = snapshotStage.nameAlt || ''
+      placeholders.newEntryAltNames = [...(snapshotStage.altNames || [])]
+      placeholders.newEntryFlag = snapshotStage.flagUrl || ''
+      placeholders.newEntryMotto = snapshotStage.motto || ''
+      placeholders.newEntryCapital = snapshotStage.capital || ''
+      placeholders.newEntryCurrency = snapshotStage.currency || ''
+      placeholders.newEntryLanguages = [...(snapshotStage.languages || [])]
+      placeholders.newEntryMemberships = [...(snapshotStage.memberships || [])]
+      placeholders.newEntryEmails = [...(snapshotStage.contactInfo || [])]
+      placeholders.newEntryWebsites = [...(snapshotStage.websites || [])]
+      placeholders.newEntryTypePhysical = Boolean(snapshotStage.typePhysical)
+      placeholders.newEntryTypeDigital = Boolean(snapshotStage.typeDigital)
+      placeholders.newEntryTypeFictional = Boolean(snapshotStage.typeFictional)
+    }
     const localStageIds = new Set(
       (entry.historicalLineage?.stages || [])
         .map((stage) => String(stage.id || stage.period?.id || stage.period?.ref || ''))
@@ -353,8 +381,8 @@ export default {
     )
     const expandedEntry = shouldExpandLineage
       ? expandConnectedHistoricalLineage(entry, {
-          micronations: this.micronationsDirectory || [],
-          organizations: this.organizationsDirectory || []
+          micronations: (this.micronationsDirectory || []).filter((item) => !item.projectPreviewEntry),
+          organizations: (this.organizationsDirectory || []).filter((item) => !item.projectPreviewEntry)
         })
       : entry
     const lineageDraft = historicalLineageDraftFromEntry(
@@ -368,31 +396,40 @@ export default {
       })
     }
     return {
-      foundationDate:
-        foundationDate == null
-          ? null
-          : foundationSeconds != null
-          ? new Date(foundationSeconds * 1000)
-          : new Date(foundationDate),
-      dissolutionDate:
-        dissolutionDate == null
-          ? null
-          : dissolutionSeconds != null
-          ? new Date(dissolutionSeconds * 1000)
-          : new Date(dissolutionDate),
-      flagPreview: entry.flag || entry.logo || '',
+      entryId,
+      foundationDate: snapshotStage
+        ? snapshotStage.from ?? null
+        : foundationDate == null
+        ? null
+        : foundationSeconds != null
+        ? new Date(foundationSeconds * 1000)
+        : new Date(foundationDate),
+      dissolutionDate: snapshotStage
+        ? snapshotStage.to ?? null
+        : dissolutionDate == null
+        ? null
+        : dissolutionSeconds != null
+        ? new Date(dissolutionSeconds * 1000)
+        : new Date(dissolutionDate),
+      flagPreview: snapshotStage ? snapshotStage.flagUrl || '' : entry.flag || entry.logo || '',
       flagImageLoading: false,
       flagImageLoadingTimeout: null,
       limitedTexts: Array.isArray(entry.texts) ? [...entry.texts] : [],
       editImageValue: entry.flag || entry.logo || '',
       passedRecaptcha: false,
       isSubmitting: false,
-      locationPickerMarkerPosition: [
+      locationPickerMarkerPosition: snapshotStage?.location
+        ? [Number(snapshotStage.location.longitude ?? 0), Number(snapshotStage.location.latitude ?? 0)]
+        : [
         Number(location.longitude ?? 0),
         Number(location.latitude ?? 0)
       ],
-      physicalType: (entry.type || []).includes(MICRONATION_ENTRY_TYPES.PHYSICAL),
-      uncertainFields: Array.isArray(entry.uncertain) ? [...entry.uncertain] : [],
+      physicalType: snapshotStage
+        ? Boolean(snapshotStage.typePhysical)
+        : (entry.type || []).includes(MICRONATION_ENTRY_TYPES.PHYSICAL),
+      uncertainFields: snapshotStage
+        ? [...(snapshotStage.uncertain || [])]
+        : Array.isArray(entry.uncertain) ? [...entry.uncertain] : [],
       tooltipDisplay: false,
       tooltipPosition: {
         x: 0,
@@ -403,9 +440,22 @@ export default {
       formModeTransitioning: false,
       formModeTransitionTimer: null,
       historyOpen: true,
-      previewEntryId: currentStageId,
-      historyLineage: lineageDraft,
-      currentStageDraft: {
+      // Directory entry IDs may be numeric; the historical sections component
+      // treats the preview selector value as a string.
+      previewEntryId: String(entryId),
+      historyLineage: this.initialLineage
+        ? lineageSnapshotToDraft(this.initialLineage, currentStageId, entryId)
+        : lineageDraft,
+      currentStageDraft: snapshotStage
+        ? {
+            ...blankPeriodDraft(),
+            ...snapshotStage,
+            inheritAdditional: false,
+            uncertain: Array.isArray(snapshotStage.uncertain)
+              ? [...snapshotStage.uncertain]
+              : []
+          }
+        : {
         ...blankPeriodDraft(),
         inheritAdditional: false,
         uncertain: Array.isArray(entry.uncertain) ? [...entry.uncertain] : [],
@@ -496,6 +546,34 @@ export default {
         historyLineage: this.historyLineage,
         isProjectEntryMode: this.isProjectEntryMode,
         currentStageId: this.currentStageId,
+        currentStageDraft: {
+          ...this.currentStageDraft,
+          lineageId: this.currentStageId,
+          entryId: this.entryId,
+          nameMain: this.formPlaceholders.newEntryName || '',
+          nameTitle: this.formPlaceholders.newEntryTitle || '',
+          nameAlt: this.formPlaceholders.newEntryNameAlt || '',
+          altNames: [...(this.formPlaceholders.newEntryAltNames || [])],
+          from: this.currentStageDraft?.from ?? this.foundationDate ?? null,
+          to: this.currentStageDraft?.to ?? this.dissolutionDate ?? null,
+          flagMode: 'url',
+          flagUrl: this.isModerationEditor ? this.editImageValue : this.formPlaceholders.newEntryFlag,
+          motto: this.formPlaceholders.newEntryMotto || '',
+          capital: this.formPlaceholders.newEntryCapital || '',
+          currency: this.formPlaceholders.newEntryCurrency || '',
+          location: { latitude: Number(this.locationPickerMarkerPosition?.[1] ?? 0), longitude: Number(this.locationPickerMarkerPosition?.[0] ?? 0) },
+          languages: [...(this.formPlaceholders.newEntryLanguages || [])],
+          memberships: [...(this.formPlaceholders.newEntryMemberships || [])],
+          constituentOf: this.currentStageDraft?.constituentOf || null,
+          contactInfo: [...(this.formPlaceholders.newEntryEmails || [])],
+          websites: [...(this.formPlaceholders.newEntryWebsites || [])],
+          uncertain: [...(this.uncertainFields || [])],
+          typePhysical: Boolean(this.formPlaceholders.newEntryTypePhysical),
+          typeDigital: Boolean(this.formPlaceholders.newEntryTypeDigital),
+          typeFictional: Boolean(this.formPlaceholders.newEntryTypeFictional),
+          advanced: true,
+          inheritAdditional: false
+        },
         entryType: this.entryType,
         inheritedPeriodValues: this.inheritedPeriodValues
       }
@@ -508,19 +586,35 @@ export default {
      * node becomes a stage snapshot carrying its own relation window.
      */
     lineageEntryContext() {
-      const stages = (this.historyLineage?.nodes || []).map((node) => ({
-        period: {
-          constituentOf: node.constituentOf,
-          foundationDate: node.from ?? node.foundationDate ?? null,
-          dissolutionDate: node.to ?? node.dissolutionDate ?? null
-        }
-      }))
-      stages.push({
-        current: true,
-        period: {
-          constituentOf: this.currentStageDraft?.constituentOf,
-          foundationDate: this.currentStageDraft?.from ?? this.foundationDate ?? null,
-          dissolutionDate: this.currentStageDraft?.to ?? this.dissolutionDate ?? null
+      const graphNodes = [...(this.historyLineage?.nodes || [])]
+      const rootIndex = graphNodes.findIndex((node) => String(node.lineageId) === String(this.currentStageId))
+      if (rootIndex >= 0) {
+        graphNodes.splice(rootIndex, 1, {
+          ...graphNodes[rootIndex],
+          ...this.currentStageDraft,
+          lineageId: String(this.currentStageId)
+        })
+      } else {
+        graphNodes.push({ ...this.currentStageDraft, lineageId: String(this.currentStageId) })
+      }
+      const terminals = historicalLineageTerminalIds(graphNodes, this.historyLineage?.links || [], this.currentStageId)
+      const stages = graphNodes.filter((node) => !node.occurrence).map((node) => {
+        const occurrences = graphNodes
+          .filter((item) => item.occurrence && String(item.occurrenceStageId) === String(node.lineageId))
+          .map((item) => ({
+            id: String(item.lineageId),
+            foundationDate: item.from ?? item.foundationDate ?? null,
+            dissolutionDate: item.to ?? item.dissolutionDate ?? null,
+            constituentOf: item.constituentOf
+          }))
+        return {
+          current: terminals.has(String(node.lineageId)),
+          period: {
+            constituentOf: node.constituentOf,
+            foundationDate: node.from ?? node.foundationDate ?? null,
+            dissolutionDate: node.to ?? node.dissolutionDate ?? null
+          },
+          ...(occurrences.length ? { occurrences } : {})
         }
       })
       return {
@@ -552,7 +646,7 @@ export default {
         websites: this.formPlaceholders.newEntryWebsites,
         foundationDate: this.foundationDate ? { seconds: Math.floor(new Date(this.foundationDate).getTime() / 1000) } : null,
         periods: [],
-        id: this.currentStageId
+        id: this.entryId
       }
       info[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] = this.isModerationEditor ? this.editImageValue : this.flagPreview
       if (this.entryType === ENTRY_TYPE_VALUES.MICRONATION) {
@@ -569,7 +663,12 @@ export default {
     },
     projectPreviewEntries() {
       if (!this.isProjectEntryMode) return []
-      return buildHistoricalProjectPayload(this.lineagePayloadContext, this.primaryEntryPreviewInfo, this.flagPreview).entries
+      const entries = buildHistoricalProjectPayload(
+        this.lineagePayloadContext,
+        this.primaryEntryPreviewInfo,
+        this.flagPreview
+      ).entries
+      return entries.map((entry) => projectCurrentStage(entry, entries))
     },
     entryPreviewInfo() {
       if (!this.isProjectEntryMode) return this.primaryEntryPreviewInfo
@@ -616,15 +715,20 @@ export default {
       }
       if (!Array.isArray(currentLanguages) || !currentLanguages.some((value) => String(value).trim())) currentFields.push('languages')
       if (!Array.isArray(currentSources) || !currentSources.some((value) => String(value).trim())) currentFields.push('sources')
-      if (currentFields.length) issues.push({ name: currentName || this.$t('entryForm.periods.stageWithoutName'), fields: currentFields })
 
       const directories = { micronations: this.micronationsDirectory || [], organizations: this.organizationsDirectory || [] }
       const drafts = this.historyLineage?.nodes || []
+      const knownIds = new Set([String(this.currentStageId), ...drafts.map((draft) => String(draft.lineageId))])
       let links = (this.historyLineage?.links || []).map((link) => ({
+        ...link,
         from: link.from === '$current' || link.from === this.historyLineage?.currentStageId ? this.currentStageId : link.from,
         to: link.to === '$current' || link.to === this.historyLineage?.currentStageId ? this.currentStageId : link.to
-      }))
-      const terminalIds = new Set([this.currentStageId, ...drafts.filter((draft) => draft.current).map((draft) => draft.lineageId)])
+      })).filter((link) => knownIds.has(String(link.from)) && knownIds.has(String(link.to)))
+      const graphNodes = [...drafts]
+      if (!graphNodes.some((draft) => String(draft.lineageId) === String(this.currentStageId))) {
+        graphNodes.push({ ...this.currentStageDraft, lineageId: String(this.currentStageId) })
+      }
+      const terminalIds = historicalLineageTerminalIds(graphNodes, links, this.currentStageId)
       const connected = new Set(terminalIds)
       let frontier = new Set(terminalIds)
       while (frontier.size) {
@@ -633,12 +737,58 @@ export default {
         previous.forEach((id) => connected.add(id))
         frontier = new Set(previous)
       }
+      const rootComponent = connectedLineageIds(this.currentStageId, graphNodes, links)
+      const rootUnlinked = !connected.has(String(this.currentStageId))
+      if (currentFields.length || rootUnlinked) issues.push({
+        name: currentName || this.$t('entryForm.periods.stageWithoutName'),
+        title: String(this.formPlaceholders.newEntryTitle || '').trim(),
+        fields: currentFields,
+        unlinked: rootUnlinked
+      })
 
       for (const draft of drafts) {
+        if (draft.occurrence) {
+          // Occurrences mirror their owner's identity and shared data, but
+          // their own appearance dates and graph position are independent.
+          // Validate those here instead of treating them as standalone stages.
+          if (String(draft.lineageId) === String(this.currentStageId)) continue
+          const ownerDraft = drafts.find((item) =>
+            !item.occurrence && String(item.lineageId) === String(draft.occurrenceStageId)
+          )
+          const ownerReference = ownerDraft?.ref
+            ? findPeriodById(ownerDraft.ref, null, directories)
+            : null
+          const resolvedOwner = ownerReference
+            ? resolvePeriod(ownerReference.owner, ownerReference.period, directories)
+            : null
+          const occurrenceName = String(
+            draft.nameMain || ownerDraft?.nameMain || resolvedOwner?.name?.main || ''
+          ).trim()
+          const missing = []
+          if (!occurrenceName) missing.push('name')
+          if (timestampSeconds(draft.from) == null) missing.push('foundation')
+          if (!terminalIds.has(String(draft.lineageId)) && timestampSeconds(draft.to) == null) {
+            missing.push('dissolution')
+          }
+          const unlinked = !connected.has(String(draft.lineageId)) || !rootComponent.has(String(draft.lineageId))
+          if (missing.length || unlinked) issues.push({
+            name: occurrenceName || this.$t('entryForm.periods.stageWithoutName'),
+            title: String(draft.nameTitle || ownerDraft?.nameTitle || resolvedOwner?.name?.title || '').trim(),
+            fields: missing,
+            unlinked
+          })
+          continue
+        }
+        // The root current stage is also present in the editable graph, but its
+        // actual form values live in currentStageDraft and are validated above.
+        // The card can be current by ID even when the loaded draft's legacy
+        // `current` flag is absent, so use the authoritative currentId here.
+        if (String(draft.lineageId) === String(this.currentStageId)) continue
         const reference = draft.ref ? findPeriodById(draft.ref, null, directories) : null
         const resolvedReference = reference ? resolvePeriod(reference.owner, reference.period, directories) : null
         const option = draft.ref ? this.reusableStageOptions.find((item) => item.value === draft.ref) : null
-        const stageName = String(draft.nameMain || resolvedReference?.name?.main || option?.displayName || '').trim()
+        const stageName = String(draft.nameMain || resolvedReference?.name?.main || option?.stageName || '').trim()
+        const stageTitle = String(draft.nameTitle || resolvedReference?.name?.title || option?.period?.name?.title || '').trim()
         const stageImage = draft.ref
           ? resolvedReference?.[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] || reference?.owner?.[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] || option?.image || ''
           : draft.flagMode === 'url' ? String(draft.flagUrl || '').trim() : currentImage
@@ -666,12 +816,17 @@ export default {
         const referenceStart = reference?.period?.foundationDate ?? reference?.period?.from ?? option?.from
         const referenceEnd = reference?.period?.dissolutionDate ?? reference?.period?.defunctionDate ?? reference?.period?.to ?? option?.to
         if (timestampSeconds(draft.from ?? referenceStart) == null) missing.push('foundation')
-        if (!draft.current && timestampSeconds(draft.to ?? referenceEnd) == null) missing.push('dissolution')
+        if (!terminalIds.has(String(draft.lineageId)) && timestampSeconds(draft.to ?? referenceEnd) == null) missing.push('dissolution')
         if (!stageImage || !this.isValidImageUrl(String(stageImage))) missing.push('image')
         if (!Array.isArray(stageLanguages) || !stageLanguages.some((value) => String(value).trim())) missing.push('languages')
         if (!Array.isArray(stageSources) || !stageSources.some((value) => String(value).trim())) missing.push('sources')
-        const unlinked = !connected.has(draft.lineageId)
-        if (missing.length || unlinked) issues.push({ name: stageName || this.$t('entryForm.periods.stageWithoutName'), fields: missing, unlinked })
+        const unlinked = !connected.has(String(draft.lineageId)) || !rootComponent.has(String(draft.lineageId))
+        if (missing.length || unlinked) issues.push({
+          name: stageName || this.$t('entryForm.periods.stageWithoutName'),
+          title: stageTitle,
+          fields: missing,
+          unlinked
+        })
       }
       return issues
     },
@@ -707,7 +862,6 @@ export default {
         type: [...this.checkTypes],
         languages: [...(this.formPlaceholders.newEntryLanguages || [])],
         memberships: [...(this.formPlaceholders.newEntryMemberships || [])],
-        constituentOf: this.currentStageDraft?.constituentOf || null,
         contactInfo: [...(this.formPlaceholders.newEntryEmails || [])],
         websites: [...(this.formPlaceholders.newEntryWebsites || [])],
         uncertain: this.uncertainFields.filter((field) => PERIOD_ADDITIONAL_FIELDS.includes(field))
@@ -752,7 +906,7 @@ export default {
         optionsByName.get(key).push(option)
       }
       return (this.historyLineage?.nodes || []).flatMap((node) => {
-        if (node.ref || node.contextOnly || node.sourceEntryId || node.reusableId) return []
+        if (node.occurrence || node.ref || node.contextOnly || node.sourceEntryId || node.reusableId) return []
         const name = String(node.nameMain || '').trim()
         const options = optionsByName.get(normalize(name)) || []
         return options.length ? [{ lineageId: node.lineageId, name, options }] : []
@@ -763,7 +917,14 @@ export default {
         .filter((node) => node.sourceEntryId)
         .map((node) => {
           const option = this.reusableStageOptions.find((item) => String(item.sourceEntryId) === String(node.sourceEntryId))
-          return option?.ownerName || option?.displayName || node.nameMain
+          const owner = [
+            ...(this.micronationsDirectory || []),
+            ...(this.organizationsDirectory || []),
+            ...(Array.isArray(this.directoryData) ? this.directoryData : [])
+          ].find((entry) => String(entry.id || '') === String(node.sourceEntryId))
+          return owner?.name
+            ? `${owner.name.main || ''}${owner.name.title ? `, ${owner.name.title}` : ''}`
+            : option?.displayName || node.nameMain
         })
         .filter(Boolean))]
     },
@@ -803,7 +964,10 @@ export default {
       return field === 'dissolution' ? `${label}*` : label
     },
     requiredStageErrorText() {
-      return this.stageRequiredErrors.map((issue) => `${issue.name}: ${issue.fields.map((field) => this.stageRequiredFieldLabel(field)).join(', ')}`).join('; ')
+      return (this.stageRequiredErrors || []).map((issue) => {
+        const fields = Array.isArray(issue.fields) ? issue.fields : []
+        return `${issue.name}${issue.title ? `, ${issue.title}` : ''}: ${fields.map((field) => this.stageRequiredFieldLabel(field)).join(', ')}${issue.unlinked ? `${fields.length ? '; ' : ''}${this.$t('entryForm.periods.unlinkedFromLineage')}` : ''}`
+      }).join('; ')
     },
     updateEnhancedImage(value) {
       this.formPlaceholders.newEntryEnhancedFlag = String(value || '').trim()
@@ -846,139 +1010,44 @@ export default {
       if (value.location) this.locationPickerMarkerPosition = [Number(value.location.longitude || 0), Number(value.location.latitude || 0)]
       this.displayImage(value.flagUrl || '')
     },
-    setCurrentFromStage(node) {
-      if (!node?.lineageId || !this.historyLineage?.nodes?.some((item) => item.lineageId === node.lineageId)) return
-      if (this.isProjectEntryMode && !node.promoteSuccessor) {
-        this.historyLineage = {
-          ...this.historyLineage,
-          nodes: this.historyLineage.nodes.map((item) =>
-            item.lineageId === node.lineageId ? { ...item, current: true } : item
+    removeCurrentStage(replacementId) {
+      const nextId = String(replacementId || createFirestoreStyleId())
+      const candidate = (this.historyLineage?.nodes || []).find((node) =>
+        String(node.lineageId) === nextId
+      )
+      const source = candidate?.occurrence
+        ? (this.historyLineage?.nodes || []).find((node) =>
+            !node.occurrence && String(node.lineageId) === String(candidate.occurrenceStageId)
           )
+        : candidate
+      let promoted = source ? { ...source } : blankPeriodDraft()
+      if (source?.ref) {
+        const directories = {
+          micronations: this.micronationsDirectory || [],
+          organizations: this.organizationsDirectory || []
         }
-        return
+        const reference = findPeriodById(source.ref, null, directories)
+        const resolved = reference
+          ? resolvePeriod(reference.owner, reference.period, directories)
+          : null
+        if (resolved) promoted = periodToDraft(resolved, inheritedPeriodFields(this.initialEntry))
       }
-      const currentRootIds = new Set([String(this.currentStageId), String(this.historyLineage.currentStageId || this.currentStageId), '$current'])
-      const visited = new Set()
-      const frontier = [String(node.lineageId)]
-      let reachesCurrent = false
-      while (frontier.length) {
-        const id = frontier.pop()
-        if (currentRootIds.has(String(id))) {
-          reachesCurrent = true
-          break
-        }
-        if (visited.has(String(id))) continue
-        visited.add(String(id))
-        for (const link of this.historyLineage.links || []) {
-          if (String(link.from) === String(id)) frontier.push(String(link.to))
-        }
-      }
-      if (!reachesCurrent) {
-        const forwardFrontier = [String(this.currentStageId)]
-        const forwardVisited = new Set()
-        while (forwardFrontier.length) {
-          const id = forwardFrontier.pop()
-          if (id === String(node.lineageId)) {
-            reachesCurrent = true
-            break
-          }
-          if (forwardVisited.has(id)) continue
-          forwardVisited.add(id)
-          for (const link of this.historyLineage.links || []) {
-            if (String(link.from) === id) forwardFrontier.push(String(link.to))
-          }
-        }
-      }
-      if (!reachesCurrent) {
-        const hasSuccessor = (this.historyLineage.links || []).some((link) => String(link.from) === String(node.lineageId))
-        if (!node.ref && !hasSuccessor && !this.isModerationEditor && (this.initialEntry || this.directoryEdit)) {
-          this.markProjectStageCurrent(node)
-        }
-        return
-      }
-      const now = new Date()
-      const imageField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField
-      const currentImage = String(this.formPlaceholders.newEntryFlag || '').trim()
-      const promotedId = String(node.lineageId)
-      const archivedId = createFirestoreStyleId()
-      const archivedCurrent = {
-        ...this.currentStageDraft,
-        id: archivedId,
-        lineageId: archivedId,
-        from: this.foundationDate || this.currentStageDraft.from || null,
-        to: this.currentStageDraft.to || this.dissolutionDate || node.from || node.foundationDate || now,
+      const occurrence = candidate?.occurrence ? candidate : null
+      const value = {
+        ...blankPeriodDraft(),
+        ...promoted,
+        id: nextId,
+        lineageId: nextId,
+        ref: '',
+        entryId: this.entryId,
+        from: occurrence?.from ?? candidate?.from ?? promoted.from ?? null,
+        to: occurrence?.to ?? candidate?.to ?? promoted.to ?? null,
+        flagUrl: promoted.flagUrl || source?.flagUrl || this.formPlaceholders.newEntryFlag || '',
         flagMode: 'url',
-        flagUrl: currentImage,
-        inheritAdditional: false,
-        advanced: true
+        inheritAdditional: false
       }
-      let promotedPeriod
-      if (node.ref) {
-        const directories = { micronations: this.micronationsDirectory || [], organizations: this.organizationsDirectory || [] }
-        const found = findPeriodById(node.ref, null, directories)
-        if (found) promotedPeriod = resolvePeriod(found.owner, found.period, directories)
-      } else {
-        promotedPeriod = draftToPeriodPayload({ ...node, id: node.id || node.lineageId }, this.lineagePayloadContext, currentImage)
-      }
-      if (!promotedPeriod || promotedPeriod.ref) return
-      const promoted = periodToDraft(promotedPeriod, this.inheritedPeriodValues)
-      promoted.from = node.from || node.foundationDate || now
-      promoted.to = null
-      promoted.flagMode = 'url'
-      promoted.flagUrl = String(promotedPeriod[imageField] || promotedPeriod.flag || promotedPeriod.logo || currentImage).trim()
-      promoted.inheritAdditional = false
-      promoted.advanced = true
-
-      const currentIds = new Set([
-        String(this.currentStageId),
-        String(this.historyLineage.currentStageId || this.currentStageId),
-        '$current'
-      ])
-      const links = (this.historyLineage.links || [])
-        // The promoted node now supplies the root/current data, so it must no
-        // longer also exist as a historical card. Preserve its predecessors by
-        // connecting them to the archived former current stage.
-        .filter((link) => String(link.from) !== promotedId)
-        .map((link) => ({
-          ...link,
-          // Incoming links to the promoted stage now terminate at the root
-          // current stage. Links that previously terminated at the old
-          // current stage must instead terminate at its archived card.
-          from: currentIds.has(String(link.from)) ? archivedId : link.from,
-          to: String(link.to) === promotedId
-            ? this.currentStageId
-            : currentIds.has(String(link.to))
-              ? archivedId
-              : link.to
-        }))
-        .filter((link, index, all) =>
-          String(link.from) !== String(link.to) &&
-          all.findIndex((candidate) => String(candidate.from) === String(link.from) && String(candidate.to) === String(link.to)) === index
-        )
-      links.push({ from: archivedId, to: this.currentStageId, relation: 'continuity' })
-      this.historyLineage = {
-        ...this.historyLineage,
-        nodes: [
-          ...this.historyLineage.nodes.filter((item) => String(item.lineageId) !== promotedId),
-          archivedCurrent
-        ],
-        links
-      }
-      this.updateCurrentStageDraft(promoted)
-    },
-    handleSetCurrent(node) {
-      if (node?.promoteSuccessor) this.setCurrentFromStage(node)
-      else if (this.isProjectEntryMode) this.markProjectStageCurrent(node)
-      else this.setCurrentFromStage(node)
-    },
-    markProjectStageCurrent(node) {
-      if (!node?.lineageId || node.ref) return
-      this.historyLineage = {
-        ...this.historyLineage,
-        nodes: this.historyLineage.nodes.map((item) =>
-          item.lineageId === node.lineageId ? { ...item, current: !item.current } : item
-        )
-      }
+      this.currentStageId = nextId
+      this.updateCurrentStageDraft(value)
     },
     isPublishedFieldChanged(field) {
       if (!this.isModerationEditor) return false
@@ -990,7 +1059,7 @@ export default {
     },
     async addEntry() {
       if (!this.isModerationEditor && !this.passedRecaptcha) return
-      if (this.usesHistoricalLineage && this.stageRequiredErrors.length) {
+      if (this.usesHistoricalLineage && (this.stageRequiredErrors || []).length) {
         return notify({
           title: this.$t(this.isModerationEditor ? 'entryForm.messages.cannotSave' : 'entryForm.messages.submitError'),
           text: this.$t('entryForm.messages.incompleteStages', { details: this.requiredStageErrorText() }),
@@ -1213,19 +1282,20 @@ export default {
       }
       const project = buildHistoricalProjectPayload(this.lineagePayloadContext, {
         ...entryData,
-        id: this.currentStageId,
+        id: this.entryId,
         author: this.initialEntry?.author || ''
       }, currentImagePath)
+      entryData.historicalLineage = project.entries[0].historicalLineage
       entryData.historicalProject = project.entries.length > 1
-        ? { ...project, primaryEntryId: this.currentStageId }
+        ? { ...project, primaryEntryId: this.entryId }
         : null
-      this.$emit('save-corrections', entryData)
+      this.$emit('save-corrections', removeProjectedStageFields(entryData))
     },
     async buildSubmissionEntryData() {
       // Prepare entry data
       const entryData = {
         ...(this.directoryEdit ? JSON.parse(JSON.stringify(this.initialEntry || {})) : {}),
-        id: this.currentStageId,
+        id: this.entryId,
         name:
           this.entryType === ENTRY_TYPE_VALUES.MICRONATION
             ? {
@@ -1285,10 +1355,12 @@ export default {
 
       if (this.isProjectEntryMode) {
         const project = buildHistoricalProjectPayload(this.lineagePayloadContext, entryData, currentImagePath)
+        entryData.historicalLineage = project.entries[0].historicalLineage
         if (project.entries.length > 1) entryData.historicalProject = project
+        else delete entryData.historicalProject
       }
 
-      return entryData
+      return removeProjectedStageFields(entryData)
     },
     async attachAiReview(entryData) {
       // Add an optional AI triage note; it never makes the moderation decision.
@@ -1343,35 +1415,39 @@ export default {
     },
     handlePreviewStageSelected(node) {
       if (!this.isProjectEntryMode || !node?.lineageId) return
-      const terminalIds = new Set([
-        String(this.currentStageId),
-        ...(this.historyLineage?.nodes || []).filter((item) => item.current).map((item) => String(item.lineageId))
-      ])
+      const graphNodes = [...(this.historyLineage?.nodes || [])]
+      if (!graphNodes.some((item) => String(item.lineageId) === String(this.currentStageId))) {
+        graphNodes.push({ ...this.currentStageDraft, lineageId: String(this.currentStageId) })
+      }
+      const terminalIds = historicalLineageTerminalIds(
+        graphNodes,
+        this.historyLineage?.links || [],
+        this.currentStageId
+      )
       const selectedId = String(node.lineageId)
       if (terminalIds.has(selectedId)) {
-        this.previewEntryId = selectedId
+        const entry = this.projectPreviewEntries.find((candidate) =>
+          String(candidate.historicalLineage?.currentId) === selectedId
+        )
+        this.previewEntryId = entry?.id || (selectedId === String(this.currentStageId) ? String(this.entryId) : selectedId)
         return
       }
-      const links = this.historyLineage?.links || []
-      const visited = new Set()
-      const frontier = [selectedId]
-      const reachableTerminals = new Set()
-      while (frontier.length) {
-        const id = frontier.shift()
-        if (visited.has(id)) continue
-        visited.add(id)
-        if (terminalIds.has(id)) reachableTerminals.add(id)
-        for (const link of links) {
-          if (String(link.from) === id) {
-            const target = String(link.to)
-            if (terminalIds.has(target)) reachableTerminals.add(target)
-            else frontier.push(target)
-          }
-        }
-      }
+      const reachableTerminals = reachableLineageTerminalIds(
+        selectedId,
+        terminalIds,
+        this.historyLineage?.links || [],
+        this.currentStageId
+      )
       if (reachableTerminals.has(String(this.previewEntryId))) return
-      if (reachableTerminals.has(String(this.currentStageId))) this.previewEntryId = String(this.currentStageId)
-      else if (reachableTerminals.size) this.previewEntryId = [...reachableTerminals][0]
+      const selectedTerminal = reachableTerminals.has(String(this.currentStageId))
+        ? String(this.currentStageId)
+        : [...reachableTerminals][0]
+      if (selectedTerminal) {
+        const entry = this.projectPreviewEntries.find((candidate) =>
+          String(candidate.historicalLineage?.currentId) === selectedTerminal
+        )
+        this.previewEntryId = entry?.id || (selectedTerminal === String(this.currentStageId) ? String(this.entryId) : selectedTerminal)
+      }
     },
     projectPreviewEntryLabel(entry, index) {
       const name = typeof entry?.name === 'string'
@@ -1387,10 +1463,17 @@ export default {
     },
     activateTooltip(tooltipIndex, title, event) {
       this.tooltipDisplay = true
-      this.tooltipPosition = {
-        x: Math.max(TOOLTIP_MIN_OFFSET, Math.min(event.clientX + TOOLTIP_MIN_OFFSET, window.innerWidth - TOOLTIP_WIDTH)),
-        y: Math.max(TOOLTIP_MIN_OFFSET, Math.min(event.clientY + TOOLTIP_MIN_OFFSET, window.innerHeight * TOOLTIP_MAX_TOP_RATIO))
-      }
+      this.tooltipPosition = calculateTooltipPosition(
+        { x: event.clientX, y: event.clientY },
+        {
+          width: TOOLTIP_WIDTH,
+          offsetX: TOOLTIP_MIN_OFFSET,
+          offsetY: TOOLTIP_MIN_OFFSET,
+          margin: TOOLTIP_MIN_OFFSET,
+          rightInset: 0,
+          maxTopRatio: TOOLTIP_MAX_TOP_RATIO
+        }
+      )
       this.tooltipTitle = this.$t(`entryForm.tooltipTitles.${TOOLTIP_TITLE_KEYS[title] || 'name'}`)
       this.activeTooltipText = tooltipIndex
     },

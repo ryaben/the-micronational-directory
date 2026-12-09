@@ -7,7 +7,7 @@ import { createGitHubIssueWithCredentials } from '../src/utils/githubIssueServic
 import { micronationNameVariants, namesMatch } from '../src/utils/nameMatching.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const GUIDE = JSON.parse(await readFile(resolve(ROOT, 'src/assets/entry-field-guidance.json'), 'utf8'))
+const GUIDE = JSON.parse(await readFile(resolve(ROOT, 'src/locales/en.json'), 'utf8')).entryFieldGuidance
 const SOURCES_DIR = resolve(ROOT, 'src/assets/sources')
 const SEARCH_MODEL = 'openai/gpt-oss-20b'
 const SEARCH_FALLBACK_MODEL = 'openai/gpt-oss-120b'

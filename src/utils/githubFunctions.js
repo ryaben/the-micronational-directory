@@ -2,6 +2,7 @@
  * GitHub API utility functions for creating issues with embedded Base64 media
  */
 import { auth } from '../firebase/auth.js'
+import { dedupeHistoricalProjectPrimaryLineage, projectCurrentStage } from './entryCurrentStage.js'
 
 async function githubServerRequest(action, payload = {}) {
   const token = await auth.currentUser?.getIdToken()
@@ -289,7 +290,12 @@ export function convertIssueToEntry(issue) {
     formatted.dissolutionDate = normalizeDate(formatted.dissolutionDate)
   }
 
-  return formatted
+  const directoryView = projectCurrentStage(formatted)
+  if (imageDataUrl) {
+    if (isMicronation) directoryView.flag = imageDataUrl
+    else directoryView.logo = imageDataUrl
+  }
+  return directoryView
 }
 
 /**
@@ -351,12 +357,6 @@ export async function updateGitHubIssueEntry(
   }
 
   const entryTypeLabel = entryType.charAt(0).toUpperCase() + entryType.slice(1)
-  let body = issueBody
-    .replace(
-      jsonBlock,
-      (match, opening, closing) => `${opening}${JSON.stringify(entryData, null, 2)}${closing}`
-    )
-    .replace(/^## New .* Submission$/m, `## New ${entryTypeLabel} Submission`)
 
   const replaceMediaSection = (source, heading, section) => {
     const pattern = new RegExp(`### ${heading}\\r?\\n[\\s\\S]*?(?=\\r?\\n### |$)`)
@@ -368,22 +368,50 @@ export async function updateGitHubIssueEntry(
     )}`
   }
 
-  if (mediaChange?.mode === 'upload') {
-    body = replaceMediaSection(
-      body,
-      'Media File Metadata',
-      `### Media File Metadata\n- **File Name:** \`${mediaChange.name}\`\n- **Target Path:** \`${mediaChange.path}\``
-    )
-    body = replaceMediaSection(
-      body,
-      'Media File Base64',
-      `### Media File Base64\n\`\`\`base64\n${mediaChange.base64}\n\`\`\``
-    )
-  } else if (mediaChange?.mode === 'url') {
-    body = body
-      .replace(/### Media File Metadata\r?\n[\s\S]*?(?=\r?\n### |$)/, '')
-      .replace(/### Media File Base64\r?\n[\s\S]*?(?=\r?\n### |$)/, '')
-      .replace(/\n{3,}/g, '\n\n')
+  const buildBody = (serializedEntry) => {
+    let next = issueBody
+      .replace(
+        jsonBlock,
+        (match, opening, closing) => `${opening}${serializedEntry}${closing}`
+      )
+      .replace(/^## New .* Submission$/m, `## New ${entryTypeLabel} Submission`)
+
+    if (mediaChange?.mode === 'upload') {
+      next = replaceMediaSection(
+        next,
+        'Media File Metadata',
+        `### Media File Metadata\n- **File Name:** \`${mediaChange.name}\`\n- **Target Path:** \`${mediaChange.path}\``
+      )
+      next = replaceMediaSection(
+        next,
+        'Media File Base64',
+        `### Media File Base64\n\`\`\`base64\n${mediaChange.base64}\n\`\`\``
+      )
+    } else if (mediaChange?.mode === 'url') {
+      next = next
+        .replace(/### Media File Metadata\r?\n[\s\S]*?(?=\r?\n### |$)/, '')
+        .replace(/### Media File Base64\r?\n[\s\S]*?(?=\r?\n### |$)/, '')
+        .replace(/\n{3,}/g, '\n\n')
+    }
+    return next
+  }
+
+  // GitHub rejects issue bodies over 65536 characters. Pretty-printing the
+  // entry JSON is nice for review, but large historical projects can exceed
+  // the limit — fall back to compact JSON when the pretty body is too long.
+  // The primary project entry repeats the top-level historicalLineage; drop
+  // that copy so large projects stay under GitHub's issue body limit.
+  const serializedEntryData = entryData?.historicalProject
+    ? {
+        ...entryData,
+        historicalProject: dedupeHistoricalProjectPrimaryLineage(entryData.historicalProject)
+      }
+    : entryData
+  const escapeJson = (value) => value.replace(/`/g, '\\u0060')
+  const prettyEntry = escapeJson(JSON.stringify(serializedEntryData, null, 2))
+  let body = buildBody(prettyEntry)
+  if (body.length > 64000) {
+    body = buildBody(escapeJson(JSON.stringify(serializedEntryData)))
   }
   return githubServerData(ownedByCurrentUser ? 'updateOwnIssue' : 'updateIssue', {
     issueNumber,

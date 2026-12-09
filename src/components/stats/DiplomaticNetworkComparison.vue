@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { notify } from '@kyvg/vue3-notification'
 import MultiSelectDropdown from '../settings/MultiSelectDropdown.vue'
 import OrganizationComparisonCard from './OrganizationComparisonCard.vue'
@@ -7,9 +7,16 @@ import { translate } from '../../i18n.js'
 import { createDiplomaticNetworkImage } from '../../utils/diplomaticNetworkExport.js'
 import AddIcon from '../icons/AddIcon.vue'
 import CancelIcon from '../icons/CancelIcon.vue'
+import CenterViewIcon from '../icons/CenterViewIcon.vue'
+import ChevronDownIcon from '../icons/ChevronDownIcon.vue'
 import CompareIcon from '../icons/CompareIcon.vue'
 import ConnectIcon from '../icons/ConnectIcon.vue'
+import ExportIcon from '../icons/ExportIcon.vue'
+import FullscreenToggleIcon from '../icons/FullscreenToggleIcon.vue'
+import ResetViewIcon from '../icons/ResetViewIcon.vue'
 import TrashIcon from '../icons/TrashIcon.vue'
+import ZoomInIcon from '../icons/ZoomInIcon.vue'
+import ZoomOutIcon from '../icons/ZoomOutIcon.vue'
 import DiplomaticNetworkConnectionsIcon from '../icons/DiplomaticNetworkConnectionsIcon.vue'
 import { useGraphCanvasNavigation } from '../../composables/useGraphCanvasNavigation.js'
 
@@ -24,10 +31,13 @@ const cardDrag = ref(null)
 const cardPositions = ref({})
 const canvasViewport = ref(null)
 const canvasWorld = ref(null)
+const networkPanel = ref(null)
+const isFullscreen = ref(false)
 const { zoom, offset, draggingCanvas, startPan, movePan, endPan, zoomAt, wheelZoom } =
   useGraphCanvasNavigation({ viewport: canvasViewport, initialOffset: { x: 28, y: 24 } })
 const alignmentGuides = ref([])
 const exportingImage = ref(false)
+const helpOpen = ref(false)
 let comparisonCounter = 0
 let nextOrganizationSlot = 0
 let nextComparisonSlot = 0
@@ -185,6 +195,9 @@ const worldStyle = computed(() => ({
   height: `${worldHeight.value}px`,
   transform: `translate(${offset.value.x}px, ${offset.value.y}px) scale(${zoom.value})`
 }))
+const zoomLabel = computed(
+  () => `${Math.round((Number.isFinite(zoom.value) ? zoom.value : 1) * 100)}%`
+)
 const pendingOrganization = computed(() => organizationById.value.get(pendingComparisonId.value))
 
 watch(
@@ -413,9 +426,57 @@ function endPointer() {
   alignmentGuides.value = []
   document.body.classList.remove('network-card-dragging')
 }
-function resetView() {
-  offset.value = { x: 28, y: 24 }
-  zoom.value = 1
+function centerView() {
+  const viewportEl = canvasViewport.value
+  const world = canvasWorld.value
+  if (!viewportEl || !world) return
+  const cards = [...world.querySelectorAll('[data-card-id]')]
+  if (!cards.length) return
+  const worldBounds = world.getBoundingClientRect()
+  const scale = zoom.value > 0 ? zoom.value : 1
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  for (const element of cards) {
+    const rect = element.getBoundingClientRect()
+    minX = Math.min(minX, (rect.left - worldBounds.left) / scale)
+    minY = Math.min(minY, (rect.top - worldBounds.top) / scale)
+    maxX = Math.max(maxX, (rect.right - worldBounds.left) / scale)
+    maxY = Math.max(maxY, (rect.bottom - worldBounds.top) / scale)
+  }
+  const bounds = viewportEl.getBoundingClientRect()
+  const width = maxX - minX
+  const height = maxY - minY
+  if (
+    ![bounds.width, bounds.height, width, height].every(Number.isFinite) ||
+    bounds.width <= 0 ||
+    bounds.height <= 0 ||
+    width <= 0 ||
+    height <= 0
+  )
+    return
+  const fitZoom = Math.min(
+    1.15,
+    Math.max(0.3, Math.min((bounds.width - 80) / width, (bounds.height - 80) / height))
+  )
+  zoom.value = fitZoom
+  offset.value = {
+    x: (bounds.width - width * fitZoom) / 2 - minX * fitZoom,
+    y: (bounds.height - height * fitZoom) / 2 - minY * fitZoom
+  }
+}
+function syncFullscreenState() {
+  isFullscreen.value = document.fullscreenElement === networkPanel.value
+}
+async function toggleFullscreen() {
+  if (!networkPanel.value) return
+  try {
+    if (document.fullscreenElement === networkPanel.value) await document.exitFullscreen()
+    else await networkPanel.value.requestFullscreen()
+  } catch (error) {
+    console.warn('Could not toggle diplomatic network fullscreen:', error)
+  }
 }
 function handleWheelZoom(event) {
   wheelZoom(event, { normalizeDelta: true })
@@ -450,75 +511,99 @@ function organizationProfileHref(organization) {
   const target = organization.id || organization.name?.main || organization.displayName
   return `/organizations/${encodeURIComponent(target)}`
 }
-onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
+onMounted(() => document.addEventListener('fullscreenchange', syncFullscreenState))
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', syncFullscreenState)
+  document.body.classList.remove('network-card-dragging')
+})
 </script>
 
 <template>
   <section class="network-workspace" :aria-label="$t('stats.networkTitle')">
-    <div class="network-panel">
-      <div class="network-toolbar">
-        <div class="workspace-toolbar">
-          <label class="dropdown-field">
-            <span>{{ $t('stats.networkDropdownLabel') }}</span>
-            <MultiSelectDropdown
-              :model-value="canvasIds"
-              :options="options"
-              searchable
-              :dropdown-height="320"
-              :placeholder="$t('stats.networkDropdownPlaceholder')"
-              :search-placeholder="$t('stats.networkSearchPlaceholder')"
-              :selected-count-label="$t('stats.networkSelectedCount')"
-              :no-options-label="$t('stats.networkNoResults')"
-              :aria-label="$t('stats.networkDropdownLabel')"
-              @update:model-value="canvasIds = $event"
-            />
-          </label>
-          <div class="workspace-actions">
-            <button
-              class="color-transition zoom-step-button"
-              type="button"
-              :aria-label="$t('stats.networkZoomOut')"
-              @click="zoomAt(1 / 1.12)"
-            >
-              −
-            </button>
-            <span class="zoom-indicator">{{ Math.round(zoom * 100) }}%</span>
-            <button
-              class="color-transition zoom-step-button"
-              type="button"
-              :aria-label="$t('stats.networkZoomIn')"
-              @click="zoomAt(1.12)"
-            >
-              +
-            </button>
-            <span class="controls-divider" aria-hidden="true"></span>
-            <button class="color-transition" type="button" @click="resetView">
-              {{ $t('stats.networkResetView') }}
-            </button>
-            <button
-              class="color-transition"
-              type="button"
-              :disabled="!canExportCanvas || exportingImage"
-              @click="exportVisibleCanvas"
-            >
-              {{ $t(exportingImage ? 'stats.networkExporting' : 'stats.networkExportImage') }}
-            </button>
-            <button
-              v-if="canvasOrganizations.length"
-              class="color-transition"
-              type="button"
-              @click="clearCanvas"
-            >
-              {{ $t('stats.networkClearCanvas') }}
-            </button>
-          </div>
-        </div>
-        <div v-if="pendingOrganization" class="pending-comparison" role="status">
-          {{ $t('stats.networkChooseOther', { name: pendingOrganization.displayName }) }}
-          <button type="button" @click="pendingComparisonId = ''">
-            {{ $t('stats.networkCancel') }}
+    <div
+      ref="networkPanel"
+      class="network-panel"
+      :class="{ 'network-panel--fullscreen': isFullscreen }"
+    >
+      <div class="lineage-toolbar" role="toolbar" :aria-label="$t('stats.networkTitle')">
+        <button
+          class="lineage-toolbar-button lineage-center-button"
+          type="button"
+          :title="$t('stats.networkResetView')"
+          @click="clearCanvas"
+        >
+          <ResetViewIcon class="lineage-toolbar-icon" aria-hidden="true" />
+          {{ $t('stats.networkResetView') }}
+        </button>
+        <MultiSelectDropdown
+          :model-value="canvasIds"
+          :options="options"
+          searchable
+          :dropdown-height="320"
+          :placeholder="$t('stats.networkDropdownPlaceholder')"
+          :search-placeholder="$t('stats.networkSearchPlaceholder')"
+          :selected-count-label="$t('stats.networkSelectedCount')"
+          :no-options-label="$t('stats.networkNoResults')"
+          :aria-label="$t('stats.networkDropdownLabel')"
+          class="lineage-import-stages"
+          @update:model-value="canvasIds = $event"
+        />
+        <button
+          class="lineage-toolbar-button"
+          type="button"
+          :disabled="!canExportCanvas || exportingImage"
+          :title="$t('entryForm.periods.exportImage')"
+          @click="exportVisibleCanvas"
+        >
+          <ExportIcon class="lineage-toolbar-icon" aria-hidden="true" />
+          <span>{{ $t(exportingImage ? 'entryForm.periods.exportingImage' : 'entryForm.periods.exportImage') }}</span>
+        </button>
+        <div class="lineage-toolbar-spacer"></div>
+        <div class="lineage-zoom-actions">
+          <button
+            class="lineage-toolbar-button lineage-zoom-button"
+            type="button"
+            :aria-label="$t('entryForm.periods.zoomOut')"
+            @click="zoomAt(1 / 1.12)"
+          >
+            <ZoomOutIcon class="lineage-toolbar-icon" aria-hidden="true" />
+          </button>
+          <span class="lineage-zoom-label">{{ zoomLabel }}</span>
+          <button
+            class="lineage-toolbar-button lineage-zoom-button"
+            type="button"
+            :aria-label="$t('entryForm.periods.zoomIn')"
+            @click="zoomAt(1.12)"
+          >
+            <ZoomInIcon class="lineage-toolbar-icon" aria-hidden="true" />
+          </button>
+          <span class="lineage-toolbar-divider" aria-hidden="true"></span>
+          <button
+            class="lineage-toolbar-button lineage-center-button"
+            type="button"
+            :title="$t('entryForm.periods.center')"
+            @click="centerView"
+          >
+            <CenterViewIcon class="lineage-toolbar-icon" aria-hidden="true" />
+            {{ $t('entryForm.periods.center') }}
+          </button>
+          <button
+            class="lineage-toolbar-button lineage-fullscreen-button"
+            type="button"
+            :aria-label="$t(isFullscreen ? 'entryForm.periods.exitFullscreen' : 'entryForm.periods.enterFullscreen')"
+            :title="$t(isFullscreen ? 'entryForm.periods.exitFullscreen' : 'entryForm.periods.enterFullscreen')"
+            @click="toggleFullscreen"
+          >
+            <FullscreenToggleIcon class="lineage-toolbar-icon" :fullscreen="isFullscreen" aria-hidden="true" />
+            <span>{{ $t('entryForm.periods.fullscreenLabel') }}</span>
           </button>
         </div>
+      </div>
+      <div v-if="pendingOrganization" class="pending-comparison" role="status">
+        {{ $t('stats.networkChooseOther', { name: pendingOrganization.displayName }) }}
+        <button type="button" @click="pendingComparisonId = ''">
+          {{ $t('stats.networkCancel') }}
+        </button>
       </div>
 
       <div
@@ -660,13 +745,32 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
         </div>
       </div>
       <footer class="workspace-help">
-        <template v-for="(segment, index) in canvasHelpSegments" :key="index"
-          ><component
-            :is="helpIcons[segment.slice(1, -1)]"
-            v-if="helpIcons[segment.slice(1, -1)]"
-            class="workspace-help-icon"
-          /><template v-else>{{ segment }}</template></template
+        <button
+          type="button"
+          class="lineage-instructions-toggle"
+          :aria-expanded="helpOpen"
+          @click="helpOpen = !helpOpen"
         >
+          <span>{{ $t('stats.networkHelpTitle') }}</span>
+          <ChevronDownIcon
+            class="lineage-instructions-chevron"
+            :class="{ 'is-open': helpOpen }"
+            aria-hidden="true"
+          />
+        </button>
+        <Transition name="grid-expand">
+          <div v-if="helpOpen" class="lineage-instructions-content grid-expand-transition">
+            <p class="network-help-text">
+              <template v-for="(segment, index) in canvasHelpSegments" :key="index"
+                ><component
+                  :is="helpIcons[segment.slice(1, -1)]"
+                  v-if="helpIcons[segment.slice(1, -1)]"
+                  class="workspace-help-icon"
+                /><template v-else>{{ segment }}</template></template
+              >
+            </p>
+          </div>
+        </Transition>
       </footer>
     </div>
   </section>
@@ -683,89 +787,64 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   border-radius: var(--radius-xl);
   background: var(--color-background-soft);
 }
-.network-toolbar {
-  padding: 12px;
-  border-bottom: 1px solid var(--color-border);
+.network-panel > .lineage-toolbar {
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  background: var(--color-background-soft);
 }
-.workspace-toolbar {
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.dropdown-field {
-  display: grid;
-  width: min(320px, 100%);
-  gap: 5px;
-  color: var(--color-muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-.dropdown-field :deep(.multi-select-trigger) {
+.network-panel > .lineage-toolbar :deep(.multi-select-trigger) {
   min-height: 38px;
   font-size: 13px;
 }
-.dropdown-field :deep(.multi-select-dropdown) {
-  font-weight: 400;
+.network-panel--fullscreen {
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  min-height: 0;
+  flex-direction: column;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-surface);
 }
-.workspace-actions {
+.network-panel--fullscreen .canvas-viewport {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+.network-panel--fullscreen .workspace-help {
+  display: none;
+}
+.network-help-text {
+  margin: 0;
+}
+.pending-comparison {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 16px 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
-.workspace-actions button,
 .pending-comparison button {
-  min-width: 38px;
-  height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-heading);
-  background: var(--color-surface-raised);
-  font: inherit;
-  cursor: pointer;
-  font-size: 13px;
-}
-.workspace-actions button:disabled {
-  color: var(--color-muted);
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-.workspace-actions .zoom-step-button {
   padding: 0;
-  font-size: 20px;
-}
-.zoom-indicator {
-  display: inline-flex;
-  min-width: 46px;
-  height: 38px;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.workspace-actions button:hover,
-.pending-comparison button:hover {
-  border-color: var(--color-accent);
+  border: 0;
   color: var(--color-accent);
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
 }
-.controls-divider {
-  width: 1px;
-  height: 24px;
-  margin: 0 3px;
-  background: var(--color-border);
+.pending-comparison button:hover {
+  text-decoration: underline;
 }
 .workspace-help {
   display: block;
   margin: 0;
-  padding: 13px 16px;
+  padding: 0 16px;
   border-top: 1px solid var(--color-border);
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   background: var(--color-background-soft);
@@ -779,19 +858,6 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   height: 1.1em;
   margin: 0 2px;
   vertical-align: -0.15em;
-}
-.pending-comparison {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 10px 0;
-  padding: 9px 12px;
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  color: var(--color-heading);
-  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
-  font-size: 13px;
 }
 .canvas-viewport {
   position: relative;
@@ -873,18 +939,8 @@ onBeforeUnmount(() => document.body.classList.remove('network-card-dragging'))
   }
 }
 @media (max-width: 850px) {
-  .network-toolbar {
-    padding: 10px;
-  }
-  .dropdown-field {
-    max-width: 420px;
-  }
-  .workspace-actions {
-    justify-content: center;
-    flex-wrap: wrap;
-  }
   .workspace-help {
-    padding: 10px;
+    padding: 0 10px;
   }
   .canvas-viewport {
     height: 65vh;

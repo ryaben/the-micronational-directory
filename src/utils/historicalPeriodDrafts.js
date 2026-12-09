@@ -1,6 +1,6 @@
 import { createFirestoreStyleId } from './firestoreStyleId.js'
-import { normalizeLineageLinks, resolveCurrentStageId, timestampSeconds } from './historicalPeriods.js'
-import { constituentOfDraftList, hasConstituentOfValue } from './constituentOf.js'
+import { normalizeLineageLinks, preferExplicitLineageLink, resolveCurrentStageId, timestampSeconds } from './historicalPeriods.js'
+import { constituentOfDraftList, constituentOfScopedToRange, hasConstituentOfValue } from './constituentOf.js'
 
 let periodDraftKey = 0
 
@@ -56,7 +56,6 @@ export function inheritedPeriodFields(entry) {
     type: Array.isArray(entry?.type) ? [...entry.type] : [],
     languages: Array.isArray(entry?.languages) ? [...entry.languages] : [],
     memberships: Array.isArray(entry?.memberships) ? [...entry.memberships] : [],
-    constituentOf: constituentOfDraftList(entry?.constituentOf),
     contactInfo: Array.isArray(entry?.contactInfo) ? [...entry.contactInfo] : [],
     websites: Array.isArray(entry?.websites) ? [...entry.websites] : [],
     uncertain: Array.isArray(entry?.uncertain) ? [...entry.uncertain] : []
@@ -112,21 +111,30 @@ export function periodToDraft(period, inherited = {}) {
       ? { main: period.name }
       : {}
   const image = period.flag || period.logo || ''
+  // Constituent relations are stage-scoped: phases that never overlap the
+  // stage's own lifetime are dead data (usually stamped by inheritance) and
+  // are dropped so they cannot be re-serialized or painted.
+  const stageRange = {
+    start: timestampSeconds(period.foundationDate ?? period.from),
+    end: timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)
+  }
+  const scopedConstituentOf = constituentOfScopedToRange(period.constituentOf, stageRange)
+  const periodFieldValue = (field) =>
+    field === 'constituentOf' ? scopedConstituentOf : period[field]
   const advancedValues = Object.fromEntries(
-    PERIOD_ADDITIONAL_FIELDS.map((field) => [field, period[field] ?? inherited[field] ?? (field === 'location' ? { latitude: 0, longitude: 0 } : ['type', 'languages', 'memberships', 'contactInfo', 'websites'].includes(field) ? [] : '')])
+    PERIOD_ADDITIONAL_FIELDS.map((field) => [field, periodFieldValue(field) ?? inherited[field] ?? (field === 'location' ? { latitude: 0, longitude: 0 } : ['type', 'languages', 'memberships', 'contactInfo', 'websites'].includes(field) ? [] : '')])
   )
-  const hasDifferentAdditionalValues = PERIOD_ADDITIONAL_FIELDS.some(
-    (field) =>
-      period[field] !== undefined &&
-      !samePeriodValue(
-        field === 'constituentOf'
-          ? constituentOfDraftList(period[field])
-          : period[field],
-        field === 'constituentOf'
-          ? constituentOfDraftList(inherited[field])
-          : inherited[field]
-      )
-  )
+  const hasDifferentAdditionalValues = PERIOD_ADDITIONAL_FIELDS.some((field) => {
+    if (field === 'constituentOf') {
+      return scopedConstituentOf.length > 0 &&
+        !samePeriodValue(
+          constituentOfDraftList(scopedConstituentOf),
+          constituentOfDraftList(inherited[field])
+        )
+    }
+    return period[field] !== undefined &&
+      !samePeriodValue(period[field], inherited[field])
+  })
   const inheritedAdvancedUncertainty = (inherited.uncertain || []).filter((field) =>
     PERIOD_ADDITIONAL_FIELDS.includes(field)
   )
@@ -226,7 +234,7 @@ export function historicalLineageDraftFromEntry(entry, inherited = {}, currentSt
         { value: entry, currentId: String(currentStageId), isPrimary: true },
         ...projectEntries.map((projectEntry) => ({
           value: projectEntry,
-          currentId: String(projectEntry.id || resolveCurrentStageId(projectEntry, '', createFirestoreStyleId())),
+          currentId: String(resolveCurrentStageId(projectEntry, '', createFirestoreStyleId())),
           isPrimary: false
         }))
       ]
@@ -239,6 +247,7 @@ export function historicalLineageDraftFromEntry(entry, inherited = {}, currentSt
           const draft = {
             ...periodToDraft(stage.period || {}, inherited),
             lineageId,
+            entryId: stage.entryId || (String(source.currentId) === lineageId ? source.value.id : ''),
             reusableId: stage.period?.sourceEntryId ? lineageId : '',
             current: Boolean(stage.current)
           }
@@ -246,6 +255,40 @@ export function historicalLineageDraftFromEntry(entry, inherited = {}, currentSt
           // Shared stages may be stored as refs in secondary entry histories.
           // Keep the full stage definition when another lineage provides it.
           if (!previous || (previous.ref && !draft.ref)) nodesById.set(lineageId, draft)
+          for (const occurrence of stage.occurrences || []) {
+            const occurrenceId = String(occurrence.id || createFirestoreStyleId())
+            const occurrenceDraft = {
+              _key: nextPeriodDraftKey(),
+              lineageId: occurrenceId,
+              occurrence: true,
+              occurrenceStageId: lineageId,
+              entryId: String(source.currentId) === occurrenceId ? source.value.id : '',
+              nameMain: draft.nameMain,
+              nameTitle: draft.nameTitle,
+              flagUrl: draft.flagUrl,
+              from: secondsToDate(timestampSeconds(occurrence.foundationDate ?? occurrence.from)),
+              to: secondsToDate(timestampSeconds(occurrence.dissolutionDate ?? occurrence.to)),
+              memberships: Array.isArray(occurrence.memberships) ? [...occurrence.memberships] : [],
+              constituentOf: constituentOfDraftList(constituentOfScopedToRange(occurrence.constituentOf, {
+                start: timestampSeconds(occurrence.foundationDate ?? occurrence.from),
+                end: timestampSeconds(occurrence.dissolutionDate ?? occurrence.to)
+              })),
+              uncertain: Array.isArray(occurrence.uncertain) ? [...occurrence.uncertain] : [],
+              current: String(source.currentId) === occurrenceId
+            }
+            const previousOccurrence = nodesById.get(occurrenceId)
+            if (!previousOccurrence || occurrenceDraft.current) {
+              nodesById.set(occurrenceId, {
+                ...previousOccurrence,
+                ...occurrenceDraft,
+                entryId: occurrenceDraft.entryId || previousOccurrence?.entryId || '',
+                nameMain: occurrenceDraft.nameMain || previousOccurrence?.nameMain || '',
+                nameTitle: occurrenceDraft.nameTitle || previousOccurrence?.nameTitle || '',
+                flagUrl: occurrenceDraft.flagUrl || previousOccurrence?.flagUrl || '',
+                current: occurrenceDraft.current || previousOccurrence?.current || false
+              })
+            }
+          }
           return lineageId
         })
         const normalizedLinks = normalizeLineageLinks(
@@ -255,8 +298,10 @@ export function historicalLineageDraftFromEntry(entry, inherited = {}, currentSt
           source.currentId
         )
         for (const link of normalizedLinks) {
-          const key = `${link.from}\u0000${link.to}\u0000${link.relation}`
-          linksByKey.set(key, link)
+          const key = `${link.from}\u0000${link.to}`
+          // The primary entry is first, so keep its relation when project
+          // entries contain a conflicting copy of the same edge.
+          linksByKey.set(key, preferExplicitLineageLink(linksByKey.get(key), link))
         }
 
         if (!source.isPrimary && !nodesById.has(source.currentId)) {
@@ -283,15 +328,42 @@ export function historicalLineageDraftFromEntry(entry, inherited = {}, currentSt
       return { nodes: [...nodesById.values()], links: [...linksByKey.values()] }
     }
 
-    const nodes = lineage.stages.map((stage) => ({
-      ...periodToDraft(stage.period || {}, inherited),
-      lineageId: String(stage.id || stage.period?.id || createFirestoreStyleId()),
-      reusableId: stage.period?.sourceEntryId
-        ? String(stage.id || stage.period?.id || '')
-        : '',
-      current: Boolean(stage.current),
-      contextOnly: Boolean(stage.contextOnly)
-    }))
+    const nodes = lineage.stages.flatMap((stage) => {
+      const lineageId = String(stage.id || stage.period?.id || createFirestoreStyleId())
+      const draft = {
+        ...periodToDraft(stage.period || {}, inherited),
+        lineageId,
+        entryId: stage.entryId || (String(lineage.currentId) === lineageId ? entry?.id : ''),
+        reusableId: stage.period?.sourceEntryId
+          ? String(stage.id || stage.period?.id || '')
+          : '',
+        current: Boolean(stage.current),
+        contextOnly: Boolean(stage.contextOnly)
+      }
+      const occurrences = (stage.occurrences || []).map((occurrence) => {
+        const occurrenceId = String(occurrence.id || createFirestoreStyleId())
+        return {
+          _key: nextPeriodDraftKey(),
+          lineageId: occurrenceId,
+          occurrence: true,
+          occurrenceStageId: lineageId,
+          entryId: String(lineage.currentId) === occurrenceId ? entry?.id : '',
+          nameMain: draft.nameMain,
+          nameTitle: draft.nameTitle,
+          flagUrl: draft.flagUrl,
+          from: secondsToDate(timestampSeconds(occurrence.foundationDate ?? occurrence.from)),
+          to: secondsToDate(timestampSeconds(occurrence.dissolutionDate ?? occurrence.to)),
+          memberships: Array.isArray(occurrence.memberships) ? [...occurrence.memberships] : [],
+          constituentOf: constituentOfDraftList(constituentOfScopedToRange(occurrence.constituentOf, {
+            start: timestampSeconds(occurrence.foundationDate ?? occurrence.from),
+            end: timestampSeconds(occurrence.dissolutionDate ?? occurrence.to)
+          })),
+          uncertain: Array.isArray(occurrence.uncertain) ? [...occurrence.uncertain] : [],
+          current: String(lineage.currentId) === occurrenceId
+        }
+      })
+      return [draft, ...occurrences]
+    })
     return {
       nodes,
       links: normalizeLineageLinks(

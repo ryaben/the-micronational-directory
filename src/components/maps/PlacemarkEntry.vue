@@ -4,6 +4,7 @@ import DirectoryEntry from '../directory/DirectoryEntry.vue';
 import { notify } from "@kyvg/vue3-notification";
 import { fetchRepoFile, updateRepoFile } from '../../utils/githubFunctions.js'
 import { hasMapCoordinates } from '../../utils/geography.mjs'
+import { currentStageRecord } from '../../utils/entryCurrentStage.js'
 
 const hasSavedMapCoordinates = (location) =>
     hasMapCoordinates(location?.latitude, location?.longitude)
@@ -107,6 +108,8 @@ export default {
                 const { content, sha } = await fetchRepoFile(jsonPath)
                 const entry = content.find(item => item.id === micronation.id)
                 if (!entry) throw new Error(this.$t('mapReader.errors.entryMissing'))
+                const currentStage = currentStageRecord(entry, content)
+                if (!currentStage?.period) throw new Error(this.$t('mapReader.errors.entryMissing'))
 
                 const latitude = Number(micronation.micronationalMap.location.lat)
                 const longitude = Number(micronation.micronationalMap.location.long)
@@ -114,20 +117,20 @@ export default {
                     throw new Error(this.$t('mapReader.errors.invalidCoordinates'))
                 }
 
-                entry.location = { latitude, longitude }
-                const types = Array.isArray(entry.type) ? entry.type : []
+                currentStage.period.location = { latitude, longitude }
+                const types = Array.isArray(currentStage.period.type) ? currentStage.period.type : []
                 if (!types.includes('Physical')) types.push('Physical')
-                entry.type = types
+                currentStage.period.type = types
 
                 await updateRepoFile(
                     jsonPath,
                     JSON.stringify(content, null, 2),
                     sha,
-                    `Update map location: ${entry.name.main}`
+                    `Update map location: ${currentStage.period.name?.main || micronation.name.main}`
                 )
                 notify({
                     title: this.$t('mapReader.notifications.updateSuccessTitle'),
-                    text: this.$t('mapReader.notifications.updateSuccessText', { name: entry.name.main }),
+                    text: this.$t('mapReader.notifications.updateSuccessText', { name: currentStage.period.name?.main || micronation.name.main }),
                     type: "success"
                 });
             } catch (error) {

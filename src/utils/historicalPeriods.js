@@ -6,13 +6,16 @@
  *
  *   historicalLineage: {
  *     version: 2,
- *     stages: [ { id, period: { ...stage snapshot } } ],
- *     links: [ { from: '<stage-id>', to: '<stage-id>', linkType: 'continuity|fusion|split|annexation|refoundation' } ]
+ *     currentId: '<stage-id-or-occurrence-id>',
+ *     stages: [ { id, period: { ...stage snapshot }, occurrences: [{ id, foundationDate, dissolutionDate }] } ],
+ *     links: [ { from: '<stage-or-occurrence-id>', to: '<stage-or-occurrence-id>', linkType: 'continuity|fusion|split|annexation|independence|refoundation' } ]
  *   }
  *
  * Legacy entries may still use the ordered `periods` array. The reader keeps
  * supporting it while edits migrate it into independent graph links. Stage
  * snapshots may omit values to inherit them from the current root entry.
+ * `currentId` may point to an occurrence: its data mirrors the owner stage,
+ * while its dates come from that individual appearance.
  *
  * Conventions:
  * - `foundationDate` at the root is the start date of the CURRENT stage, not
@@ -172,6 +175,14 @@ function lineageStageKeys(lineage) {
     for (const value of [stage?.id, stage?.period?.id, stage?.period?.ref]) {
       if (value != null && String(value).trim()) keys.add(String(value))
     }
+    for (const occurrence of stage?.occurrences || []) {
+      if (occurrence?.id != null && String(occurrence.id).trim()) keys.add(String(occurrence.id))
+    }
+  }
+  for (const link of lineage?.links || []) {
+    for (const value of [link?.from, link?.to]) {
+      if (value != null && String(value).trim() && String(value) !== '$current') keys.add(String(value))
+    }
   }
   return [...keys]
 }
@@ -282,11 +293,11 @@ export function resolvePeriod(entry, period, directories) {
 
 export function resolveCurrentStageId(entry, explicitTargetId = '', fallbackId = '$current') {
   const candidate =
+    entry?.historicalLineage?.currentId ||
     explicitTargetId ||
     entry?.editTargetId ||
     entry?.directoryEntryId ||
     entry?.directoryId ||
-    entry?.historicalLineage?.currentStageId ||
     entry?.id
   return String(candidate || fallbackId)
 }
@@ -310,6 +321,14 @@ export function expandConnectedHistoricalLineage(entry, directories) {
   const linksByKey = new Map()
   const includedEntries = new WeakSet([entry])
   const includedIdentityIds = new Set(identityIds)
+  // Maps each included entry's identity ids (entry.id, directoryId, ...) to its
+  // current stage id, so stages that are period refs to an included entry can
+  // fold into that entry's current node instead of rendering a duplicate card.
+  const currentStageIdByEntryId = new Map()
+  // Maps a folded stage id to the current stage id its links should target.
+  const foldedStageIds = new Map()
+  const rootCurrentId = resolveCurrentStageId(entry)
+  for (const id of identityIds) currentStageIdByEntryId.set(id, rootCurrentId)
 
   const stageId = (stage, index) => String(stage?.id || stage?.period?.id || stage?.period?.ref || `historical-${index}`)
   const addStages = (source) => {
@@ -319,6 +338,16 @@ export function expandConnectedHistoricalLineage(entry, directories) {
     for (const [index, stage] of lineage.stages.entries()) {
       const id = stageId(stage, index)
       ids.push(id)
+      const ref = isPeriodRef(stage?.period) ? String(stage.period.ref) : ''
+      const refCurrentId = ref ? currentStageIdByEntryId.get(ref) : undefined
+      if (refCurrentId) {
+        // This stage is just a reference to an entry already present in the
+        // graph (usually the viewed entry itself). Rendering it would
+        // duplicate that entry's current node, so fold its links into the
+        // referenced entry's current stage instead.
+        foldedStageIds.set(id, refCurrentId)
+        continue
+      }
       const previous = stagesById.get(id)
       const previousIsRef = isPeriodRef(previous?.period)
       const nextIsRef = isPeriodRef(stage?.period)
@@ -327,8 +356,13 @@ export function expandConnectedHistoricalLineage(entry, directories) {
     const sourceCurrentId = resolveCurrentStageId(source)
     const normalizedLinks = normalizeLineageLinks(lineage, source, ids, sourceCurrentId)
     for (const link of normalizedLinks) {
-      const key = `${link.from}\u0000${link.to}\u0000${link.relation}`
-      linksByKey.set(key, link)
+      const from = foldedStageIds.get(link.from) ?? link.from
+      const to = foldedStageIds.get(link.to) ?? link.to
+      const key = `${from}\u0000${to}`
+      // The entry being edited is processed first and is authoritative for
+      // existing edges. Connected entries may supply missing edges, but must
+      // not override that edge with a conflicting relation type.
+      linksByKey.set(key, preferExplicitLineageLink(linksByKey.get(key), { ...link, from, to }))
     }
     return ids
   }
@@ -352,6 +386,8 @@ export function expandConnectedHistoricalLineage(entry, directories) {
       includedEntries.add(candidate)
       candidateIds.forEach((id) => includedIdentityIds.add(id))
       expanded = true
+      const candidateCurrentId = resolveCurrentStageId(candidate)
+      candidateIds.forEach((id) => currentStageIdByEntryId.set(id, candidateCurrentId))
       addStages(candidate)
       for (const key of index.stageKeysByEntry.get(candidate) || []) {
         if (!queuedStageIds.has(key)) {
@@ -360,7 +396,6 @@ export function expandConnectedHistoricalLineage(entry, directories) {
         }
       }
 
-      const candidateCurrentId = resolveCurrentStageId(candidate)
       if (!stagesById.has(candidateCurrentId)) {
         const period = { id: candidateCurrentId }
         for (const field of [...PERIOD_MUTABLE_FIELDS, 'dissolutionDate']) {
@@ -393,6 +428,11 @@ export function normalizeLineageLinks(lineage, entry, stageIds, currentId) {
     stageIds instanceof Set
       ? new Set([...stageIds].map(String))
       : new Set(Array.from(stageIds || [], String))
+  for (const stage of lineage?.stages || []) {
+    for (const occurrence of stage?.occurrences || []) {
+      if (occurrence?.id != null && String(occurrence.id).trim()) knownStageIds.add(String(occurrence.id))
+    }
+  }
   const knownCurrentIds = new Set(
     [
       '$current',
@@ -407,7 +447,8 @@ export function normalizeLineageLinks(lineage, entry, stageIds, currentId) {
       .map(String)
   )
   const resolvedCurrentId = String(currentId)
-  return (Array.isArray(lineage?.links) ? lineage.links : []).map((link) => {
+  const linksByKey = new Map()
+  for (const link of Array.isArray(lineage?.links) ? lineage.links : []) {
     const rawFrom = link?.from == null ? '' : String(link.from)
     const rawTo = link?.to == null ? '' : String(link.to)
     const from = !knownStageIds.has(rawFrom) && knownCurrentIds.has(rawFrom) ? resolvedCurrentId : rawFrom
@@ -418,15 +459,33 @@ export function normalizeLineageLinks(lineage, entry, stageIds, currentId) {
       rawTo !== '' && !knownStageIds.has(rawTo)
         ? resolvedCurrentId
         : rawTo
-    return {
+    const declaredTypes = [link?.relation, link?.linkType, link?.type]
+      .map((type) => HISTORICAL_LINEAGE_RELATIONS_BY_TYPE[type]?.type)
+      .filter(Boolean)
+    const relation = declaredTypes.find((type) => type !== DEFAULT_HISTORICAL_LINEAGE_RELATION.type) ||
+      declaredTypes[0] || DEFAULT_HISTORICAL_LINEAGE_RELATION.type
+    const normalized = {
       ...link,
       from,
       to,
-      relation: HISTORICAL_LINEAGE_RELATIONS_BY_TYPE[
-        link?.relation || link?.linkType || link?.type
-      ]?.type || DEFAULT_HISTORICAL_LINEAGE_RELATION.type
+      relation
     }
-  })
+    const key = `${from}\u0000${to}`
+    linksByKey.set(key, preferExplicitLineageLink(linksByKey.get(key), normalized))
+  }
+  return [...linksByKey.values()]
+}
+
+export function preferExplicitLineageLink(existing, candidate) {
+  if (!existing) return candidate
+  const effectiveType = (link) => {
+    const types = [link?.relation, link?.linkType, link?.type].filter(Boolean)
+    return types.find((type) => type !== 'continuity') || types[0] || 'continuity'
+  }
+  const existingType = effectiveType(existing)
+  const candidateType = effectiveType(candidate)
+  if (existingType === 'continuity' && candidateType !== 'continuity') return candidate
+  return existing
 }
 
 export function buildStages(entry, directories) {
@@ -436,8 +495,39 @@ export function buildStages(entry, directories) {
     const currentId = resolveCurrentStageId(entry)
     const stageIdOf = (stage, index) => String(stage?.id || stage?.period?.id || `historical-${index}`)
     const periods = new Map(lineage.stages.map((stage, index) => [stageIdOf(stage, index), stage.period || {}]))
-    const ids = [...periods.keys(), currentId]
-    const links = normalizeLineageLinks(lineage, entry, periods.keys(), currentId)
+    const occurrenceCards = lineage.stages.flatMap((stage, index) =>
+      (stage.occurrences || []).map((occurrence, occurrenceIndex) => ({
+        stage,
+        occurrence,
+        ownerId: stageIdOf(stage, index),
+        id: String(occurrence.id || `occurrence-${index}-${occurrenceIndex}`)
+      }))
+    )
+    const allIds = [...periods.keys(), ...occurrenceCards.map((item) => item.id), currentId]
+    const links = normalizeLineageLinks(lineage, entry, new Set(allIds), currentId)
+    const currentOccurrence = occurrenceCards.find((item) => item.id === currentId)
+    let ids = allIds
+    if (currentOccurrence) {
+      // An occurrence belongs to one historical identity. Its preview should
+      // follow that identity into the current instance, without pulling in
+      // other branches that merely merge into an intermediate stage.
+      const queue = [{ id: currentOccurrence.ownerId, path: [currentOccurrence.ownerId] }]
+      const visited = new Set()
+      while (queue.length) {
+        const current = queue.shift()
+        if (visited.has(current.id)) continue
+        visited.add(current.id)
+        if (current.id === currentId) {
+          ids = current.path
+          break
+        }
+        for (const link of links) {
+          if (link.from === current.id && allIds.includes(link.to) && !visited.has(link.to)) {
+            queue.push({ id: link.to, path: [...current.path, link.to] })
+          }
+        }
+      }
+    }
     const rankCache = new Map([[currentId, 0]])
     const rank = (id, path = new Set()) => {
       if (rankCache.has(id)) return rankCache.get(id)
@@ -474,6 +564,27 @@ export function buildStages(entry, directories) {
             ownerName: owner?.name?.main || ''
           }
         })
+      const repeatedCards = occurrenceCards
+        .filter(({ id }) => rankCache.get(id) === level)
+        .map(({ stage, occurrence, ownerId, id }) => {
+          const period = { ...(stage.period || {}), id: ownerId }
+          const resolved = resolvePeriod(entry, period, dirs) || { ...entry, name: period.name || entry.name }
+          return {
+            key: `occurrence-${id}`,
+            lineageId: id,
+            occurrence: true,
+            occurrenceStageId: ownerId,
+            period: { ...period, id },
+            resolved,
+            name: periodDisplayName(period),
+            image: periodImage(period) || resolved.flag || resolved.logo || entry.flag || entry.logo || '',
+            from: timestampSeconds(occurrence.foundationDate ?? occurrence.from),
+            to: timestampSeconds(occurrence.dissolutionDate ?? occurrence.to),
+            isRef: false,
+            ownerName: ''
+          }
+        })
+      cards.push(...repeatedCards)
       if (cards.length) stages.push({ key: `lineage-level-${level}`, stageIndex: level, parallel: false, isCurrent: false, cards })
     }
     stages.push({
@@ -572,7 +683,10 @@ export function collectReusablePeriods(directories) {
   const options = []
   for (const entry of allDirectoryEntries(dirs)) {
     const currentId = resolveCurrentStageId(entry)
-    if (currentId && entry.id && !seen.has(currentId)) {
+    const currentIsOccurrence = (entry?.historicalLineage?.stages || []).some((stage) =>
+      (stage?.occurrences || []).some((occurrence) => String(occurrence?.id || '') === String(currentId))
+    )
+    if (currentId && entry.id && !currentIsOccurrence && !seen.has(currentId)) {
       seen.add(currentId)
       const currentPeriod = { ...entry, id: currentId }
       options.push({

@@ -15,7 +15,8 @@ const props = defineProps({
   selectedCountLabel: { type: String, default: '{count} selected' },
   searchPlaceholder: { type: String, default: 'Search options...' },
   noOptionsLabel: { type: String, default: 'No options found' },
-  ariaLabel: { type: String, default: 'Select options' }
+  ariaLabel: { type: String, default: 'Select options' },
+  inlineSelection: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -215,7 +216,9 @@ onBeforeUnmount(() => {
           class="multi-select-option-row"
           :class="{
             'multi-select-option-row--expanded':
-              $slots.selection && modelValue.includes(optionValue(option))
+              $slots.selection && modelValue.includes(optionValue(option)),
+            'multi-select-option-row--inline-expanded':
+              inlineSelection && modelValue.includes(optionValue(option))
           }"
         >
           <label class="multi-select-option">
@@ -227,6 +230,12 @@ onBeforeUnmount(() => {
             <img v-if="optionImage(option)" class="multi-select-option-image" :src="optionImage(option)" alt="" loading="lazy" />
             <span>{{ optionLabel(option) }}</span>
           </label>
+          <div
+            v-if="inlineSelection && $slots['selection-inline'] && modelValue.includes(optionValue(option))"
+            class="multi-select-option-inline-extra"
+          >
+            <slot name="selection-inline" :value="optionValue(option)" :option="option" />
+          </div>
           <div
             v-if="$slots.selection && modelValue.includes(optionValue(option))"
             class="multi-select-option-extra"
@@ -318,6 +327,20 @@ onBeforeUnmount(() => {
   gap: 2px;
   padding: 6px 8px;
   background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+}
+
+.multi-select-option-row--inline-expanded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.multi-select-option-row--inline-expanded .multi-select-option-extra {
+  grid-column: 1 / -1;
+}
+
+.multi-select-option-inline-extra {
+  justify-self: end;
 }
 
 .multi-select-option-row .multi-select-option {

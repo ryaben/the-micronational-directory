@@ -19,7 +19,7 @@ const emit = defineEmits(['update:open', 'select', 'reset-to-current'])
 
 <template>
   <AppModal
-    size="wide"
+    size="lineage"
     :open="open"
     :title="$t('directory.lineage')"
     :aria-label="$t('directory.lineage')"

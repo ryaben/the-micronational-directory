@@ -1,13 +1,15 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../../firebase/auth.js'
 import FavoriteToggle from '../settings/FavoriteToggle.vue'
+import AppModal from '../shared/AppModal.vue'
 import ShareIcon from '../icons/ShareIcon.vue'
 import CopyIcon from '../icons/CopyIcon.vue'
 import CheckIcon from '../icons/CheckIcon.vue'
 import EditIcon from '../icons/EditIcon.vue'
+
+const EditEntry = defineAsyncComponent(() => import('../../views/EditEntry.vue'))
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -15,15 +17,15 @@ const props = defineProps({
   entryType: { type: String, required: true },
   showFavorite: { type: Boolean, default: true }
 })
-const router = useRouter()
 const copied = ref(false)
+const editOpen = ref(false)
+const editEntryType = computed(() => props.entryType === 'organizations' ? 'organization' : 'micronation')
 const loggedIn = ref(!!auth.currentUser)
 let unsubscribeAuth
 onMounted(() => { unsubscribeAuth = onAuthStateChanged(auth, user => { loggedIn.value = !!user }) })
 onUnmounted(() => unsubscribeAuth?.())
-const editRoute = `/${props.entryType === 'organizations' ? 'organizations' : 'directory'}/edit/${encodeURIComponent(props.entryId)}`
 function openEdit() {
-  router.push(editRoute)
+  editOpen.value = true
 }
 
 async function copyProfileLink() {
@@ -80,6 +82,22 @@ async function shareProfile() {
       <CheckIcon v-else aria-hidden="true" />
     </button>
   </div>
+  <AppModal
+    :open="editOpen"
+    size="wide"
+    :near-fullscreen="true"
+    :scroll-content="true"
+    :title="$t('editEntry.suggest', { name: title })"
+    :subtitle="$t('editEntry.approval')"
+    @close="editOpen = false"
+  >
+    <EditEntry
+      v-if="editOpen"
+      :entry-id="entryId"
+      :entry-type="editEntryType"
+      @saved="editOpen = false"
+    />
+  </AppModal>
 </template>
 
 <style scoped>
