@@ -79098,5 +79098,81 @@
       "links": [],
       "currentId": "current-dmq961E9Z5tqMWOekBkF"
     }
+  },
+  {
+    "id": "BvA1ObaqcmUv9ZuDWpWj",
+    "name": {
+      "main": "Nasatroe",
+      "title": "Republic of",
+      "titleAlt": "",
+      "alt": [
+        {
+          "main": "Nasatroe",
+          "title": "República de"
+        }
+      ]
+    },
+    "motto": "Loyalty, Integrity, Moderation",
+    "languages": [
+      "English"
+    ],
+    "contactInfo": [
+      "nasatroegov@hotmail.com"
+    ],
+    "websites": [
+      "https://micronations.wiki/wiki/Republic_of_Nasatroe",
+      "https://voiceofnasatroe.wordpress.com/"
+    ],
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "uncertain": [
+      "type"
+    ],
+    "historicalLineage": {
+      "version": 2,
+      "stages": [],
+      "links": []
+    },
+    "flag": "/images/flags/Nasatroe-1796529169096-18vnt9.jpg",
+    "type": [
+      "Physical"
+    ],
+    "capital": "Victoria",
+    "currency": "Nasatraian Bar",
+    "memberships": [
+      "Organisation of Active Micronations"
+    ],
+    "constituentOf": [
+      {
+        "id": "JLkQZ5jE9v5oyGsdUnWL",
+        "phases": [
+          {
+            "from": {
+              "_seconds": 1288883460
+            },
+            "to": {
+              "_seconds": 1289833860
+            }
+          },
+          {
+            "from": {
+              "_seconds": 1293030720
+            },
+            "to": {
+              "_seconds": 1293894720
+            }
+          }
+        ]
+      }
+    ],
+    "foundationDate": {
+      "_seconds": 1220918400
+    },
+    "location": {
+      "latitude": 0,
+      "longitude": 0
+    },
+    "creationDate": {
+      "_seconds": 1796494662
+    }
   }
 ]
