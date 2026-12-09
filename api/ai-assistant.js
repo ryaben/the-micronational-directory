@@ -2,7 +2,7 @@ const MAX_TEXT = 12000
 const MAX_FILE_BYTES = 3 * 1024 * 1024
 const GROQ_MODEL = 'qwen/qwen3.8-27b'
 const GROQ_SEARCH_MODEL = 'openai/gpt-oss-20b'
-const ENTRY_FIELD_GUIDANCE = require('../src/assets/entry-field-guidance.json')
+const ENTRY_FIELD_GUIDANCE = require('../src/locales/en.json').entryFieldGuidance
 
 function cleanEvidence(evidence, entryType) {
   if (!Array.isArray(evidence)) return []

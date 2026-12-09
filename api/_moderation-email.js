@@ -231,10 +231,11 @@ async function sendModerationEmail({ issueNumber, emailType, idToken, user, gith
 
   if (authorUid) {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(authorUid)) throw new Error('The issue contains an invalid Firebase author ID.')
-    const [publicUser, privateUser] = await Promise.all([
-      readFirestoreDocument('users', authorUid, idToken),
-      readFirestoreDocument('usersPrivate', authorUid, idToken)
-    ])
+    const publicUser = await readFirestoreDocument('users', authorUid, idToken)
+    if (emailType !== 'manual' && publicUser?.fields?.isModerator?.booleanValue === true) {
+      return { sent: false, skipped: 'moderator-author' }
+    }
+    const privateUser = await readFirestoreDocument('usersPrivate', authorUid, idToken)
     authorName = firestoreString(publicUser, ['displayName']) || authorName
     recipient = firestoreString(privateUser, ['email']) || recipient
     authorLanguage = firestoreString(privateUser, ['settings', 'language']).toLowerCase() || authorLanguage

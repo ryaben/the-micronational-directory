@@ -1,0 +1,157 @@
+export function dateSeconds(value) {
+  if (value instanceof Date) {
+    const time = value.getTime()
+    return Number.isNaN(time) ? null : Math.floor(time / 1000)
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? (value < 1e12 ? value : Math.floor(value / 1000)) : null
+  }
+  const seconds = value?._seconds ?? value?.seconds
+  if (seconds != null) {
+    const numeric = Number(seconds)
+    return Number.isFinite(numeric) ? numeric : null
+  }
+  if (value == null || value === '') return null
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime()) ? null : Math.floor(parsed.getTime() / 1000)
+}
+
+export function layoutStartSeconds(node) {
+  return dateSeconds(node.from ?? node.foundationDate ?? node.start)
+}
+
+export function layoutEndSeconds(node) {
+  return dateSeconds(node.to ?? node.dissolutionDate ?? node.defunctionDate ?? node.end)
+}
+
+export function buildStateTabMap({ nodes, links, isStaged, hasInMapSovereign = false, inMapSovereignIds = null }) {
+  const hasSovereignContainer = nodes.some((node) => node.containerKind === 'parent')
+  const hasConstituentBranches = nodes.some((node) => node.containerKind === 'constituent')
+  const hasSovereignContext = hasSovereignContainer || hasInMapSovereign
+  const ownMembershipIsActive = (node) => {
+    const values = Array.isArray(node.constituentOf) ? node.constituentOf : [node.constituentOf]
+    const start = layoutStartSeconds(node)
+    const end = layoutEndSeconds(node)
+    return values.some((value) => {
+      if (!value) return false
+      const phases = Array.isArray(value?.phases) && value.phases.length
+        ? value.phases
+        : [value]
+      return phases.some((phase) => {
+        const from = dateSeconds(phase?.from ?? phase?.joinedDate ?? phase?.foundationDate)
+        const to = dateSeconds(phase?.to ?? phase?.leftDate ?? phase?.dissolutionDate)
+        return (start ?? -Infinity) < (to ?? Infinity) && (end ?? Infinity) > (from ?? -Infinity)
+      })
+    })
+  }
+  const roleFor = (node) => {
+    if (node.containerKind === 'parent') return 'sovereign'
+    if (node.containerKind === 'constituent') return 'constituent'
+    // An in-map sovereign (a stage/occurrence sovereign over another branch
+    // of the same project) is marked even when it is itself a constituent of
+    // an imported sovereign during other phases.
+    if (inMapSovereignIds?.has(String(node.lineageId))) return 'sovereign'
+    if (hasConstituentBranches) return 'sovereign'
+    if (hasSovereignContext && ownMembershipIsActive(node)) return 'constituent'
+    return ''
+  }
+  const cohortFor = (node, role) =>
+    `${role}:${node.containerParent || (inMapSovereignIds?.has(String(node.lineageId)) ? `inmap:${node.lineageId}` : 'own')}:${node.constituentEntry?.id || node.constituentEntryName || ''}`
+  const groups = new Map()
+
+  for (const node of nodes) {
+    const role = roleFor(node)
+    if (!role) continue
+    const cohort = cohortFor(node, role)
+    if (!groups.has(cohort)) groups.set(cohort, { role, nodes: new Map() })
+    groups.get(cohort).nodes.set(String(node.lineageId), node)
+  }
+
+  const tabs = new Map()
+  for (const { role, nodes: groupNodes } of groups.values()) {
+    const incoming = new Set()
+    const outgoing = new Map()
+    for (const link of links) {
+      const from = String(link.from)
+      const to = String(link.to)
+      if (!groupNodes.has(from) || !groupNodes.has(to) || link.relation === 'split') continue
+      incoming.add(to)
+      if (!outgoing.has(from)) outgoing.set(from, [])
+      outgoing.get(from).push(to)
+    }
+
+    const roots = [...groupNodes.keys()].filter((id) => !incoming.has(id))
+    for (const rootId of roots) {
+      const branch = new Set()
+      const pending = [rootId]
+      while (pending.length) {
+        const id = pending.pop()
+        if (branch.has(id)) continue
+        branch.add(id)
+        pending.push(...(outgoing.get(id) || []))
+      }
+      const branchNodes = [...branch].map((id) => groupNodes.get(id)).filter(Boolean)
+      const qualifies = role === 'sovereign'
+        ? (groupNodes.get(rootId)?.containerKind !== 'parent' || branchNodes.some((node) => node.containerInside))
+        : branchNodes.some((node) => node.containerInside || ownMembershipIsActive(node))
+      const visibleStages = branchNodes
+        .filter(isStaged)
+        .sort((a, b) => (layoutStartSeconds(a) ?? Infinity) - (layoutStartSeconds(b) ?? Infinity))[0]
+      if (!qualifies) continue
+      if (role === 'constituent') {
+        for (const node of branchNodes.filter(isStaged)) {
+          const isConstituent = node.containerKind === 'constituent'
+            ? node.containerInside
+            : ownMembershipIsActive(node)
+          if (isConstituent) tabs.set(String(node.lineageId), role)
+        }
+      } else if (visibleStages) {
+        tabs.set(String(visibleStages.lineageId), role)
+      }
+    }
+  }
+  return tabs
+}
+
+export function hasHistoricalLineagePath(links, fromId, toId) {
+  const target = String(toId)
+  const visited = new Set()
+  const pending = [String(fromId)]
+  while (pending.length) {
+    const id = pending.pop()
+    if (id === target) return true
+    if (visited.has(id)) continue
+    visited.add(id)
+    for (const link of links) {
+      if (String(link.from) === id) pending.push(String(link.to))
+    }
+  }
+  return false
+}
+
+export function roundedPolygonPath(points, radius, fmt = (value) => value) {
+  const count = points.length
+  if (count < 3) return ''
+  const corners = points.map((point, index) => {
+    const prev = points[(index - 1 + count) % count]
+    const next = points[(index + 1) % count]
+    const inX = point[0] - prev[0]
+    const inY = point[1] - prev[1]
+    const outX = next[0] - point[0]
+    const outY = next[1] - point[1]
+    const inLen = Math.hypot(inX, inY) || 1
+    const outLen = Math.hypot(outX, outY) || 1
+    const r = Math.min(radius, inLen / 2, outLen / 2)
+    return {
+      point,
+      before: [point[0] - (inX / inLen) * r, point[1] - (inY / inLen) * r],
+      after: [point[0] + (outX / outLen) * r, point[1] + (outY / outLen) * r]
+    }
+  })
+  const last = corners[count - 1]
+  let path = `M ${fmt(last.after[0])} ${fmt(last.after[1])}`
+  for (const corner of corners) {
+    path += ` L ${fmt(corner.before[0])} ${fmt(corner.before[1])} Q ${fmt(corner.point[0])} ${fmt(corner.point[1])} ${fmt(corner.after[0])} ${fmt(corner.after[1])}`
+  }
+  return `${path} Z`
+}

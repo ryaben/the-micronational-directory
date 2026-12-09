@@ -212,6 +212,7 @@ onMounted(async () => {
               websites: randomEntry.websites,
               author: randomEntry.author,
               periods: randomEntry.periods,
+              historicalLineage: randomEntry.historicalLineage,
               creationDate: randomEntry.creationDate
             }"
           />

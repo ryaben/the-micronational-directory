@@ -1,166 +1,190 @@
 <script setup>
 import { computed } from 'vue'
-import { buildStages } from '../../utils/historicalPeriods.js'
-import { formatDate, translate } from '../../i18n.js'
+import HistoricalLineageCanvas from '../forms/HistoricalLineageCanvas.vue'
+import {
+  buildStages,
+  expandConnectedHistoricalLineage,
+  resolveCurrentStageId,
+  timestampSeconds
+} from '../../utils/historicalPeriods.js'
+import {
+  buildEntryGraph,
+  isSameDirectoryEntry,
+  withConstituentGraphs,
+  withParentGraphs
+} from '../../utils/constituentGraphs.js'
+import {
+  entryConstituentRelations,
+  findEntryByReference,
+  rangesOverlap
+} from '../../utils/constituentOf.js'
+import store from '../../store'
 
 const props = defineProps({
   entry: { type: Object, required: true },
   entryType: { type: String, default: 'micronation' },
-  selectedKey: { type: String, default: '' }
+  expanded: { type: Boolean, default: false },
+  selectedKey: { type: String, default: '' },
+  micronationsDirectory: { type: Array, default: () => store.getters.micronations },
+  organizationsDirectory: { type: Array, default: () => store.getters.organizations }
 })
 const emit = defineEmits(['select'])
 
-const stages = computed(() => buildStages(props.entry))
+const ownCurrentStageId = computed(() => resolveCurrentStageId(props.entry))
+const directories = computed(() => ({
+  micronations: props.micronationsDirectory,
+  organizations: props.organizationsDirectory
+}))
+const stages = computed(() => buildStages(props.entry, directories.value))
 
-function rangeLabel(card) {
-  const from = card.from != null ? formatDate({ _seconds: card.from }) : '…'
-  const to = card.to != null ? formatDate({ _seconds: card.to }) : translate('directory.present')
-  return `${from} – ${to}`
+/**
+ * When the viewed entry is a constituent state of another entry, the lineage
+ * canvas shows the parent's lineage instead: the constituent's stages already
+ * appear inside the parent's container exactly as they do on the parent's own
+ * profile, so the map looks identical from both sides.
+ */
+const parentEntry = computed(() => {
+  const relations = entryConstituentRelations(props.entry)
+  if (!relations.length) return null
+  const candidates = []
+  const seen = new Set()
+  for (const relation of relations) {
+    const parent = findEntryByReference(relation, directories.value.micronations || [])
+    if (!parent || isSameDirectoryEntry(parent, props.entry)) continue
+    const key = String(parent.id || parent.directoryId || parent.name?.main || '')
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    candidates.push({ parent, relation })
+  }
+  if (!candidates.length) return null
+  const entryStart = timestampSeconds(props.entry.foundationDate)
+  const entryEnd = timestampSeconds(props.entry.dissolutionDate)
+  const covering = candidates.find(({ relation }) =>
+    rangesOverlap(
+      entryStart,
+      entryEnd,
+      Math.max(relation.from ?? -Infinity, relation.range?.start ?? -Infinity),
+      Math.min(relation.to ?? Infinity, relation.range?.end ?? Infinity)
+    )
+  )
+  return (covering || candidates[0]).parent
+})
+
+const displayEntry = computed(() =>
+  parentEntry.value
+    ? expandConnectedHistoricalLineage(parentEntry.value, directories.value)
+    : props.entry
+)
+const currentStageId = computed(() => resolveCurrentStageId(displayEntry.value))
+
+function cardNodeId(card, stage, cardIndex) {
+  if (stage.isCurrent) return ownCurrentStageId.value
+  return String(card.lineageId || card.period?.id || card.period?.ref || `legacy-${stage.stageIndex}-${cardIndex}`)
 }
 
-function selectCard(card, stage) {
+const graph = computed(() => {
+  const base = displayEntry.value
+  const dirs = directories.value
+  const result = withParentGraphs(
+    withConstituentGraphs(buildEntryGraph(base, dirs), base, dirs),
+    base,
+    dirs
+  )
+  if (base !== props.entry) {
+    for (const node of result.nodes) {
+      if (node.constituentEntry && isSameDirectoryEntry(node.constituentEntry, props.entry)) {
+        node.isViewedEntry = true
+      }
+    }
+  }
+  return result
+})
+
+const selectedStageId = computed(() => {
+  if (!props.selectedKey || props.selectedKey === 'current') {
+    const selfCurrent = graph.value.nodes.find(
+      (node) => node.isViewedEntry && node.constituentIsCurrent
+    )
+    return selfCurrent?.lineageId || currentStageId.value
+  }
+  if (props.selectedKey.startsWith('constituent-')) {
+    const stageId = props.selectedKey.slice('constituent-'.length)
+    const match = graph.value.nodes.find(
+      (node) => node.isViewedEntry && String(node.constituentStageId) === stageId
+    )
+    if (match) return match.lineageId
+  }
+  for (const stage of stages.value) {
+    const cardIndex = stage.cards.findIndex((item) => item.key === props.selectedKey)
+    if (cardIndex < 0) continue
+    const originalId = cardNodeId(stage.cards[cardIndex], stage, cardIndex)
+    const match = graph.value.nodes.find(
+      (node) =>
+        String(node.lineageId) === String(originalId) ||
+        (node.isViewedEntry && String(node.constituentStageId) === String(originalId))
+    )
+    if (match) return match.lineageId
+  }
+  return currentStageId.value
+})
+
+function selectStage(node) {
+  if (node?.constituentEntry) {
+    emit('select', {
+      resolved: node.constituentEntry,
+      name: node.constituentEntryName || node.constituentEntry?.name?.main || '',
+      key: `constituent-${node.constituentStageId || node.lineageId}`,
+      stageIndex: null,
+      stageId: node.constituentIsCurrent ? null : node.constituentStageId || null,
+      isCurrent: Boolean(node.constituentIsCurrent)
+    })
+    return
+  }
+  const stage = stages.value.find((item) => item.cards.some((card, index) => cardNodeId(card, item, index) === String(node.lineageId)))
+  const card = stage?.cards.find((item, index) => cardNodeId(item, stage, index) === String(node.lineageId))
+  if (!card || !stage) {
+    // When this entry is a constituent, the canvas shows the parent entry's
+    // lineage: its stage cards carry no `constituentEntry` and belong to the
+    // parent profile, so route there with the stage id instead of giving up.
+    if (parentEntry.value && !node.constituentEntry) {
+      const isCurrent = String(node.lineageId) === String(currentStageId.value)
+      emit('select', {
+        resolved: parentEntry.value,
+        name: parentEntry.value.name?.main || '',
+        key: isCurrent ? 'current' : `lineage-${node.lineageId}`,
+        stageIndex: null,
+        stageId: isCurrent ? null : node.lineageId,
+        isCurrent
+      })
+    }
+    return
+  }
   emit('select', {
     resolved: card.resolved,
     name: card.name,
     key: card.key,
     stageIndex: stage.stageIndex,
-    stageId: card.period?.id || card.period?.ref || null,
+    stageId: card.lineageId || card.period?.id || card.period?.ref || null,
     isCurrent: stage.isCurrent
   })
 }
 </script>
 
 <template>
-  <div class="historical-timeline" role="list" :aria-label="$t('directory.lineage')">
-    <template v-for="(stage, stageIndex) in stages" :key="stage.key || stageIndex">
-      <span v-if="stageIndex > 0" class="lineage-arrow" aria-hidden="true">→</span>
-      <div
-        class="lineage-stage"
-        :class="{ 'lineage-stage--parallel': stage.parallel }"
-        role="listitem"
-      >
-        <button
-          v-for="card in stage.cards"
-          :key="card.key"
-          type="button"
-          class="lineage-card"
-          :class="{ 'lineage-card--selected': card.key === selectedKey }"
-          @click="selectCard(card, stage)"
-        >
-          <img
-            v-if="card.image"
-            :src="card.image"
-            class="lineage-card-flag"
-            alt=""
-            loading="lazy"
-          />
-          <span v-else class="lineage-card-flag lineage-card-flag--empty" aria-hidden="true"></span>
-          <span class="lineage-card-text">
-            <span class="lineage-card-name">{{ card.name }}</span>
-            <span class="lineage-card-dates">{{ rangeLabel(card) }}</span>
-            <span v-if="card.ownerName" class="lineage-card-owner">{{ card.ownerName }}</span>
-          </span>
-        </button>
-      </div>
-    </template>
-  </div>
+  <HistoricalLineageCanvas
+    :model-value="graph"
+    :current-stage-id="currentStageId"
+    :selected-stage-id="selectedStageId"
+    :current-name="displayEntry.name?.main || ''"
+    :current-title="displayEntry.name?.title || ''"
+    :current-date="displayEntry.foundationDate || null"
+    :current-stage="{ dissolutionDate: displayEntry.dissolutionDate ?? null }"
+    :current-image="displayEntry.flag || displayEntry.logo || ''"
+    :entry-type="entryType"
+    :read-only="true"
+    :expanded-read-only="expanded"
+    :micronations-directory="micronationsDirectory"
+    :organizations-directory="organizationsDirectory"
+    @select-stage="selectStage"
+  />
 </template>
-
-<style scoped>
-.historical-timeline {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 4px 2px 8px;
-}
-
-.lineage-stage {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.lineage-arrow {
-  flex: 0 0 auto;
-  color: var(--color-muted);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.lineage-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 210px;
-  padding: 8px 12px 8px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color var(--transition-base) ease,
-    box-shadow var(--transition-base) ease,
-    transform var(--transition-base) ease;
-}
-
-.lineage-card:hover {
-  border-color: var(--color-accent);
-  transform: translateY(-1px);
-}
-
-.lineage-card--selected {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent);
-}
-
-.lineage-card-flag {
-  flex: 0 0 auto;
-  width: 44px;
-  height: 33px;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--color-border);
-  background: var(--color-background-soft);
-}
-
-.lineage-card-flag--empty {
-  display: inline-block;
-}
-
-.lineage-card-text {
-  display: grid;
-  min-width: 0;
-  gap: 1px;
-}
-
-.lineage-card-name {
-  overflow: hidden;
-  color: var(--color-heading);
-  font-size: 13px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lineage-card-dates {
-  overflow: hidden;
-  color: var(--color-muted);
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lineage-card-owner {
-  overflow: hidden;
-  color: var(--color-muted);
-  font-size: 10px;
-  font-style: italic;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-</style>

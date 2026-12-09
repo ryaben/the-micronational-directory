@@ -16,6 +16,7 @@ import { auth } from '../firebase/auth.js'
 import { ensureUserDocument } from '../firebase/userProfile.js'
 import { notify } from '@kyvg/vue3-notification'
 import GoogleIcon from '../components/icons/GoogleIcon.vue'
+import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
 </script>
 
 <template>
@@ -121,7 +122,7 @@ import GoogleIcon from '../components/icons/GoogleIcon.vue'
                 :autocomplete="isSigningUp ? 'new-password' : 'current-password'"
               />
               <button class="login-button color-transition" type="submit" :disabled="isSubmitting">
-                <span v-if="isSubmitting" class="loading-spinner login-spinner" aria-hidden="true"></span>
+                <LoadingSpinner v-if="isSubmitting" class="login-spinner" :label="$t(isSigningUp ? 'login.creating' : 'login.loggingIn')" :size="19" />
                 <template v-else
                   >{{ $t(isSigningUp ? 'login.create' : 'login.logIn') }}
                   <span aria-hidden="true">→</span></template
@@ -144,7 +145,7 @@ import GoogleIcon from '../components/icons/GoogleIcon.vue'
               :disabled="isSubmitting"
               @click="loginWithGoogle"
             >
-              <span v-if="isSubmitting" class="loading-spinner login-spinner" aria-hidden="true"></span>
+              <LoadingSpinner v-if="isSubmitting" class="login-spinner" :label="$t('login.continueGoogle')" :size="19" />
               <GoogleIcon v-else class="google-icon" aria-hidden="true" />
               <span>{{ $t('login.continueGoogle') }}</span>
             </button>
@@ -527,10 +528,7 @@ input.login-input {
 }
 
 .login-spinner {
-  width: 19px;
-  height: 19px;
-  border: 2px solid rgba(255, 255, 255, 0.42);
-  border-top-color: #fff;
+  vertical-align: middle;
 }
 
 .sr-only {
@@ -610,8 +608,7 @@ input.login-input {
 }
 
 .google-login-button .login-spinner {
-  border-color: rgba(60, 64, 67, 0.2);
-  border-top-color: #4285f4;
+  color: #4285f4;
 }
 
 @media (max-width: 760px) {

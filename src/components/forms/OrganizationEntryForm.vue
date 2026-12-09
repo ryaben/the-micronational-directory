@@ -18,7 +18,7 @@ defineProps({
   initialImageMode: { type: String, default: 'url' },
   saving: { type: Boolean, default: false },
   imageProcessing: { type: Boolean, default: false },
-  limited: { type: Boolean, default: false }
+  limited: { type: Boolean, default: false },
 })
 const emit = defineEmits(['save-corrections', 'edit-image-change', 'image-error', 'image-processing', 'submission-success', 'update:limited'])
 </script>

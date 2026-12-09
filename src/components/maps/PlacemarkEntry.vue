@@ -3,6 +3,11 @@ import EntrySource from '../directory/EntrySource.vue';
 import DirectoryEntry from '../directory/DirectoryEntry.vue';
 import { notify } from "@kyvg/vue3-notification";
 import { fetchRepoFile, updateRepoFile } from '../../utils/githubFunctions.js'
+import { hasMapCoordinates } from '../../utils/geography.mjs'
+import { currentStageRecord } from '../../utils/entryCurrentStage.js'
+
+const hasSavedMapCoordinates = (location) =>
+    hasMapCoordinates(location?.latitude, location?.longitude)
 
 defineProps({
     present: {
@@ -38,7 +43,7 @@ defineProps({
 
         <hr class="light-divider">
 
-        <p class="map-status" v-if="present && (placemarkInfo.location?.latitude ?? 0) === 0">{{ $t('mapReader.entryWithoutLocation') }}</p>
+        <p class="map-status" v-if="present && !hasSavedMapCoordinates(placemarkInfo.location)">{{ $t('mapReader.entryWithoutLocation') }}</p>
         <p class="map-status" v-else-if="present">{{ $t('mapReader.entryWithLocation') }}</p>
         <p class="map-status" v-else>{{ $t('mapReader.noMatch') }}</p>
 
@@ -60,19 +65,22 @@ defineProps({
         author: placemarkInfo.author,
         approved: placemarkInfo.approved,
         periods: placemarkInfo.periods,
+        historicalLineage: placemarkInfo.historicalLineage,
         creationDate: placemarkInfo.creationDate
     }" />
         <button v-if="present" class="login-button color-transition map-location-button"
             :disabled="isSavingLocation || !hasValidMapLocation"
             @click="saveLocation(placemarkInfo)">
             <span v-if="isSavingLocation">{{ $t('mapReader.saving') }}</span>
-            <span v-else-if="(placemarkInfo.location?.latitude ?? 0) === 0">{{ $t('mapReader.save') }}</span>
+            <span v-else-if="!hasSavedMapCoordinates(placemarkInfo.location)">{{ $t('mapReader.save') }}</span>
             <span v-else>{{ $t('mapReader.update') }}</span>
         </button>
     </div>
 </template>
 
 <script>
+import { hasMapCoordinates as isValidMapCoordinatePair } from '../../utils/geography.mjs'
+
 export default {
     name: 'PlacemarkEntry',
     components: {
@@ -88,8 +96,7 @@ export default {
             const location = this.placemarkInfo?.micronationalMap?.location
             const latitude = Number(location?.lat)
             const longitude = Number(location?.long)
-            return location?.applicable === true && Number.isFinite(latitude) && Number.isFinite(longitude)
-                && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+            return location?.applicable === true && isValidMapCoordinatePair(latitude, longitude)
         }
     },
     methods: {
@@ -101,27 +108,29 @@ export default {
                 const { content, sha } = await fetchRepoFile(jsonPath)
                 const entry = content.find(item => item.id === micronation.id)
                 if (!entry) throw new Error(this.$t('mapReader.errors.entryMissing'))
+                const currentStage = currentStageRecord(entry, content)
+                if (!currentStage?.period) throw new Error(this.$t('mapReader.errors.entryMissing'))
 
                 const latitude = Number(micronation.micronationalMap.location.lat)
                 const longitude = Number(micronation.micronationalMap.location.long)
-                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                if (!isValidMapCoordinatePair(latitude, longitude)) {
                     throw new Error(this.$t('mapReader.errors.invalidCoordinates'))
                 }
 
-                entry.location = { latitude, longitude }
-                const types = Array.isArray(entry.type) ? entry.type : []
+                currentStage.period.location = { latitude, longitude }
+                const types = Array.isArray(currentStage.period.type) ? currentStage.period.type : []
                 if (!types.includes('Physical')) types.push('Physical')
-                entry.type = types
+                currentStage.period.type = types
 
                 await updateRepoFile(
                     jsonPath,
                     JSON.stringify(content, null, 2),
                     sha,
-                    `Update map location: ${entry.name.main}`
+                    `Update map location: ${currentStage.period.name?.main || micronation.name.main}`
                 )
                 notify({
                     title: this.$t('mapReader.notifications.updateSuccessTitle'),
-                    text: this.$t('mapReader.notifications.updateSuccessText', { name: entry.name.main }),
+                    text: this.$t('mapReader.notifications.updateSuccessText', { name: currentStage.period.name?.main || micronation.name.main }),
                     type: "success"
                 });
             } catch (error) {

@@ -1,4 +1,6 @@
 import { createStore } from 'vuex';
+import { hasMapCoordinates } from './utils/geography.mjs'
+import { projectCurrentStage } from './utils/entryCurrentStage.js'
 
 const store = createStore({
     state: {
@@ -100,12 +102,17 @@ const store = createStore({
                 const data = await response.json();
                 let micronationsList = [];
                 let physicalMicronationsList = [];
+                const relatedEntries = [
+                    ...data,
+                    ...data.flatMap(item => Array.isArray(item.historicalProject?.entries) ? item.historicalProject.entries : [])
+                ];
 
                 data.forEach((item) => {
-                    micronationsList.push({ pageDisplay: false, searchDisplay: true, filterDisplay: true, ...item });
+                    const projected = projectCurrentStage(item, relatedEntries);
+                    micronationsList.push({ pageDisplay: false, searchDisplay: true, filterDisplay: true, ...projected });
 
-                    if (item.location && item.location.latitude !== 0 && item.location.longitude !== 0) {
-                        physicalMicronationsList.push({ pageDisplay: false, searchDisplay: true, filterDisplay: true, ...item });
+                    if (projected.location && hasMapCoordinates(projected.location.latitude, projected.location.longitude)) {
+                        physicalMicronationsList.push({ pageDisplay: false, searchDisplay: true, filterDisplay: true, ...projected });
                     }
                 });
 
@@ -122,9 +129,13 @@ const store = createStore({
                 const response = await fetch('/organizations.json');
                 const data = await response.json();
                 let organizationsList = [];
+                const relatedEntries = [
+                    ...data,
+                    ...data.flatMap(item => Array.isArray(item.historicalProject?.entries) ? item.historicalProject.entries : [])
+                ];
 
                 data.forEach((item) => {
-                    organizationsList.push({ pageDisplay: false, searchDisplay: true, filterDisplay: true, ...item });
+                    organizationsList.push({ pageDisplay: false, searchDisplay: true, filterDisplay: true, ...projectCurrentStage(item, relatedEntries) });
                 });
 
                 context.commit('SET_ORGANIZATIONS', organizationsList);

@@ -53,7 +53,12 @@ jobs:
               core.setFailed('No JSON data found in issue body.');
               return;
             }
-            const entryData = JSON.parse(jsonMatch[1]);
+            let entryData = JSON.parse(jsonMatch[1]);
+            const historicalProject = entryData.historicalProject;
+            const projectEntries = historicalProject?.version === 1 && Array.isArray(historicalProject.entries)
+              ? historicalProject.entries.map(entry => ({ ...entry }))
+              : null;
+            delete entryData.historicalProject;
             if (entryData.author && typeof entryData.author === 'object') {
               if (!entryData.author.uid) {
                 core.setFailed('Submission author is missing its Firebase user ID.');
@@ -76,7 +81,7 @@ jobs:
             if (Number.isFinite(submittedAt.getTime())) {
               entryData.creationDate = { _seconds: Math.floor(submittedAt.getTime() / 1000) };
             }
-            entryData.id = entryData.directoryId || generateFirestoreStyleId();
+            entryData.id = entryData.id || entryData.directoryId || generateFirestoreStyleId();
             delete entryData.directoryId;
             const editTargetId = entryData.editTargetId || entryData.directoryEntryId || null;
             delete entryData.editTargetId;
@@ -136,6 +141,44 @@ jobs:
             });
             if (importedCount) console.log(`Imported ${importedCount} external image(s).`);
 
+            // Projects are approved as one issue. Import every secondary entry's
+            // root and historical images before publishing any directory refs.
+            const publishedEntries = [entryData];
+            if (projectEntries) {
+              const primaryId = historicalProject.primaryEntryId || entryData.id;
+              for (const projectEntry of projectEntries) {
+                if (String(projectEntry.id) === String(primaryId)) continue;
+                const entry = { ...projectEntry };
+                if (entry.author && typeof entry.author === 'object') entry.author = entry.author.uid;
+                delete entry.approved;
+                delete entry.directoryId;
+                delete entry.editTargetId;
+                delete entry.directoryEntryId;
+                entry.id = entry.id || generateFirestoreStyleId();
+                entry.creationDate = entry.creationDate || entryData.creationDate;
+                const rootImage = isMicronation ? 'flag' : 'logo';
+                if (/^https?:\/\//i.test(String(entry[rootImage] || ''))) {
+                  const imported = await fetchExternalImage(entry[rootImage]);
+                  const namePart = sanitizeImageName(`${entry.name?.main || 'entry'}-${rootImage}`);
+                  const uniquePart = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                  const repoPath = `public/images/${imageFolder}/${namePart}-${uniquePart}.${imported.extension}`;
+                  fs.mkdirSync(path.dirname(path.join(process.cwd(), repoPath)), { recursive: true });
+                  fs.writeFileSync(path.join(process.cwd(), repoPath), imported.buffer);
+                  entry[rootImage] = repoPath.replace(/^public(?=\/)/, '');
+                }
+                await replaceExternalImages(entry, isMicronation, async (url, meta) => {
+                  const { buffer, extension } = await fetchExternalImage(url);
+                  const namePart = sanitizeImageName(`${entry.name?.main || 'entry'}-${meta.periodId || 'current'}-${meta.field}`);
+                  const uniquePart = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                  const repoPath = `public/images/${imageFolder}/${namePart}-${uniquePart}.${extension}`;
+                  fs.mkdirSync(path.dirname(path.join(process.cwd(), repoPath)), { recursive: true });
+                  fs.writeFileSync(path.join(process.cwd(), repoPath), buffer);
+                  return repoPath.replace(/^public(?=\/)/, '');
+                });
+                publishedEntries.push(entry);
+              }
+            }
+
             // 3. Actualizar el archivo JSON correspondiente
             const jsonFullPath = path.join(process.cwd(), targetJsonPath);
             let currentData = [];
@@ -161,8 +204,19 @@ jobs:
               entryData.author = publishedEntry.author || entryData.author;
               updatedData = [...currentData];
               updatedData[targetIndex] = { ...publishedEntry, ...entryData };
+              if (entryData.historicalLineage?.version === 2) delete updatedData[targetIndex].periods;
+              for (const projectEntry of publishedEntries.slice(1)) {
+                const signature = JSON.stringify(projectEntry);
+                updatedData = updatedData.filter(item => String(item.id) !== String(projectEntry.id) && JSON.stringify(item) !== signature);
+                updatedData.push(projectEntry);
+              }
             } else {
-              updatedData = [...currentData, entryData];
+              updatedData = [...currentData];
+              for (const publishedEntry of publishedEntries) {
+                const signature = JSON.stringify(publishedEntry);
+                updatedData = updatedData.filter(item => JSON.stringify(item) !== signature);
+                updatedData.push(publishedEntry);
+              }
             }
             fs.writeFileSync(jsonFullPath, JSON.stringify(updatedData, null, 2));
             console.log(`Updated ${targetJsonPath}`);

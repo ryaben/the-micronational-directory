@@ -17,7 +17,7 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
       <Settingsbar :store-getter="'organizations'"
         :elements-directory="organizationsDirectory" @loaded-directory="loadPagedOrganizations"
         @updated-entry-width="updateOrganizationEntryWidth" @updated-fixed-height="updateFixedHeight"
-        @updated-fixed-height-value="updateFixedHeightValue" />
+        @updated-fixed-height-value="updateFixedHeightValue" @stage-scope-changed="updateStageScope" />
       <div id="organizationsList" class="organizations-list" ref="organizationsList"
         :class="{ 'fixed-height': fixedHeight }">
         <TransitionGroup :css="false" @before-leave="positionLeavingDirectoryCard"
@@ -28,8 +28,11 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
           />
           <OrganizationEntry v-else :width="organizationEntryWidth"
             :fixed-height="fixedHeight" :fixed-height-value="fixedHeightValue"
-            :logo-height="organizationEntryWidth * 0.6" :micronations-directory="micronationsDirectory" :info="{
+            :logo-height="organizationEntryWidth * 0.6" :micronations-directory="micronationsDirectory"
+            :show-stage-navigation="stageScope === 'current'" :info="{
         id: item.id,
+        historicalEntryOwnerId: item.historicalEntryOwnerId,
+        historicalStageId: item.historicalStageId,
         name: {
           main: item.name.main,
           mainAlt: item.name.mainAlt,
@@ -42,6 +45,7 @@ const { micronationsDirectory, organizationsDirectory } = useDirectoryData();
         websites: item.websites,
         author: item.author,
         periods: item.periods,
+        historicalLineage: item.historicalLineage,
         creationDate: item.creationDate
       }" />
           </template>
@@ -62,7 +66,8 @@ export default {
       pagedOrganizationsDirectory: [],
       organizationEntryWidth: 180,
       fixedHeight: false,
-      fixedHeightValue: 400
+      fixedHeightValue: 400,
+      stageScope: 'all'
     }
   },
   computed: {
@@ -84,6 +89,9 @@ export default {
     },
     updateFixedHeightValue(payload) {
       this.fixedHeightValue = payload;
+    },
+    updateStageScope(payload) {
+      this.stageScope = payload;
     },
     loadPagedOrganizations(payload) {
       this.pagedOrganizationsDirectory = payload;

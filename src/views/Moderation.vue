@@ -4,10 +4,12 @@ import DirectoryEntry from '../components/directory/DirectoryEntry.vue'
 import OrganizationEntry from '../components/organizations/OrganizationEntry.vue'
 import LimitedDirectoryCard from '../components/directory/LimitedDirectoryCard.vue'
 import NewEntryForm from '../components/forms/NewEntryForm.vue'
+import AppModal from '../components/shared/AppModal.vue'
 import ModerationToolWorkspace from '../components/moderation/ModerationToolWorkspace.vue'
 import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
 import store from '../store'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
+import { theme } from '../composables/userSettings.js'
 import { notify } from '@kyvg/vue3-notification'
 import {
   fetchGitHubIssues,
@@ -107,6 +109,8 @@ const findPublishedEntry = (entry) => {
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
               :info="{
                 id: item.id,
+                directoryEntryId: item.directoryEntryId,
+                editTargetId: item.editTargetId,
                 name: item.name,
                 flag: item.flag,
                 motto: item.motto,
@@ -117,11 +121,13 @@ const findPublishedEntry = (entry) => {
                 foundationDate: item.foundationDate,
                 location: item.location,
                 memberships: item.memberships,
+                constituentOf: item.constituentOf,
                 contactInfo: item.contactInfo,
                 websites: item.websites,
                 author: item.author,
                 approved: item.approved,
                 periods: item.periods,
+                historicalLineage: item.historicalLineage,
                 creationDate: item.creationDate
               }"
               @open-profile="openEntryProfile(item, 'Micronation', findPublishedEntry(item)?.location)"
@@ -150,6 +156,8 @@ const findPublishedEntry = (entry) => {
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
               :info="{
                 id: item.id,
+                directoryEntryId: item.directoryEntryId,
+                editTargetId: item.editTargetId,
                 name: {
                   main: item.name.main,
                   mainAlt: item.name.mainAlt
@@ -163,6 +171,7 @@ const findPublishedEntry = (entry) => {
                 author: item.author,
                 approved: item.approved,
                 periods: item.periods,
+                historicalLineage: item.historicalLineage,
                 creationDate: item.creationDate
               }"
               @open-profile="openEntryProfile(item, 'Organization', findPublishedEntry(item)?.location)"
@@ -170,46 +179,50 @@ const findPublishedEntry = (entry) => {
             />
             </template>
           </div>
-          <Teleport to="body">
-            <Transition name="opacity">
-            <div
-              v-if="selectedProfileEntry"
-              class="profile-preview-overlay"
-              role="presentation"
-            >
-              <section
-                class="selected-entry-details"
-                role="dialog"
-                aria-modal="true"
-                :aria-label="$t('moderation.fullProfileFor', { name: selectedProfileEntry.name.main })"
-              >
-                <div class="details-heading">
-                  <div>
-                    <span>{{ $t('moderation.submissionNumber', { number: selectedProfileEntry.issueNumber }) }}</span>
-                    <h3>{{ selectedProfileEntry.isEdit ? $t('moderation.proposedEdits') : $t('moderation.submissionDetails') }}</h3>
-                  </div>
-                  <div class="details-heading-actions">
-                    <a
-                      v-if="selectedProfileEntry.githubUrl"
-                      :href="selectedProfileEntry.githubUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >{{ $t('moderation.openIssue') }} ↗</a
-                    >
-                    <button
-                      type="button"
-                      class="close-preview-button"
-                      :disabled="savingProfile || profileImageProcessing"
-                      @click="closeSelectedPreview"
-                    >
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  </div>
-                </div>
+          <AppModal
+            size="wide"
+            :near-fullscreen="true"
+            :scroll-content="true"
+            :open="Boolean(selectedProfileEntry)"
+            :eyebrow="selectedProfileEntry ? $t('moderation.submissionNumber', { number: selectedProfileEntry.issueNumber }) : ''"
+            :title="selectedProfileEntry ? $t(selectedProfileEntry.isEdit ? 'moderation.proposedEdits' : 'moderation.submissionDetails') : ''"
+            :aria-label="selectedProfileEntry ? $t('moderation.fullProfileFor', { name: selectedProfileEntry.name.main }) : ''"
+            :close-disabled="savingProfile || profileImageProcessing"
+            :close-on-outside="false"
+            @close="closeSelectedPreview"
+          >
+            <template #actions>
+              <a
+                v-if="selectedProfileEntry?.githubUrl"
+                class="details-heading-link"
+                :href="selectedProfileEntry.githubUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ $t('moderation.openIssue') }} ↗</a>
+            </template>
                 <p v-if="selectedProfileEntry.isEdit" class="edit-difference-legend">
                   <span class="edit-difference-legend-highlight">{{ $t('moderation.highlightedFields') }}</span>
                   {{ $t('moderation.differFromPublished') }}
                 </p>
+                <section v-if="selectedProfileEntry.historicalProject?.entries?.length > 1" class="historical-project-review">
+                  <h3>{{ $t('newEntry.modeProject') }} · {{ selectedProfileEntry.historicalProject.entries.length }} {{ $t('moderation.projectEntries') }}</h3>
+                  <p>{{ $t('moderation.projectReviewNote') }}</p>
+                  <div class="historical-project-review-entries">
+                    <div v-for="projectEntry in projectReviewEntries" :key="projectEntry.id" class="historical-project-review-entry">
+                      <DirectoryEntry
+                        v-if="selectedProfileEntry.entryType === 'micronation'"
+                        :width="entryWidth" :flag-height="entryWidth * 0.6" :micronations-directory="projectMicronationsDirectory"
+                        :organizations-directory="projectOrganizationsDirectory" :visible-organizations="visibleOrganizations"
+                        :supranational-micronations="supranationalMicronations" :show-favorite="false" :inline-profile-preview="true"
+                        :info="projectEntry"
+                      />
+                      <OrganizationEntry
+                        v-else :width="entryWidth" :flag-height="entryWidth * 0.6" :micronations-directory="projectMicronationsDirectory"
+                        :show-favorite="false" :inline-profile-preview="true" :info="projectEntry"
+                      />
+                    </div>
+                  </div>
+                </section>
                 <NewEntryForm
                   v-if="profileDraft && moderationFormDraft"
                   :key="selectedProfileEntry.issueNumber"
@@ -219,12 +232,16 @@ const findPublishedEntry = (entry) => {
                       ? micronationsDirectory
                       : organizationsDirectory
                   "
+                  :micronations-directory="projectMicronationsDirectory"
+                  :organizations-directory="projectOrganizationsDirectory"
                   :form-placeholders="moderationFormDraft"
                   :initial-entry="profileDraft"
+                  :edit-target-id="selectedProfileEntry.editTargetId || selectedProfileEntry.directoryEntryId || ''"
                   :limited="selectedProfileEntry.limited"
                   :submitted-entry="profileSubmissionDraft"
                   :published-entry="findPublishedEntry(selectedProfileEntry)"
                   :initial-image-mode="profileImageMode"
+                  :theme="theme"
                   :is-moderation-editor="true"
                   :saving="savingProfile"
                   :image-processing="profileImageProcessing"
@@ -233,10 +250,7 @@ const findPublishedEntry = (entry) => {
                   @image-error="notifyProfileImageError"
                   @image-processing="profileImageProcessing = $event"
                 />
-              </section>
-            </div>
-            </Transition>
-          </Teleport>
+          </AppModal>
         </div>
       </template>
 
@@ -330,41 +344,44 @@ const findPublishedEntry = (entry) => {
             ></textarea>
             <button
               id="entrySendEmail"
-              class="login-button color-transition"
+              class="login-button login-button--primary"
               :disabled="selectedEntry === undefined || !authorEmail(selectedEntry.author) || moderationAction !== null"
               @click="sendIssueEmail(selectedEntry)"
             >
-              <span
+              <LoadingSpinner
                 v-if="moderationAction === 'email'"
-                class="loading-spinner action-spinner"
-                aria-hidden="true"
-              ></span>
+                class="action-spinner"
+                :label="$t('moderation.sendingEmail')"
+                :size="16"
+              />
               {{ moderationAction === 'email' ? $t('moderation.sendingEmail') : $t('moderation.sendEmail') }}
             </button>
             <button
               id="entryReject"
-              class="login-button color-transition"
+              class="login-button login-button--danger"
               :disabled="selectedEntry === undefined || moderationAction !== null"
               @click="entryReject(selectedEntry)"
             >
-              <span
+              <LoadingSpinner
                 v-if="moderationAction === 'reject'"
-                class="loading-spinner action-spinner"
-                aria-hidden="true"
-              ></span>
+                class="action-spinner"
+                :label="$t('moderation.rejecting')"
+                :size="16"
+              />
               {{ moderationAction === 'reject' ? $t('moderation.rejecting') : $t('moderation.reject') }}
             </button>
             <button
               id="entryApprove"
-              class="login-button color-transition"
+              class="login-button login-button--success"
               :disabled="selectedEntry === undefined || moderationAction !== null"
               @click="entryApprove(selectedEntry)"
             >
-              <span
+              <LoadingSpinner
                 v-if="moderationAction === 'approve'"
-                class="loading-spinner action-spinner"
-                aria-hidden="true"
-              ></span>
+                class="action-spinner"
+                :label="$t('moderation.approving')"
+                :size="16"
+              />
               {{ moderationAction === 'approve' ? $t('moderation.approving') : $t('moderation.approve') }}
             </button>
           </div>
@@ -384,6 +401,7 @@ const findPublishedEntry = (entry) => {
 import { formatDate, dateFormats } from '../i18n.js'
 import { language } from '../composables/userSettings.js'
 import { repoFileExists } from '../utils/githubFunctions.js'
+import { projectCurrentStage, removeProjectedStageFields, setCurrentStageField } from '../utils/entryCurrentStage.js'
 
 export default {
   components: {
@@ -415,12 +433,37 @@ export default {
     }
   },
   computed: {
+    projectReviewEntries() {
+      const parent = this.selectedProfileEntry
+      const entries = parent?.historicalProject?.entries || []
+      // The primary entry's lineage is stored once at the top level; project
+      // entries may omit their copy to keep the issue body small.
+      return entries.map((entry) => {
+        const resolved = entry?.historicalLineage
+          ? entry
+          : { ...entry, historicalLineage: parent?.historicalLineage }
+        // Marked so lineage graph expansion never treats a sibling project
+        // entry as an external sovereign/constituent parent.
+        return { ...projectCurrentStage(resolved, entries), projectPreviewEntry: true }
+      })
+    },
+    projectMicronationsDirectory() {
+      const entries = this.projectReviewEntries
+      const directory = Array.isArray(store.getters.micronations) ? store.getters.micronations : []
+      return [...directory, ...entries.filter((entry) => entry.type || entry.flag)]
+    },
+    projectOrganizationsDirectory() {
+      const entries = this.projectReviewEntries
+      const directory = Array.isArray(store.getters.organizations) ? store.getters.organizations : []
+      return [...directory, ...entries.filter((entry) => entry.logo && !entry.flag)]
+    },
     micronationsModerationDirectory() {
       return this.githubIssues
         .map((issue) => convertIssueToEntry(issue))
         .filter((entry) => entry && entry.entryType === 'micronation' && !entry.approved)
         .map((entry) => {
-          const { issueBody, ...rest } = entry
+          const rest = { ...entry }
+          delete rest.issueBody
           return rest
         })
     },
@@ -429,7 +472,8 @@ export default {
         .map((issue) => convertIssueToEntry(issue))
         .filter((entry) => entry && entry.entryType === 'organization' && !entry.approved)
         .map((entry) => {
-          const { issueBody, ...rest } = entry
+          const rest = { ...entry }
+          delete rest.issueBody
           return rest
         })
     }
@@ -505,10 +549,10 @@ export default {
     },
     async selectEntry(item, type) {
       if (this.moderationAction) return
-      const selectedEntry = this.findFullIssueEntry(item) || item
+      const selectedEntry = projectCurrentStage(this.findFullIssueEntry(item) || item)
       const requestId = ++this.authorLookupRequest
       this.selectedEntry = selectedEntry
-      this.selectedEntryName = item.name?.main || this.$t('moderation.selectedEntry')
+      this.selectedEntryName = selectedEntry.name?.main || this.$t('moderation.selectedEntry')
       this.selectedEntryType = type
 
       const authorIds = [...new Set([
@@ -553,6 +597,7 @@ export default {
       this.profileDraft.websites ||= []
       this.moderationFormDraft = {
         newEntryFlag: this.profileDraft.flag || this.profileDraft.logo || '',
+        newEntryEnhancedFlag: this.profileDraft.flagEnhanced || this.profileDraft.logoEnhanced || '',
         newEntryName: this.profileDraft.name.main || '',
         newEntryNameAlt: this.profileDraft.name.mainAlt || '',
         newEntryAltNames:
@@ -596,7 +641,8 @@ export default {
     async saveProfileEdits(formData) {
       if (!this.profileDraft || !formData || this.savingProfile || this.profileImageProcessing)
         return
-      if (!formData.name?.main?.trim()) {
+      const currentStageName = projectCurrentStage(formData)?.name?.main
+      if (!currentStageName?.trim()) {
         notify({
           title: this.$t('moderation.notifications.cannotSaveTitle'),
           text: this.$t('moderation.notifications.nameRequired'),
@@ -612,6 +658,7 @@ export default {
         }
         const updatedData = JSON.parse(JSON.stringify(this.profileSubmissionDraft))
         Object.assign(updatedData, formData)
+        if (updatedData.historicalLineage?.version === 2) delete updatedData.periods
         const imageField = this.selectedProfileEntry.entryType === 'micronation' ? 'flag' : 'logo'
         if (this.profileMediaDraft?.mode === 'upload') {
           updatedData[imageField] = this.profileMediaDraft.path
@@ -630,7 +677,7 @@ export default {
         this.githubIssues = this.githubIssues.map((issue) =>
           issue.number === updatedIssue.number ? updatedIssue : issue
         )
-        const updatedEntry = convertIssueToEntry(updatedIssue)
+        const updatedEntry = projectCurrentStage(convertIssueToEntry(updatedIssue))
         this.selectedEntry = updatedEntry
         this.selectedProfileEntry = updatedEntry
         this.selectedEntryName = updatedEntry.name.main
@@ -803,6 +850,9 @@ export default {
         }
 
         // Prepare the entry data for the JSON file
+        const relatedProjectEntries = Array.isArray(entry.historicalProject?.entries)
+          ? entry.historicalProject.entries
+          : []
         const entryForJson = { ...entry }
         if (entryForJson.author) {
           entryForJson.author = this.resolveAuthorId(entryForJson.author)
@@ -829,6 +879,7 @@ export default {
         delete entryForJson.logoFile
         // AI triage belongs to the GitHub review issue, not the public directory data.
         delete entryForJson.aiReview
+        delete entryForJson.historicalProject
         delete entryForJson.searchDisplay
         delete entryForJson.filterDisplay
         if (isMicronation && entryForJson.location) {
@@ -849,27 +900,27 @@ export default {
           if (!base64Image) throw new Error(this.$t('moderation.errors.imageDataMissing'))
           fileMetadata.path = await this.disambiguatedMediaPath(fileMetadata.path, entryForJson)
           if (isMicronation) {
-            entryForJson.flag = getPublicAssetPath(fileMetadata.path)
+            setCurrentStageField(entryForJson, 'flag', getPublicAssetPath(fileMetadata.path), relatedProjectEntries)
           } else {
-            entryForJson.logo = getPublicAssetPath(fileMetadata.path)
+            setCurrentStageField(entryForJson, 'logo', getPublicAssetPath(fileMetadata.path), relatedProjectEntries)
           }
         }
         if (enhancedFileMetadata && isMicronation) {
           if (!enhancedBase64Image) throw new Error(this.$t('moderation.errors.imageDataMissing'))
           enhancedFileMetadata.path = await this.disambiguatedMediaPath(enhancedFileMetadata.path, entryForJson)
-          entryForJson.flagEnhanced = getPublicAssetPath(enhancedFileMetadata.path)
+          setCurrentStageField(entryForJson, 'flagEnhanced', getPublicAssetPath(enhancedFileMetadata.path), relatedProjectEntries)
         }
 
         const imageField = isMicronation ? 'flag' : 'logo'
         const imageValue = String(entryForJson[imageField] || '').trim()
         if (!fileMetadata && /^https?:\/\//i.test(imageValue)) {
           const imported = await importExternalImage(imageValue, entryTypeName, entry.name.main)
-          entryForJson[imageField] = getPublicAssetPath(imported.path)
+          setCurrentStageField(entryForJson, imageField, getPublicAssetPath(imported.path), relatedProjectEntries)
         }
         const enhancedFlag = String(entryForJson.flagEnhanced || '').trim()
         if (isMicronation && /^https?:\/\//i.test(enhancedFlag)) {
           const imported = await importExternalImage(enhancedFlag, entryTypeName, `${entry.name.main}-enhanced`)
-          entryForJson.flagEnhanced = getPublicAssetPath(imported.path)
+          setCurrentStageField(entryForJson, 'flagEnhanced', getPublicAssetPath(imported.path), relatedProjectEntries)
         }
 
         // Import external images referenced by historical periods, including
@@ -894,12 +945,56 @@ export default {
           }
         }
         await importPeriodImages(entryForJson.periods)
+        for (const stage of entryForJson.historicalLineage?.stages || []) {
+          await importPeriodImages([stage?.period])
+        }
 
         // Match the JSON representation GitHub will store, excluding undefined fields.
-        const persistedEntry = JSON.parse(JSON.stringify(entryForJson))
-        const entrySignature = stableStringify(persistedEntry)
+        const persistedEntry = JSON.parse(JSON.stringify(removeProjectedStageFields(entryForJson)))
+        const integratedEntryIds = new Set(
+          (persistedEntry.historicalLineage?.stages || [])
+            .map((stage) => String(stage?.period?.sourceEntryId || ''))
+            .filter(Boolean)
+        )
+        for (const stage of persistedEntry.historicalLineage?.stages || []) {
+          if (stage?.period) delete stage.period.sourceEntryId
+        }
         // Keep approval retries idempotent: replace exact copies of this entry
         // instead of publishing another duplicate.
+        const projectEntries = Array.isArray(entry.historicalProject?.entries) ? entry.historicalProject.entries : []
+        for (const projectEntry of projectEntries) {
+          for (const stage of projectEntry.historicalLineage?.stages || []) {
+            const sourceEntryId = String(stage?.period?.sourceEntryId || '')
+            if (sourceEntryId) integratedEntryIds.add(sourceEntryId)
+            if (stage?.period) delete stage.period.sourceEntryId
+          }
+        }
+        const entriesToPublish = [persistedEntry]
+        const primaryProjectId = String(entry.historicalProject?.primaryEntryId || '')
+        for (const projectEntry of projectEntries) {
+          if (
+            String(projectEntry.id) === String(persistedEntry.id) ||
+            (primaryProjectId && String(projectEntry.id) === primaryProjectId)
+          ) continue
+          const secondary = { ...projectEntry }
+          delete secondary.approved
+          delete secondary.directoryId
+          delete secondary.editTargetId
+          delete secondary.directoryEntryId
+          secondary.author = this.resolveAuthorId(secondary.author || entry.author)
+          secondary.creationDate = entry.createdAt
+            ? { _seconds: Math.floor(new Date(entry.createdAt).getTime() / 1000) }
+            : persistedEntry.creationDate
+          const secondaryImage = String(secondary[imageField] || '').trim()
+          if (/^https?:\/\//i.test(secondaryImage)) {
+            const imported = await importExternalImage(secondaryImage, entryTypeName, secondary.name?.main || 'project-entry')
+            secondary[imageField] = getPublicAssetPath(imported.path)
+          }
+          await importPeriodImages(secondary.periods)
+          for (const stage of secondary.historicalLineage?.stages || []) await importPeriodImages([stage?.period])
+          entriesToPublish.push(JSON.parse(JSON.stringify(secondary)))
+        }
+
         let updatedData
         if (entry.isEdit) {
           const targetId = entry.editTargetId || entry.directoryEntryId
@@ -909,11 +1004,23 @@ export default {
           persistedEntry.id = publishedEntry.id
           persistedEntry.creationDate = publishedEntry.creationDate || persistedEntry.creationDate
           persistedEntry.author = publishedEntry.author || persistedEntry.author
-          updatedData = [...currentData]
-          updatedData[targetIndex] = { ...currentData[targetIndex], ...persistedEntry }
+          updatedData = currentData.filter((item) => !integratedEntryIds.has(String(item.id)))
+          const updatedTargetIndex = updatedData.findIndex((item) => String(item.id) === String(targetId))
+          if (updatedTargetIndex < 0) throw new Error(this.$t('moderation.errors.directoryEntryMissing', { id: targetId }))
+          updatedData[updatedTargetIndex] = { ...updatedData[updatedTargetIndex], ...persistedEntry }
+          if (persistedEntry.historicalLineage?.version === 2) delete updatedData[updatedTargetIndex].periods
+          for (const projectEntry of entriesToPublish.slice(1)) {
+            const signature = stableStringify(projectEntry)
+            updatedData = updatedData.filter((item) => String(item.id) !== String(projectEntry.id) && stableStringify(item) !== signature)
+            updatedData.push(projectEntry)
+          }
         } else {
-          updatedData = currentData.filter((item) => stableStringify(item) !== entrySignature)
-          updatedData.push(persistedEntry)
+          updatedData = currentData.filter((item) => !integratedEntryIds.has(String(item.id)))
+          for (const projectEntry of entriesToPublish) {
+            const signature = stableStringify(projectEntry)
+            updatedData = updatedData.filter((item) => stableStringify(item) !== signature)
+            updatedData.push(projectEntry)
+          }
         }
 
         // Publish the media before adding a JSON reference to it. If GitHub
@@ -1037,6 +1144,17 @@ export default {
   display: flex;
   flex-wrap: wrap;
   justify-content: left;
+}
+
+.historical-project-review-entries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.historical-project-review-entry {
+  flex: 0 0 auto;
 }
 
 #moderationMicronations.moderation-action-running {
@@ -1344,45 +1462,6 @@ export default {
   margin: 20px;
 }
 
-.profile-preview-overlay {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgb(10 15 25 / 68%);
-}
-
-.selected-entry-details {
-  width: min(1100px, 100%);
-  max-height: min(90vh, 100%);
-  overflow: auto;
-  padding: 18px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
-}
-
-.details-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.details-heading span {
-  color: var(--color-muted);
-  font-size: 12px;
-}
-
-.details-heading h3 {
-  margin: 2px 0 0;
-  color: var(--color-heading);
-}
-
 .edit-difference-legend {
   display: flex;
   align-items: center;
@@ -1400,56 +1479,15 @@ export default {
   color: var(--color-heading);
 }
 
-.details-heading a {
+.details-heading-link {
   color: var(--color-accent);
   font-weight: 650;
-}
-
-.details-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.close-preview-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  color: var(--color-muted);
-  background: var(--color-surface);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.close-preview-button:hover {
-  color: #b3261e;
-  border-color: #b3261e;
-  background: color-mix(in srgb, #b3261e 8%, var(--color-surface));
-}
-
-.close-preview-button:disabled {
-  cursor: wait;
-  opacity: 0.65;
 }
 
 .save-entry-button {
   color: white;
   border-color: var(--success-tone);
   background: var(--success-tone);
-}
-
-.close-preview-button span {
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1;
 }
 
 .moderation-buttons .login-button {
@@ -1463,31 +1501,8 @@ export default {
 }
 
 .action-spinner {
-  width: 14px;
-  height: 14px;
   margin-right: 8px;
   vertical-align: -2px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-}
-
-#entryReject {
-  background-color: var(--failure-tone);
-  border-color: var(--failure-tone);
-  color: #fff;
-}
-
-#entryApprove {
-  background-color: var(--success-tone);
-  border-color: var(--success-tone);
-  color: #fff;
-}
-
-#entryReject:hover:not(:disabled),
-#entryApprove:hover:not(:disabled) {
-  background: var(--login-form-buttons-background-color-active);
-  border-color: var(--login-form-buttons-background-color-active);
-  color: var(--login-form-buttons-text-color-active);
 }
 
 .loading-message {

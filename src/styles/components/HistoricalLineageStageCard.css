@@ -1,0 +1,43 @@
+.lineage-stage-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); width: 430px; overflow: visible; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); color: var(--color-text); box-shadow: 0 8px 22px #0002; }
+.lineage-stage-card.is-read-only { width: 340px; cursor: pointer; }
+.lineage-stage-card.is-read-only:hover { border-color: var(--color-accent); }
+.lineage-stage-card.is-read-only .lineage-card-content { grid-column: 1; }
+.lineage-stage-card.is-context-only { opacity: .76; filter: grayscale(.45); }
+.lineage-stage-card.is-context-only.is-target { opacity: 1; filter: none; }
+.lineage-stage-card.is-current { border-color: var(--color-accent); }
+.lineage-stage-card.has-container { background: color-mix(in srgb, var(--container-color) 16%, var(--color-surface-raised)); border-color: color-mix(in srgb, var(--container-color) 55%, var(--color-border)); }
+.lineage-stage-card.is-embedded.is-read-only {
+  width: min(340px, 100%);
+}
+.lineage-stage-card.is-embedded,
+.lineage-stage-card.is-embedded.is-current,
+.lineage-stage-card.is-embedded.has-container,
+.lineage-stage-card.is-embedded.is-read-only:hover {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.lineage-stage-card.is-selected { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.lineage-card-position.is-selected .lineage-stage-card.is-selected { outline: none; }
+.lineage-stage-card.is-target { border-color: #53b2a4; box-shadow: 0 0 0 2px #53b2a455; }
+.lineage-card-content { grid-column: 1; min-width: 0; }
+.lineage-stage-card .lineage-card-header { display: grid !important; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: 13px; min-height: 92px; padding: 15px; text-align: left; }
+.lineage-stage-card .lineage-card-image { display: block; flex: none; width: 54px !important; height: 40px !important; max-width: 54px; object-fit: contain; border-radius: 4px; background: #fff; }
+.lineage-card-image--empty { background: color-mix(in srgb, var(--color-border) 55%, transparent); }
+.lineage-stage-card .lineage-card-text { display: grid; min-width: 0; gap: 5px; justify-items: stretch; text-align: left; }
+.lineage-card-text strong { overflow-wrap: anywhere; font-size: 15px; line-height: 1.4; }
+.lineage-card-text > span { color: var(--color-muted); font-size: 13px; }
+.lineage-card-pills { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; }
+.lineage-current-pill { border-radius: 999px; padding: 4px 8px; color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 12%, transparent); font-size: 11px; white-space: nowrap; }
+.lineage-occurrence-pill { border-radius: 999px; padding: 4px 8px; color: var(--color-muted); background: color-mix(in srgb, var(--color-muted) 14%, transparent); font-size: 11px; white-space: nowrap; }
+.lineage-state-tabs { position: absolute; top: 0; left: 12px; z-index: 4; display: flex; align-items: flex-end; gap: 4px; transform: translateY(-100%); }
+.lineage-state-tab { display: inline-flex; min-height: 20px; align-items: center; justify-content: center; box-sizing: border-box; padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--container-color) 65%, var(--color-border)); border-bottom: 0; border-radius: 6px 6px 0 0; color: color-mix(in srgb, var(--container-color) 38%, var(--color-heading)); background: color-mix(in srgb, var(--container-color) 22%, var(--color-surface-raised)); font-size: 9px; font-weight: 750; letter-spacing: .04em; line-height: 1; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.lineage-state-tab-label { display: inline-block; }
+.lineage-card-toolbar { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 56px; padding: 8px 12px; border-top: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+.lineage-card-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 42px; height: 40px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-heading); background: var(--color-surface-raised); font: inherit; font-size: 13px; cursor: pointer; }
+.lineage-card-action:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.lineage-card-action:disabled { opacity: .48; cursor: not-allowed; }
+.lineage-card-delete { width: 42px; padding: 0; color: var(--color-muted); font-size: 18px; }
+.lineage-target-hint, .lineage-unlinked-label { margin-right: auto; color: var(--color-muted); font-size: 12px; }
+.lineage-unlinked-label { color: #d9a75b; }
+.lineage-trash-icon { width: 17px; height: 17px; }

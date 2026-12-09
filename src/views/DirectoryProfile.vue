@@ -6,7 +6,7 @@ import store from '../store';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 
 defineProps({ micronationName: String, entryId: String });
-const { micronationsDirectory, supranationalMicronations, visibleOrganizations } = useDirectoryData();
+const { micronationsDirectory, organizationsDirectory, supranationalMicronations, visibleOrganizations } = useDirectoryData();
 </script>
 
 <template>
@@ -18,7 +18,7 @@ const { micronationsDirectory, supranationalMicronations, visibleOrganizations }
 
         <LimitedDirectoryArticle v-if="requestedMicronation.info?.limited" entry-type="micronation" :entry="requestedMicronation.info" />
         <DirectoryArticle v-else-if="requestedMicronation.info !== undefined" id="entryPreview" class="info-displayed"
-            :visible-organizations="visibleOrganizations" :supranational-micronations="supranationalMicronations" :info="{
+            :visible-organizations="visibleOrganizations" :organizations-directory="organizationsDirectory" :micronations-directory="micronationsDirectory" :supranational-micronations="supranationalMicronations" :info="{
             id: requestedMicronation.info.id,
             name: requestedMicronation.info.name,
             flag: requestedMicronation.info.flag,
@@ -32,6 +32,7 @@ const { micronationsDirectory, supranationalMicronations, visibleOrganizations }
             foundationDate: requestedMicronation.info.foundationDate,
             dissolutionDate: requestedMicronation.info.dissolutionDate,
             memberships: requestedMicronation.info.memberships,
+            constituentOf: requestedMicronation.info.constituentOf,
             contactInfo: requestedMicronation.info.contactInfo,
             websites: requestedMicronation.info.websites,
             uncertain: requestedMicronation.info.uncertain,
@@ -40,6 +41,7 @@ const { micronationsDirectory, supranationalMicronations, visibleOrganizations }
             creationDate: requestedMicronation.info.creationDate,
             editHistory: requestedMicronation.info.editHistory,
             periods: requestedMicronation.info.periods,
+            historicalLineage: requestedMicronation.info.historicalLineage,
             previous: previousMicronation,
             next: nextMicronation
         }" />

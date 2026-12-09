@@ -3,6 +3,8 @@ const { fetchExternalImage, sanitizeImageName } = require('./_external-images.cj
 
 const REPOSITORY = 'ryaben/the-micronational-directory'
 const JSON_FILES = new Set(['public/micronations.json', 'public/organizations.json'])
+// GitHub rejects issue bodies over 65536 characters; keep a small margin.
+const MAX_ISSUE_BODY_LENGTH = 65000
 
 function reply(res, status, payload) {
   return res.status(status).json(payload)
@@ -113,11 +115,15 @@ module.exports = async function handler(req, res) {
         return reply(res, 200, emailResult)
       }
       case 'updateIssue':
-        if (typeof input.title !== 'string' || typeof input.body !== 'string' || input.body.length > 60000) throw new Error('Invalid issue update.')
+        if (typeof input.title !== 'string' || typeof input.body !== 'string' || input.body.length > MAX_ISSUE_BODY_LENGTH) {
+          throw new Error(`Invalid issue update (body length: ${typeof input.body === 'string' ? input.body.length : 'n/a'}).`)
+        }
         result = await github(`issues/${validIssueNumber(input.issueNumber)}`, 'PATCH', { title: input.title, body: input.body })
         break
       case 'updateOwnIssue': {
-        if (typeof input.title !== 'string' || typeof input.body !== 'string' || input.body.length > 60000) throw new Error('Invalid issue update.')
+        if (typeof input.title !== 'string' || typeof input.body !== 'string' || input.body.length > MAX_ISSUE_BODY_LENGTH) {
+          throw new Error(`Invalid issue update (body length: ${typeof input.body === 'string' ? input.body.length : 'n/a'}).`)
+        }
         const issueNumber = validIssueNumber(input.issueNumber)
         const current = await github(`issues/${issueNumber}`)
         if (current.status >= 400) return reply(res, current.status, current.data)

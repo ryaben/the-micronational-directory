@@ -45,6 +45,18 @@ defineProps({
         type: Boolean,
         default: false
     },
+    preserveStageSelection: {
+        type: Boolean,
+        default: false
+    },
+    showStageNavigation: {
+        type: Boolean,
+        default: true
+    },
+    preferEntryImage: {
+        type: Boolean,
+        default: false
+    },
     inlineProfilePreview: {
         type: Boolean,
         default: false
@@ -100,7 +112,7 @@ const emit = defineEmits(['open-profile'])
 
             <AnimateHeight id="animatedHeight" :duration="400" :height="height" :animate-opacity="true">
                 <div class="expanded-details">
-                    <div v-if="infoView && hasHistoryStages" class="stage-nav">
+                    <div v-if="infoView && hasHistoryStages && showStageNavigation" class="stage-nav">
                         <button type="button" class="custom-button color-transition stage-nav-button" :disabled="!canPrevStage" @click.stop="prevStage">
                             ← {{ $t('directory.previousStage') }}
                         </button>
@@ -183,7 +195,10 @@ export default {
             }
         },
         historyStages() {
-            return buildStages(this.info);
+            return buildStages(this.info, {
+                micronations: this.micronationsDirectory,
+                organizations: this.organizationsDirectory
+            });
         },
         hasHistoryStages() {
             return this.historyStages.length > 1;
@@ -200,6 +215,8 @@ export default {
             return this.activeStageCard?.resolved || this.info;
         },
         displayFlag() {
+            const activeStageIsCurrent = Boolean(this.historyStages[this.activeStageIndex]?.isCurrent);
+            if (this.preferEntryImage && activeStageIsCurrent) return this.info.flag || this.info.logo || this.displayInfo.flag || this.displayInfo.logo || '';
             return this.displayInfo.flag || this.displayInfo.logo || this.info.flag || this.info.logo || '';
         },
         foundationDisplay() {
@@ -217,11 +234,18 @@ export default {
     },
     watch: {
         info() {
-            this.stageIndex = null;
+            if (!this.preserveStageSelection) this.stageIndex = null;
         }
     },
     methods: {
         profileRoute(entry) {
+            if (entry.historicalEntryOwnerId && entry.historicalStageId) {
+                const owner = store.getters.micronations.find(
+                    item => String(item.id) === String(entry.historicalEntryOwnerId)
+                );
+                const ownerSlug = owner?.name?.main || entry.historicalEntryOwnerId;
+                return `/directory/${encodeURIComponent(ownerSlug)}?stage=${encodeURIComponent(`id:${entry.historicalStageId}`)}`;
+            }
             const matches = store.getters.micronations.filter(item => item.name.main === entry.name.main);
             const identifier = matches.length > 1 ? entry.id : entry.name.main;
             return `/directory/${encodeURIComponent(identifier)}`;
@@ -342,6 +366,11 @@ export default {
 .directory-entry-container :deep(.entry-text),
 .directory-entry-container :deep(.entry-text a) {
     color: inherit;
+}
+
+.stage-content {
+    width: 100%;
+    min-width: 0;
 }
 
 .entry-flag {

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, nextTick, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, nextTick, ref, watch } from 'vue'
 
 const props = defineProps({
   options: { type: Array, default: () => [] },
@@ -7,6 +7,7 @@ const props = defineProps({
   includeSelectAll: { type: Boolean, default: false },
   includeSelectNone: { type: Boolean, default: false },
   searchable: { type: Boolean, default: false },
+  teleport: { type: Boolean, default: false },
   dropdownHeight: { type: [Number, String], default: 240 },
   placeholder: { type: String, default: '' },
   selectAllLabel: { type: String, default: 'Select all' },
@@ -14,14 +15,17 @@ const props = defineProps({
   selectedCountLabel: { type: String, default: '{count} selected' },
   searchPlaceholder: { type: String, default: 'Search options...' },
   noOptionsLabel: { type: String, default: 'No options found' },
-  ariaLabel: { type: String, default: 'Select options' }
+  ariaLabel: { type: String, default: 'Select options' },
+  inlineSelection: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['update:modelValue'])
 const dropdownRoot = ref(null)
 const dropdownTrigger = ref(null)
+const dropdownMenu = ref(null)
 const isOpen = ref(false)
 const searchQuery = ref('')
+const menuPosition = ref({})
 
 function optionValue(option) {
   return typeof option === 'object' && option !== null ? option.value : option
@@ -74,8 +78,37 @@ const summaryLabel = computed(() => {
 const dropdownStyle = computed(() => ({
   maxHeight: typeof props.dropdownHeight === 'number'
     ? `${props.dropdownHeight}px`
-    : props.dropdownHeight
+    : props.dropdownHeight,
+  ...(props.teleport ? menuPosition.value : {})
 }))
+
+function positionMenu() {
+  const rect = dropdownTrigger.value?.getBoundingClientRect()
+  if (!rect) return
+  const width = Math.min(rect.width, window.innerWidth - 16)
+  const left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8))
+  menuPosition.value = {
+    top: `${rect.bottom + 5}px`,
+    left: `${left}px`,
+    width: `${width}px`
+  }
+}
+
+function removeMenuListeners() {
+  window.removeEventListener('resize', positionMenu)
+  window.removeEventListener('scroll', positionMenu, true)
+}
+
+watch(isOpen, async (open) => {
+  if (open) {
+    await nextTick()
+    positionMenu()
+    window.addEventListener('resize', positionMenu)
+    window.addEventListener('scroll', positionMenu, true)
+  } else {
+    removeMenuListeners()
+  }
+})
 
 function updateOption(option, checked) {
   const value = optionValue(option)
@@ -93,8 +126,18 @@ function updateNone(checked) {
   emit('update:modelValue', checked ? [] : allValues.value)
 }
 
+function isInsideDatePickerPopup(target) {
+  return Boolean(target?.closest?.('.dp--menu-wrapper, .dp__outer_menu_wrap'))
+}
+
 function handleOutsidePointer(event) {
-  if (!dropdownRoot.value?.contains(event.target)) isOpen.value = false
+  if (isInsideDatePickerPopup(event.target)) return
+  if (
+    !dropdownRoot.value?.contains(event.target) &&
+    !dropdownMenu.value?.contains(event.target)
+  ) {
+    isOpen.value = false
+  }
 }
 
 function handleKeydown(event) {
@@ -111,6 +154,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', handleOutsidePointer)
   document.removeEventListener('keydown', handleKeydown)
+  removeMenuListeners()
 })
 </script>
 
@@ -127,14 +171,17 @@ onBeforeUnmount(() => {
       <span class="multi-select-summary-label">{{ summaryLabel || placeholder }}</span>
       <span class="multi-select-chevron" aria-hidden="true"></span>
     </button>
-    <Transition name="multi-select">
-      <div
-        v-if="isOpen"
-        class="multi-select-options"
-        :style="dropdownStyle"
-        role="group"
-        :aria-label="ariaLabel"
-      >
+    <Teleport to="body" :disabled="!teleport">
+      <Transition name="multi-select">
+        <div
+          v-if="isOpen"
+          ref="dropdownMenu"
+          class="multi-select-options"
+          :class="{ 'multi-select-options--teleported': teleport }"
+          :style="dropdownStyle"
+          role="group"
+          :aria-label="ariaLabel"
+        >
         <div v-if="includeSelectAll || includeSelectNone" class="multi-select-actions">
           <label v-if="includeSelectAll" class="multi-select-option">
             <input type="checkbox" :checked="allSelected" @change="updateAll($event.target.checked)" />
@@ -163,19 +210,49 @@ onBeforeUnmount(() => {
           role="separator"
         ></div>
         <div class="multi-select-option-list">
-        <label v-for="option in filteredOptions" :key="optionKey(option)" class="multi-select-option">
-          <input
-            type="checkbox"
-            :checked="modelValue.includes(optionValue(option))"
-            @change="updateOption(option, $event.target.checked)"
-          />
-          <img v-if="optionImage(option)" class="multi-select-option-image" :src="optionImage(option)" alt="" loading="lazy" />
-          <span>{{ optionLabel(option) }}</span>
-        </label>
+        <div
+          v-for="option in filteredOptions"
+          :key="optionKey(option)"
+          class="multi-select-option-row"
+          :class="{
+            'multi-select-option-row--expanded':
+              $slots.selection && modelValue.includes(optionValue(option)),
+            'multi-select-option-row--inline-expanded':
+              inlineSelection && modelValue.includes(optionValue(option))
+          }"
+        >
+          <label class="multi-select-option">
+            <input
+              type="checkbox"
+              :checked="modelValue.includes(optionValue(option))"
+              @change="updateOption(option, $event.target.checked)"
+            />
+            <img v-if="optionImage(option)" class="multi-select-option-image" :src="optionImage(option)" alt="" loading="lazy" />
+            <span>{{ optionLabel(option) }}</span>
+          </label>
+          <div
+            v-if="inlineSelection && $slots['selection-inline'] && modelValue.includes(optionValue(option))"
+            class="multi-select-option-inline-extra"
+          >
+            <slot name="selection-inline" :value="optionValue(option)" :option="option" />
+          </div>
+          <div
+            v-if="$slots.selection && modelValue.includes(optionValue(option))"
+            class="multi-select-option-extra"
+          >
+            <slot
+              name="selection"
+              :value="optionValue(option)"
+              :option="option"
+              :remove="() => updateOption(option, false)"
+            />
+          </div>
+        </div>
         <span v-if="searchable && !filteredOptions.length" class="multi-select-empty">{{ noOptionsLabel }}</span>
         </div>
-      </div>
-    </Transition>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -232,6 +309,50 @@ onBeforeUnmount(() => {
   transform: rotate(225deg);
 }
 
+.multi-select-option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.multi-select-option-row:hover {
+  background: var(--navbar-tab-background-color-hover);
+}
+
+.multi-select-option-row--expanded {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+}
+
+.multi-select-option-row--inline-expanded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.multi-select-option-row--inline-expanded .multi-select-option-extra {
+  grid-column: 1 / -1;
+}
+
+.multi-select-option-inline-extra {
+  justify-self: end;
+}
+
+.multi-select-option-row .multi-select-option {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+
+.multi-select-option-extra {
+  min-width: 0;
+}
+
 .multi-select-options {
   position: absolute;
   top: calc(100% + 5px);
@@ -247,6 +368,12 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-soft);
+}
+
+.multi-select-options--teleported {
+  position: fixed;
+  z-index: 10000;
+  right: auto;
 }
 
 .multi-select-enter-active,
