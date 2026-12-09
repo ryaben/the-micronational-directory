@@ -20223,67 +20223,6 @@
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
     "creationDate": {
-      "_seconds": 1694976460,
-      "_nanoseconds": 0
-    },
-    "id": "c3dYevzt4ejxpaMqMRvj",
-    "historicalLineage": {
-      "version": 2,
-      "stages": [
-        {
-          "id": "current-c3dYevzt4ejxpaMqMRvj",
-          "period": {
-            "name": {
-              "mainAlt": "Eleytheria",
-              "titleAlt": "Empire of",
-              "main": "Eleytheria",
-              "title": "Federal Imperial Republic of"
-            },
-            "flag": "/images/flags/Eleytheria.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
-            "motto": "Kraft, Freiheit, Ordnung (Strength, Freedom, Order)",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "German",
-              "English",
-              "Austro-Bavarian",
-              "Tiutisc",
-              "Slin-Englysh"
-            ],
-            "capital": "Regalton",
-            "currency": "Eleytherian Shilling",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
-            "contactInfo": [
-              "https://hub.mn/forum/memberlist.php?mode=viewprofile&u=3697"
-            ],
-            "websites": [
-              "https://micronations.wiki/wiki/Federal_Imperial_Republic_of_Eleytheria"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1275188400,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "c3dYevzt4ejxpaMqMRvj"
-        }
-      ],
-      "links": [],
-      "currentId": "current-c3dYevzt4ejxpaMqMRvj"
-    }
-  },
-  {
-    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
-    "creationDate": {
       "_seconds": 1694973502,
       "_nanoseconds": 0
     },
@@ -79173,6 +79112,1236 @@
     },
     "creationDate": {
       "_seconds": 1796494662
+    }
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "NrTWU86LfzAJnf2bfsFn",
+      "stages": [
+        {
+          "id": "mdd7QI3W8dBDPmdwdt6l",
+          "entryId": "6821814906",
+          "period": {
+            "id": "mdd7QI3W8dBDPmdwdt6l",
+            "uncertain": [],
+            "name": {
+              "main": "Nemkhav Federation"
+            },
+            "foundationDate": {
+              "_seconds": 1251417600
+            },
+            "dissolutionDate": {
+              "_seconds": 1260748800
+            },
+            "flag": "/images/flags/Nemkhav-Federation-1796818234136-3xhzpz.png",
+            "motto": "Democracy, Brotherhood, Peace",
+            "capital": "Astor Impora",
+            "currency": "Mark",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Nemkhav",
+              "Irish"
+            ],
+            "memberships": [
+              "6E9Z9sTv8se8pE5PzVC9",
+              "EEsHtLuSiHu7KF55EeZT",
+              "Inter-Micronational Union"
+            ],
+            "contactInfo": [
+              "https://www.facebook.com/nemkhavfed/"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Nemkhav_Federation",
+              "https://nemkhavia.wordpress.com/"
+            ]
+          },
+          "occurrences": [
+            {
+              "id": "pB8I3A79tYu1XDYeb6kN",
+              "foundationDate": {
+                "_seconds": 1306971900
+              },
+              "dissolutionDate": {
+                "_seconds": 1398987960
+              },
+              "memberships": [],
+              "constituentOf": [
+                {
+                  "id": "VpwjXZPhbcGH18C5zygD",
+                  "from": {
+                    "_seconds": 1385925540
+                  },
+                  "to": {
+                    "_seconds": 1398971940
+                  }
+                }
+              ]
+            },
+            {
+              "id": "1ouA26cJWC58yVX5Wbkg",
+              "foundationDate": {
+                "_seconds": 1456083660
+              },
+              "dissolutionDate": {
+                "_seconds": 1615146060
+              },
+              "memberships": [
+                "Inter-Micronational Union",
+                "6E9Z9sTv8se8pE5PzVC9",
+                "EEsHtLuSiHu7KF55EeZT",
+                "PvcWv06P56GnGEs919Jp"
+              ],
+              "constituentOf": []
+            },
+            {
+              "id": "NrTWU86LfzAJnf2bfsFn",
+              "foundationDate": {
+                "_seconds": 1638303240
+              },
+              "memberships": [
+                "6E9Z9sTv8se8pE5PzVC9",
+                "EEsHtLuSiHu7KF55EeZT",
+                "Inter-Micronational Union"
+              ],
+              "constituentOf": []
+            }
+          ]
+        },
+        {
+          "id": "xA8RB5f876tpoGoiElCm",
+          "period": {
+            "id": "xA8RB5f876tpoGoiElCm",
+            "uncertain": [],
+            "name": {
+              "main": "Nemkhavia",
+              "title": "Imperial Republic of",
+              "alt": [
+                {
+                  "main": "Pobhlac Nemkhavhija",
+                  "title": ""
+                },
+                {
+                  "main": "Poblacht Nemcabha",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1236902400
+            },
+            "dissolutionDate": {
+              "_seconds": 1251419700
+            },
+            "flag": "/images/flags/Nemkhav-Federation-xA8RB5f876tpoGoiElCm-flag-1-1796818236296-5inovn.png",
+            "motto": "Democracy, Brotherhood, Peace",
+            "capital": "Astor Impora",
+            "currency": "Nemkhav Pound",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Nemkhav",
+              "Irish"
+            ],
+            "memberships": [],
+            "contactInfo": [
+              "premier.gov@gmail.com"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Republic_of_Nemkhavia",
+              "https://web.archive.org/web/20110807074316/https://nemkhavia.webs.com/"
+            ]
+          }
+        },
+        {
+          "id": "p1qwLe5DfREN2BI6nQbB",
+          "entryId": "d5QuB4KwSDzzk2IflvCl",
+          "period": {
+            "id": "p1qwLe5DfREN2BI6nQbB",
+            "uncertain": [],
+            "name": {
+              "main": "Nemkhavia",
+              "title": "Socialist Federal Republic of"
+            },
+            "foundationDate": {
+              "_seconds": 1260748800
+            },
+            "dissolutionDate": {
+              "_seconds": 1264896900
+            },
+            "flag": "/images/flags/Nemkhav-Federation-p1qwLe5DfREN2BI6nQbB-flag-2-1796818238670-g3844q.png",
+            "motto": "Democracy, Brotherhood, Peace",
+            "capital": "Astor Impora",
+            "currency": "Nemkhav Mark",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Nemkhav",
+              "Irish"
+            ],
+            "memberships": [],
+            "contactInfo": [
+              "mailto:premier@gov.gmail.com",
+              "skype:nemkhavcomms"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Socialist_Federal_Republic_of_Nemkhavia",
+              "https://web.archive.org/web/20110807074316/http://nemkhavia.webs.com/"
+            ]
+          },
+          "occurrences": [
+            {
+              "id": "FuVGQpUOb6u3NGmWaTC8",
+              "foundationDate": {
+                "_seconds": 1268444580
+              },
+              "dissolutionDate": {
+                "_seconds": 1285897380
+              },
+              "memberships": [],
+              "constituentOf": []
+            }
+          ]
+        },
+        {
+          "id": "Kbltw8gtKSMuhVyRah8R",
+          "entryId": "9KkraVcWiYd493cDBlek",
+          "period": {
+            "id": "Kbltw8gtKSMuhVyRah8R",
+            "uncertain": [],
+            "name": {
+              "main": "Pristinia",
+              "title": "Autonomous Socialist Republic of",
+              "alt": [
+                {
+                  "main": "Republica Socialistica Autonomicum Pristiniensis",
+                  "title": ""
+                },
+                {
+                  "main": "Autonome Sozialistische Republik Pristinia",
+                  "title": ""
+                },
+                {
+                  "main": "Pobhlacht Féinrialaithe Sóisíalach Pristíngha",
+                  "title": ""
+                },
+                {
+                  "main": "Pobhlac Sosijala Fenrijla Pristinija",
+                  "title": ""
+                },
+                {
+                  "main": "Unaffhängije unn Sozjalistische Reppeblick Pristinnije",
+                  "title": ""
+                },
+                {
+                  "main": "Pristinia",
+                  "title": "Republique Autonome Socialiste du"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1262044800
+            },
+            "dissolutionDate": {
+              "_seconds": 1264896000
+            },
+            "flag": "/images/flags/Nemkhav-Federation-Kbltw8gtKSMuhVyRah8R-flag-3-1796818241157-ylt0ra.png",
+            "motto": "Ex libertas, pax (From liberty, peace)",
+            "capital": "Linden Valley",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Pristinian Latin",
+              "French",
+              "German",
+              "Irish",
+              "Nemkhav",
+              "Ripuarian"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Autonomous_Socialist_Republic_of_Pristinia"
+            ]
+          }
+        },
+        {
+          "id": "i9aRmrMTVsvNlZ7owaSX",
+          "entryId": "6821814906",
+          "period": {
+            "id": "i9aRmrMTVsvNlZ7owaSX",
+            "uncertain": [],
+            "name": {
+              "main": "Socialist Union of Nemkhavia and Pristinia"
+            },
+            "foundationDate": {
+              "_seconds": 1264896000
+            },
+            "dissolutionDate": {
+              "_seconds": 1268444160
+            },
+            "flag": "/images/flags/Nemkhav-Federation-i9aRmrMTVsvNlZ7owaSX-flag-4-1796818244653-70p9bm.png",
+            "motto": "Ad allere ferocium quo nemanquus anteriorum alleat est",
+            "capital": "Linden Valley, Astor Impora",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "German"
+            ],
+            "memberships": [
+              "MicroWiki Community",
+              "6E9Z9sTv8se8pE5PzVC9"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Socialist_Union_of_Nemkhavia_and_Pristinia"
+            ]
+          }
+        },
+        {
+          "id": "EEsdhKZn3b7XNpXZ5TFD",
+          "entryId": "6821814906",
+          "period": {
+            "id": "EEsdhKZn3b7XNpXZ5TFD",
+            "uncertain": [],
+            "name": {
+              "main": "Nemkhavia",
+              "title": "Protectorate of",
+              "alt": [
+                {
+                  "main": "Nemkhavia",
+                  "title": "Republic of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1285985520
+            },
+            "dissolutionDate": {
+              "_seconds": 1289095920
+            },
+            "flag": "/images/flags/Nemkhav-Federation-EEsdhKZn3b7XNpXZ5TFD-flag-5-1796818247580-0botfv.png",
+            "motto": "",
+            "capital": "Astor Impora",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "German"
+            ],
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "JLkQZ5jE9v5oyGsdUnWL",
+                "from": {
+                  "_seconds": 1288868400
+                },
+                "to": {
+                  "_seconds": 1289127600
+                }
+              }
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Nemkhavia_(A1)"
+            ]
+          }
+        },
+        {
+          "id": "lRaNCgOGksX292aG9JXe",
+          "entryId": "6821814906",
+          "period": {
+            "id": "lRaNCgOGksX292aG9JXe",
+            "uncertain": [],
+            "name": {
+              "main": "Nemkhavia",
+              "title": "Empire of"
+            },
+            "foundationDate": {
+              "_seconds": 1289155620
+            },
+            "dissolutionDate": {
+              "_seconds": 1293907680
+            },
+            "flag": "/images/flags/Nemkhav-Federation-lRaNCgOGksX292aG9JXe-flag-6-1796818250268-50v4zk.png",
+            "motto": "Democracy, Brotherhood, Peace",
+            "capital": "Astor Impora",
+            "currency": "Mark",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Irish",
+              "Nemkhav"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Nemkhav_Federation#History"
+            ]
+          }
+        },
+        {
+          "id": "WN50lZt964IHICvtHNz3",
+          "entryId": "fuwNXdEBE2TKFq3QslrR",
+          "period": {
+            "id": "WN50lZt964IHICvtHNz3",
+            "uncertain": [],
+            "name": {
+              "main": "Nemkhavia",
+              "title": "Egtavian Overseas Territory of"
+            },
+            "foundationDate": {
+              "_seconds": 1293924720
+            },
+            "dissolutionDate": {
+              "_seconds": 1306971120
+            },
+            "flag": "/images/flags/Nemkhav-Federation-WN50lZt964IHICvtHNz3-flag-7-1796818254199-byu69c.png",
+            "motto": "",
+            "capital": "Astor Impora",
+            "currency": "Mark",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Irish",
+              "Nemkhav"
+            ],
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "NukYS0cqD6qvIuqdKTGh",
+                "from": {
+                  "_seconds": 1293925140
+                },
+                "to": {
+                  "_seconds": 1306971540
+                }
+              }
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Nemkhav_Federation#Egtavian_Overseas_Territory_of_Nemkhavia"
+            ]
+          }
+        },
+        {
+          "id": "g86kEjGhMDlxV0rfxCCV",
+          "entryId": "vPEpyxzVVD48nuVVMWrA",
+          "period": {
+            "id": "g86kEjGhMDlxV0rfxCCV",
+            "uncertain": [],
+            "name": {
+              "main": "Nemkhavia",
+              "title": "Duchy of",
+              "alt": [
+                {
+                  "main": "Nemcabh",
+                  "title": ""
+                },
+                {
+                  "main": "Nemkhavija",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1623369600
+            },
+            "dissolutionDate": {
+              "_seconds": 1638303120
+            },
+            "flag": "/images/flags/Nemkhav-Federation-g86kEjGhMDlxV0rfxCCV-flag-8-1796818256569-20xzpv.png",
+            "motto": "Democracy, Brotherhood, Peace",
+            "capital": "Astor Impora",
+            "currency": "1 Mark = 50 Pent",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Nemkhav",
+              "Irish"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Duchy_of_Nemkhavia"
+            ]
+          }
+        },
+        {
+          "id": "VXgd6g272Qnbk2LTT8iX",
+          "entryId": "B08OvSRr2rx3X6p5diID",
+          "period": {
+            "id": "VXgd6g272Qnbk2LTT8iX",
+            "uncertain": [],
+            "name": {
+              "main": "Pristinia",
+              "title": "Empire of"
+            },
+            "foundationDate": {
+              "_seconds": 1208822400
+            },
+            "dissolutionDate": {
+              "_seconds": 1259699760
+            },
+            "flag": "/images/flags/Nemkhav-Federation-VXgd6g272Qnbk2LTT8iX-flag-9-1796818258891-lhtcgk.png",
+            "motto": "Democracy, Brotherhood, Peace",
+            "capital": "New Chambria City",
+            "currency": "Mark",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "German",
+              "Pristinian"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Empire_of_Pristinia"
+            ]
+          },
+          "occurrences": [
+            {
+              "id": "POuoVK3xLsmbRCD0JP62",
+              "foundationDate": {
+                "_seconds": 1322945040
+              },
+              "dissolutionDate": {
+                "_seconds": 1324154640
+              },
+              "memberships": [],
+              "constituentOf": [
+                {
+                  "id": "6821814906",
+                  "from": {
+                    "_seconds": 1322945040
+                  },
+                  "to": {
+                    "_seconds": 1324154640
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "33dI7ra8qWJH1OWiEe15",
+          "entryId": "gdmKtDDpiHLKbslvlWbu",
+          "period": {
+            "id": "33dI7ra8qWJH1OWiEe15",
+            "uncertain": [],
+            "name": {
+              "main": "Pristinia",
+              "title": "Federated Commonwealth of",
+              "alt": [
+                {
+                  "main": "Pristinia",
+                  "title": "Föderiertes Commonwealth von"
+                },
+                {
+                  "main": "Pristinia",
+                  "title": "État-des-tous Federale de"
+                },
+                {
+                  "main": "Res Publica Pristinia Nova",
+                  "title": ""
+                },
+                {
+                  "main": "FCP",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1259699880
+            },
+            "dissolutionDate": {
+              "_seconds": 1262119080
+            },
+            "flag": "/images/flags/Nemkhav-Federation-33dI7ra8qWJH1OWiEe15-flag-10-1796818262193-c0c9bf.png",
+            "motto": "Ex libertas, pax (Illumination from wisdom)",
+            "capital": "Nova City",
+            "currency": "Pristinian Provisional Credit",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "German",
+              "English",
+              "French",
+              "Pristinian latin"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Federated_Commonwealth_of_Pristinia"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "xA8RB5f876tpoGoiElCm",
+          "to": "mdd7QI3W8dBDPmdwdt6l",
+          "linkType": "continuity"
+        },
+        {
+          "from": "Kbltw8gtKSMuhVyRah8R",
+          "to": "i9aRmrMTVsvNlZ7owaSX",
+          "linkType": "fusion"
+        },
+        {
+          "from": "p1qwLe5DfREN2BI6nQbB",
+          "to": "i9aRmrMTVsvNlZ7owaSX",
+          "linkType": "fusion"
+        },
+        {
+          "from": "i9aRmrMTVsvNlZ7owaSX",
+          "to": "FuVGQpUOb6u3NGmWaTC8",
+          "linkType": "split"
+        },
+        {
+          "from": "FuVGQpUOb6u3NGmWaTC8",
+          "to": "EEsdhKZn3b7XNpXZ5TFD",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "mdd7QI3W8dBDPmdwdt6l",
+          "to": "p1qwLe5DfREN2BI6nQbB",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "lRaNCgOGksX292aG9JXe",
+          "to": "WN50lZt964IHICvtHNz3",
+          "linkType": "annexation"
+        },
+        {
+          "from": "WN50lZt964IHICvtHNz3",
+          "to": "pB8I3A79tYu1XDYeb6kN",
+          "linkType": "independence"
+        },
+        {
+          "from": "EEsdhKZn3b7XNpXZ5TFD",
+          "to": "lRaNCgOGksX292aG9JXe",
+          "linkType": "independence"
+        },
+        {
+          "from": "pB8I3A79tYu1XDYeb6kN",
+          "to": "1ouA26cJWC58yVX5Wbkg",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "1ouA26cJWC58yVX5Wbkg",
+          "to": "g86kEjGhMDlxV0rfxCCV",
+          "linkType": "continuity"
+        },
+        {
+          "from": "g86kEjGhMDlxV0rfxCCV",
+          "to": "NrTWU86LfzAJnf2bfsFn",
+          "linkType": "continuity"
+        },
+        {
+          "from": "33dI7ra8qWJH1OWiEe15",
+          "to": "Kbltw8gtKSMuhVyRah8R",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "VXgd6g272Qnbk2LTT8iX",
+          "to": "33dI7ra8qWJH1OWiEe15",
+          "linkType": "continuity"
+        }
+      ]
+    },
+    "creationDate": {
+      "_seconds": 1796529132
+    },
+    "createdAt": "2026-12-06T03:52:12Z",
+    "isEdit": false,
+    "id": "to7lsExmT9hWKbSeZSuK"
+  },
+  {
+    "id": "EH1t7Ys8kflI4owbGb5K",
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "BfC1iuZpNSxm7o3H0xVl",
+      "stages": [
+        {
+          "id": "mdd7QI3W8dBDPmdwdt6l",
+          "period": {
+            "ref": "mdd7QI3W8dBDPmdwdt6l",
+            "foundationDate": {
+              "_seconds": 1251417600
+            },
+            "dissolutionDate": {
+              "_seconds": 1260748800
+            }
+          },
+          "occurrences": [
+            {
+              "id": "pB8I3A79tYu1XDYeb6kN",
+              "foundationDate": {
+                "_seconds": 1306971900
+              },
+              "dissolutionDate": {
+                "_seconds": 1398987960
+              },
+              "memberships": [],
+              "constituentOf": [
+                {
+                  "id": "VpwjXZPhbcGH18C5zygD",
+                  "from": {
+                    "_seconds": 1385925540
+                  },
+                  "to": {
+                    "_seconds": 1398971940
+                  }
+                }
+              ]
+            },
+            {
+              "id": "1ouA26cJWC58yVX5Wbkg",
+              "foundationDate": {
+                "_seconds": 1456083660
+              },
+              "dissolutionDate": {
+                "_seconds": 1615146060
+              },
+              "memberships": [
+                "Inter-Micronational Union",
+                "6E9Z9sTv8se8pE5PzVC9",
+                "EEsHtLuSiHu7KF55EeZT",
+                "PvcWv06P56GnGEs919Jp"
+              ],
+              "constituentOf": []
+            },
+            {
+              "id": "NrTWU86LfzAJnf2bfsFn",
+              "foundationDate": {
+                "_seconds": 1638303240
+              },
+              "memberships": [
+                "6E9Z9sTv8se8pE5PzVC9",
+                "EEsHtLuSiHu7KF55EeZT",
+                "Inter-Micronational Union"
+              ],
+              "constituentOf": []
+            }
+          ]
+        },
+        {
+          "id": "xA8RB5f876tpoGoiElCm",
+          "period": {
+            "ref": "xA8RB5f876tpoGoiElCm",
+            "foundationDate": {
+              "_seconds": 1236902400
+            },
+            "dissolutionDate": {
+              "_seconds": 1251419700
+            }
+          }
+        },
+        {
+          "id": "p1qwLe5DfREN2BI6nQbB",
+          "period": {
+            "ref": "p1qwLe5DfREN2BI6nQbB",
+            "foundationDate": {
+              "_seconds": 1260748800
+            },
+            "dissolutionDate": {
+              "_seconds": 1264896900
+            }
+          },
+          "occurrences": [
+            {
+              "id": "FuVGQpUOb6u3NGmWaTC8",
+              "foundationDate": {
+                "_seconds": 1268444580
+              },
+              "dissolutionDate": {
+                "_seconds": 1285897380
+              },
+              "memberships": [],
+              "constituentOf": []
+            }
+          ]
+        },
+        {
+          "id": "Kbltw8gtKSMuhVyRah8R",
+          "period": {
+            "ref": "Kbltw8gtKSMuhVyRah8R",
+            "foundationDate": {
+              "_seconds": 1262044800
+            },
+            "dissolutionDate": {
+              "_seconds": 1264896000
+            }
+          }
+        },
+        {
+          "id": "i9aRmrMTVsvNlZ7owaSX",
+          "period": {
+            "ref": "i9aRmrMTVsvNlZ7owaSX",
+            "foundationDate": {
+              "_seconds": 1264896000
+            },
+            "dissolutionDate": {
+              "_seconds": 1268444160
+            }
+          }
+        },
+        {
+          "id": "VXgd6g272Qnbk2LTT8iX",
+          "period": {
+            "ref": "VXgd6g272Qnbk2LTT8iX",
+            "foundationDate": {
+              "_seconds": 1208822400
+            },
+            "dissolutionDate": {
+              "_seconds": 1259699760
+            }
+          },
+          "occurrences": [
+            {
+              "id": "POuoVK3xLsmbRCD0JP62",
+              "foundationDate": {
+                "_seconds": 1322945040
+              },
+              "dissolutionDate": {
+                "_seconds": 1324154640
+              },
+              "memberships": [],
+              "constituentOf": [
+                {
+                  "id": "6821814906",
+                  "from": {
+                    "_seconds": 1322945040
+                  },
+                  "to": {
+                    "_seconds": 1324154640
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "33dI7ra8qWJH1OWiEe15",
+          "period": {
+            "ref": "33dI7ra8qWJH1OWiEe15",
+            "foundationDate": {
+              "_seconds": 1259699880
+            },
+            "dissolutionDate": {
+              "_seconds": 1262119080
+            }
+          }
+        },
+        {
+          "id": "SuhUI0BXhskdxlMVnZgH",
+          "entryId": "yQXvgqgPLlpkNmmLZv9l",
+          "period": {
+            "id": "SuhUI0BXhskdxlMVnZgH",
+            "uncertain": [
+              "dissolutionDate"
+            ],
+            "name": {
+              "main": "United Federation of Socialist Micronations"
+            },
+            "foundationDate": {
+              "_seconds": 1268438400
+            },
+            "dissolutionDate": {
+              "_seconds": 1275253860
+            },
+            "flag": "/images/flags/Nemkhav-Federation-SuhUI0BXhskdxlMVnZgH-flag-11-1796818265633-uyw4a7.png",
+            "motto": "Himilum limitus est (The Sky is the Limit)",
+            "capital": "Linden Valley",
+            "currency": "People's Credit",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "German"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/United_Federation_of_Socialist_Micronations"
+            ]
+          }
+        },
+        {
+          "id": "current-c3dYevzt4ejxpaMqMRvj",
+          "entryId": "KZQMOsrWUM2a47VHbF2H",
+          "period": {
+            "id": "current-c3dYevzt4ejxpaMqMRvj",
+            "uncertain": [
+              "foundationDate"
+            ],
+            "name": {
+              "main": "Eleytheria",
+              "title": "Federal Imperial Republic of"
+            },
+            "foundationDate": {
+              "_seconds": 1285902000
+            },
+            "dissolutionDate": {
+              "_seconds": 1308143640
+            },
+            "flag": "/images/flags/Eleytheria.jpg",
+            "motto": "Kraft, Freiheit, Ordnung (Strength, Freedom, Order)",
+            "capital": "Regalton",
+            "currency": "Eleytherian Shilling",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "German",
+              "English",
+              "Austro-Bavarian",
+              "Tiutisc",
+              "Slin-Englysh"
+            ],
+            "memberships": [],
+            "contactInfo": [
+              "https://hub.mn/forum/memberlist.php?mode=viewprofile&u=3697"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Federal_Imperial_Republic_of_Eleytheria"
+            ]
+          }
+        },
+        {
+          "id": "igIJSQBHeGoMXUP4MXm2",
+          "entryId": "BPbjA8ATlYboOBgCQDan",
+          "period": {
+            "id": "igIJSQBHeGoMXUP4MXm2",
+            "uncertain": [],
+            "name": {
+              "main": "Pristinia",
+              "title": "Kingdom of",
+              "alt": [
+                {
+                  "main": "Königreich Pristinien",
+                  "title": ""
+                },
+                {
+                  "main": "Künnickrejsch Pristeenije",
+                  "title": ""
+                },
+                {
+                  "main": "Rijacka Pristinija",
+                  "title": ""
+                },
+                {
+                  "main": "Pristinia",
+                  "title": "Rego de"
+                },
+                {
+                  "main": "Pristinie",
+                  "title": "Royaume de"
+                },
+                {
+                  "main": "Pristinia",
+                  "title": "Reino de"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1308096000
+            },
+            "dissolutionDate": {
+              "_seconds": 1322925180
+            },
+            "flag": "/images/flags/Nemkhav-Federation-igIJSQBHeGoMXUP4MXm2-flag-12-1796818268759-0g2dzq.png",
+            "motto": "Democracy, Brotherhood, Peace",
+            "capital": "New Chambria City",
+            "currency": "Mark, Pent",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "German",
+              "Pristinian"
+            ],
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "6821814906",
+                "from": {
+                  "_seconds": 1308150900
+                },
+                "to": {
+                  "_seconds": 1322925300
+                }
+              }
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Empire_of_Pristinia"
+            ]
+          }
+        },
+        {
+          "id": "IvKbaQu26fARBK2Gbf1T",
+          "entryId": "NEyjx1jWkyV7YBU53DHv",
+          "period": {
+            "id": "IvKbaQu26fARBK2Gbf1T",
+            "uncertain": [
+              "dissolutionDate"
+            ],
+            "name": {
+              "main": "Free Pristinian Republic",
+              "alt": [
+                {
+                  "main": "Freie Pristinische Republik",
+                  "title": ""
+                },
+                {
+                  "main": "Frêje Pristeenische Republick",
+                  "title": ""
+                },
+                {
+                  "main": "Särpoḃlauċt nā Ṗrıſtínɣa",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1324080000
+            },
+            "dissolutionDate": {
+              "_seconds": 1341175980
+            },
+            "flag": "/images/flags/Nemkhav-Federation-IvKbaQu26fARBK2Gbf1T-flag-13-1796818271255-acbgjn.png",
+            "motto": "Für Freiheit und Vaterland (For Freedom and Fatherland)",
+            "capital": "Chambria",
+            "currency": "Mark",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "German",
+              "Ripuarian",
+              "Pristinian"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Free_Pristinian_Republic"
+            ]
+          }
+        },
+        {
+          "id": "BfC1iuZpNSxm7o3H0xVl",
+          "entryId": "EH1t7Ys8kflI4owbGb5K",
+          "period": {
+            "id": "BfC1iuZpNSxm7o3H0xVl",
+            "uncertain": [
+              "dissolutionDate"
+            ],
+            "name": {
+              "main": "Free Pristinian Federation",
+              "alt": [
+                {
+                  "main": "Freier Pristinischer Bund",
+                  "title": ""
+                },
+                {
+                  "main": "Frêjer Pristeenischer Bond",
+                  "title": ""
+                },
+                {
+                  "main": "Saorcoṁcruın Uḃınıg",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1365379200
+            },
+            "dissolutionDate": {
+              "_seconds": 1383598800
+            },
+            "flag": "/images/flags/Nemkhav-Federation-BfC1iuZpNSxm7o3H0xVl-flag-14-1796818274118-mg6iwo.png",
+            "motto": "Für Freiheit, Volk und Vaterland (For Freedom, People and Fatherland)",
+            "capital": "Redkirk",
+            "currency": "Mark",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "German",
+              "Ripuarian",
+              "Pristinian"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Free_Pristinian_Federation"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "xA8RB5f876tpoGoiElCm",
+          "to": "mdd7QI3W8dBDPmdwdt6l",
+          "linkType": "continuity"
+        },
+        {
+          "from": "Kbltw8gtKSMuhVyRah8R",
+          "to": "i9aRmrMTVsvNlZ7owaSX",
+          "linkType": "fusion"
+        },
+        {
+          "from": "p1qwLe5DfREN2BI6nQbB",
+          "to": "i9aRmrMTVsvNlZ7owaSX",
+          "linkType": "fusion"
+        },
+        {
+          "from": "i9aRmrMTVsvNlZ7owaSX",
+          "to": "FuVGQpUOb6u3NGmWaTC8",
+          "linkType": "split"
+        },
+        {
+          "from": "mdd7QI3W8dBDPmdwdt6l",
+          "to": "p1qwLe5DfREN2BI6nQbB",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "33dI7ra8qWJH1OWiEe15",
+          "to": "Kbltw8gtKSMuhVyRah8R",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "VXgd6g272Qnbk2LTT8iX",
+          "to": "33dI7ra8qWJH1OWiEe15",
+          "linkType": "continuity"
+        },
+        {
+          "from": "i9aRmrMTVsvNlZ7owaSX",
+          "to": "SuhUI0BXhskdxlMVnZgH",
+          "linkType": "split",
+          "laneAnchor": "VXgd6g272Qnbk2LTT8iX"
+        },
+        {
+          "from": "SuhUI0BXhskdxlMVnZgH",
+          "to": "current-c3dYevzt4ejxpaMqMRvj",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "current-c3dYevzt4ejxpaMqMRvj",
+          "to": "igIJSQBHeGoMXUP4MXm2",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "igIJSQBHeGoMXUP4MXm2",
+          "to": "POuoVK3xLsmbRCD0JP62",
+          "linkType": "continuity"
+        },
+        {
+          "from": "POuoVK3xLsmbRCD0JP62",
+          "to": "IvKbaQu26fARBK2Gbf1T",
+          "linkType": "continuity"
+        },
+        {
+          "from": "IvKbaQu26fARBK2Gbf1T",
+          "to": "BfC1iuZpNSxm7o3H0xVl",
+          "linkType": "refoundation"
+        }
+      ]
+    },
+    "creationDate": {
+      "_seconds": 1796529132
     }
   }
 ]
