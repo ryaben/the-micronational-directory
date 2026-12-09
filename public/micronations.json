@@ -73654,45 +73654,107 @@
     "creationDate": {
       "_seconds": 1793202604
     },
-    "createdAt": "2026-10-28T15:50:04Z",
-    "isEdit": false,
+    "createdAt": "2026-12-09T16:33:06Z",
+    "isEdit": true,
     "id": "NukYS0cqD6qvIuqdKTGh",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-NukYS0cqD6qvIuqdKTGh",
       "stages": [
         {
-          "id": "current-NukYS0cqD6qvIuqdKTGh",
+          "id": "wkuTQuDQTjCYUA3dfo0p",
+          "entryId": "axclXQYCgn1M2u6LHZEL",
           "period": {
+            "id": "wkuTQuDQTjCYUA3dfo0p",
+            "uncertain": [
+              "languages",
+              "type"
+            ],
             "name": {
               "main": "Egtavia",
-              "mainAlt": "",
+              "title": "Republic of",
               "alt": [
                 {
                   "main": "Egtavia",
-                  "title": "Republic of"
+                  "title": "Principality of"
                 }
-              ],
-              "title": "Federation of",
-              "titleAlt": ""
+              ]
             },
-            "flag": "/images/flags/Egtavia.png",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "foundationDate": {
+              "_seconds": 1246281900
+            },
+            "dissolutionDate": {
+              "_seconds": 1334237100
+            },
+            "flag": "/images/flags/Egtavia-wkuTQuDQTjCYUA3dfo0p-flag-1-1796834080328-mw00wn.jpg",
             "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Physical"
             ],
             "languages": [
               "English"
             ],
+            "memberships": [
+              "6E9Z9sTv8se8pE5PzVC9"
+            ],
+            "contactInfo": [
+              "egtavia@yahoo.co.uk"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Petya_d%27%C3%89gtavie"
+            ]
+          }
+        },
+        {
+          "id": "current-NukYS0cqD6qvIuqdKTGh",
+          "entryId": "NukYS0cqD6qvIuqdKTGh",
+          "period": {
+            "id": "current-NukYS0cqD6qvIuqdKTGh",
+            "uncertain": [
+              "foundationDate"
+            ],
+            "name": {
+              "main": "Egtavia",
+              "title": "Federation of",
+              "alt": [
+                {
+                  "main": "Egtavia",
+                  "title": "Republic of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1334237160
+            },
+            "flag": "/images/flags/Egtavia.png",
+            "motto": "",
             "capital": "",
             "currency": "e",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English"
+            ],
             "memberships": [],
+            "constituentOf": [
+              {
+                "id": "VpwjXZPhbcGH18C5zygD",
+                "from": {
+                  "_seconds": 1334236920
+                }
+              }
+            ],
             "contactInfo": [
               "egtavia@yahoo.co.uk"
             ],
@@ -73700,22 +73762,27 @@
               "https://web.archive.org/web/20121105102902/http://egtavia.info/index.php?title=Main_Page",
               "https://micronations.wiki/wiki/Egtavian_e",
               "https://www.google.com/maps/d/viewer?ie=UTF8&hl=en&msa=0&t=h&ll=53.802003850529296%2C-2.608822675781237&spn=2.471766%2C4.103808&source=embed&mid=18mtYt3yjFeKEzrOetRq1I-5LRGM&z=7"
-            ],
-            "uncertain": [
-              "foundationDate"
-            ],
-            "constituentOf": "VpwjXZPhbcGH18C5zygD",
-            "foundationDate": {
-              "_seconds": 1246279560
-            }
-          },
-          "current": true,
-          "entryId": "NukYS0cqD6qvIuqdKTGh"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-NukYS0cqD6qvIuqdKTGh"
-    }
+      "links": [
+        {
+          "from": "wkuTQuDQTjCYUA3dfo0p",
+          "to": "current-NukYS0cqD6qvIuqdKTGh",
+          "linkType": "annexation"
+        }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796833985
+        }
+      }
+    ]
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
