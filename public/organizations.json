@@ -5591,5 +5591,83 @@
     "creationDate": {
       "_seconds": 1796775239
     }
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "o1kSg3aBOPyxgxHa9sUU",
+      "stages": [
+        {
+          "id": "fVtP9YNXRvoM88RWr3cB",
+          "entryId": "r8lJ83xSlysqVURgYdM4",
+          "period": {
+            "id": "fVtP9YNXRvoM88RWr3cB",
+            "uncertain": [],
+            "name": {
+              "main": "Triple Alliance"
+            },
+            "foundationDate": {
+              "_seconds": 1311811200
+            },
+            "dissolutionDate": {
+              "_seconds": 1316994000
+            },
+            "logo": "/images/logos/Inter-Micronational-Treaty-Organization-fVtP9YNXRvoM88RWr3cB-logo-1-1796784163989-6u3ucv.png",
+            "motto": "The three stars of unity",
+            "languages": [
+              "English"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Triple_Alliance"
+            ]
+          }
+        },
+        {
+          "id": "o1kSg3aBOPyxgxHa9sUU",
+          "entryId": "IWPUswnCqhyS75jv5dnO",
+          "period": {
+            "id": "o1kSg3aBOPyxgxHa9sUU",
+            "uncertain": [],
+            "name": {
+              "main": "Inter-Micronational Treaty Organization",
+              "mainAlt": "IMTO"
+            },
+            "foundationDate": {
+              "_seconds": 1316993880
+            },
+            "dissolutionDate": {
+              "_seconds": 1334187480
+            },
+            "logo": "/images/logos/Inter-Micronational-Treaty-Organization-1796784161304-iuc06u.png",
+            "motto": "Peace, Democracy, Micronationalism.",
+            "languages": [
+              "English"
+            ],
+            "contactInfo": [
+              "https://web.archive.org/web/20171201232855/http://imto.weebly.com/contact.html"
+            ],
+            "websites": [
+              "https://web.archive.org/web/20181109025808/http://imto.weebly.com/",
+              "https://micronations.wiki/wiki/Inter-Micronational_Treaty_Organization"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "fVtP9YNXRvoM88RWr3cB",
+          "to": "o1kSg3aBOPyxgxHa9sUU",
+          "linkType": "refoundation"
+        }
+      ]
+    },
+    "creationDate": {
+      "_seconds": 1796784112
+    },
+    "createdAt": "2026-12-09T02:41:52Z",
+    "isEdit": false,
+    "id": "IWPUswnCqhyS75jv5dnO"
   }
 ]
