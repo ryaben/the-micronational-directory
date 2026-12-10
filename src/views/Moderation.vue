@@ -911,42 +911,76 @@ export default {
           setCurrentStageField(entryForJson, 'flagEnhanced', getPublicAssetPath(enhancedFileMetadata.path), relatedProjectEntries)
         }
 
+        const formatStageLabel = (item, fallbackName, stageId) => {
+          const rawName = typeof item?.name === 'string'
+            ? item.name
+            : [item?.name?.title, item?.name?.main].filter(Boolean).join(' ').trim() || item?.name?.mainAlt || ''
+          const name = rawName || fallbackName || ''
+          const id = item?.id || stageId || ''
+          if (name && id) return `${name} (${id})`
+          return name || id || 'unknown'
+        }
+        const importImageWithStageContext = async (url, name, stageLabel, field) => {
+          try {
+            return await importExternalImage(url, entryTypeName, name)
+          } catch (error) {
+            const message = error?.message || String(error)
+            throw new Error(this.$t('moderation.errors.externalImageImportFailed', {
+              message,
+              stage: stageLabel,
+              field,
+              url
+            }))
+          }
+        }
+
         const imageField = isMicronation ? 'flag' : 'logo'
+        const mainStageLabel = formatStageLabel(
+          entryForJson,
+          entry.name?.main,
+          entryForJson.historicalLineage?.currentId
+        )
         const imageValue = String(entryForJson[imageField] || '').trim()
         if (!fileMetadata && /^https?:\/\//i.test(imageValue)) {
-          const imported = await importExternalImage(imageValue, entryTypeName, entry.name.main)
+          const imported = await importImageWithStageContext(imageValue, entry.name.main, mainStageLabel, imageField)
           setCurrentStageField(entryForJson, imageField, getPublicAssetPath(imported.path), relatedProjectEntries)
         }
         const enhancedFlag = String(entryForJson.flagEnhanced || '').trim()
         if (isMicronation && /^https?:\/\//i.test(enhancedFlag)) {
-          const imported = await importExternalImage(enhancedFlag, entryTypeName, `${entry.name.main}-enhanced`)
+          const imported = await importImageWithStageContext(
+            enhancedFlag,
+            `${entry.name.main}-enhanced`,
+            mainStageLabel,
+            'flagEnhanced'
+          )
           setCurrentStageField(entryForJson, 'flagEnhanced', getPublicAssetPath(imported.path), relatedProjectEntries)
         }
 
         // Import external images referenced by historical periods, including
         // nested parallel-stage groups. Refs and inherited values are skipped.
         let periodImageIndex = 0
-        const importPeriodImages = async (periods) => {
+        const importPeriodImages = async (periods, { fallbackName = entry.name?.main, stageId = '' } = {}) => {
           for (const item of periods || []) {
             if (Array.isArray(item)) {
-              await importPeriodImages(item)
+              await importPeriodImages(item, { fallbackName, stageId })
               continue
             }
             if (!item || typeof item !== 'object' || item.ref) continue
             const imageFields = isMicronation ? ['flag', 'flagEnhanced'] : ['logo']
+            const stageLabel = formatStageLabel(item, fallbackName, stageId)
             for (const field of imageFields) {
               const value = String(item[field] || '').trim()
               if (!/^https?:\/\//i.test(value)) continue
               periodImageIndex += 1
-              const safeName = `${entry.name?.main || 'entry'}-${item.id || 'period'}-${field}-${periodImageIndex}`
-              const imported = await importExternalImage(value, entryTypeName, safeName)
+              const safeName = `${entry.name?.main || 'entry'}-${item.id || stageId || 'period'}-${field}-${periodImageIndex}`
+              const imported = await importImageWithStageContext(value, safeName, stageLabel, field)
               item[field] = getPublicAssetPath(imported.path)
             }
           }
         }
         await importPeriodImages(entryForJson.periods)
         for (const stage of entryForJson.historicalLineage?.stages || []) {
-          await importPeriodImages([stage?.period])
+          await importPeriodImages([stage?.period], { stageId: stage?.id })
         }
 
         // Match the JSON representation GitHub will store, excluding undefined fields.
@@ -986,12 +1020,24 @@ export default {
             ? { _seconds: Math.floor(new Date(entry.createdAt).getTime() / 1000) }
             : persistedEntry.creationDate
           const secondaryImage = String(secondary[imageField] || '').trim()
+          const secondaryStageLabel = formatStageLabel(
+            secondary,
+            secondary.name?.main || 'project-entry',
+            secondary.historicalLineage?.currentId
+          )
           if (/^https?:\/\//i.test(secondaryImage)) {
-            const imported = await importExternalImage(secondaryImage, entryTypeName, secondary.name?.main || 'project-entry')
+            const imported = await importImageWithStageContext(
+              secondaryImage,
+              secondary.name?.main || 'project-entry',
+              secondaryStageLabel,
+              imageField
+            )
             secondary[imageField] = getPublicAssetPath(imported.path)
           }
-          await importPeriodImages(secondary.periods)
-          for (const stage of secondary.historicalLineage?.stages || []) await importPeriodImages([stage?.period])
+          await importPeriodImages(secondary.periods, { fallbackName: secondary.name?.main })
+          for (const stage of secondary.historicalLineage?.stages || []) {
+            await importPeriodImages([stage?.period], { fallbackName: secondary.name?.main, stageId: stage?.id })
+          }
           entriesToPublish.push(JSON.parse(JSON.stringify(secondary)))
         }
 

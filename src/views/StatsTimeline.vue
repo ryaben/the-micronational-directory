@@ -4,6 +4,10 @@ import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 import MemberSource from '../components/directory/MemberSource.vue'
 import CancelIcon from '../components/icons/CancelIcon.vue'
+import FullscreenToggleIcon from '../components/icons/FullscreenToggleIcon.vue'
+import ResetViewIcon from '../components/icons/ResetViewIcon.vue'
+import ZoomInIcon from '../components/icons/ZoomInIcon.vue'
+import ZoomOutIcon from '../components/icons/ZoomOutIcon.vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import { translate, useI18n } from '../i18n.js'
 import { theme } from '../composables/userSettings.js'
@@ -40,6 +44,8 @@ let pendingPickerDate = null
 const range = ref(null)
 const activeEvent = ref(null)
 const timeline = ref(null)
+const timelineWorkspace = ref(null)
+const isFullscreen = ref(false)
 const dragging = ref(false)
 const verticalTimeline = ref(false)
 const showMicronationFoundations = ref(true)
@@ -57,6 +63,7 @@ const updateTimelineOrientation = () => {
 onMounted(() => {
   updateTimelineOrientation()
   window.addEventListener('resize', updateTimelineOrientation)
+  document.addEventListener('fullscreenchange', syncFullscreenState)
 })
 
 const toDate = (value) => {
@@ -351,12 +358,26 @@ const onPointerMove = (event) => {
 const closeActiveEvent = () => {
   activeEvent.value = null
 }
+const syncFullscreenState = () => {
+  isFullscreen.value = document.fullscreenElement === timelineWorkspace.value
+}
+const toggleFullscreen = async () => {
+  if (!timelineWorkspace.value) return
+  try {
+    if (document.fullscreenElement === timelineWorkspace.value)
+      await document.exitFullscreen()
+    else await timelineWorkspace.value.requestFullscreen()
+  } catch (error) {
+    console.warn('Could not toggle timeline fullscreen:', error)
+  }
+}
 const stopDragging = () => {
   dragging.value = false
 }
 onBeforeUnmount(() => {
   stopDragging()
   window.removeEventListener('resize', updateTimelineOrientation)
+  document.removeEventListener('fullscreenchange', syncFullscreenState)
 })
 </script>
 
@@ -366,40 +387,71 @@ onBeforeUnmount(() => {
       <h1>{{ $t('stats.timelineTitle') }}</h1>
       <p>{{ $t('stats.timelineIntro') }}</p>
     </header>
-    <div class="timeline-toolbar" :aria-label="$t('stats.timelineTools')">
+    <div
+      ref="timelineWorkspace"
+      class="timeline-workspace"
+      :class="{ 'timeline-workspace--fullscreen': isFullscreen }"
+    >
+    <div class="timeline-toolbar" role="toolbar" :aria-label="$t('stats.timelineTools')">
       <div class="timeline-controls">
-        <div class="date-control">
-          <span>{{ $t('stats.timelineDate') }}</span>
-          <div class="date-picker-shell" @pointerdown.stop>
-            <VueDatePicker
-              :model-value="pickerDate"
-              :enable-time-picker="false"
-              :clearable="false"
-              :min-date="timelineFloorDate"
-              :max-date="today"
-              :dark="theme === 'dark'"
-              :action-row="datePickerActionRow"
-              :aria-labels="datePickerAriaLabels"
-              :select-text="$t('stats.timelineSelectDate')"
-              :locale="datePickerLocale"
-              @closed="onDatePickerClosed"
-              @update:model-value="onDatePickerUpdate"
-            />
-          </div>
+        <div class="date-picker-shell" @pointerdown.stop>
+          <VueDatePicker
+            :model-value="pickerDate"
+            :enable-time-picker="false"
+            :clearable="false"
+            :min-date="timelineFloorDate"
+            :max-date="today"
+            :dark="theme === 'dark'"
+            :action-row="datePickerActionRow"
+            :aria-labels="datePickerAriaLabels"
+            :select-text="$t('stats.timelineSelectDate')"
+            :locale="datePickerLocale"
+            @closed="onDatePickerClosed"
+            @update:model-value="onDatePickerUpdate"
+          />
         </div>
-        <div class="zoom-controls" :aria-label="$t('stats.timelineTitle')">
-          <button type="button" :aria-label="$t('stats.timelineZoomOut')" @click="zoom(1.6)">
-            −
+        <button
+          class="lineage-toolbar-button"
+          type="button"
+          :title="$t('stats.timelineToday')"
+          @click="resetTimeline"
+        >
+          <ResetViewIcon class="lineage-toolbar-icon" aria-hidden="true" />
+          <span>{{ $t('stats.timelineToday') }}</span>
+        </button>
+        <div class="lineage-toolbar-spacer"></div>
+        <div class="lineage-zoom-actions" :aria-label="$t('stats.timelineTitle')">
+          <button
+            class="lineage-toolbar-button lineage-zoom-button"
+            type="button"
+            :aria-label="$t('stats.timelineZoomOut')"
+            :title="$t('stats.timelineZoomOut')"
+            @click="zoom(1.6)"
+          >
+            <ZoomOutIcon class="lineage-toolbar-icon" aria-hidden="true" />
           </button>
-          <span class="zoom-indicator" :aria-label="$t('stats.timelineZoom')"
+          <span class="lineage-zoom-label" :aria-label="$t('stats.timelineZoom')"
             >{{ zoomLevel }}%</span
           >
-          <button type="button" :aria-label="$t('stats.timelineZoomIn')" @click="zoom(0.625)">
-            +
+          <button
+            class="lineage-toolbar-button lineage-zoom-button"
+            type="button"
+            :aria-label="$t('stats.timelineZoomIn')"
+            :title="$t('stats.timelineZoomIn')"
+            @click="zoom(0.625)"
+          >
+            <ZoomInIcon class="lineage-toolbar-icon" aria-hidden="true" />
           </button>
-          <span class="controls-divider" aria-hidden="true"></span>
-          <button type="button" class="today-button" @click="resetTimeline">
-            {{ $t('stats.timelineToday') }}
+          <span class="lineage-toolbar-divider" aria-hidden="true"></span>
+          <button
+            class="lineage-toolbar-button lineage-fullscreen-button"
+            type="button"
+            :aria-label="$t(isFullscreen ? 'entryForm.periods.exitFullscreen' : 'entryForm.periods.enterFullscreen')"
+            :title="$t(isFullscreen ? 'entryForm.periods.exitFullscreen' : 'entryForm.periods.enterFullscreen')"
+            @click="toggleFullscreen"
+          >
+            <FullscreenToggleIcon class="lineage-toolbar-icon" :fullscreen="isFullscreen" aria-hidden="true" />
+            <span>{{ $t('entryForm.periods.fullscreenLabel') }}</span>
           </button>
         </div>
       </div>
@@ -614,6 +666,7 @@ onBeforeUnmount(() => {
         </div>
       </footer>
     </div>
+    </div>
   </section>
 </template>
 
@@ -639,66 +692,60 @@ onBeforeUnmount(() => {
 }
 .timeline-toolbar {
   display: flex;
+  align-items: center;
   justify-content: center;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  margin: 0 0 -18px;
-  padding: 12px;
+  min-height: 66px;
+  margin: 0;
+  padding: 12px 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background: var(--color-background-soft);
 }
+.timeline-workspace--fullscreen {
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+.timeline-workspace--fullscreen .timeline-toolbar {
+  flex: 0 0 auto;
+  border-radius: 0;
+}
+.timeline-workspace--fullscreen .timeline-panel,
+.timeline-workspace--fullscreen .timeline-empty-state {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  border-radius: 0;
+}
+.timeline-workspace--fullscreen .timeline-canvas {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
 .timeline-controls {
   display: flex;
-  align-items: end;
-  gap: 12px;
-}
-.date-control {
-  display: grid;
-  gap: 5px;
-  width: 205px;
-  color: var(--color-muted);
-  font-size: 12px;
-}
-.zoom-controls {
-  display: flex;
-  gap: 6px;
-}
-.zoom-controls button {
-  min-width: 38px;
-  height: 38px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  color: var(--color-heading);
-  font-size: 20px;
-  cursor: pointer;
-}
-.zoom-controls .today-button {
-  padding: 0 12px;
-  font-size: 13px;
-}
-.zoom-indicator {
-  display: inline-flex;
-  min-width: 46px;
-  height: 38px;
   align-items: center;
-  justify-content: center;
-  color: var(--color-muted);
+  gap: 8px;
+  width: 100%;
+}
+.date-picker-shell {
+  flex: 0 0 205px;
+  width: 205px;
+}
+.date-picker-shell :deep(.vue-datepicker) {
+  width: 100%;
+}
+.date-picker-shell :deep(.dp__input) {
+  min-height: 38px;
   font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.controls-divider {
-  width: 1px;
-  height: 24px;
-  align-self: center;
-  margin: 0 3px;
-  background: var(--color-border);
-}
-.zoom-controls button:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
 }
 .timeline-panel {
   border: 1px solid var(--color-border);
@@ -1073,11 +1120,12 @@ onBeforeUnmount(() => {
     align-items: center;
   }
   .timeline-controls {
-    align-items: end;
+    align-items: center;
     flex-wrap: wrap;
   }
-  .date-control {
+  .date-picker-shell {
     flex: 1 1 180px;
+    width: auto;
   }
   .timeline-toolbar {
     width: 100%;

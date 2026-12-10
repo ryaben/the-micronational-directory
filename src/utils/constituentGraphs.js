@@ -7,6 +7,7 @@ import {
 } from './historicalPeriods.js'
 import {
   constituentOfMatchesEntry,
+  entriesShareIdentity,
   entryConstituentRelations,
   entryLevelConstituentOf,
   findConstituentEntries,
@@ -42,7 +43,7 @@ export function buildEntryGraph(entry, dirs, currentIdOverride = null) {
     const cardsById = new Map(stagesForGraph.flatMap((stage) => stage.cards)
       .filter((card) => card.lineageId)
       .map((card) => [String(card.lineageId), card]))
-    const nodes = (lineage.stages || []).flatMap((stage, index) => {
+    const rawNodes = (lineage.stages || []).flatMap((stage, index) => {
       const id = String(stage.id || stage.period?.id || `historical-${index}`)
       const period = stage.period || {}
       const card = cardsById.get(id)
@@ -80,6 +81,42 @@ export function buildEntryGraph(entry, dirs, currentIdOverride = null) {
       })
       return [stageNode, ...occurrenceNodes]
     })
+    // Connected entries can promote an occurrence id to a stage (their
+    // currentId), leaving the same lineageId as both a stage and an
+    // occurrence. Duplicate ids break lane packing — the open-ended copy
+    // poisons the lane's lastEnd and pushes the other onto a free lane — so
+    // merge them into a single node that keeps the occurrence's lane owner
+    // and the stage's current flag.
+    const nodes = []
+    const nodeIndexById = new Map()
+    for (const node of rawNodes) {
+      const key = String(node.lineageId)
+      const existingIndex = nodeIndexById.get(key)
+      if (existingIndex == null) {
+        nodeIndexById.set(key, nodes.length)
+        nodes.push(node)
+        continue
+      }
+      const existing = nodes[existingIndex]
+      const occurrence = node.occurrence ? node : existing.occurrence ? existing : null
+      const stage = occurrence === node ? existing : node
+      if (!occurrence) continue
+      nodes[existingIndex] = {
+        ...stage,
+        occurrence: true,
+        occurrenceStageId: occurrence.occurrenceStageId,
+        from: occurrence.from ?? stage.from,
+        to: occurrence.to ?? stage.to,
+        dissolutionDate: occurrence.dissolutionDate ?? stage.dissolutionDate,
+        current: Boolean(stage.current || occurrence.current),
+        nameMain: occurrence.nameMain || stage.nameMain,
+        nameTitle: occurrence.nameTitle || stage.nameTitle,
+        flagUrl: occurrence.flagUrl || stage.flagUrl,
+        memberships: occurrence.memberships ?? stage.memberships,
+        constituentOf: occurrence.constituentOf ?? stage.constituentOf,
+        uncertain: occurrence.uncertain ?? stage.uncertain
+      }
+    }
     const links = normalizeLineageLinks(
       lineage,
       entry,
@@ -137,19 +174,105 @@ export function isSameDirectoryEntry(a, b) {
   return Boolean(a.name?.main && a.name?.main === b.name?.main)
 }
 
-export function withConstituentGraphs(ownGraph, parentEntry, dirs) {
-  const children = findConstituentEntries(parentEntry, dirs?.micronations || [])
-  if (!children.length) return ownGraph
+/**
+ * Full historical span of an entry across every stage/occurrence/period —
+ * wider than `foundationDate`/`dissolutionDate`, which only describe the
+ * current stage. Used to bound constituent membership windows so phases that
+ * overlap any era of the sovereign count, not just the current one.
+ */
+function entryHistoryRangeSeconds(entry) {
+  // Each record is one era of the entry; the entity's span runs from the
+  // earliest known start to the end of the latest era. An open-ended latest
+  // era keeps `end` null; an undated earliest era keeps `start` null.
+  const records = []
+  const push = (s, e) => records.push({ start: s, end: e })
+  const periodStart = (period) =>
+    timestampSeconds(period?.foundationDate ?? period?.from)
+  const periodEnd = (period) =>
+    timestampSeconds(period?.dissolutionDate ?? period?.defunctionDate ?? period?.to)
+  const lineage = entry?.historicalLineage
+  if (lineage?.currentId) {
+    for (const stage of lineage.stages || []) {
+      const period = stage?.period || {}
+      const stageStart = periodStart(period)
+      const stageEnd = periodEnd(period)
+      push(stageStart, stageEnd)
+      for (const occurrence of stage?.occurrences || []) {
+        push(
+          timestampSeconds(occurrence?.foundationDate ?? occurrence?.from) ?? stageStart,
+          // No stage-end fallback: an occurrence without its own dissolution
+          // is open-ended (e.g. the current appearance), not bounded by the
+          // owner stage's dates.
+          timestampSeconds(occurrence?.dissolutionDate ?? occurrence?.to)
+        )
+      }
+    }
+  } else {
+    push(timestampSeconds(entry?.foundationDate), timestampSeconds(entry?.dissolutionDate))
+    for (const item of entry?.periods || []) {
+      for (const period of Array.isArray(item) ? item : [item]) {
+        if (period && typeof period === 'object') push(periodStart(period), periodEnd(period))
+      }
+    }
+  }
+  const dated = records.filter((record) => record.start != null || record.end != null)
+  if (!dated.length) return { start: null, end: null }
+  let start = null
+  for (const record of dated) {
+    if (record.start == null) { start = null; break }
+    start = start == null ? record.start : Math.min(start, record.start)
+  }
+  const last = dated.reduce((latest, record) =>
+    (record.start ?? -Infinity) > (latest.start ?? -Infinity) ? record : latest
+  )
+  return { start, end: last.end }
+}
 
-  const parentStart = timestampSeconds(parentEntry.foundationDate)
-  const parentEnd = timestampSeconds(parentEntry.dissolutionDate)
+export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEntry = null) {
+  let children = findConstituentEntries(parentEntry, dirs?.micronations || [])
+  // When the canvas is opened from a constituent's own profile (redirected to
+  // the parent's map), only that constituent is injected — siblings stay
+  // hidden so the member sees just itself inside the sovereign's container.
+  if (restrictToEntry) {
+    children = children.filter((child) => isSameDirectoryEntry(child, restrictToEntry))
+  }
+  // Redirected constituent views (a member's profile borrowing the sovereign's
+  // map) still owe the viewer the member's own constituents: inject entries
+  // that are constituents of the viewed entry, evaluated against that entry's
+  // full history. `strict` limits them to stages that are actual constituents
+  // — sibling context stages of the member's other sovereigns stay hidden.
+  const specs = children.map((child) => ({ child, sovereign: parentEntry, strict: false }))
+  if (restrictToEntry) {
+    for (const child of findConstituentEntries(restrictToEntry, dirs?.micronations || [])) {
+      if (isSameDirectoryEntry(child, parentEntry) || isSameDirectoryEntry(child, restrictToEntry)) continue
+      if (specs.some((spec) => isSameDirectoryEntry(spec.child, child))) continue
+      specs.push({ child, sovereign: restrictToEntry, strict: true })
+    }
+  }
+  if (!specs.length) return ownGraph
+
   const nodes = [...ownGraph.nodes]
   const links = [...ownGraph.links]
+  const ownIds = new Set(ownGraph.nodes.map((node) => String(node.lineageId)))
+  // Multiple constituent entries in the same historical lineage tree (e.g. split
+  // branches) can share ancestor stage/occurrence IDs. Deduplicate by original
+  // stage ID so shared stages render once instead of creating duplicate lanes.
+  const sharedByOriginalId = new Map()
+  const linkKeys = new Set(links.map((link) => `${link.from}\u0000${link.to}`))
 
-  children.forEach((child, childIndex) => {
+  specs.forEach(({ child, sovereign, strict }, childIndex) => {
     const childGraph = buildEntryGraph(child, dirs)
     const prefix = `constituent:${child.id || child.name?.main || childIndex}:`
     const childCurrentId = String(childGraph.currentStageId)
+    const sovereignRange = entryHistoryRangeSeconds(sovereign)
+    const parentStart = sovereignRange.start
+    const parentEnd = sovereignRange.end
+    // Stages that declare no constituentOf of their own still belong to the
+    // entry's membership windows declared on sibling stages (e.g. a pre-federation
+    // stage ending as the federated stage begins). They are evaluated against
+    // the entry-wide relations so they are not dropped by the window filter.
+    const entryParentRelations = entryConstituentRelations(child)
+      .filter((relation) => constituentOfMatchesEntry(relation, sovereign))
     const idMap = new Map()
 
     const childNodes = [...childGraph.nodes]
@@ -167,21 +290,36 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs) {
       }))
     }
 
+    const injectedNodes = []
     for (const node of childNodes) {
       const originalId = String(node.lineageId)
-      const prefixedId = `${prefix}${originalId}`
-      idMap.set(originalId, prefixedId)
+      if (ownIds.has(originalId)) {
+        idMap.set(originalId, originalId)
+        continue
+      }
+      const existing = sharedByOriginalId.get(originalId)
+      const prefixedId = existing?.lineageId || `${prefix}${originalId}`
 
-      const relationCandidates = normalizeConstituentOfList(
+      const nodeRelations = normalizeConstituentOfList(
         node.constituentOf !== undefined ? node.constituentOf : entryLevelConstituentOf(child)
       )
-      const effectiveRelation = relationCandidates.find((relation) =>
-        constituentOfMatchesEntry(relation, parentEntry)
+      const ownRelation = nodeRelations.find((relation) =>
+        constituentOfMatchesEntry(relation, sovereign)
       ) || null
-      let inside = false
+      // Stages that declare no constituentOf of their own still render when
+      // they overlap a membership window declared on a sibling stage, but they
+      // are not constituents themselves: no container membership, no coverage.
+      // Strict (grandchild) injections skip this context entirely.
+      const inheritedRelation = !strict && !nodeRelations.length
+        ? entryParentRelations.find((relation) =>
+            constituentOfMatchesEntry(relation, sovereign)
+          ) || null
+        : null
+      const effectiveRelation = ownRelation || inheritedRelation
+      let overlapsWindow = false
       if (effectiveRelation) {
         const range = nodeRangeSeconds(node)
-        inside = constituentRelationPhases(effectiveRelation).some((phase) =>
+        overlapsWindow = constituentRelationPhases(effectiveRelation).some((phase) =>
           rangesOverlap(
             range.start,
             range.end,
@@ -190,8 +328,16 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs) {
           ) || (range.start == null && parentStart == null && phase.from == null)
         )
       }
+      const inside = Boolean(ownRelation) && overlapsWindow
 
-      nodes.push({
+      // Only the slice of the constituent's history that overlaps the
+      // membership window belongs on the sovereign's map — the rest belongs
+      // to other sovereigns' eras and stays visible on the constituent's own
+      // map. Shared nodes already rendered by another child are kept.
+      if (!overlapsWindow && !existing) continue
+      idMap.set(originalId, prefixedId)
+
+      const candidate = {
         ...node,
         id: prefixedId,
         lineageId: prefixedId,
@@ -204,13 +350,75 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs) {
         constituentEntryName: child.name?.main || '',
         constituentStageId: originalId,
         constituentIsCurrent: originalId === childCurrentId
-      })
+      }
+      if (!existing) {
+        sharedByOriginalId.set(originalId, candidate)
+        nodes.push(candidate)
+        injectedNodes.push(candidate)
+      } else {
+        const preferCandidate =
+          (candidate.constituentIsCurrent && !existing.constituentIsCurrent) ||
+          (!candidate.ref && Boolean(existing.ref))
+        const preferred = preferCandidate ? candidate : existing
+        Object.assign(existing, {
+          ...preferred,
+          id: existing.lineageId,
+          lineageId: existing.lineageId,
+          current: existing.current || candidate.current,
+          containerInside: existing.containerInside || candidate.containerInside,
+          constituentIsCurrent: existing.constituentIsCurrent || candidate.constituentIsCurrent,
+          constituentRelation:
+            preferred.constituentRelation || existing.constituentRelation || candidate.constituentRelation
+        })
+      }
+    }
+
+    // Mark where the injected branch was truncated: the edge cards get an
+    // ellipsis when the member entry's own history continues before the
+    // earliest injected stage or after the latest one (stages that belong to
+    // other sovereigns' eras and stay on their own maps).
+    if (injectedNodes.length) {
+      const historyRange = entryHistoryRangeSeconds(child)
+      let minStart = Infinity
+      let maxEnd = -Infinity
+      let hasOpenEnd = false
+      for (const injected of injectedNodes) {
+        const range = nodeRangeSeconds(injected)
+        if (range.start != null && range.start < minStart) minStart = range.start
+        if (range.end == null) hasOpenEnd = true
+        else if (range.end > maxEnd) maxEnd = range.end
+      }
+      const truncatedBefore =
+        historyRange.start != null && Number.isFinite(minStart) && historyRange.start < minStart
+      const truncatedAfter =
+        !hasOpenEnd &&
+        (historyRange.end == null ||
+          (Number.isFinite(maxEnd) && historyRange.end > maxEnd))
+      for (const injected of injectedNodes) {
+        const range = nodeRangeSeconds(injected)
+        injected.truncatedBefore = truncatedBefore && range.start === minStart
+        injected.truncatedAfter = truncatedAfter && range.end === maxEnd
+      }
+    }
+
+    for (const node of childNodes) {
+      if (!node.occurrence || !node.occurrenceStageId) continue
+      const mapped = sharedByOriginalId.get(String(node.lineageId))
+      const mappedOwnerId = idMap.get(String(node.occurrenceStageId))
+      if (mapped && mappedOwnerId) mapped.occurrenceStageId = mappedOwnerId
     }
 
     for (const link of childGraph.links) {
       const from = idMap.get(String(link.from))
       const to = idMap.get(String(link.to))
-      if (from && to) links.push({ ...link, from, to })
+      if (!from || !to) continue
+      // Links that touch stages owned by the host graph describe the child's
+      // branch, not this entry's — drop them to avoid bogus cross edges.
+      if (!from.startsWith(prefix) || !to.startsWith(prefix)) continue
+      const key = `${from}\u0000${to}`
+      if (linkKeys.has(key)) continue
+      linkKeys.add(key)
+      links.push({ ...link, from, to })
     }
   })
 
@@ -225,7 +433,10 @@ export function withParentGraphs(ownGraph, entry, dirs) {
   const byParent = new Map()
   for (const relation of relations) {
     const parent = findEntryByReference(relation, micronations)
-    if (!parent || parent === entry) continue
+    // `entry` can be a synthetic/expanded context object — compare identities,
+    // not object references, so an entry never injects its own graph as a
+    // parent (e.g. a stage-level relation pointing at one of its own stages).
+    if (!parent || entriesShareIdentity(parent, entry)) continue
     if (!byParent.has(parent)) byParent.set(parent, [])
     byParent.get(parent).push(relation)
   }
@@ -233,6 +444,12 @@ export function withParentGraphs(ownGraph, entry, dirs) {
 
   const nodes = [...ownGraph.nodes]
   const links = [...ownGraph.links]
+  const ownIds = new Set(ownGraph.nodes.map((node) => String(node.lineageId)))
+  // Parent branches can share stage/occurrence ids with the entry's own graph
+  // or with each other (split lineage trees). Render shared stages once,
+  // mirroring the dedup in `withConstituentGraphs`.
+  const sharedByOriginalId = new Map()
+  const linkKeys = new Set(links.map((link) => `${link.from}\u0000${link.to}`))
 
   for (const [parent, parentRelations] of byParent) {
     const parentGraph = buildEntryGraph(parent, dirs)
@@ -255,11 +472,14 @@ export function withParentGraphs(ownGraph, entry, dirs) {
       }))
     }
 
+    const injectedNodes = []
     for (const node of parentNodes) {
       const originalId = String(node.lineageId)
-      const prefixedId = `${prefix}${originalId}`
-      idMap.set(originalId, prefixedId)
-
+      if (ownIds.has(originalId)) {
+        idMap.set(originalId, originalId)
+        continue
+      }
+      const existing = sharedByOriginalId.get(originalId)
       const range = nodeRangeSeconds(node)
       const matchingRelations = parentRelations.filter((relation) => {
         const phases = constituentRelationPhases(relation)
@@ -276,8 +496,15 @@ export function withParentGraphs(ownGraph, entry, dirs) {
           range.end,
           Math.max(phase.from ?? -Infinity, relation.range?.start ?? -Infinity),
           Math.min(phase.to ?? Infinity, relation.range?.end ?? Infinity)
-        )) || (originalId === parentCurrentId && phases.length > 0)
+        ))
       })
+      // Only stages of the parent that actually overlap a membership phase
+      // belong on this map — later stages of the same sovereign (e.g. a
+      // federation that postdates the membership) are a different era and
+      // stay on the parent's own map.
+      if (!matchingRelations.length && !existing) continue
+      const prefixedId = existing?.lineageId || `${prefix}${originalId}`
+      idMap.set(originalId, prefixedId)
       const constituentRelation = {
         phases: matchingRelations.flatMap((relation) => constituentRelationPhases(relation).map((phase) => {
           // The current sovereign stage anchors historical membership in the
@@ -293,9 +520,9 @@ export function withParentGraphs(ownGraph, entry, dirs) {
       }
       const inside = constituentRelation.phases.some((phase) => rangesOverlap(
         range.start, range.end, phase.from, phase.to
-      )) || (originalId === parentCurrentId && constituentRelation.phases.length > 0)
+      ))
 
-      nodes.push({
+      const candidate = {
         ...node,
         id: prefixedId,
         lineageId: prefixedId,
@@ -308,13 +535,68 @@ export function withParentGraphs(ownGraph, entry, dirs) {
         constituentEntryName: parent.name?.main || '',
         constituentStageId: originalId,
         constituentIsCurrent: originalId === parentCurrentId
-      })
+      }
+      if (!existing) {
+        sharedByOriginalId.set(originalId, candidate)
+        nodes.push(candidate)
+        injectedNodes.push(candidate)
+      } else {
+        Object.assign(existing, {
+          ...candidate,
+          id: existing.lineageId,
+          lineageId: existing.lineageId,
+          current: existing.current || candidate.current,
+          containerInside: existing.containerInside || candidate.containerInside,
+          constituentIsCurrent: existing.constituentIsCurrent || candidate.constituentIsCurrent
+        })
+      }
+    }
+
+    // Same truncation markers as constituents: ellipsis on the edge cards
+    // where the parent entry's own history continues beyond the injected
+    // (membership-overlapping) slice.
+    if (injectedNodes.length) {
+      const historyRange = entryHistoryRangeSeconds(parent)
+      let minStart = Infinity
+      let maxEnd = -Infinity
+      let hasOpenEnd = false
+      for (const injected of injectedNodes) {
+        const range = nodeRangeSeconds(injected)
+        if (range.start != null && range.start < minStart) minStart = range.start
+        if (range.end == null) hasOpenEnd = true
+        else if (range.end > maxEnd) maxEnd = range.end
+      }
+      const truncatedBefore =
+        historyRange.start != null && Number.isFinite(minStart) && historyRange.start < minStart
+      const truncatedAfter =
+        !hasOpenEnd &&
+        (historyRange.end == null ||
+          (Number.isFinite(maxEnd) && historyRange.end > maxEnd))
+      for (const injected of injectedNodes) {
+        const range = nodeRangeSeconds(injected)
+        injected.truncatedBefore = truncatedBefore && range.start === minStart
+        injected.truncatedAfter = truncatedAfter && range.end === maxEnd
+      }
+    }
+
+    for (const node of parentNodes) {
+      if (!node.occurrence || !node.occurrenceStageId) continue
+      const mapped = sharedByOriginalId.get(String(node.lineageId))
+      const mappedOwnerId = idMap.get(String(node.occurrenceStageId))
+      if (mapped && mappedOwnerId) mapped.occurrenceStageId = mappedOwnerId
     }
 
     for (const link of parentGraph.links) {
       const from = idMap.get(String(link.from))
       const to = idMap.get(String(link.to))
-      if (from && to) links.push({ ...link, from, to })
+      if (!from || !to) continue
+      // Links that touch stages owned by the host graph describe the parent's
+      // branch, not this entry's — drop them to avoid bogus cross edges.
+      if (!from.startsWith(prefix) || !to.startsWith(prefix)) continue
+      const key = `${from}\u0000${to}`
+      if (linkKeys.has(key)) continue
+      linkKeys.add(key)
+      links.push({ ...link, from, to })
     }
   }
 

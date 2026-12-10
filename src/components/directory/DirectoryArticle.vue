@@ -10,7 +10,8 @@ import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
 import store from '../../store'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { buildStages, expandConnectedHistoricalLineage } from '../../utils/historicalPeriods.js'
+import { buildStages, expandConnectedHistoricalLineage, resolveCurrentStageId } from '../../utils/historicalPeriods.js'
+import { normalizeConstituentOfList, findEntryByReference, resolveConstituentOfStage } from '../../utils/constituentOf.js'
 import { navigateToHistoricalStage } from '../../utils/historicalStageNavigation.js'
 import { hasMapCoordinates } from '../../utils/geography.mjs'
 
@@ -90,6 +91,80 @@ const lineageDirectories = computed(() => ({
   organizations: props.organizationsDirectory
 }))
 const lineageEntry = computed(() => expandConnectedHistoricalLineage(props.info, lineageDirectories.value))
+const sovereignStates = computed(() => {
+  const relations = []
+  const push = (value) => {
+    for (const relation of normalizeConstituentOfList(value)) relations.push(relation)
+  }
+  const info = props.info
+  const lineage = info?.historicalLineage
+
+  if (viewingPeriod.value) {
+    const cards = buildStages(lineageEntry.value, lineageDirectories.value)
+      .flatMap((stage) => stage.cards)
+    const queryValue = Array.isArray(route.query.stage) ? route.query.stage[0] : route.query.stage
+    const value = queryValue == null ? '' : String(queryValue)
+    const id = value.startsWith('id:') ? value.slice(3) : null
+    const card = id !== null
+      ? cards.find((item) => String(item.lineageId || item.period?.id || item.period?.ref || '') === id)
+      : cards.find((item) => item.key === selectedPeriodKey.value)
+    if (card?.occurrence) {
+      const owner = (lineage?.stages || []).find(
+        (stage) => String(stage?.id || stage?.period?.id) === String(card.occurrenceStageId)
+      )
+      const occurrence = (owner?.occurrences || []).find(
+        (item) => String(item?.id) === String(card.lineageId)
+      )
+      push(occurrence?.constituentOf ?? owner?.period?.constituentOf)
+    } else {
+      push(card?.period?.constituentOf)
+    }
+  } else if (lineage?.currentId) {
+    const currentId = String(resolveCurrentStageId(info))
+    let found = false
+    for (const stage of lineage.stages || []) {
+      if (String(stage?.id) === currentId) {
+        push(stage?.period?.constituentOf)
+        found = true
+      }
+      for (const occurrence of stage?.occurrences || []) {
+        if (String(occurrence?.id) === currentId) {
+          push(occurrence?.constituentOf)
+          found = true
+        }
+      }
+    }
+    if (!found) push(info?.constituentOf)
+  } else {
+    push(info?.constituentOf)
+  }
+
+  const seen = new Set()
+  const states = []
+  for (const relation of relations) {
+    const entry = findEntryByReference(relation, props.micronationsDirectory)
+    if (!entry) continue
+    // Resolve the sovereign to the specific stage/occurrence the membership
+    // phases overlap — a state can be "Republic of X" in one era and
+    // "Federation of X" in another, and only one of them held the relation.
+    const stage = resolveConstituentOfStage(entry, relation)
+    const key = `${entry.id ?? entry.name?.main ?? ''}:${stage?.id ?? ''}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    const stageName = stage?.name
+    const displayName = typeof stageName === 'string'
+      ? stageName
+      : stageName?.main
+        ? [stageName.title, stageName.main].filter(Boolean).join(' ')
+        : entry.name?.main || ''
+    states.push({
+      href: '/directory/' + (entry.name?.main || '') + (stage?.id ? `?stage=id:${stage.id}` : ''),
+      logo: entry.flag,
+      name: { main: displayName }
+    })
+  }
+  return states
+})
 
 function applyStageFromRoute() {
   if (props.preview) return
@@ -340,6 +415,30 @@ watch(
               </div>
               <UncertaintyToggle
                 v-if="articleInfo.uncertain?.includes('memberships')"
+                :active="true"
+                disabled
+              />
+            </div>
+          </ProfileDataCell>
+          <ProfileDataCell variant="directory">
+            <span class="data-label">{{ $t('directory.sovereignState') }}</span>
+            <div class="data-value">
+              <span v-if="!sovereignStates.length">—</span>
+              <div v-else class="sources-container">
+                <MemberSource
+                  class="member-source"
+                  v-for="(state, i) in sovereignStates"
+                  :key="i"
+                  :href="state.href"
+                  :flag-source="state.logo"
+                  :width="60"
+                  :height="40"
+                  :micronation-name="state.name.main"
+                  :icon="'flag'"
+                />
+              </div>
+              <UncertaintyToggle
+                v-if="articleInfo.uncertain?.includes('constituentOf')"
                 :active="true"
                 disabled
               />

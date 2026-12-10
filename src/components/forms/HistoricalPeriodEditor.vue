@@ -11,7 +11,7 @@ import ModerationImageEditor from '../moderation/ModerationImageEditor.vue'
 import AiEntryAssistant from './AiEntryAssistant.vue'
 import { checkIcon } from '../../utils/EntrySourceFunctions'
 import { constituentOfDraftList } from '../../utils/constituentOf.js'
-import { findPeriodById, periodDisplayName } from '../../utils/historicalPeriods.js'
+import { findPeriodById, periodDisplayName, timestampSeconds } from '../../utils/historicalPeriods.js'
 import { language } from '../../composables/userSettings.js'
 
 const LocationPicker = defineAsyncComponent(() => import('../maps/LocationPicker.vue'))
@@ -58,27 +58,53 @@ const inheritedFieldKeys = computed(() =>
     : ['motto', 'languages', 'contact', 'sources']
 )
 
-const constituentOptions = computed(() =>
-  (props.micronationsDirectory || [])
-    .filter((entry) => {
-      if (!entry?.name?.main || entry.supranational) return false
-      const ownId = String(props.modelValue.id || props.modelValue.ref || '')
-      const entryId = String(entry.id || entry.directoryId || '')
-      if (ownId && entryId && ownId === entryId) return false
-      const ownMain = String(props.modelValue.nameMain || props.modelValue.name?.main || '').trim().toLocaleLowerCase()
-      const ownTitle = String(props.modelValue.nameTitle || props.modelValue.name?.title || '').trim().toLocaleLowerCase()
-      const entryMain = String(entry.name.main).trim().toLocaleLowerCase()
-      const entryTitle = String(entry.name.title || '').trim().toLocaleLowerCase()
-      return !(ownMain && entryMain === ownMain && entryTitle === ownTitle)
-    })
-    .map((entry, index) => ({
-      key: `${entry.id || entry.directoryId || index}:${entry.name.main}`,
+const constituentOptions = computed(() => {
+  const yearRange = (fromValue, toValue) => {
+    const from = timestampSeconds(fromValue)
+    const to = timestampSeconds(toValue)
+    if (from == null && to == null) return ''
+    const fromYear = from == null ? '?' : new Date(from * 1000).getUTCFullYear()
+    const toYear = to == null ? 'present' : new Date(to * 1000).getUTCFullYear()
+    return ` (${fromYear}–${toYear})`
+  }
+  const options = []
+  const seen = new Set()
+  const pushOption = (option) => {
+    if (!option?.value || seen.has(option.value)) return
+    seen.add(option.value)
+    options.push(option)
+  }
+  ;(props.micronationsDirectory || []).forEach((entry, index) => {
+    if (!entry?.name?.main || entry.supranational) return
+    const ownId = String(props.modelValue.id || props.modelValue.ref || '')
+    const entryId = String(entry.id || entry.directoryId || '')
+    if (ownId && entryId && ownId === entryId) return
+    const ownMain = String(props.modelValue.nameMain || props.modelValue.name?.main || '').trim().toLocaleLowerCase()
+    const ownTitle = String(props.modelValue.nameTitle || props.modelValue.name?.title || '').trim().toLocaleLowerCase()
+    const entryMain = String(entry.name.main).trim().toLocaleLowerCase()
+    const entryTitle = String(entry.name.title || '').trim().toLocaleLowerCase()
+    if (ownMain && entryMain === ownMain && entryTitle === ownTitle) return
+    const entryKey = `${entry.id || entry.directoryId || index}:${entry.name.main}`
+    pushOption({
+      key: `entry:${entryKey}`,
       value: String(entry.id || entry.name.main),
       label: [entry.name.main, entry.name.title].filter(Boolean).join(', '),
       image: entry.flag || ''
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
-)
+    })
+    for (const stage of entry.historicalLineage?.stages || []) {
+      const stageId = String(stage.entryId || stage.id || stage.period?.id || '')
+      if (!stageId) continue
+      const stageName = periodDisplayName(stage.period || {})
+      pushOption({
+        key: `stage:${entryKey}:${stageId}`,
+        value: stageId,
+        label: `${entry.name.main} — ${stageName}${yearRange(stage.period?.foundationDate ?? stage.period?.from, stage.period?.dissolutionDate ?? stage.period?.defunctionDate ?? stage.period?.to)}`,
+        image: entry.flag || ''
+      })
+    }
+  })
+  return options.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
+})
 
 const constituentRelations = computed(() => {
   const value = fieldValue('constituentOf')
@@ -149,6 +175,38 @@ function copyConstituentRelations(value) {
 
 function update(field, value) {
   emit('update:modelValue', { ...props.modelValue, [field]: value })
+}
+
+const PERIOD_RANGE_FIELDS = ['foundationDate', 'dissolutionDate']
+
+const periodRangeValue = computed(() => {
+  const from = props.modelValue.from || null
+  const to = props.modelValue.to || null
+  return from || to ? [from, to] : null
+})
+
+function updatePeriodRange(value) {
+  const range = Array.isArray(value) ? value : [value, null]
+  emit('update:modelValue', {
+    ...props.modelValue,
+    from: range[0] || null,
+    to: range[1] || null
+  })
+}
+
+const periodUncertain = computed(() =>
+  PERIOD_RANGE_FIELDS.some((field) => isUncertain(field))
+)
+
+function togglePeriodUncertain() {
+  const active = !periodUncertain.value
+  const uncertain = Array.isArray(props.modelValue.uncertain) ? [...props.modelValue.uncertain] : []
+  for (const field of PERIOD_RANGE_FIELDS) {
+    const index = uncertain.indexOf(field)
+    if (active && index === -1) uncertain.push(field)
+    if (!active && index !== -1) uncertain.splice(index, 1)
+  }
+  update('uncertain', uncertain)
 }
 
 function updateFlagUrl(value) {
@@ -522,43 +580,26 @@ const refLabel = computed(() => {
 
     <div v-if="occurrenceMode" class="history-period-fields">
       <p class="history-period-ref">{{ $t('entryForm.periods.occurrenceHelp') }}</p>
-      <div class="history-field-pair">
-        <div class="history-field">
-          <label :for="'occurrenceFrom-' + modelValue._key" class="new-entry-form-text">
-            <span class="new-entry-label-content">{{ $t('entryForm.foundation') }}</span>
-          </label>
-          <VueDatePicker
-            :model-value="modelValue.from"
-            :locale="language === 'es' ? 'es-419' : 'en-US'"
-            :cancel-text="$t('common.cancel')"
-            :select-text="$t('common.select')"
-            :enable-time-picker="false"
-            :dark="dark"
-            month-name-format="long"
-            :flow="['year', 'month', 'calendar']"
-            :utc="'preserve'"
-            :timezone="'UTC'"
-            @update:model-value="update('from', $event)"
-          />
-        </div>
-        <div class="history-field">
-          <label :for="'occurrenceTo-' + modelValue._key" class="new-entry-form-text">
-            <span class="new-entry-label-content">{{ $t('entryForm.dissolution') }}</span>
-          </label>
-          <VueDatePicker
-            :model-value="modelValue.to"
-            :locale="language === 'es' ? 'es-419' : 'en-US'"
-            :cancel-text="$t('common.cancel')"
-            :select-text="$t('common.select')"
-            :enable-time-picker="false"
-            :dark="dark"
-            month-name-format="long"
-            :flow="['year', 'month', 'calendar']"
-            :utc="'preserve'"
-            :timezone="'UTC'"
-            @update:model-value="update('to', $event)"
-          />
-        </div>
+      <div class="history-field">
+        <label class="new-entry-form-text">
+          <span class="new-entry-label-content">{{ $t('entryForm.period') }}</span>
+        </label>
+        <VueDatePicker
+          :model-value="periodRangeValue"
+          :locale="language === 'es' ? 'es-419' : 'en-US'"
+          :cancel-text="$t('common.cancel')"
+          :select-text="$t('common.select')"
+          :enable-time-picker="false"
+          :range="true"
+          :dark="dark"
+          month-name-format="long"
+          :flow="['year', 'month', 'calendar']"
+          :utc="'preserve'"
+          :timezone="'UTC'"
+          :now-button-label="$t('common.today')"
+          :max-date="new Date()"
+          @update:model-value="updatePeriodRange"
+        />
       </div>
       <div v-if="entryType === 'micronation'" class="history-period-occurrence-relations">
         <div class="history-field">
@@ -812,65 +853,35 @@ const refLabel = computed(() => {
         </div>
       </div>
 
-      <div class="history-field-pair">
-        <div class="history-field">
-          <label :for="'periodFrom-' + modelValue._key" class="new-entry-form-text">
-            <span class="new-entry-label-content">{{ $t('entryForm.foundation') }}</span>
-            <img
-              src="/images/info.png"
-              :alt="$t('entryForm.info')"
-              class="tooltip-activator"
-              @click="activateTooltip(9, 'Foundation', $event)"
-            />
-          </label>
-          <div class="uncertainty-field-control">
-            <UncertaintyToggle :active="isUncertain('foundationDate')" @toggle="toggleUncertain('foundationDate')" />
-            <VueDatePicker
-              :model-value="modelValue.from"
-              :locale="language === 'es' ? 'es-419' : 'en-US'"
-              :cancel-text="$t('common.cancel')"
-              :select-text="$t('common.select')"
-              :enable-time-picker="false"
-              :dark="dark"
-              month-name-format="long"
-              :flow="['year', 'month', 'calendar']"
-              :utc="'preserve'"
-              :timezone="'UTC'"
-              :now-button-label="$t('common.today')"
-              :max-date="new Date()"
-              @update:model-value="update('from', $event)"
-            />
-          </div>
-        </div>
-        <div class="history-field">
-          <label :for="'periodTo-' + modelValue._key" class="new-entry-form-text">
-            <span class="new-entry-label-content">{{ $t('entryForm.dissolution') }}<template v-if="!isCurrentStage">*</template></span>
-            <img
-              src="/images/info.png"
-              :alt="$t('entryForm.info')"
-              class="tooltip-activator"
-              @click="activateTooltip(17, 'Dissolution', $event)"
-            />
-          </label>
-          <div class="uncertainty-field-control">
-            <UncertaintyToggle :active="isUncertain('dissolutionDate')" @toggle="toggleUncertain('dissolutionDate')" />
-            <VueDatePicker
-              :model-value="modelValue.to"
-              :locale="language === 'es' ? 'es-419' : 'en-US'"
-              :cancel-text="$t('common.cancel')"
-              :select-text="$t('common.select')"
-              :enable-time-picker="false"
-              :required="!isCurrentStage"
-              :dark="dark"
-              month-name-format="long"
-              :flow="['year', 'month', 'calendar']"
-              :utc="'preserve'"
-              :timezone="'UTC'"
-              :now-button-label="$t('common.today')"
-              :max-date="new Date()"
-              @update:model-value="update('to', $event)"
-            />
-          </div>
+      <div class="history-field">
+        <label class="new-entry-form-text">
+          <span class="new-entry-label-content">{{ $t('entryForm.period') }}<template v-if="!isCurrentStage">*</template></span>
+          <img
+            src="/images/info.png"
+            :alt="$t('entryForm.info')"
+            class="tooltip-activator"
+            @click="activateTooltip(9, 'Historical period', $event)"
+          />
+        </label>
+        <div class="uncertainty-field-control">
+          <UncertaintyToggle :active="periodUncertain" @toggle="togglePeriodUncertain" />
+          <VueDatePicker
+            :model-value="periodRangeValue"
+            :locale="language === 'es' ? 'es-419' : 'en-US'"
+            :cancel-text="$t('common.cancel')"
+            :select-text="$t('common.select')"
+            :enable-time-picker="false"
+            :range="true"
+            :required="!isCurrentStage"
+            :dark="dark"
+            month-name-format="long"
+            :flow="['year', 'month', 'calendar']"
+            :utc="'preserve'"
+            :timezone="'UTC'"
+            :now-button-label="$t('common.today')"
+            :max-date="new Date()"
+            @update:model-value="updatePeriodRange"
+          />
         </div>
       </div>
 

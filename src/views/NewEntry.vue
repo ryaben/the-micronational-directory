@@ -81,6 +81,7 @@ function showModeTooltip(event) {
       size="wide"
       :near-fullscreen="true"
       :scroll-content="true"
+      :flush-content="true"
       :title="entryFormModalTitle"
       @close="resetEntryForm"
     >
@@ -302,6 +303,10 @@ export default {
 
 @media (max-width: 600px) {
   .new-entry-guidelines { padding: 8px 16px 16px; }
+
+  .entry-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   .guidelines-heading { align-items: flex-start; gap: 12px; }
 

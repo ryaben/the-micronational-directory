@@ -485,7 +485,7 @@ export default {
       entryTypeFilter: this.showUnapproved ? ['normal', 'limited'] : ['normal'],
       favoritesFilter: true,
       nonFavoritesFilter: true,
-      stageScope: 'all',
+      stageScope: 'current',
       foundationDateFrom: null,
       foundationDateTo: null,
       entrySorting: 'latestAdded',
@@ -658,7 +658,7 @@ export default {
       return (entries || []).flatMap((owner) => {
         const stages = buildStages(owner, directories)
         return stages.filter((stage) => !stage.isCurrent).flatMap((stage) =>
-          (stage.cards || []).map((card) => {
+          (stage.cards || []).filter((card) => !card.occurrence).map((card) => {
             const resolved = card.resolved || {}
             const stageId = String(card.lineageId || card.period?.id || card.period?.ref || '')
             if (!stageId || currentStageIds.has(stageId) || includedStageIds.has(stageId)) return null

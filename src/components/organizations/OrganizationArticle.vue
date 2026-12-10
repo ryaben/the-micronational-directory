@@ -207,8 +207,8 @@ watch(
                         <div class="organization-members-heading">{{ $t('organization.members') }}</div>
                         <div v-if="getMembers.length" class="sources-container members">
                             <MemberSource class="member-source" v-for="(member, i) in getMembers" :key="i"
-                                :href="'/directory/' + member.name.main" :flag-source="member.flag" :width="60"
-                                :height="40" :micronation-name="member.name.main" :icon="'flag'" />
+                                :href="member.href" :flag-source="member.flag" :width="60"
+                                :height="40" :micronation-name="member.name" :icon="'flag'" />
                         </div>
                         <div v-else class="organization-empty-members">—</div>
                     </div>
@@ -234,6 +234,12 @@ watch(
 
 <script>
 import { formatDate } from '../../i18n.js'
+import {
+    isPeriodRef,
+    periodDisplayName,
+    periodImage,
+    resolvePeriod
+} from '../../utils/historicalPeriods.js'
 
 export default {
     name: 'OrganizationArticle',
@@ -242,8 +248,105 @@ export default {
     },
     computed: {
         getMembers() {
-            const that = this;
-            return this.micronationsDirectory.filter(element => Array.isArray(element.memberships) && element.memberships.some(membership => String(membership) === String(that.info.id)));
+            const orgId = String(this.info?.id || '')
+            if (!orgId) return []
+            const directories = {
+                micronations: this.micronationsDirectory || [],
+                organizations: this.organizationsDirectory || []
+            }
+            const members = []
+            const seenEntries = new Set()
+            const seenStageIds = new Set()
+            const union = (...lists) => {
+                const out = []
+                for (const list of lists) {
+                    if (!Array.isArray(list)) continue
+                    for (const item of list) {
+                        if (!out.some((existing) => String(existing) === String(item))) out.push(item)
+                    }
+                }
+                return out
+            }
+            const isMember = (memberships) =>
+                Array.isArray(memberships) && memberships.some((item) => String(item) === orgId)
+            const pushMember = ({ key, name, image, href }) => {
+                if (seenEntries.has(key)) return
+                seenEntries.add(key)
+                members.push({ name, flag: image || '', href })
+            }
+            for (const entry of this.micronationsDirectory || []) {
+                const stages = entry?.historicalLineage?.stages
+                if (!Array.isArray(stages) || !stages.length) {
+                    if (isMember(entry?.memberships)) {
+                        pushMember({
+                            key: `${entry?.id || ''}:current`,
+                            name: periodDisplayName({ name: entry?.name }) || entry?.name?.main || '',
+                            image: entry?.flag || '',
+                            href: `/directory/${entry?.name?.main || ''}`
+                        })
+                    }
+                    continue
+                }
+                const currentId = String(entry.historicalLineage.currentId || '')
+                const entryHref = `/directory/${entry?.name?.main || ''}`
+                let currentCovered = false
+                stages.forEach((stage, stageIndex) => {
+                    const stageId = String(stage?.id || stage?.period?.id || `historical-${stageIndex}`)
+                    const period = stage?.period || {}
+                    const occurrences = Array.isArray(stage?.occurrences) ? stage.occurrences : []
+                    // Occurrences are eras of the same stage identity: they never
+                    // get their own member entry, their memberships fold into the
+                    // stage's. A stage is "current" when it (or one of its
+                    // occurrences) is the lineage's currentId.
+                    const stageIsCurrent =
+                        [stage?.id, period?.id].some(
+                            (value) => value != null && String(value) === currentId
+                        ) ||
+                        occurrences.some((occurrence) => String(occurrence?.id || '') === currentId)
+                    if (stageIsCurrent) currentCovered = true
+                    const resolvedStage = !stageIsCurrent && isPeriodRef(period)
+                        ? resolvePeriod(entry, period, directories)
+                        : null
+                    const baseMemberships = stageIsCurrent
+                        ? entry.memberships
+                        : isPeriodRef(period)
+                            ? resolvedStage?.memberships
+                            : period.memberships
+                    const memberships = union(
+                        baseMemberships,
+                        ...occurrences.map((occurrence) => occurrence?.memberships)
+                    )
+                    if (!isMember(memberships)) return
+                    // Shared stages collapse to a single member entry across
+                    // the whole directory: when a micronation splits, successor
+                    // entries keep the pre-split stages as period refs pointing
+                    // at the original stage ids, so any shared identity dedupes.
+                    const identities = [stage?.id, period?.id, period?.ref]
+                        .filter((value) => value != null && String(value).trim() !== '')
+                        .map(String)
+                    if (identities.some((id) => seenStageIds.has(id))) return
+                    identities.forEach((id) => seenStageIds.add(id))
+                    pushMember({
+                        key: `${entry?.id || ''}:${stageId}`,
+                        name: stageIsCurrent
+                            ? periodDisplayName({ name: entry?.name }) || entry?.name?.main || ''
+                            : isPeriodRef(period)
+                                ? periodDisplayName({ name: resolvedStage?.name }) || '—'
+                                : periodDisplayName(period),
+                        image: periodImage(period) || resolvedStage?.flag || resolvedStage?.logo || entry?.flag || entry?.logo || '',
+                        href: stageIsCurrent ? entryHref : `${entryHref}?stage=id:${stageId}`
+                    })
+                })
+                if (currentId && !currentCovered && isMember(entry?.memberships)) {
+                    pushMember({
+                        key: `${entry?.id || ''}:current`,
+                        name: periodDisplayName({ name: entry?.name }) || entry?.name?.main || '',
+                        image: entry?.flag || '',
+                        href: entryHref
+                    })
+                }
+            }
+            return members
         }
     },
     methods: {

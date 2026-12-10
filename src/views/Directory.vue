@@ -75,7 +75,7 @@ export default {
       viewMode: 'micronations',
       fixedHeight: false,
       fixedHeightValue: 400,
-      stageScope: 'all'
+      stageScope: 'current'
     };
   },
   components: {

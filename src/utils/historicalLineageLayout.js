@@ -46,11 +46,12 @@ export function buildStateTabMap({ nodes, links, isStaged, hasInMapSovereign = f
   }
   const roleFor = (node) => {
     if (node.containerKind === 'parent') return 'sovereign'
-    if (node.containerKind === 'constituent') return 'constituent'
     // An in-map sovereign (a stage/occurrence sovereign over another branch
     // of the same project) is marked even when it is itself a constituent of
-    // an imported sovereign during other phases.
+    // an imported sovereign during other phases — including injected
+    // constituent nodes, which would otherwise always report 'constituent'.
     if (inMapSovereignIds?.has(String(node.lineageId))) return 'sovereign'
+    if (node.containerKind === 'constituent') return 'constituent'
     if (hasConstituentBranches) return 'sovereign'
     if (hasSovereignContext && ownMembershipIsActive(node)) return 'constituent'
     return ''

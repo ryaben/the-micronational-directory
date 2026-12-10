@@ -67,7 +67,7 @@ export default {
       organizationEntryWidth: 180,
       fixedHeight: false,
       fixedHeightValue: 400,
-      stageScope: 'all'
+      stageScope: 'current'
     }
   },
   computed: {
