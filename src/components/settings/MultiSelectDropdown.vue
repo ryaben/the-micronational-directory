@@ -462,4 +462,14 @@ onBeforeUnmount(() => {
   height: 22px;
   object-fit: contain;
 }
+
+@media (max-width: 600px) {
+  .multi-select-option-row--inline-expanded {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .multi-select-option-inline-extra {
+    justify-self: stretch;
+  }
+}
 </style>

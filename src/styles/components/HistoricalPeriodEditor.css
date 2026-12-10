@@ -258,6 +258,9 @@
   .history-field-pair {
     grid-template-columns: minmax(0, 1fr);
   }
+  .history-field-hint {
+    display: block;
+  }
   .new-entry-select-controls {
     grid-template-columns: minmax(0, 1fr) auto;
   }

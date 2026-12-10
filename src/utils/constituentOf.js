@@ -145,7 +145,35 @@ export function entryIdentityKeys(entry) {
     push(alt?.main)
     push(alt?.title)
   }
+  // Stage-level sovereigns: `constituentOf` may reference a specific
+  // historical stage (or occurrence) of the parent entry through its
+  // `entryId`/`id` instead of the entry itself.
+  for (const stage of entry?.historicalLineage?.stages || []) {
+    push(stage?.id)
+    push(stage?.entryId)
+    push(stage?.period?.id)
+    push(stage?.period?.ref)
+    for (const occurrence of stage?.occurrences || []) {
+      push(occurrence?.id)
+    }
+  }
   return keys
+}
+
+/**
+ * Whether two entry-ish objects refer to the same directory identity. Used
+ * where a synthetic/expanded context object must not be treated as a
+ * different entry from the directory record it was built from.
+ */
+export function entriesShareIdentity(a, b) {
+  if (!a || !b) return false
+  if (a === b) return true
+  const aKeys = entryIdentityKeys(a)
+  if (!aKeys.size) return false
+  for (const key of entryIdentityKeys(b)) {
+    if (aKeys.has(key)) return true
+  }
+  return false
 }
 
 /** Whether a `constituentOf` reference points at the given entry. */
@@ -236,6 +264,89 @@ export function entryConstituentRelations(entry) {
 /** True when the entry declares a constituent-state relation anywhere. */
 export function hasConstituentRelation(entry) {
   return entryConstituentRelations(entry).length > 0
+}
+
+/**
+ * Stage/occurrence-level candidates of an entry that can act as the sovereign
+ * side of a `constituentOf` relation: every lineage stage and occurrence, or
+ * every legacy period. Each candidate carries its own date range so relations
+ * can be resolved to the era they actually apply to.
+ */
+export function constituentOfStageCandidates(entry) {
+  const candidates = []
+  const push = (id, name, start, end) => {
+    candidates.push({ id: id == null || id === '' ? null : String(id), name, start, end })
+  }
+  const lineage = entry?.historicalLineage
+  if (lineage?.currentId) {
+    for (const stage of lineage.stages || []) {
+      const period = stage?.period || {}
+      const stageStart = timestampSeconds(period.foundationDate ?? period.from)
+      const stageEnd = timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)
+      push(stage?.id || period?.id, period?.name, stageStart, stageEnd)
+      for (const occurrence of stage?.occurrences || []) {
+        push(
+          occurrence?.id,
+          period?.name,
+          timestampSeconds(occurrence?.foundationDate ?? occurrence?.from) ?? stageStart,
+          timestampSeconds(occurrence?.dissolutionDate ?? occurrence?.to) ?? stageEnd
+        )
+      }
+    }
+    return candidates
+  }
+  for (const item of entry?.periods || []) {
+    for (const period of Array.isArray(item) ? item : [item]) {
+      if (!period || typeof period !== 'object') continue
+      push(
+        period.id || period.ref,
+        period.name,
+        timestampSeconds(period.foundationDate ?? period.from),
+        timestampSeconds(period.dissolutionDate ?? period.defunctionDate ?? period.to)
+      )
+    }
+  }
+  if (!candidates.length) {
+    push(null, entry?.name, timestampSeconds(entry?.foundationDate), timestampSeconds(entry?.dissolutionDate))
+  }
+  return candidates
+}
+
+/**
+ * Resolves a `constituentOf` relation to the specific stage/occurrence of the
+ * sovereign entry it applies to, by total overlap between the relation phases
+ * and each candidate's date range. Returns null when nothing overlaps and the
+ * reference does not name a stage directly — callers then fall back to the
+ * entry-level (current stage) identity.
+ */
+export function resolveConstituentOfStage(entry, relation) {
+  if (!entry) return null
+  // Relations coming from `entryConstituentRelations`/`normalizeConstituentOfList`
+  // are already normalized ({ id, phases }); re-normalizing would re-parse the
+  // unix-second numbers as millisecond Dates and corrupt the windows.
+  const normalized = relation?.phases ? relation : normalizeConstituentOf(relation)
+  if (!normalized) return null
+  const phases = constituentRelationPhases(normalized)
+  const candidates = constituentOfStageCandidates(entry)
+  let best = null
+  let bestOverlap = 0
+  for (const candidate of candidates) {
+    const overlap = phases.reduce((total, phase) => {
+      const start = Math.max(phase.from ?? -Infinity, candidate.start ?? -Infinity)
+      const end = Math.min(phase.to ?? Infinity, candidate.end ?? Infinity)
+      return total + Math.max(0, end - start)
+    }, 0)
+    if (overlap > bestOverlap) {
+      bestOverlap = overlap
+      best = candidate
+    }
+  }
+  if (best) return best
+  const refId = normalized?.id
+  if (refId) {
+    return candidates.find((candidate) => candidate.id === String(refId)) || null
+  }
+  return null
 }
 
 function entryDeclaresConstituentOf(entry, parentKeys) {

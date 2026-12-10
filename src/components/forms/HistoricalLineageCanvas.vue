@@ -250,7 +250,10 @@ const displayNodes = computed(() =>
       : sourceNode
     const withCurrent = {
       ...node,
-      current: terminalIds.value.has(String(node.lineageId))
+      // Injected constituent/parent stages are unreachable from this entry's
+      // currentStageId, so terminalIds never marks them — keep the flag the
+      // graph builders set (current stage of their own entry).
+      current: node.current || terminalIds.value.has(String(node.lineageId))
     }
     if (node.occurrence) {
       const owner = effectiveNodes.value.find((item) =>
@@ -433,8 +436,14 @@ const nodeById = computed(() => new Map(allNodes.value.map((node) => [node.linea
 // map can order the sovereign's lane above its constituents, mirroring the
 // imported-sovereign container layout.
 const inMapConstituentSovereignById = computed(() => {
+  // Injected constituent nodes can themselves be sovereigns of other injected
+  // nodes (e.g. a redirected view where the viewed entry's own constituent
+  // reports to it), so they stay eligible; imported sovereigns ('parent') and
+  // context-only nodes never are.
   const candidates = allNodes.value.filter(
-    (node) => !node.containerParent && !node.containerKind && !node.contextOnly && !node.system
+    (node) =>
+      node.containerKind === 'constituent' ||
+      (!node.containerParent && !node.containerKind && !node.contextOnly)
   )
   const byId = new Map(candidates.map((node) => [String(node.lineageId), node]))
   const ownerEntryId = (node) => {
@@ -446,6 +455,12 @@ const inMapConstituentSovereignById = computed(() => {
   }
   const identityKeysOf = (node) => {
     const keys = new Set([String(node.lineageId || ''), ownerEntryId(node)])
+    // Injected nodes belong to another entry: a relation pointing at that
+    // entry (or any of its stages) must reach every injected stage of it —
+    // phase overlap then picks the era-correct one.
+    if (node.constituentEntry) {
+      for (const key of entryIdentityKeys(node.constituentEntry)) keys.add(key)
+    }
     keys.delete('')
     return keys
   }
@@ -551,16 +566,10 @@ const layoutNodes = computed(() => {
 
 function isOnTimeline(node) {
   if (props.readOnly || node.containerParent) return true
-  const id = String(node.lineageId)
-  const isEntryRoot = id === String(props.currentStageId)
   const hasFoundation = layoutStartSeconds(node) != null
   const hasDissolution = layoutEndSeconds(node) != null
-  const hasEndState = hasDissolution || terminalIds.value.has(id)
-  return Boolean(
-    hasFoundation &&
-    hasEndState &&
-    (isEntryRoot || hasLineageLink(node))
-  )
+  const hasEndState = hasDissolution || terminalIds.value.has(String(node.lineageId))
+  return Boolean(hasFoundation && hasEndState)
 }
 
 function hasLineageLink(node) {
@@ -588,7 +597,7 @@ const timelineRangeNodes = computed(() =>
 const unstagedNodes = computed(() =>
   props.readOnly
     ? []
-    : allNodes.value.filter((node) => !isOnTimeline(node) || isFreeAgent(node))
+    : allNodes.value.filter((node) => !isOnTimeline(node))
 )
 
 const timeAxis = computed(() => {
@@ -641,7 +650,10 @@ const timeAxis = computed(() => {
 
 const laneIndexById = computed(() => {
   const axis = timeAxis.value
-  const items = layoutNodes.value
+  // Inside-container members take part in lane packing like any other node:
+  // overlapping constituents get their own lane instead of stacking in a
+  // single column inside the container box.
+  const items = [...layoutNodes.value, ...insideContainerNodes.value]
     .map((node) => {
       const id = String(node.lineageId)
       const rawStart = layoutStartSeconds(node)
@@ -846,21 +858,20 @@ const laneOptions = computed(() => {
 
 const worldWidth = computed(() => timeAxis.value.worldWidth)
 
+// Cards are vertically centered inside their lane band: the offset is half
+// the leftover space once the tallest measured card is accounted for.
+const laneCardHeight = computed(() => {
+  const heights = Object.values(cardHeights.value)
+  return heights.length ? Math.max(...heights) : (props.readOnly ? 102 : 150)
+})
+const laneCardOffset = computed(() =>
+  Math.max(0, Math.round((HISTORICAL_LINEAGE_LAYOUT.rowGap - laneCardHeight.value) / 2))
+)
+
 const containerMetrics = computed(() => {
   if (!hasContainer.value) return null
-  const cardOffset = Math.round((HISTORICAL_LINEAGE_LAYOUT.rowGap - 150) / 2)
-  const parentTop = 30 + cardOffset
-  const memberCount = insideContainerNodes.value.length
-  const sovereignRowsBottom = parentTop +
-    laneIndexById.value.sovereignLaneCount * HISTORICAL_LINEAGE_LAYOUT.rowGap
-  const memberTop = Math.max(
-    parentTop + (currentCardHeight.value || 130) + HISTORICAL_LINEAGE_LAYOUT.containerMemberGap,
-    sovereignRowsBottom
-  )
-  const containerBottom = memberCount
-    ? memberTop + (memberCount - 1) * HISTORICAL_LINEAGE_LAYOUT.containerRowGap + 124 + 30
-    : null
-  return { parentTop, containerBottom, memberCount, cardOffset }
+  const cardOffset = laneCardOffset.value
+  return { parentTop: 30 + cardOffset, cardOffset }
 })
 
 const worldHeight = computed(() => {
@@ -870,19 +881,7 @@ const worldHeight = computed(() => {
   const metrics = containerMetrics.value
   let base
   if (props.readOnly || metrics || sovereignCount) {
-    if (metrics) {
-      const lowerLanes = Math.max(0, count - sovereignCount)
-      const lowerStart = Math.max(
-        metrics.containerBottom == null
-          ? 0
-          : metrics.containerBottom + HISTORICAL_LINEAGE_LAYOUT.rowGap - 154,
-        metrics.parentTop + sovereignCount * HISTORICAL_LINEAGE_LAYOUT.rowGap
-      )
-      const lastLaneTop = lowerLanes
-        ? lowerStart + (lowerLanes - 1) * HISTORICAL_LINEAGE_LAYOUT.rowGap
-        : Math.max(metrics.parentTop, metrics.containerBottom || metrics.parentTop)
-      base = Math.max(380, lastLaneTop + 200 + axisStrip)
-    } else if (sovereignCount) {
+    if (metrics || sovereignCount) {
       base = Math.max(
         380,
         (count - 1) * HISTORICAL_LINEAGE_LAYOUT.rowGap + 30 + axisStrip + 200
@@ -893,7 +892,7 @@ const worldHeight = computed(() => {
   } else {
     base = Math.max(1800, effectiveNodes.value.length * HISTORICAL_LINEAGE_LAYOUT.rowGap + 240)
   }
-  return Math.max(base, insideContainerNodes.value.length * HISTORICAL_LINEAGE_LAYOUT.containerRowGap + 400)
+  return base
 })
 
 function panBounds() {
@@ -936,23 +935,15 @@ const laneOrigins = computed(() => {
   const sovereignCount = laneIndexById.value.sovereignLaneCount
   const metrics = containerMetrics.value
   if (metrics || sovereignCount) {
-    const cardOffset = metrics?.cardOffset ?? Math.round((HISTORICAL_LINEAGE_LAYOUT.rowGap - 150) / 2)
+    const cardOffset = metrics?.cardOffset ?? laneCardOffset.value
     const parentTop = metrics?.parentTop ?? 30 + cardOffset
-    const lowerStart = Math.max(
-      metrics?.containerBottom == null
-        ? 0
-        : metrics.containerBottom + HISTORICAL_LINEAGE_LAYOUT.rowGap - 154,
-      parentTop + sovereignCount * HISTORICAL_LINEAGE_LAYOUT.rowGap
-    )
     return Array.from({ length: count }, (_, index) =>
-      index < sovereignCount
-        ? parentTop + index * HISTORICAL_LINEAGE_LAYOUT.rowGap
-        : lowerStart + (index - sovereignCount) * HISTORICAL_LINEAGE_LAYOUT.rowGap
+      parentTop + index * HISTORICAL_LINEAGE_LAYOUT.rowGap
     )
   }
   const available = Math.max(0, worldHeight.value - 46 - 40)
   const startY = Math.max(30, Math.round((available - count * HISTORICAL_LINEAGE_LAYOUT.rowGap) / 2))
-  const cardOffset = Math.round((HISTORICAL_LINEAGE_LAYOUT.rowGap - 150) / 2)
+  const cardOffset = laneCardOffset.value
   return Array.from({ length: count }, (_, index) => startY + index * HISTORICAL_LINEAGE_LAYOUT.rowGap + cardOffset)
 })
 
@@ -972,14 +963,13 @@ const laneBands = computed(() => {
     contentRight = Math.max(contentRight, pos.x + width)
   }
   const bandWidth = Math.min(worldWidth.value, Math.round(contentRight + leftOverhang))
-  const cardOffset = containerMetrics.value?.cardOffset ??
-    Math.round((HISTORICAL_LINEAGE_LAYOUT.rowGap - 150) / 2)
+  const cardOffset = containerMetrics.value?.cardOffset ?? laneCardOffset.value
   const tops = origins.map((origin) => Math.max(0, origin - cardOffset))
   return tops
     .map((top, index) => ({
       index,
       top,
-      height: (index + 1 < tops.length ? tops[index + 1] : worldHeight.value) - top,
+      height: HISTORICAL_LINEAGE_LAYOUT.rowGap,
       width: bandWidth
     }))
     .filter((band) => band.height > 0)
@@ -1046,7 +1036,9 @@ const screenGuides = computed(() => {
   }
   const guidedNodeIds = new Set()
   for (const node of allNodes.value) {
-    if (node.containerKind === 'parent') continue
+    // Externally injected sovereign/constituent stages are partial context —
+    // temporal guides only belong to the map's own historical branches.
+    if (node.containerKind) continue
     const id = String(node.lineageId)
     if (guidedNodeIds.has(id)) continue
     guidedNodeIds.add(id)
@@ -1074,6 +1066,7 @@ const screenGuides = computed(() => {
     if (!HISTORICAL_LINEAGE_EVENT_GUIDE_RELATIONS.has(relation)) continue
     const source = nodeById.value.get(link.from)
     const target = nodeById.value.get(link.to)
+    if (source?.containerKind || target?.containerKind) continue
     const targetStart = target ? layoutStartSeconds(target) : null
     const sourceEnd = source ? layoutEndSeconds(source) : null
     const eventSeconds =
@@ -1166,7 +1159,7 @@ const cardPositions = computed(() => {
   const laneY = laneOrigins.value
   const { laneOf } = laneIndexById.value
 
-  for (const node of layoutNodes.value) {
+  for (const node of [...layoutNodes.value, ...insideContainerNodes.value]) {
     const id = String(node.lineageId)
     const lane = laneOf.get(id)
     const rawStart = layoutStartSeconds(node)
@@ -1182,65 +1175,6 @@ const cardPositions = computed(() => {
     }
   }
 
-  let embeddedGroupsBottom = 0
-  for (const group of containerGroups.value) {
-    if (!group.embedded) continue
-    const parentPosition = positions[group.parentId]
-    if (!parentPosition) continue
-    const inside = [...group.members].sort((a, b) => {
-      const aStart = layoutStartSeconds(a) ?? Infinity
-      const bStart = layoutStartSeconds(b) ?? Infinity
-      return aStart - bStart || String(a.lineageId).localeCompare(String(b.lineageId))
-    })
-    const parentHeight =
-      cardHeights.value[group.parentId] ||
-      (group.parentId === props.currentStageId ? currentCardHeight.value : 0) ||
-      130
-    const sovereignRowsBottom =
-      (containerMetrics.value?.parentTop ?? parentPosition.y) +
-      laneIndexById.value.sovereignLaneCount * HISTORICAL_LINEAGE_LAYOUT.rowGap
-    let cursorY = Math.max(
-      parentPosition.y + parentHeight + HISTORICAL_LINEAGE_LAYOUT.containerMemberGap,
-      sovereignRowsBottom,
-      embeddedGroupsBottom
-    )
-    inside.forEach((node) => {
-      const id = String(node.lineageId)
-      const rawStart = layoutStartSeconds(node)
-      positions[id] = {
-        x:
-          rawStart == null
-            ? 40
-            : Math.max(
-                40,
-                Math.min(axis.worldWidth - cardWidth.value - 40, axis.xFor(rawStart))
-              ),
-        y: Math.max(30, Math.min(worldHeight.value - 190, cursorY))
-      }
-      if (props.readOnly) {
-        const transitionStart = layoutStartSeconds(node)
-        for (const link of effectiveLinks.value) {
-          const predecessorId = String(link.from)
-          if (
-            String(link.to) !== id ||
-            !['continuity', 'refoundation'].includes(link.relation || 'continuity') ||
-            group.members.some((member) => String(member.lineageId) === predecessorId)
-          ) continue
-          const predecessor = nodeById.value.get(predecessorId)
-          const predecessorEnd = predecessor ? layoutEndSeconds(predecessor) : null
-          const predecessorPosition = positions[predecessorId]
-          if (
-            predecessorPosition && predecessorEnd != null && transitionStart != null &&
-            Math.abs(predecessorEnd - transitionStart) <= HISTORICAL_LINEAGE_LAYOUT.laneSuccessionToleranceSeconds
-          ) {
-            positions[predecessorId] = { ...predecessorPosition, y: positions[id].y }
-          }
-        }
-      }
-      cursorY += (cardHeights.value[node.lineageId] || 124) + HISTORICAL_LINEAGE_LAYOUT.containerMemberGap
-    })
-    embeddedGroupsBottom = cursorY
-  }
   return positions
 })
 
@@ -1315,7 +1249,12 @@ const miniStageInfo = computed(() => {
     const start = layoutStartSeconds(node)
     const end = layoutEndSeconds(node)
     if (start == null || end == null || end <= start) continue
-    const spanPx = (end - start) * axis.pxPerSecond
+    const posX = cardPositions.value[id]?.x
+    // When a foreign stage starts before axisMin, cardPositions clamps its left
+    // edge to 40px; evaluate its visible span from that clamped x so it collapses
+    // to a minimal card instead of overlapping the next stage.
+    const spanPx =
+      posX != null ? Math.max(0, axis.xFor(end) - posX) : (end - start) * axis.pxPerSecond
     if (spanPx >= cardWidth.value) continue
     candidates.push({ id, start, spanPx, lane: laneOf.get(id) })
   }
@@ -1402,7 +1341,7 @@ const cardWidths = computed(() => {
       continue
     }
     const end = layoutEndSeconds(node) ?? axis.now
-    const spanPx = (end - start) * axis.pxPerSecond
+    const spanPx = Math.max(0, axis.xFor(end) - position.x)
     const maxRight = isForeignStageNode(node) ? axis.xFor(axis.axisMax) : axis.worldWidth - 20
     const maxWidth = Math.max(contentWidth, maxRight - position.x)
     widths[id] =
@@ -1581,6 +1520,20 @@ const containerBands = computed(() => {
     )
     const parentPosition = cardPositions.value[group.parentId]
     if (!parentPosition) continue
+    // Identity keys of this group's sovereign: injected sovereigns answer to
+    // their constituentEntry, own-map sovereigns to the entry context. A
+    // member's coverage strip only paints when its relation actually targets
+    // this sovereign — a node can sit inside the container geometrically while
+    // answering to a different (nested) sovereign.
+    const sovereignKeys = new Set()
+    if (parentNode) {
+      if (parentNode.lineageId) sovereignKeys.add(String(parentNode.lineageId))
+      if (parentNode.entryId) sovereignKeys.add(String(parentNode.entryId))
+      const sovereignEntry = parentNode.constituentEntry || props.entryContext
+      if (sovereignEntry) {
+        for (const key of entryIdentityKeys(sovereignEntry)) sovereignKeys.add(key)
+      }
+    }
     const memberRows = group.members
       .map((node) => ({ node, position: cardPositions.value[String(node.lineageId)] }))
       .filter((row) => row.position)
@@ -1604,27 +1557,46 @@ const containerBands = computed(() => {
         const yBot = next
           ? next.position.y - 8
           : position.y + cardHeight + 24
-        const intervals = (relation ? constituentRelationPhases(relation) : [{ from: null, to: null }])
-          .flatMap((phase) => {
-          const insideStart = Math.max(
-            memberStart ?? -Infinity,
-            group.embedded ? parentStart ?? -Infinity : -Infinity,
-            phase.from ?? -Infinity
-          )
-          const insideEnd = Math.min(
-            memberEnd ?? Infinity,
-            group.embedded ? parentEnd ?? axis.now : axis.now,
-            phase.to ?? Infinity
-          )
-          if (insideStart >= insideEnd) return []
-          let x1 = Number.isFinite(insideStart) ? axis.xFor(insideStart) : position.x
-          let x2 = Number.isFinite(insideEnd) ? axis.xFor(insideEnd) : (group.embedded ? parentRight : timelineRight)
-          const rightLimit = group.embedded ? parentRight : timelineRight
-          x1 = Math.min(Math.max(x1, 0), rightLimit - 10)
-          x2 = Math.min(rightLimit, Math.max(x2, x1 + 10))
-          return [{ x1, x2 }]
-        })
-        if (!intervals.length) return null
+        const memberRelations = normalizeConstituentOfList(node.constituentOf)
+        const relationTargetsSovereign = !sovereignKeys.size || !memberRelations.length ||
+          memberRelations.some((item) => sovereignKeys.has(item.id))
+        const intervals = relationTargetsSovereign
+          ? (relation ? constituentRelationPhases(relation) : [{ from: null, to: null }])
+            .flatMap((phase) => {
+            const insideStart = Math.max(
+              memberStart ?? -Infinity,
+              group.embedded ? parentStart ?? -Infinity : -Infinity,
+              phase.from ?? -Infinity
+            )
+            const insideEnd = Math.min(
+              memberEnd ?? Infinity,
+              group.embedded ? parentEnd ?? axis.now : axis.now,
+              phase.to ?? Infinity
+            )
+            if (insideStart >= insideEnd) return []
+            let x1 = Number.isFinite(insideStart) ? axis.xFor(insideStart) : position.x
+            let x2 = Number.isFinite(insideEnd) ? axis.xFor(insideEnd) : (group.embedded ? parentRight : timelineRight)
+            const rightLimit = group.embedded ? parentRight : timelineRight
+            x1 = Math.min(Math.max(x1, 0), rightLimit - 10)
+            x2 = Math.min(rightLimit, Math.max(x2, x1 + 10))
+            return [{ x1, x2 }]
+          })
+          : []
+        if (!intervals.length) {
+          // Members answering to a different sovereign stay inside this
+          // container's band but get no coverage strip of this sovereign's
+          // color — their own sovereign's group paints theirs.
+          if (relationTargetsSovereign) return null
+          return {
+            node,
+            position,
+            intervals,
+            x1: position.x,
+            x2: position.x + (cardWidths.value[String(node.lineageId)] ?? cardWidth.value),
+            yTop,
+            yBot
+          }
+        }
         return {
           node,
           position,
@@ -1755,6 +1727,10 @@ function constituentMembershipActive(node) {
 // being a constituent of an imported or in-map sovereign during other phases.
 function resolveConstituentParent(node) {
   if (node.containerKind === 'constituent') {
+    // containerInside=false means the node renders inside the container only
+    // as context — it declares no overlapping membership, so it is not a
+    // constituent of that sovereign and gets no constituent tab.
+    if (!node.containerInside) return null
     const parent = nodeById.value.get(String(node.containerParent))
     return {
       name: parent
@@ -2615,32 +2591,7 @@ function keepSelectedCardVisible() {
 
 function validateGraph() {
   const stages = graph.value.nodes.filter((node) => !node.occurrence)
-  const stageIds = new Set(stages.map((node) => String(node.lineageId)))
-  const knownIds = new Set([
-    ...graph.value.nodes.map((node) => String(node.lineageId)),
-    String(props.currentStageId)
-  ])
-  const links = graph.value.links.filter(
-    (link) => knownIds.has(String(link.from)) && knownIds.has(String(link.to))
-  )
-  const currentIds = historicalLineageTerminalIds(
-    graph.value.nodes,
-    links,
-    props.currentStageId
-  )
-  const connected = new Set(currentIds)
-  let frontier = new Set(currentIds)
-  while (frontier.size) {
-    const adjacent = links
-      .filter((link) => frontier.has(link.to))
-      .map((link) => link.from)
-      .filter((id) => !connected.has(id))
-    if (!adjacent.length) break
-    adjacent.forEach((id) => connected.add(id))
-    frontier = new Set(adjacent)
-  }
-  const rootComponent = connectedLineageIds(props.currentStageId, graph.value.nodes, links)
-  return [...stageIds].every((id) => connected.has(id) && rootComponent.has(id))
+  return stages.every((node) => node.ref || layoutStartSeconds(node) != null)
 }
 
 onMounted(() => {
@@ -2941,6 +2892,18 @@ defineExpose({ validateGraph })
               '--container-color': coverage.color
             }"
           ></div>
+          <span
+            v-if="node.truncatedBefore"
+            class="lineage-external-continuation-mark is-before"
+            :style="{ top: `${laneCardHeight / 2}px` }"
+            aria-hidden="true"
+          >[...]</span>
+          <span
+            v-if="node.truncatedAfter"
+            class="lineage-external-continuation-mark is-after"
+            :style="{ top: `${laneCardHeight / 2}px` }"
+            aria-hidden="true"
+          >[...]</span>
           <button
             v-if="miniStageInfo.has(String(node.lineageId))"
             type="button"

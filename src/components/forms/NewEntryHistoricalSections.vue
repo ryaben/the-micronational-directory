@@ -171,5 +171,5 @@ defineExpose({ validateGraph })
 .new-entry-preview--inline h3 { margin: 0 0 14px; }
 .project-preview-selector { display: grid; box-sizing: border-box; width: 180px; max-width: 100%; gap: 5px; margin: 0 0 12px; color: var(--color-muted); font-size: 12px; }
 .project-preview-selector select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 34px; padding: 5px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-surface-raised); font: inherit; }
-@media (max-width: 720px) { .new-entry-preview--inline { position: static; } }
+@media (max-width: 720px) { .new-entry-preview--inline { position: static; margin-top: 14px; } }
 </style>

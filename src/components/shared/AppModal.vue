@@ -10,6 +10,7 @@ const props = defineProps({
   closeDisabled: { type: Boolean, default: false },
   closeOnOutside: { type: Boolean, default: true },
   scrollContent: { type: Boolean, default: false },
+  flushContent: { type: Boolean, default: false },
   nearFullscreen: { type: Boolean, default: false },
   size: {
     type: String,
@@ -67,7 +68,7 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <Transition name="opacity">
       <div v-if="open" class="app-modal-overlay" :class="{ 'app-modal-overlay--near-fullscreen': nearFullscreen }" role="presentation" @click.self="closeOnOutside && close()">
-        <section class="app-modal" :class="{ 'app-modal--wide': size === 'wide' || size === 'lineage', 'app-modal--lineage': size === 'lineage', 'app-modal--scroll-content': scrollContent, 'app-modal--near-fullscreen': nearFullscreen }" role="dialog" aria-modal="true" :aria-label="ariaLabel || title">
+        <section class="app-modal" :class="{ 'app-modal--wide': size === 'wide' || size === 'lineage', 'app-modal--lineage': size === 'lineage', 'app-modal--scroll-content': scrollContent, 'app-modal--flush-content': flushContent, 'app-modal--near-fullscreen': nearFullscreen }" role="dialog" aria-modal="true" :aria-label="ariaLabel || title">
           <header class="app-modal-header" :class="`app-modal-header--${titleAlign}`">
             <div class="app-modal-heading">
               <span v-if="eyebrow" class="app-modal-eyebrow">{{ eyebrow }}</span>
@@ -111,6 +112,6 @@ onBeforeUnmount(() => {
 .app-modal-close:hover { color: #b3261e; border-color: #b3261e; background: color-mix(in srgb, #b3261e 8%, var(--color-surface)); }
 .app-modal-close:disabled { cursor: wait; opacity: .65; }
 .app-modal-content { min-height: 0; overflow: auto; padding: 18px; }
-@media (max-width: 600px) { .app-modal-overlay { padding: 10px; } .app-modal-header { padding: 14px; } .app-modal-header--center .app-modal-heading { width: calc(100% - 96px); } .app-modal-actions { gap: 6px; } .app-modal-content { padding: 14px; } }
-@media (max-width: 900px) and (orientation: landscape) { .app-modal-overlay { padding: 4px; } .app-modal-overlay--near-fullscreen { padding: 0; } .app-modal--wide { width: 100%; height: calc(100dvh - 8px); max-height: calc(100dvh - 8px); border-radius: var(--radius-md); } .app-modal--wide.app-modal--lineage { height: auto; max-height: min(82dvh, 100%); } .app-modal--wide.app-modal--near-fullscreen { height: 100dvh; max-height: 100dvh; border-radius: 0; } .app-modal-header { padding: 8px 12px; } .app-modal--wide .app-modal-content { padding: 8px; } }
+@media (max-width: 600px) { .app-modal-overlay { padding: 10px; } .app-modal-overlay--near-fullscreen { padding: 0; } .app-modal-header { padding: 14px; } .app-modal-header--center .app-modal-heading { width: calc(100% - 96px); } .app-modal-actions { gap: 6px; } .app-modal-content { padding: 14px; } .app-modal--flush-content .app-modal-content { padding: 0; } .app-modal--wide.app-modal--flush-content.app-modal--scroll-content .app-modal-content { padding: 0; } }
+@media (max-width: 900px) and (orientation: landscape) { .app-modal-overlay { padding: 4px; } .app-modal-overlay--near-fullscreen { padding: 0; } .app-modal--wide { width: 100%; height: calc(100dvh - 8px); max-height: calc(100dvh - 8px); border-radius: var(--radius-md); } .app-modal--wide.app-modal--lineage { height: auto; max-height: min(82dvh, 100%); } .app-modal--wide.app-modal--near-fullscreen { height: 100dvh; max-height: 100dvh; border-radius: 0; } .app-modal--flush-content .app-modal-content { padding: 0; } .app-modal--wide.app-modal--flush-content.app-modal--scroll-content .app-modal-content { padding: 0; } .app-modal-header { padding: 8px 12px; } .app-modal--wide .app-modal-content { padding: 8px; } }
 </style>

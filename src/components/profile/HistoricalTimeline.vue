@@ -14,9 +14,9 @@ import {
   withParentGraphs
 } from '../../utils/constituentGraphs.js'
 import {
+  constituentRelationPhases,
   entryConstituentRelations,
-  findEntryByReference,
-  rangesOverlap
+  findEntryByReference
 } from '../../utils/constituentOf.js'
 import store from '../../store'
 
@@ -57,17 +57,21 @@ const parentEntry = computed(() => {
     candidates.push({ parent, relation })
   }
   if (!candidates.length) return null
-  const entryStart = timestampSeconds(props.entry.foundationDate)
-  const entryEnd = timestampSeconds(props.entry.dissolutionDate)
-  const covering = candidates.find(({ relation }) =>
-    rangesOverlap(
-      entryStart,
-      entryEnd,
-      Math.max(relation.from ?? -Infinity, relation.range?.start ?? -Infinity),
-      Math.min(relation.to ?? Infinity, relation.range?.end ?? Infinity)
+  // Only follow the parent when the membership still covers the entry's
+  // present (or its dissolution, for defunct entries). A relation that ended
+  // in the past belongs to the entry's own history — the profile should show
+  // its own lineage with the parent injected as context instead of borrowing
+  // the parent's whole map.
+  const referenceSeconds =
+    timestampSeconds(props.entry.dissolutionDate) ?? Math.floor(Date.now() / 1000)
+  const coversReference = (relation) =>
+    constituentRelationPhases(relation).some(
+      (phase) =>
+        (phase.from == null || phase.from <= referenceSeconds) &&
+        (phase.to == null || phase.to >= referenceSeconds)
     )
-  )
-  return (covering || candidates[0]).parent
+  const covering = candidates.find(({ relation }) => coversReference(relation))
+  return covering ? covering.parent : null
 })
 
 const displayEntry = computed(() =>
@@ -86,7 +90,14 @@ const graph = computed(() => {
   const base = displayEntry.value
   const dirs = directories.value
   const result = withParentGraphs(
-    withConstituentGraphs(buildEntryGraph(base, dirs), base, dirs),
+    withConstituentGraphs(
+      buildEntryGraph(base, dirs),
+      base,
+      dirs,
+      // Redirected constituent views show only themselves inside the parent's
+      // container — sibling constituents belong to the parent's own map.
+      parentEntry.value ? props.entry : null
+    ),
     base,
     dirs
   )
@@ -180,6 +191,7 @@ function selectStage(node) {
     :current-date="displayEntry.foundationDate || null"
     :current-stage="{ dissolutionDate: displayEntry.dissolutionDate ?? null }"
     :current-image="displayEntry.flag || displayEntry.logo || ''"
+    :entry-context="displayEntry"
     :entry-type="entryType"
     :read-only="true"
     :expanded-read-only="expanded"

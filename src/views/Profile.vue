@@ -57,7 +57,7 @@ const profileSections = computed(() => [
 ])
 const currentUser = ref(auth.currentUser || user.value || {})
 const pagedEntries = ref([])
-const stageScope = ref('all')
+const stageScope = ref('current')
 const issueSubmissions = ref([])
 const loadingIssueSubmissions = ref(false)
 const submissionsNeedVerification = ref(false)

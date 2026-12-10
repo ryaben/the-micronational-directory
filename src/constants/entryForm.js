@@ -22,6 +22,7 @@ export const TOOLTIP_TITLE_KEYS = Object.freeze({
   Currency: 'currency',
   Foundation: 'foundation',
   Dissolution: 'dissolution',
+  'Historical period': 'period',
   Location: 'location',
   Memberships: 'memberships',
   'Constituent state': 'constituentState',

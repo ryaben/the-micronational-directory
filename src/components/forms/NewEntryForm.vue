@@ -236,8 +236,8 @@ const emit = defineEmits([
                 <template #title>{{ $t('entryForm.messages.incompleteStagesTitle') }}</template>
                 <template #description>{{ $t('entryForm.messages.incompleteStagesIntro') }}</template>
                 <ul>
-                  <li v-for="issue in (stageRequiredErrors || [])" :key="`${issue.name}-${issue.title || ''}-${(issue.fields || []).join(',')}-${issue.unlinked ? 'unlinked' : ''}`">
-                    <strong>{{ issue.name }}</strong><template v-if="issue.title">, {{ issue.title }}</template>: <template v-if="issue.unlinked">{{ $t('entryForm.periods.unlinkedFromLineage') }}<template v-if="issue.fields?.length">; </template></template>{{ stageRequiredFieldsText(issue.fields || []) }}.
+                  <li v-for="issue in (stageRequiredErrors || [])" :key="`${issue.name}-${issue.title || ''}-${(issue.fields || []).join(',')}`">
+                    <strong>{{ issue.name }}</strong><template v-if="issue.title">, {{ issue.title }}</template>: {{ stageRequiredFieldsText(issue.fields || []) }}.
                   </li>
                 </ul>
               </FormAlert>
@@ -322,7 +322,6 @@ import { createFirestoreStyleId } from '../../utils/firestoreStyleId.js'
 import { projectCurrentStage, removeProjectedStageFields } from '../../utils/entryCurrentStage.js'
 import { lineageSnapshotToDraft } from '../../utils/lineageSnapshot.js'
 import {
-  connectedLineageIds,
   historicalLineageTerminalIds,
   reachableLineageTerminalIds
 } from '../../utils/historicalLineageGraph.js'
@@ -371,9 +370,10 @@ export default {
       placeholders.newEntryTypeFictional = Boolean(snapshotStage.typeFictional)
     }
     const localStageIds = new Set(
-      (entry.historicalLineage?.stages || [])
-        .map((stage) => String(stage.id || stage.period?.id || stage.period?.ref || ''))
-        .filter(Boolean)
+      (entry.historicalLineage?.stages || []).flatMap((stage) => [
+        String(stage.id || stage.period?.id || stage.period?.ref || ''),
+        ...(stage.occurrences || []).map((occurrence) => String(occurrence.id || ''))
+      ]).filter(Boolean)
     )
     const shouldExpandLineage = Boolean(
       !this.limited &&
@@ -729,21 +729,10 @@ export default {
         graphNodes.push({ ...this.currentStageDraft, lineageId: String(this.currentStageId) })
       }
       const terminalIds = historicalLineageTerminalIds(graphNodes, links, this.currentStageId)
-      const connected = new Set(terminalIds)
-      let frontier = new Set(terminalIds)
-      while (frontier.size) {
-        const previous = links.filter((link) => frontier.has(link.to)).map((link) => link.from).filter((id) => !connected.has(id))
-        if (!previous.length) break
-        previous.forEach((id) => connected.add(id))
-        frontier = new Set(previous)
-      }
-      const rootComponent = connectedLineageIds(this.currentStageId, graphNodes, links)
-      const rootUnlinked = !connected.has(String(this.currentStageId))
-      if (currentFields.length || rootUnlinked) issues.push({
+      if (currentFields.length) issues.push({
         name: currentName || this.$t('entryForm.periods.stageWithoutName'),
         title: String(this.formPlaceholders.newEntryTitle || '').trim(),
-        fields: currentFields,
-        unlinked: rootUnlinked
+        fields: currentFields
       })
 
       for (const draft of drafts) {
@@ -770,12 +759,10 @@ export default {
           if (!terminalIds.has(String(draft.lineageId)) && timestampSeconds(draft.to) == null) {
             missing.push('dissolution')
           }
-          const unlinked = !connected.has(String(draft.lineageId)) || !rootComponent.has(String(draft.lineageId))
-          if (missing.length || unlinked) issues.push({
+          if (missing.length) issues.push({
             name: occurrenceName || this.$t('entryForm.periods.stageWithoutName'),
             title: String(draft.nameTitle || ownerDraft?.nameTitle || resolvedOwner?.name?.title || '').trim(),
-            fields: missing,
-            unlinked
+            fields: missing
           })
           continue
         }
@@ -820,12 +807,10 @@ export default {
         if (!stageImage || !this.isValidImageUrl(String(stageImage))) missing.push('image')
         if (!Array.isArray(stageLanguages) || !stageLanguages.some((value) => String(value).trim())) missing.push('languages')
         if (!Array.isArray(stageSources) || !stageSources.some((value) => String(value).trim())) missing.push('sources')
-        const unlinked = !connected.has(String(draft.lineageId)) || !rootComponent.has(String(draft.lineageId))
-        if (missing.length || unlinked) issues.push({
+        if (missing.length) issues.push({
           name: stageName || this.$t('entryForm.periods.stageWithoutName'),
           title: stageTitle,
-          fields: missing,
-          unlinked
+          fields: missing
         })
       }
       return issues
@@ -966,7 +951,7 @@ export default {
     requiredStageErrorText() {
       return (this.stageRequiredErrors || []).map((issue) => {
         const fields = Array.isArray(issue.fields) ? issue.fields : []
-        return `${issue.name}${issue.title ? `, ${issue.title}` : ''}: ${fields.map((field) => this.stageRequiredFieldLabel(field)).join(', ')}${issue.unlinked ? `${fields.length ? '; ' : ''}${this.$t('entryForm.periods.unlinkedFromLineage')}` : ''}`
+        return `${issue.name}${issue.title ? `, ${issue.title}` : ''}: ${fields.map((field) => this.stageRequiredFieldLabel(field)).join(', ')}`
       }).join('; ')
     },
     updateEnhancedImage(value) {
