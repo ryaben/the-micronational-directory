@@ -64,6 +64,16 @@ export function draftToPeriodPayload(draft, context, currentImagePath = null) {
     // timestamped file, so the period keeps pointing at its own copy.
     period[imageField] = currentImagePath
   }
+  // The enhanced image is a current-stage-only field persisted inside the
+  // period snapshot (entry-level copies are stripped as projected stage
+  // fields). `enhancedImage` carries the freshest form value; drafts built
+  // from stored nodes may also carry `flagEnhanced`/`logoEnhanced` directly.
+  const isCurrentStageDraft = String(draft.lineageId) === String(context.currentStageId)
+  if (isCurrentStageDraft) {
+    const enhancedField = imageField === 'flag' ? 'flagEnhanced' : 'logoEnhanced'
+    const enhanced = String(draft.enhancedImage ?? draft[enhancedField] ?? '').trim()
+    if (enhanced) period[enhancedField] = enhanced
+  }
   if (draft.advanced || draft.inheritAdditional) {
     const additional = inheritedAdditional || draft
     period.motto = String(additional.motto || '').trim()
@@ -157,7 +167,7 @@ export function buildHistoricalLineagePayload(context, currentImagePath = null, 
     draft.occurrence && (String(draft.lineageId) === String(terminalId) || !ancestorIds || ancestorIds.has(String(draft.lineageId)) ||
       includedStageIds.has(String(draft.occurrenceStageId)) || draft.contextOnly)
   )
-  const payloadContext = { entryType, inheritedPeriodValues }
+  const payloadContext = { entryType, inheritedPeriodValues, currentStageId }
   const serializeOccurrences = (draft) => occurrenceDrafts
     .filter((occurrence) => String(occurrence.occurrenceStageId) === String(draft.lineageId))
     .map((occurrence) => {

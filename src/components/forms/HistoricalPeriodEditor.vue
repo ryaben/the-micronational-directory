@@ -967,7 +967,15 @@ const refLabel = computed(() => {
         </label>
         <div class="uncertainty-field-control">
           <UncertaintyToggle :active="false" disabled />
-          <ImageLoadingInput :model-value="enhancedImage" type="text" inputmode="url" :placeholder="$t('entryForm.imageUrlPlaceholder')" :clear-label="$t('entryForm.clearImageUrl')" :loading-label="$t('entryForm.processingImage')" @input="emit('update:enhanced-image', $event)" @clear="emit('update:enhanced-image', '')" />
+          <div class="new-entry-option-container">
+            <ImageLoadingInput :model-value="enhancedImage" type="text" inputmode="url" :placeholder="$t('entryForm.imageUrlPlaceholder')" :clear-label="$t('entryForm.clearImageUrl')" :loading-label="$t('entryForm.processingImage')" @input="emit('update:enhanced-image', $event)" @clear="emit('update:enhanced-image', '')" />
+            <img
+              v-if="enhancedImage"
+              class="history-flag-preview"
+              :src="enhancedImage"
+              :alt="$t(entryType === 'micronation' ? 'entryForm.flagEnhanced' : 'entryForm.logoEnhanced')"
+            />
+          </div>
         </div>
       </div>
 

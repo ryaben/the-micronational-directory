@@ -364,7 +364,10 @@ const allNodes = computed(() => {
 const nodeById = computed(() => new Map(allNodes.value.map((node) => [node.lineageId, node])))
 
 const inMapConstituentSovereignById = computed(() =>
-  buildInMapConstituentSovereignById({ allNodes: allNodes.value })
+  buildInMapConstituentSovereignById({
+    allNodes: allNodes.value,
+    entries: [...(props.micronationsDirectory || []), ...(props.organizationsDirectory || [])]
+  })
 )
 
 // In-map sovereign -> constituent stage ids, for container rendering and

@@ -2,6 +2,7 @@ import {
   constituentOfMatchesEntry,
   constituentRelationPhases,
   entryIdentityKeys,
+  intervalOverlapSeconds,
   normalizeConstituentOfList,
   rangesOverlap
 } from './constituentOf.js'
@@ -17,7 +18,31 @@ import { HISTORICAL_PARENT_CONTAINER_COLORS } from '../constants/historicalLinea
 // than a directory entry. Resolve each relation to the overlapping node so the
 // map can order the sovereign's lane above its constituents, mirroring the
 // imported-sovereign container layout.
-export function buildInMapConstituentSovereignById({ allNodes }) {
+// Entity-level aliases for in-map sovereign matching: a stage's `entryId` is
+// a source-document id that can change when the entry is re-approved, while
+// `constituentOf` relations keep pointing at the old id. Aliases group every
+// id an entry answers to (entry ids + the entryId of each of its stages) so a
+// relation written against any historical id still reaches the entry's nodes.
+function entryAliasKeys(entry) {
+  const keys = new Set()
+  const push = (value) => {
+    if (value == null || value === '') return
+    const text = String(value).trim()
+    if (text) keys.add(text)
+  }
+  push(entry?.id)
+  push(entry?.directoryId)
+  push(entry?.directoryEntryId)
+  push(entry?.editTargetId)
+  for (const stage of entry?.historicalLineage?.stages || []) {
+    push(stage?.entryId)
+    push(stage?.period?.entryId)
+    for (const occurrence of stage?.occurrences || []) push(occurrence?.entryId)
+  }
+  return keys
+}
+
+export function buildInMapConstituentSovereignById({ allNodes, entries = [] }) {
   // Injected constituent nodes can themselves be sovereigns of other injected
   // nodes (e.g. a redirected view where the viewed entry's own constituent
   // reports to it), so they stay eligible; imported sovereigns ('parent') and
@@ -37,6 +62,9 @@ export function buildInMapConstituentSovereignById({ allNodes }) {
   }
   const identityKeysOf = (node) => {
     const keys = new Set([String(node.lineageId || ''), ownerEntryId(node)])
+    const ownerId = ownerEntryId(node)
+    const aliases = ownerId ? aliasesByOwnerId.get(ownerId) : null
+    if (aliases) for (const alias of aliases) keys.add(alias)
     // Injected nodes belong to another entry: a relation pointing at that
     // entry (or any of its stages) must reach every injected stage of it —
     // phase overlap then picks the era-correct one.
@@ -46,8 +74,20 @@ export function buildInMapConstituentSovereignById({ allNodes }) {
     keys.delete('')
     return keys
   }
-  const overlapSeconds = (startA, endA, startB, endB) =>
-    Math.max(0, Math.min(endA ?? Infinity, endB ?? Infinity) - Math.max(startA ?? -Infinity, startB ?? -Infinity))
+  const overlapSeconds = intervalOverlapSeconds
+  // ownerEntryId -> every alias the owning entry answers to. Entries that
+  // share an alias id (e.g. a stage copied into two lineages) merge their
+  // alias sets — matching then falls back to era overlap.
+  const aliasesByOwnerId = new Map()
+  for (const entry of entries) {
+    const aliases = entryAliasKeys(entry)
+    if (!aliases.size) continue
+    for (const key of aliases) {
+      if (!aliasesByOwnerId.has(key)) aliasesByOwnerId.set(key, new Set())
+      const target = aliasesByOwnerId.get(key)
+      for (const alias of aliases) target.add(alias)
+    }
+  }
   const resolved = new Map()
   for (const node of candidates) {
     const relations = normalizeConstituentOfList(node.constituentOf)

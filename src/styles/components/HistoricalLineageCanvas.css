@@ -263,7 +263,7 @@
   bottom: auto;
 }
 .lineage-screen-guide.is-year {
-  border-left-width: 2px;
+  border-left: 1px solid color-mix(in srgb, var(--color-muted) 22%, transparent);
 }
 .lineage-screen-guide.is-month {
   border-left-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
@@ -395,7 +395,7 @@
   border-left: 1px solid var(--color-border);
 }
 .lineage-axis-tick.is-year {
-  border-left-width: 2px;
+  border-left: 1px solid color-mix(in srgb, var(--color-muted) 22%, transparent);
 }
 .lineage-axis-tick.is-month {
   border-left-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));

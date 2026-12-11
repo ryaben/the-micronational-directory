@@ -572,7 +572,8 @@ export default {
           typeDigital: Boolean(this.formPlaceholders.newEntryTypeDigital),
           typeFictional: Boolean(this.formPlaceholders.newEntryTypeFictional),
           advanced: true,
-          inheritAdditional: false
+          inheritAdditional: false,
+          enhancedImage: this.formPlaceholders.newEntryEnhancedFlag || ''
         },
         entryType: this.entryType,
         inheritedPeriodValues: this.inheritedPeriodValues

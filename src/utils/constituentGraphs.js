@@ -12,6 +12,7 @@ import {
   entryLevelConstituentOf,
   findConstituentEntries,
   findEntryByReference,
+  intervalOverlapSeconds,
   normalizeConstituentOfList,
   constituentRelationPhases,
   rangesOverlap
@@ -164,6 +165,58 @@ export function nodeRangeSeconds(node) {
   }
 }
 
+// Shared tail of every external-graph injection: re-point occurrence owners
+// through the id map, then append the child's internal links — dropping
+// cross-branch edges and duplicates already present in the host graph.
+function appendInjectedLinks({ childNodes, childLinks, idMap, prefix, sharedByOriginalId, linkKeys, links }) {
+  for (const node of childNodes) {
+    if (!node.occurrence || !node.occurrenceStageId) continue
+    const mapped = sharedByOriginalId.get(String(node.lineageId))
+    const mappedOwnerId = idMap.get(String(node.occurrenceStageId))
+    if (mapped && mappedOwnerId) mapped.occurrenceStageId = mappedOwnerId
+  }
+  for (const link of childLinks) {
+    const from = idMap.get(String(link.from))
+    const to = idMap.get(String(link.to))
+    if (!from || !to) continue
+    // Links that touch stages owned by the host graph describe the child's
+    // branch, not this entry's — drop them to avoid bogus cross edges.
+    if (!from.startsWith(prefix) || !to.startsWith(prefix)) continue
+    const key = `${from}\u0000${to}`
+    if (linkKeys.has(key)) continue
+    linkKeys.add(key)
+    links.push({ ...link, from, to })
+  }
+}
+
+// Marks the edge cards of a truncated slice: ellipsis flags on the earliest
+// and latest rendered nodes when the entry's own history continues beyond
+// them on either side (stages that belong to other sovereigns' eras stay on
+// their own maps).
+function markTruncatedEdges(nodes, historyRange) {
+  if (!nodes.length) return
+  let minStart = Infinity
+  let maxEnd = -Infinity
+  let hasOpenEnd = false
+  for (const node of nodes) {
+    const range = nodeRangeSeconds(node)
+    if (range.start != null && range.start < minStart) minStart = range.start
+    if (range.end == null) hasOpenEnd = true
+    else if (range.end > maxEnd) maxEnd = range.end
+  }
+  const truncatedBefore =
+    historyRange.start != null && Number.isFinite(minStart) && historyRange.start < minStart
+  const truncatedAfter =
+    !hasOpenEnd &&
+    (historyRange.end == null ||
+      (Number.isFinite(maxEnd) && historyRange.end > maxEnd))
+  for (const node of nodes) {
+    const range = nodeRangeSeconds(node)
+    node.truncatedBefore = truncatedBefore && range.start === minStart
+    node.truncatedAfter = truncatedAfter && range.end === maxEnd
+  }
+}
+
 export function isSameDirectoryEntry(a, b) {
   if (!a || !b) return false
   const aId = a.id ?? a.directoryId
@@ -289,13 +342,14 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
       let bestOverlap = 0
       for (const candidate of strictSovereignNodes) {
         const candidateRange = nodeRangeSeconds(candidate)
-        const overlap = constituentRelationPhases(relation).reduce((total, phase) => {
-          const memberFrom = Math.max(phase.from ?? -Infinity, range.start ?? -Infinity)
-          const memberTo = Math.min(phase.to ?? Infinity, range.end ?? Infinity)
-          const start = Math.max(memberFrom, candidateRange.start ?? -Infinity)
-          const end = Math.min(memberTo, candidateRange.end ?? Infinity)
-          return total + Math.max(0, end - start)
-        }, 0)
+        const overlap = constituentRelationPhases(relation).reduce((total, phase) =>
+          total + intervalOverlapSeconds(
+            Math.max(phase.from ?? -Infinity, range.start ?? -Infinity),
+            Math.min(phase.to ?? Infinity, range.end ?? Infinity),
+            candidateRange.start,
+            candidateRange.end
+          ),
+        0)
         if (overlap > bestOverlap) {
           best = candidate
           bestOverlap = overlap
@@ -426,49 +480,12 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
     // ellipsis when the member entry's own history continues before the
     // earliest injected stage or after the latest one (stages that belong to
     // other sovereigns' eras and stay on their own maps).
-    if (injectedNodes.length) {
-      const historyRange = entryHistoryRangeSeconds(child)
-      let minStart = Infinity
-      let maxEnd = -Infinity
-      let hasOpenEnd = false
-      for (const injected of injectedNodes) {
-        const range = nodeRangeSeconds(injected)
-        if (range.start != null && range.start < minStart) minStart = range.start
-        if (range.end == null) hasOpenEnd = true
-        else if (range.end > maxEnd) maxEnd = range.end
-      }
-      const truncatedBefore =
-        historyRange.start != null && Number.isFinite(minStart) && historyRange.start < minStart
-      const truncatedAfter =
-        !hasOpenEnd &&
-        (historyRange.end == null ||
-          (Number.isFinite(maxEnd) && historyRange.end > maxEnd))
-      for (const injected of injectedNodes) {
-        const range = nodeRangeSeconds(injected)
-        injected.truncatedBefore = truncatedBefore && range.start === minStart
-        injected.truncatedAfter = truncatedAfter && range.end === maxEnd
-      }
-    }
+    markTruncatedEdges(injectedNodes, entryHistoryRangeSeconds(child))
 
-    for (const node of childNodes) {
-      if (!node.occurrence || !node.occurrenceStageId) continue
-      const mapped = sharedByOriginalId.get(String(node.lineageId))
-      const mappedOwnerId = idMap.get(String(node.occurrenceStageId))
-      if (mapped && mappedOwnerId) mapped.occurrenceStageId = mappedOwnerId
-    }
-
-    for (const link of childGraph.links) {
-      const from = idMap.get(String(link.from))
-      const to = idMap.get(String(link.to))
-      if (!from || !to) continue
-      // Links that touch stages owned by the host graph describe the child's
-      // branch, not this entry's — drop them to avoid bogus cross edges.
-      if (!from.startsWith(prefix) || !to.startsWith(prefix)) continue
-      const key = `${from}\u0000${to}`
-      if (linkKeys.has(key)) continue
-      linkKeys.add(key)
-      links.push({ ...link, from, to })
-    }
+    appendInjectedLinks({
+      childNodes, childLinks: childGraph.links, idMap, prefix,
+      sharedByOriginalId, linkKeys, links
+    })
   })
 
   // Redirected constituent views borrow the sovereign's map as a frame, but
@@ -499,27 +516,7 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
           (link) => !dropped.has(String(link.from)) && !dropped.has(String(link.to))
         )
         const keptOwn = finalNodes.filter((node) => ownIds.has(String(node.lineageId)))
-        const historyRange = entryHistoryRangeSeconds(parentEntry)
-        let minStart = Infinity
-        let maxEnd = -Infinity
-        let hasOpenEnd = false
-        for (const node of keptOwn) {
-          const range = nodeRangeSeconds(node)
-          if (range.start != null && range.start < minStart) minStart = range.start
-          if (range.end == null) hasOpenEnd = true
-          else if (range.end > maxEnd) maxEnd = range.end
-        }
-        const truncatedBefore =
-          historyRange.start != null && Number.isFinite(minStart) && historyRange.start < minStart
-        const truncatedAfter =
-          !hasOpenEnd &&
-          (historyRange.end == null ||
-            (Number.isFinite(maxEnd) && historyRange.end > maxEnd))
-        for (const node of keptOwn) {
-          const range = nodeRangeSeconds(node)
-          node.truncatedBefore = truncatedBefore && range.start === minStart
-          node.truncatedAfter = truncatedAfter && range.end === maxEnd
-        }
+        markTruncatedEdges(keptOwn, entryHistoryRangeSeconds(parentEntry))
       }
     }
   }
@@ -657,49 +654,12 @@ export function withParentGraphs(ownGraph, entry, dirs) {
     // Same truncation markers as constituents: ellipsis on the edge cards
     // where the parent entry's own history continues beyond the injected
     // (membership-overlapping) slice.
-    if (injectedNodes.length) {
-      const historyRange = entryHistoryRangeSeconds(parent)
-      let minStart = Infinity
-      let maxEnd = -Infinity
-      let hasOpenEnd = false
-      for (const injected of injectedNodes) {
-        const range = nodeRangeSeconds(injected)
-        if (range.start != null && range.start < minStart) minStart = range.start
-        if (range.end == null) hasOpenEnd = true
-        else if (range.end > maxEnd) maxEnd = range.end
-      }
-      const truncatedBefore =
-        historyRange.start != null && Number.isFinite(minStart) && historyRange.start < minStart
-      const truncatedAfter =
-        !hasOpenEnd &&
-        (historyRange.end == null ||
-          (Number.isFinite(maxEnd) && historyRange.end > maxEnd))
-      for (const injected of injectedNodes) {
-        const range = nodeRangeSeconds(injected)
-        injected.truncatedBefore = truncatedBefore && range.start === minStart
-        injected.truncatedAfter = truncatedAfter && range.end === maxEnd
-      }
-    }
+    markTruncatedEdges(injectedNodes, entryHistoryRangeSeconds(parent))
 
-    for (const node of parentNodes) {
-      if (!node.occurrence || !node.occurrenceStageId) continue
-      const mapped = sharedByOriginalId.get(String(node.lineageId))
-      const mappedOwnerId = idMap.get(String(node.occurrenceStageId))
-      if (mapped && mappedOwnerId) mapped.occurrenceStageId = mappedOwnerId
-    }
-
-    for (const link of parentGraph.links) {
-      const from = idMap.get(String(link.from))
-      const to = idMap.get(String(link.to))
-      if (!from || !to) continue
-      // Links that touch stages owned by the host graph describe the parent's
-      // branch, not this entry's — drop them to avoid bogus cross edges.
-      if (!from.startsWith(prefix) || !to.startsWith(prefix)) continue
-      const key = `${from}\u0000${to}`
-      if (linkKeys.has(key)) continue
-      linkKeys.add(key)
-      links.push({ ...link, from, to })
-    }
+    appendInjectedLinks({
+      childNodes: parentNodes, childLinks: parentGraph.links, idMap, prefix,
+      sharedByOriginalId, linkKeys, links
+    })
   }
 
   return { ...ownGraph, nodes, links }
