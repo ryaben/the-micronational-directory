@@ -64623,21 +64623,29 @@
     "id": "srlwhBppF5sLgLRjBPCu",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-srlwhBppF5sLgLRjBPCu",
       "stages": [
         {
           "id": "current-srlwhBppF5sLgLRjBPCu",
+          "entryId": "srlwhBppF5sLgLRjBPCu",
           "period": {
+            "id": "current-srlwhBppF5sLgLRjBPCu",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Utor",
               "title": "Imperio de"
             },
+            "foundationDate": {
+              "_seconds": 1230861600
+            },
             "flag": "/images/flags/Utor.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
+            "capital": "Utor",
+            "currency": "Paja utorense",
+            "location": {
+              "latitude": -37.146431790371295,
+              "longitude": -56.8770703983466
+            },
             "type": [
               "Physical"
             ],
@@ -64645,33 +64653,47 @@
               "Spanish",
               "Lufterkenter"
             ],
-            "capital": "Utor",
-            "currency": "Paja utorense",
-            "location": {
-              "latitude": -37.146431790371295,
-              "longitude": -56.8770703983466
-            },
-            "memberships": "",
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "5rQoxvhP6hlUOVNHm1lw",
+                "from": {
+                  "_seconds": 1230915660
+                },
+                "to": {
+                  "_seconds": 1262019660
+                }
+              },
+              {
+                "id": "OxA7L1KMnP5wtxLRmdwg",
+                "from": {
+                  "_seconds": 1262019660
+                }
+              }
+            ],
             "contactInfo": [
               "https://imperioutor.es.tl/Obtener-ciudadan%EDa.htm"
             ],
             "websites": [
               "https://imperioutor.es.tl/",
               "http://micronaciones.wikia.com/wiki/Imperio_Utor"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1230861600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "srlwhBppF5sLgLRjBPCu"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-srlwhBppF5sLgLRjBPCu"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797019347
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T20:02:27Z",
+    "isEdit": true
   },
   {
     "author": "T8M3HrTIvbReGZhAGsCKvqtljpp1",
