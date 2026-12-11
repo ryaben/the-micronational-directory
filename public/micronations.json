@@ -27138,21 +27138,36 @@
     "id": "j0yoZN4z3hrcM2Q9vp4M",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-j0yoZN4z3hrcM2Q9vp4M",
       "stages": [
         {
           "id": "current-j0yoZN4z3hrcM2Q9vp4M",
+          "entryId": "j0yoZN4z3hrcM2Q9vp4M",
           "period": {
+            "id": "current-j0yoZN4z3hrcM2Q9vp4M",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Hansastan",
-              "titleAlt": "Virtual Republic of",
               "main": "Hansastan",
-              "title": "Virtuelle Republik"
+              "title": "Virtuelle Republik",
+              "alt": [
+                {
+                  "main": "Hansastan",
+                  "title": "Virtual Republic of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 960087600
             },
             "flag": "/images/flags/Hansastan.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Hansastan-enhanced-1797004235418-0wnncw.jpg",
             "motto": "",
+            "capital": "Asgard",
+            "currency": "Dinar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital",
               "Fictional"
@@ -27160,33 +27175,30 @@
             "languages": [
               "German"
             ],
-            "capital": "Asgard",
-            "currency": "Dinar",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "https://www.mn-wiki.de/index.php?title=Diskussion:Hansastan"
             ],
             "websites": [
               "http://web.archive.org/web/20050213224014/http://hansastan.de/",
               "https://www.mn-wiki.de/index.php?title=Hansastan"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 960087600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "j0yoZN4z3hrcM2Q9vp4M"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-j0yoZN4z3hrcM2Q9vp4M"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797004169
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:49:30Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -59984,35 +59996,50 @@
     "id": "NTsTErZfXbEZalCYrNk4",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-NTsTErZfXbEZalCYrNk4",
       "stages": [
         {
           "id": "current-NTsTErZfXbEZalCYrNk4",
+          "entryId": "NTsTErZfXbEZalCYrNk4",
           "period": {
+            "id": "current-NTsTErZfXbEZalCYrNk4",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Marxgrado del Sur",
-              "titleAlt": "",
               "main": "Sur de Marxgrado",
-              "title": "República Socialista Soviética del"
+              "title": "República Socialista Soviética del",
+              "alt": [
+                {
+                  "main": "Marxgrado del Sur",
+                  "title": ""
+                },
+                {
+                  "main": "Marxgrado Soveta Socialisma Repusbliko",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1399156800
             },
             "flag": "/images/flags/Sur de Marxgrado.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Sur-de-Marxgrado-enhanced-1797004204178-m8n3kq.jpg",
             "motto": "",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
-            "capital": "25 de Mayo",
-            "currency": "Rublo",
+            "capital": "Ciudad de Marxgrado",
+            "currency": "Rublo marxgradense",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish",
+              "Esperanto"
+            ],
             "memberships": [
-              "AoVCbkpqcw3ryI091pLv"
+              "AoVCbkpqcw3ryI091pLv",
+              "VNR23VNQhYkRcQqoDPbb"
             ],
             "contactInfo": [
               "marxgrado029@gmail.com"
@@ -60020,22 +60047,26 @@
             "websites": [
               "https://marxgradolibre.blogspot.com",
               "https://omu-foro.forosactivos.net/t1175-solicitud-de-ingreso-del-gobierno-provisional-del-sur-de-marxgrado",
-              "http://marxgrado.blogspot.com/2014/05/se-firma-la-paz-y-reconocimiento-con-la.html",
-              "https://metropoliipainia.wordpress.com/2014/05/09/conflicto-en-territorio-de-marxgrado/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1399156800,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "NTsTErZfXbEZalCYrNk4"
+              "https://metropoliipainia.wordpress.com/2014/05/09/conflicto-en-territorio-de-marxgrado/",
+              "https://marxgrado.blogspot.com/",
+              "https://web.archive.org/web/20151212163037/http://marxgrado.wix.com/oficial"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-NTsTErZfXbEZalCYrNk4"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797003262
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:34:23Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
