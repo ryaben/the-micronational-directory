@@ -61487,21 +61487,35 @@
     "id": "t5VCSSbVx9EEGeCFsypm",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-t5VCSSbVx9EEGeCFsypm",
       "stages": [
         {
           "id": "current-t5VCSSbVx9EEGeCFsypm",
+          "entryId": "t5VCSSbVx9EEGeCFsypm",
           "period": {
+            "id": "current-t5VCSSbVx9EEGeCFsypm",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Thaumaturgy",
-              "titleAlt": "Sovereign Republic of",
               "main": "Thaumaturgy",
-              "title": "Songhrati Republic of"
+              "title": "Songhrati Republic of",
+              "alt": [
+                {
+                  "main": "Thaumaturgy",
+                  "title": "Sovereign Republic of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1033095600
             },
             "flag": "/images/flags/Thaumaturgy.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Peace, Solidarity, Integrity, Liberty",
+            "capital": "Mother Teressa Town",
+            "currency": "Thau",
+            "location": {
+              "latitude": 8.38,
+              "longitude": 111.55
+            },
             "type": [
               "Physical",
               "Digital"
@@ -61510,13 +61524,7 @@
               "English",
               "French"
             ],
-            "capital": "Mother Teressa Town",
-            "currency": "Thau",
-            "location": {
-              "latitude": 8.38,
-              "longitude": 111.55
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "Thaustate@yahoo.com"
             ],
@@ -61524,20 +61532,23 @@
               "http://web.archive.org/web/20060206082732/http://www.thauonline.info:80/mainsite/",
               "http://web.archive.org/web/20040604224220/http://republic-of-thaumaturgy.tk/",
               "http://web.archive.org/web/20021003141805/http://www.expage.com/thaumaturgy"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1033095600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "t5VCSSbVx9EEGeCFsypm"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-t5VCSSbVx9EEGeCFsypm"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796999856
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T14:37:37Z",
+    "isEdit": true
   },
   {
     "author": "UmLCFGAZYgac5QzQp3z5Sd0bMg52",
