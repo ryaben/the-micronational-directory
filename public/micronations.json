@@ -2513,21 +2513,36 @@
     "id": "YIHpqFQTC4dPIVZjIARW",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-YIHpqFQTC4dPIVZjIARW",
       "stages": [
         {
           "id": "current-YIHpqFQTC4dPIVZjIARW",
+          "entryId": "YIHpqFQTC4dPIVZjIARW",
           "period": {
+            "id": "current-YIHpqFQTC4dPIVZjIARW",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Almadraba",
-              "titleAlt": "Königreich",
               "main": "Almadraba",
-              "title": "Kingdom of"
+              "title": "Kingdom of",
+              "alt": [
+                {
+                  "main": "Almadraba",
+                  "title": "Königreich"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 915159600
             },
             "flag": "/images/flags/Almadraba.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Almadraba-enhanced-1797002516354-vkqb7i.jpg",
             "motto": "",
+            "capital": "Sohail City",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -2535,12 +2550,6 @@
               "English",
               "German"
             ],
-            "capital": "Sohail City",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "M&SSR"
             ],
@@ -2549,20 +2558,23 @@
             ],
             "websites": [
               "http://web.archive.org/web/20021016130609/http://www.geocities.com/CapitolHill/7147/indexen.htm"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 915159600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "YIHpqFQTC4dPIVZjIARW"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-YIHpqFQTC4dPIVZjIARW"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797000841
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T14:54:02Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -45769,53 +45781,64 @@
     "id": "nEpaY5cAq6Wf7131iQcH",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-nEpaY5cAq6Wf7131iQcH",
       "stages": [
         {
           "id": "current-nEpaY5cAq6Wf7131iQcH",
+          "entryId": "nEpaY5cAq6Wf7131iQcH",
           "period": {
+            "id": "current-nEpaY5cAq6Wf7131iQcH",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Stronghold Nation",
-              "titleAlt": "",
               "main": "North Shire",
-              "title": ""
+              "alt": [
+                {
+                  "main": "Stronghold Nation",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 988599600
             },
             "flag": "/images/flags/North Shire.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/North-Shire-enhanced-1797002632803-v80rn3.jpg",
             "motto": "Viva La Revolucion!",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "English"
-            ],
             "capital": "",
             "currency": "",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": "",
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "English"
+            ],
+            "memberships": [],
             "contactInfo": [
               "colony_01@yahoo.com"
             ],
             "websites": [
               "http://web.archive.org/web/20010625042400/http://www.geocities.com/Colony_01/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 988599600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "nEpaY5cAq6Wf7131iQcH"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-nEpaY5cAq6Wf7131iQcH"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797001753
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:09:14Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -51897,21 +51920,30 @@
     "id": "6EiIAAisBVO24EcjO9CA",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-6EiIAAisBVO24EcjO9CA",
       "stages": [
         {
           "id": "current-6EiIAAisBVO24EcjO9CA",
+          "entryId": "6EiIAAisBVO24EcjO9CA",
           "period": {
+            "id": "current-6EiIAAisBVO24EcjO9CA",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Prya",
               "title": "République de"
             },
+            "foundationDate": {
+              "_seconds": 976158000
+            },
             "flag": "/images/flags/Prya.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Prya-enhanced-1797002591703-47p84o.jpg",
             "motto": "",
+            "capital": "Kaora",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital",
               "Fictional"
@@ -51919,12 +51951,6 @@
             "languages": [
               "French"
             ],
-            "capital": "Kaora",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "THQNIRTc8JbWJYL7x3KM",
               "ONA",
@@ -51939,20 +51965,23 @@
               "http://web.archive.org/web/20020204212105/http://www.novaprya.fr.st/",
               "https://liberistant.fandom.com/fr/wiki/Prya",
               "http://scanthel.net/wiki/index.php?title=Prya"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 976158000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "6EiIAAisBVO24EcjO9CA"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-6EiIAAisBVO24EcjO9CA"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797001559
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:06:00Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -55034,21 +55063,30 @@
     "id": "KGS10MyhRvsRlv1sKwVI",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-KGS10MyhRvsRlv1sKwVI",
       "stages": [
         {
           "id": "current-KGS10MyhRvsRlv1sKwVI",
+          "entryId": "KGS10MyhRvsRlv1sKwVI",
           "period": {
+            "id": "current-KGS10MyhRvsRlv1sKwVI",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Saint Valentine",
               "title": "Independent Principality of"
             },
+            "foundationDate": {
+              "_seconds": 957322800
+            },
             "flag": "/images/flags/Saint Valentine.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Saint-Valentine-enhanced-1797002666570-b7htic.png",
             "motto": "Land of Love",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Physical",
               "Digital"
@@ -55056,33 +55094,30 @@
             "languages": [
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "US-Embassy@StValentine.com",
               "http://web.archive.org/web/20010210012857/http://stvalentine.com/contact/online.htm"
             ],
             "websites": [
               "http://web.archive.org/web/20010922014417/http://stvalentine.com/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 957322800,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "KGS10MyhRvsRlv1sKwVI"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-KGS10MyhRvsRlv1sKwVI"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797002252
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:17:33Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
