@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 import MemberSource from '../components/directory/MemberSource.vue'
+import UncertaintyToggle from '../components/settings/UncertaintyToggle.vue'
 import CancelIcon from '../components/icons/CancelIcon.vue'
 import FullscreenToggleIcon from '../components/icons/FullscreenToggleIcon.vue'
 import ResetViewIcon from '../components/icons/ResetViewIcon.vue'
@@ -108,6 +109,9 @@ const events = computed(() =>
                 !isCurrent && periodId ? `?stage=${encodeURIComponent(periodId)}` : ''
               }`,
               type,
+              uncertain: (Array.isArray(period.uncertain) ? period.uncertain : []).includes(
+                type === 'founded' ? 'foundationDate' : 'dissolutionDate'
+              ),
               periodName: isCurrent ? name : formatName(period.name) || name
             }
           ]
@@ -553,7 +557,10 @@ onBeforeUnmount(() => {
                     )
                   }}</span>
                 </div>
-                <time :datetime="event.date.toISOString()">{{ $formatDate(event.date) }}</time>
+                <div class="event-date-row">
+                  <UncertaintyToggle v-if="event.uncertain" active disabled />
+                  <time :datetime="event.date.toISOString()">{{ $formatDate(event.date) }}</time>
+                </div>
               </article>
             </Transition>
           </div>
@@ -632,9 +639,12 @@ onBeforeUnmount(() => {
                 )
               }}</span>
             </div>
-            <time :datetime="activeEvent.date.toISOString()">{{
-              $formatDate(activeEvent.date)
-            }}</time>
+            <div class="event-date-row">
+              <UncertaintyToggle v-if="activeEvent.uncertain" active disabled />
+              <time :datetime="activeEvent.date.toISOString()">{{
+                $formatDate(activeEvent.date)
+              }}</time>
+            </div>
           </article>
         </Transition>
       </Teleport>
@@ -975,6 +985,14 @@ onBeforeUnmount(() => {
 .event-popover time {
   color: var(--color-muted);
   font-size: 12px;
+}
+.event-date-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.event-date-row :deep(.uncertainty-toggle) {
+  margin: 0;
 }
 .event-heading {
   display: flex;

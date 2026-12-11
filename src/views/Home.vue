@@ -8,6 +8,8 @@ import LoadingSpinner from '../components/icons/LoadingSpinner.vue'
 import WorldMapIcon from '../components/icons/WorldMapIcon.vue'
 import TimelineIcon from '../components/icons/TimelineIcon.vue'
 import NetworkIcon from '../components/icons/NetworkIcon.vue'
+import MicronationsIcon from '../components/icons/MicronationsIcon.vue'
+import OrganizationsIcon from '../components/icons/OrganizationsIcon.vue'
 import {
   animateDirectoryCardEnter,
   animateDirectoryCardLeave,
@@ -20,14 +22,111 @@ const {
   micronationsDirectory,
   micronationsApprovedDirectory,
   organizationsDirectory,
+  organizationsApprovedDirectory,
+  physicalMicronationsDirectory,
   visibleOrganizations,
   supranationalMicronations,
   directoryCountsLoaded
 } = useDirectoryData()
 const directoryCounts = computed(() => ({
   micronations: micronationsDirectory.value.length,
-  organizations: organizationsDirectory.value.length
+  organizations: organizationsDirectory.value.length,
+  map: physicalMicronationsDirectory.value.length
 }))
+
+const toTimelineDate = (value) => {
+  if (!value) return null
+  const raw = typeof value === 'object' ? value._seconds ?? value.seconds ?? value.date : value
+  if (!raw) return null
+  const date = typeof raw === 'number' ? new Date(raw < 1e12 ? raw * 1000 : raw) : new Date(raw)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+const timelinePeriodEventCount = (period) => {
+  if (!period || typeof period !== 'object') return 0
+  const now = Date.now()
+  return [period.foundationDate, period.dissolutionDate].reduce((count, value) => {
+    const date = toTimelineDate(value)
+    return count + (date && date.getTime() <= now ? 1 : 0)
+  }, 0)
+}
+
+const timelineEntryEventCount = (entry) => {
+  let count = timelinePeriodEventCount(entry)
+  if (entry.historicalLineage?.version === 2) {
+    count += (entry.historicalLineage.stages || []).reduce(
+      (sum, stage) => sum + timelinePeriodEventCount(stage?.period),
+      0
+    )
+  } else {
+    count += (entry.periods || []).reduce((sum, stage) => {
+      const periods = Array.isArray(stage) ? stage : [stage]
+      return (
+        sum + periods.reduce((periodSum, period) => periodSum + timelinePeriodEventCount(period), 0)
+      )
+    }, 0)
+  }
+  return count
+}
+
+const timelineEventCount = computed(() =>
+  [...micronationsApprovedDirectory.value, ...organizationsApprovedDirectory.value].reduce(
+    (sum, entry) => sum + timelineEntryEventCount(entry),
+    0
+  )
+)
+
+const heroCounts = computed(() => ({
+  ...directoryCounts.value,
+  timeline: timelineEventCount.value
+}))
+const heroResources = [
+  {
+    to: '/directory',
+    titleKey: 'nav.micronations',
+    descriptionKey: 'home.resourceMicronationsDesc',
+    icon: MicronationsIcon,
+    image: '/images/home-screenshots/micronations.png',
+    featured: true,
+    countType: 'micronations',
+    countLabelKey: 'home.micronationsCountLabel'
+  },
+  {
+    to: '/organizations',
+    titleKey: 'nav.organizations',
+    descriptionKey: 'home.resourceOrganizationsDesc',
+    icon: OrganizationsIcon,
+    image: '/images/home-screenshots/organizations.png',
+    countType: 'organizations',
+    countLabelKey: 'home.organizationsCountLabel'
+  },
+  {
+    to: '/map',
+    titleKey: 'nav.map',
+    descriptionKey: 'home.resourceMapDesc',
+    icon: WorldMapIcon,
+    image: '/images/home-screenshots/map.png',
+    countType: 'map',
+    countLabelKey: 'home.mapCountLabel'
+  },
+  {
+    to: '/stats/timeline',
+    titleKey: 'nav.timeline',
+    descriptionKey: 'home.resourceTimelineDesc',
+    icon: TimelineIcon,
+    image: '/images/home-screenshots/timeline.png',
+    countType: 'timeline',
+    countLabelKey: 'home.timelineCountLabel'
+  },
+  {
+    to: '/stats/network',
+    titleKey: 'nav.diplomaticNetwork',
+    descriptionKey: 'home.resourceNetworkDesc',
+    icon: NetworkIcon,
+    image: '/images/home-screenshots/dn.png'
+  }
+]
+
 const randomEntry = ref(undefined)
 const approvedEntries = computed(() => micronationsApprovedDirectory.value)
 
@@ -76,7 +175,7 @@ onMounted(async () => {
 <template>
   <section class="site-section">
     <div class="home-hero">
-      <div class="hero-brand-column">
+      <div class="hero-heading">
         <div class="hero-mark">
           <img
             :src="
@@ -90,57 +189,50 @@ onMounted(async () => {
           />
           <span>The Micronational Directory</span>
         </div>
-        <p class="hero-copy">
-          {{ $t('home.heroCopy') }} <b>{{ $t('home.heroTagline') }}</b>
-        </p>
         <span class="hero-version subtle-depth">{{ $t('home.version', { version }) }}</span>
       </div>
-      <div class="hero-navigation-column">
-        <div class="hero-directory-actions">
-          <div class="hero-directory-action">
-            <div class="hero-directory-total">
+      <p class="hero-copy">
+        {{ $t('home.heroCopy') }} <b>{{ $t('home.heroTagline') }}</b>
+      </p>
+      <div class="hero-resource-grid">
+        <router-link
+          v-for="resource in heroResources"
+          :key="resource.to"
+          :to="resource.to"
+          class="hero-resource-card"
+          :class="{ 'hero-resource-card--featured': resource.featured }"
+        >
+          <div class="hero-resource-header">
+            <span class="hero-resource-icon">
+              <component :is="resource.icon" />
+            </span>
+            <span class="hero-resource-title">{{ $t(resource.titleKey) }}</span>
+          </div>
+          <div class="hero-resource-shot">
+            <img
+              v-if="resource.image"
+              :src="resource.image"
+              alt=""
+              class="hero-resource-shot-image"
+            />
+            <component v-else :is="resource.icon" class="hero-resource-shot-icon" />
+          </div>
+          <p class="hero-resource-desc">{{ $t(resource.descriptionKey) }}</p>
+          <div class="hero-resource-footer">
+            <span v-if="resource.countType" class="hero-resource-count">
               <LoadingSpinner
                 v-if="!directoryCountsLoaded"
-                :size="18"
+                :size="14"
                 :label="$t('common.loadingDirectory')"
               />
-              <span v-else class="hero-directory-count-value">{{
-                directoryCounts.micronations
-              }}</span>
-              <span>{{ $t('home.micronationsCountLabel') }}</span>
-            </div>
-            <router-link class="home-action primary" to="/directory"
-              >{{ $t('home.exploreMicronations') }} <span aria-hidden="true">→</span></router-link
-            >
+              <template v-else
+                ><span class="hero-resource-count-value">{{ heroCounts[resource.countType] }}</span>
+                {{ $t(resource.countLabelKey) }}</template
+              >
+            </span>
+            <span class="hero-resource-arrow" aria-hidden="true">→</span>
           </div>
-          <div class="hero-directory-action">
-            <div class="hero-directory-total">
-              <LoadingSpinner
-                v-if="!directoryCountsLoaded"
-                :size="18"
-                :label="$t('common.loadingDirectory')"
-              />
-              <span v-else class="hero-directory-count-value">{{
-                directoryCounts.organizations
-              }}</span>
-              <span>{{ $t('home.organizationsCountLabel') }}</span>
-            </div>
-            <router-link class="home-action primary" to="/organizations"
-              >{{ $t('home.exploreOrganizations') }} <span aria-hidden="true">→</span></router-link
-            >
-          </div>
-        </div>
-        <div class="hero-tools">
-          <router-link class="home-action secondary" to="/map"
-            ><WorldMapIcon />{{ $t('nav.map') }}</router-link
-          >
-          <router-link class="home-action secondary" to="/stats/timeline"
-            ><TimelineIcon />{{ $t('nav.timeline') }}</router-link
-          >
-          <router-link class="home-action secondary" to="/stats/network"
-            ><NetworkIcon />{{ $t('nav.diplomaticNetwork') }}</router-link
-          >
-        </div>
+        </router-link>
       </div>
     </div>
     <div class="home-content-grid">
@@ -230,9 +322,9 @@ onMounted(async () => {
 .home-hero {
   position: relative;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3vw, 28px);
   padding: clamp(24px, 5vw, 48px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
@@ -244,18 +336,18 @@ onMounted(async () => {
     linear-gradient(135deg, var(--color-background-soft), var(--color-surface));
 }
 
-.hero-brand-column {
+.hero-heading {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding-right: clamp(20px, 3vw, 36px);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
 }
 
 .hero-mark {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 15px;
   font-size: 18px;
   font-weight: 600;
 }
@@ -275,15 +367,15 @@ onMounted(async () => {
 }
 
 .hero-copy {
-  max-width: 800px;
+  max-width: 72ch;
   margin: 0;
   color: var(--color-muted);
   font-size: clamp(16px, 2vw, 19px);
 }
 
 .hero-version {
-  margin-top: auto;
-  padding: 12px 16px;
+  flex-shrink: 0;
+  padding: 8px 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -292,100 +384,163 @@ onMounted(async () => {
   font-weight: 800;
 }
 
-.hero-navigation-column {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-  margin-left: 0;
-  padding: 8px 0 8px clamp(20px, 3vw, 36px);
-  border-left: 1px solid var(--color-border);
-}
-
-.hero-directory-actions {
+.hero-resource-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.hero-directory-action {
+.hero-resource-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    transform var(--transition-base) ease,
+    border-color var(--transition-base) ease,
+    box-shadow var(--transition-base) ease;
 }
 
-.hero-directory-total {
+.hero-resource-card--featured {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-accent) 9%, var(--color-surface)),
+    var(--color-surface) 55%
+  );
+}
+
+.hero-resource-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.hero-resource-card--featured:hover {
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.hero-resource-header {
   display: flex;
-  min-height: 36px;
   align-items: center;
-  gap: 7px;
-  color: var(--color-muted);
-  font-size: 14px;
+  gap: 10px;
+  min-width: 0;
 }
 
-.hero-directory-count-value {
-  color: var(--color-heading);
-  font-size: 22px;
-  font-variant-numeric: tabular-nums;
+.hero-resource-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--color-accent);
+}
+
+.hero-resource-icon svg {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.hero-resource-title {
+  font-size: 15px;
   font-weight: 700;
 }
 
-.hero-tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.hero-resource-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.hero-resource-count-value {
+  color: var(--color-heading);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.hero-resource-footer {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  margin-top: 20px;
-  padding-top: 18px;
+  margin-top: auto;
+  padding-top: 10px;
   border-top: 1px solid var(--color-border);
 }
 
-.hero-tools .home-action {
-  width: 100%;
-  min-width: 0;
-  padding-inline: 10px;
-  text-align: center;
+.hero-resource-arrow {
+  margin-left: auto;
+  color: var(--color-accent);
+  font-weight: 700;
+  transition: transform var(--transition-base) ease;
 }
 
-.hero-tools :deep(svg) {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
+.hero-resource-card:hover .hero-resource-arrow {
+  transform: translateX(3px);
+}
+
+.hero-resource-shot {
+  display: grid;
+  aspect-ratio: 16 / 10;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: radial-gradient(
+      ellipse at 80% 0%,
+      color-mix(in srgb, var(--color-accent) 16%, transparent),
+      transparent 60%
+    ),
+    var(--color-background-soft);
+}
+
+.hero-resource-shot-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(0.6px) brightness(0.88) saturate(0.85) contrast(0.96);
+}
+
+.hero-resource-shot-icon {
+  width: 56px;
+  height: 56px;
+  color: var(--color-text);
+  object-fit: contain;
+  opacity: 0.16;
+}
+
+.hero-resource-desc {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1200px) {
+  .hero-resource-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
   .home-hero {
-    grid-template-columns: 1fr;
-    gap: 22px;
     padding: 26px 20px;
   }
 
-  .hero-brand-column {
-    padding-right: 0;
-  }
-
-  .hero-version {
-    margin-top: 18px;
-  }
-
-  .hero-navigation-column {
-    margin-left: 0;
-    padding: 22px 0 0;
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
+  .hero-resource-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 420px) {
-  .hero-directory-actions {
-    gap: 10px;
-  }
-
-  .hero-directory-action .home-action {
-    min-height: 48px;
-    padding-inline: 8px;
-    font-size: 13px;
+@media (max-width: 480px) {
+  .hero-resource-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -542,10 +697,6 @@ onMounted(async () => {
 
   .desktop-break {
     display: none;
-  }
-
-  .home-hero {
-    padding: 26px 20px;
   }
 }
 </style>
