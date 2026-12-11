@@ -45781,53 +45781,64 @@
     "id": "nEpaY5cAq6Wf7131iQcH",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-nEpaY5cAq6Wf7131iQcH",
       "stages": [
         {
           "id": "current-nEpaY5cAq6Wf7131iQcH",
+          "entryId": "nEpaY5cAq6Wf7131iQcH",
           "period": {
+            "id": "current-nEpaY5cAq6Wf7131iQcH",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Stronghold Nation",
-              "titleAlt": "",
               "main": "North Shire",
-              "title": ""
+              "alt": [
+                {
+                  "main": "Stronghold Nation",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 988599600
             },
             "flag": "/images/flags/North Shire.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/North-Shire-enhanced-1797002632803-v80rn3.jpg",
             "motto": "Viva La Revolucion!",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "English"
-            ],
             "capital": "",
             "currency": "",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": "",
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "English"
+            ],
+            "memberships": [],
             "contactInfo": [
               "colony_01@yahoo.com"
             ],
             "websites": [
               "http://web.archive.org/web/20010625042400/http://www.geocities.com/Colony_01/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 988599600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "nEpaY5cAq6Wf7131iQcH"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-nEpaY5cAq6Wf7131iQcH"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797001753
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:09:14Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
