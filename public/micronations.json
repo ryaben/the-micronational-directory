@@ -2513,21 +2513,36 @@
     "id": "YIHpqFQTC4dPIVZjIARW",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-YIHpqFQTC4dPIVZjIARW",
       "stages": [
         {
           "id": "current-YIHpqFQTC4dPIVZjIARW",
+          "entryId": "YIHpqFQTC4dPIVZjIARW",
           "period": {
+            "id": "current-YIHpqFQTC4dPIVZjIARW",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Almadraba",
-              "titleAlt": "Königreich",
               "main": "Almadraba",
-              "title": "Kingdom of"
+              "title": "Kingdom of",
+              "alt": [
+                {
+                  "main": "Almadraba",
+                  "title": "Königreich"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 915159600
             },
             "flag": "/images/flags/Almadraba.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Almadraba-enhanced-1797002516354-vkqb7i.jpg",
             "motto": "",
+            "capital": "Sohail City",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -2535,12 +2550,6 @@
               "English",
               "German"
             ],
-            "capital": "Sohail City",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "M&SSR"
             ],
@@ -2549,20 +2558,23 @@
             ],
             "websites": [
               "http://web.archive.org/web/20021016130609/http://www.geocities.com/CapitolHill/7147/indexen.htm"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 915159600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "YIHpqFQTC4dPIVZjIARW"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-YIHpqFQTC4dPIVZjIARW"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797000841
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T14:54:02Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
