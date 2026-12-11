@@ -35884,21 +35884,36 @@
     "id": "nWHIFqA0CHXxcdpbrths",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-nWHIFqA0CHXxcdpbrths",
       "stages": [
         {
           "id": "current-nWHIFqA0CHXxcdpbrths",
+          "entryId": "nWHIFqA0CHXxcdpbrths",
           "period": {
+            "id": "current-nWHIFqA0CHXxcdpbrths",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Libereco",
-              "titleAlt": "Micronation of",
               "main": "Libereco",
-              "title": "Mikronacio je"
+              "title": "Mikronacio je",
+              "alt": [
+                {
+                  "main": "Libereco",
+                  "title": "Micronation of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1047504840
             },
             "flag": "/images/flags/Libereco.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Libereco-enhanced-1797004618479-exe1ph.jpg",
             "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -35906,32 +35921,29 @@
               "English",
               "Esperanto"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [],
             "contactInfo": [
               "libereco@earthlink.net"
             ],
             "websites": [
               "https://web.archive.org/web/20040605041747/http://home.earthlink.net/~libereco/index.html"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1047504840,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "nWHIFqA0CHXxcdpbrths"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-nWHIFqA0CHXxcdpbrths"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797004577
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:56:17Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
