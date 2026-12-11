@@ -15,17 +15,37 @@ function unionWorldRects(rects) {
   return { left: minX, top: minY, width: maxX - minX, height: maxY - minY }
 }
 
+// Painted SVG shapes that can extend past the outermost cards: sovereign
+// container outlines wrap member lanes with padding, and edge curves can
+// overshoot the card union. The interactive guide hit-lines span
+// y=-10000..height+10000, so they must stay out of the bounds.
+const PAINTED_SVG_SHAPE_SELECTOR = [
+  '.lineage-container-shape',
+  '.lineage-edge path',
+  '.lineage-present-links path',
+  '.lineage-end-links path'
+].join(', ')
+
 function computeBounds(viewport, frame) {
   const positions = Array.from(viewport.querySelectorAll('.lineage-card-position'))
   const rects = []
+  const pushRect = (element) => {
+    const union = canvasWorldRect(element, frame)
+    rects.push({
+      left: union.left,
+      top: union.top,
+      width: union.width,
+      height: union.height
+    })
+  }
   for (const position of positions) {
     const parts = [position]
     position
-      .querySelectorAll('.lineage-stage-extension, .lineage-container-coverage, .lineage-sovereign-continuity-mark')
+      .querySelectorAll('.lineage-stage-extension, .lineage-container-coverage, .lineage-sovereign-continuity-mark, .lineage-external-continuation-mark, .lineage-state-tabs, .lineage-mini-state-tabs')
       .forEach((element) => parts.push(element))
-    const union = unionWorldRects(parts.map((element) => canvasWorldRect(element, frame)))
-    if (union) rects.push(union)
+    for (const part of parts) pushRect(part)
   }
+  viewport.querySelectorAll(PAINTED_SVG_SHAPE_SELECTOR).forEach(pushRect)
   if (!rects.length) {
     const world = viewport.querySelector('.lineage-world')
     return {
@@ -106,8 +126,6 @@ function drawStageCard(position, scene, imageCache) {
   if (image) drawImage(image, true, imageCache)
 
   const textSelectors = [
-    '.lineage-state-tab-label',
-    '.lineage-mini-state-tab',
     '.lineage-card-text strong',
     '.lineage-card-text span',
     '.lineage-current-pill',
@@ -119,6 +137,54 @@ function drawStageCard(position, scene, imageCache) {
   })
 
   context.restore()
+  drawCardOverlay(position, scene)
+}
+
+// Decorations that live outside the card's clipped rect: sovereign/constituent
+// state tabs ride above the card (translateY(-100%)) and the [...] continuation
+// marks sit past the left/right edges — the card clip would cut them off.
+function drawCardOverlay(position, scene) {
+  const { context, box, paint, drawText } = scene
+
+  const drawPill = (tab) => {
+    const rect = box(tab)
+    if (rect.width <= 0 || rect.height <= 0) return
+    const style = getComputedStyle(tab)
+    context.beginPath()
+    context.roundRect(
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      [6, 6, 0, 0].map((radius) => Math.min(radius, rect.width / 2, rect.height))
+    )
+    context.fillStyle = paint(style.backgroundColor, 'rgba(0,0,0,0)')
+    context.fill()
+    const borderWidth = parseFloat(style.borderWidth) || 0
+    if (borderWidth > 0) {
+      context.strokeStyle = paint(style.borderColor, '#334155')
+      context.lineWidth = borderWidth
+      // State tabs have border-bottom: 0 — stroke only left/top/right so the
+      // pill blends into the card edge like in the UI.
+      context.beginPath()
+      context.moveTo(rect.x, rect.y + rect.height)
+      context.lineTo(rect.x, rect.y)
+      context.lineTo(rect.x + rect.width, rect.y)
+      context.lineTo(rect.x + rect.width, rect.y + rect.height)
+      context.stroke()
+    }
+    // Canvas fillText ignores text-transform — apply it manually.
+    const text =
+      style.textTransform === 'uppercase' ? tab.textContent?.toUpperCase() : undefined
+    drawText(tab, text ?? tab.textContent)
+  }
+
+  position
+    .querySelectorAll('.lineage-state-tab, .lineage-mini-state-tab')
+    .forEach(drawPill)
+  position
+    .querySelectorAll('.lineage-external-continuation-mark')
+    .forEach((mark) => drawText(mark))
 }
 
 function drawViewportGuides(viewport, scene) {
@@ -211,11 +277,17 @@ export async function createLineageMapImage(viewport, padding = 36) {
   const frame = { viewportBounds, transform, zoom: transform.a || 1 }
 
   const bounds = computeBounds(viewport, frame)
+  // The time axis is painted at the very bottom of the canvas, so the bottom
+  // padding must fit the whole axis strip — otherwise it overlaps (and cuts)
+  // the lowest lane whenever the axis is taller than `padding` world units.
+  const axis = viewport.querySelector('.lineage-time-axis')
+  const axisWorldHeight = axis ? axis.getBoundingClientRect().height / frame.zoom : 0
+  const bottomPadding = Math.max(padding, Math.ceil(axisWorldHeight) + 10)
   const scene = await createCanvasExportScene({
     viewport,
     worldSelector: '.lineage-world',
     bounds,
-    padding
+    padding: { top: padding, right: padding, bottom: bottomPadding, left: padding }
   })
 
   try {

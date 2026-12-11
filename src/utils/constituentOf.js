@@ -360,6 +360,13 @@ export function rangesOverlap(startA, endA, startB, endB) {
   return start < end
 }
 
+/** Length in seconds of the intersection of two open-ended ranges. */
+export function intervalOverlapSeconds(startA, endA, startB, endB) {
+  const start = Math.max(startA ?? -Infinity, startB ?? -Infinity)
+  const end = Math.min(endA ?? Infinity, endB ?? Infinity)
+  return Math.max(0, end - start)
+}
+
 /**
  * Drops constituent relations (or phases) that fall entirely outside the
  * stage's own lifetime. A relation window that never overlaps the stage that

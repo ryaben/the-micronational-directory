@@ -141,10 +141,14 @@ export async function createCanvasExportScene({
   const { world, viewportBounds, transform, zoom } = getCanvasWorldTransform(viewport, worldSelector)
 
   const { minX, minY, maxX, maxY } = bounds
-  const originX = minX - padding
-  const originY = minY - padding
-  const width = Math.ceil(maxX - minX + padding * 2)
-  const height = Math.ceil(maxY - minY + padding * 2)
+  const pad =
+    typeof padding === 'number'
+      ? { top: padding, right: padding, bottom: padding, left: padding }
+      : { top: 0, right: 0, bottom: 0, left: 0, ...padding }
+  const originX = minX - pad.left
+  const originY = minY - pad.top
+  const width = Math.ceil(maxX - minX + pad.left + pad.right)
+  const height = Math.ceil(maxY - minY + pad.top + pad.bottom)
 
   const scale = Math.min(maxScale, Math.max(minScale, window.devicePixelRatio || 1))
   const canvas = document.createElement('canvas')
@@ -206,9 +210,9 @@ export async function createCanvasExportScene({
     }
   }
 
-  const drawText = (element) => {
+  const drawText = (element, textOverride) => {
     if (!element) return
-    const text = element.textContent?.trim()
+    const text = (textOverride ?? element.textContent)?.trim()
     if (!text) return
     const rect = box(element)
     if (rect.width <= 0 || rect.height <= 0) return

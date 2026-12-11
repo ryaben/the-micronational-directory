@@ -700,6 +700,7 @@ div.directory-entry-container.selected {
 @media (max-width: 720px) {
   .lineage-toolbar {
     flex-wrap: wrap;
+    justify-content: center;
   }
   .lineage-toolbar-spacer {
     display: none;
@@ -709,7 +710,9 @@ div.directory-entry-container.selected {
     width: 100%;
   }
   .lineage-zoom-actions {
-    margin-left: auto;
+    flex-basis: 100%;
+    margin-left: 0;
+    justify-content: center;
   }
 }
 

@@ -10,8 +10,8 @@ import UncertaintyToggle from '../settings/UncertaintyToggle.vue'
 import store from '../../store'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { buildStages, expandConnectedHistoricalLineage, resolveCurrentStageId } from '../../utils/historicalPeriods.js'
-import { normalizeConstituentOfList, findEntryByReference, resolveConstituentOfStage } from '../../utils/constituentOf.js'
+import { buildStages, expandConnectedHistoricalLineage, resolveCurrentStageId, timestampSeconds } from '../../utils/historicalPeriods.js'
+import { normalizeConstituentOfList, constituentOfScopedToRange, findEntryByReference, resolveConstituentOfStage } from '../../utils/constituentOf.js'
 import { navigateToHistoricalStage } from '../../utils/historicalStageNavigation.js'
 import { hasMapCoordinates } from '../../utils/geography.mjs'
 
@@ -93,9 +93,22 @@ const lineageDirectories = computed(() => ({
 const lineageEntry = computed(() => expandConnectedHistoricalLineage(props.info, lineageDirectories.value))
 const sovereignStates = computed(() => {
   const relations = []
-  const push = (value) => {
-    for (const relation of normalizeConstituentOfList(value)) relations.push(relation)
+  // Stage-level `constituentOf` phases that never overlap the displayed
+  // stage's lifetime are dead data (usually stamped by inheritance): the
+  // editor, the lineage map and this field all scope them away, so the
+  // article must do the same or it would claim a sovereign for a stage
+  // that was never a constituent.
+  const push = (value, range) => {
+    for (const relation of normalizeConstituentOfList(constituentOfScopedToRange(value, range))) relations.push(relation)
   }
+  const periodRange = (period) => ({
+    start: timestampSeconds(period?.foundationDate ?? period?.from),
+    end: timestampSeconds(period?.dissolutionDate ?? period?.defunctionDate ?? period?.to)
+  })
+  const cardRange = (card) => ({
+    start: card?.from ?? timestampSeconds(card?.period?.foundationDate ?? card?.period?.from),
+    end: card?.to ?? timestampSeconds(card?.period?.dissolutionDate ?? card?.period?.defunctionDate ?? card?.period?.to)
+  })
   const info = props.info
   const lineage = info?.historicalLineage
 
@@ -115,21 +128,21 @@ const sovereignStates = computed(() => {
       const occurrence = (owner?.occurrences || []).find(
         (item) => String(item?.id) === String(card.lineageId)
       )
-      push(occurrence?.constituentOf ?? owner?.period?.constituentOf)
+      push(occurrence?.constituentOf ?? owner?.period?.constituentOf, cardRange(card))
     } else {
-      push(card?.period?.constituentOf)
+      push(card?.period?.constituentOf, cardRange(card))
     }
   } else if (lineage?.currentId) {
     const currentId = String(resolveCurrentStageId(info))
     let found = false
     for (const stage of lineage.stages || []) {
       if (String(stage?.id) === currentId) {
-        push(stage?.period?.constituentOf)
+        push(stage?.period?.constituentOf, periodRange(stage?.period))
         found = true
       }
       for (const occurrence of stage?.occurrences || []) {
         if (String(occurrence?.id) === currentId) {
-          push(occurrence?.constituentOf)
+          push(occurrence?.constituentOf, periodRange(occurrence))
           found = true
         }
       }
