@@ -79314,7 +79314,7 @@
       "stages": [
         {
           "id": "mdd7QI3W8dBDPmdwdt6l",
-          "entryId": "6821814906",
+          "entryId": "6902047060",
           "period": {
             "id": "mdd7QI3W8dBDPmdwdt6l",
             "uncertain": [],
@@ -79753,12 +79753,12 @@
             "memberships": [],
             "constituentOf": [
               {
-                "id": "NukYS0cqD6qvIuqdKTGh",
+                "id": "axclXQYCgn1M2u6LHZEL",
                 "from": {
-                  "_seconds": 1293925140
+                  "_seconds": 1293893040
                 },
                 "to": {
-                  "_seconds": 1306971540
+                  "_seconds": 1306939440
                 }
               }
             ],
@@ -80013,9 +80013,18 @@
     "creationDate": {
       "_seconds": 1796529132
     },
-    "createdAt": "2026-12-06T03:52:12Z",
-    "isEdit": false,
-    "id": "to7lsExmT9hWKbSeZSuK"
+    "createdAt": "2026-12-09T17:45:33Z",
+    "isEdit": true,
+    "id": "to7lsExmT9hWKbSeZSuK",
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796838332
+        }
+      }
+    ]
   },
   {
     "id": "EH1t7Ys8kflI4owbGb5K",
@@ -80033,12 +80042,7 @@
             },
             "dissolutionDate": {
               "_seconds": 1260748800
-            },
-            "memberships": [
-              "6E9Z9sTv8se8pE5PzVC9",
-              "EEsHtLuSiHu7KF55EeZT",
-              "Inter-Micronational Union"
-            ]
+            }
           },
           "occurrences": [
             {
@@ -80526,19 +80530,19 @@
           "linkType": "continuity"
         },
         {
-          "from": "POuoVK3xLsmbRCD0JP62",
-          "to": "IvKbaQu26fARBK2Gbf1T",
-          "linkType": "continuity"
-        },
-        {
           "from": "IvKbaQu26fARBK2Gbf1T",
           "to": "BfC1iuZpNSxm7o3H0xVl",
           "linkType": "refoundation"
+        },
+        {
+          "from": "POuoVK3xLsmbRCD0JP62",
+          "to": "IvKbaQu26fARBK2Gbf1T",
+          "linkType": "continuity"
         }
       ]
     },
     "creationDate": {
-      "_seconds": 1796529132
+      "_seconds": 1796838333
     }
   }
 ]
