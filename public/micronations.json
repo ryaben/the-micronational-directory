@@ -41292,84 +41292,32 @@
     "id": "Nu8pRehamETnUPbO2uLA",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-Nu8pRehamETnUPbO2uLA",
       "stages": [
         {
-          "id": "current-Nu8pRehamETnUPbO2uLA",
+          "id": "current-cTln9nG6Srokg0Z2TAHf",
+          "entryId": "FHb9ubNI3oxSNRbUCWNn",
           "period": {
+            "id": "current-cTln9nG6Srokg0Z2TAHf",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Miurer",
-              "title": "Estado de"
+              "title": "Antiguo Estado Virtual de"
             },
-            "flag": "/images/flags/Miurer.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
-            "motto": "Libertas",
-            "type": [
-              "Digital",
-              "Fictional"
-            ],
-            "languages": [
-              "Spanish",
-              "German",
-              "French"
-            ],
-            "capital": "Nueva Hansbruk",
+            "foundationDate": {
+              "_seconds": 1277740440
+            },
+            "dissolutionDate": {
+              "_seconds": 1417449240
+            },
+            "flag": "/images/flags/Miurer Antiguo.jpg",
+            "motto": "Libertas (Freedom)",
+            "capital": "Hansbruk",
             "currency": "Marco de Miurer",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "AoVCbkpqcw3ryI091pLv",
-              "uDRfdkekpniRYxRqLwds"
-            ],
-            "contactInfo": [
-              "estado.miurer@gmail.com"
-            ],
-            "websites": [
-              "https://micronacion-miurer.blogspot.com/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1579737600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "Nu8pRehamETnUPbO2uLA"
-        }
-      ],
-      "links": [],
-      "currentId": "current-Nu8pRehamETnUPbO2uLA"
-    }
-  },
-  {
-    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
-    "creationDate": {
-      "_seconds": 1696272296,
-      "_nanoseconds": 0
-    },
-    "id": "cTln9nG6Srokg0Z2TAHf",
-    "historicalLineage": {
-      "version": 2,
-      "stages": [
-        {
-          "id": "current-cTln9nG6Srokg0Z2TAHf",
-          "period": {
-            "name": {
-              "mainAlt": "A.E.V. Miurer",
-              "titleAlt": "",
-              "title": "Antiguo Estado Virtual de",
-              "main": "Miurer"
-            },
-            "flag": "/images/flags/Miurer Antiguo.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
-            "motto": "Libertas (Freedom)",
             "type": [
               "Digital",
               "Fictional"
@@ -41377,12 +41325,6 @@
             "languages": [
               "Spanish"
             ],
-            "capital": "Hansbruk",
-            "currency": "Marco de Miurer",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "AoVCbkpqcw3ryI091pLv",
               "MUE",
@@ -41395,20 +41337,72 @@
             ],
             "websites": [
               "http://aevmiurer.blogspot.com/"
-            ],
+            ]
+          }
+        },
+        {
+          "id": "current-Nu8pRehamETnUPbO2uLA",
+          "entryId": "Nu8pRehamETnUPbO2uLA",
+          "period": {
+            "id": "current-Nu8pRehamETnUPbO2uLA",
             "uncertain": [],
+            "name": {
+              "main": "Miurer",
+              "title": "Estado de"
+            },
             "foundationDate": {
-              "_seconds": 1277694000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "cTln9nG6Srokg0Z2TAHf"
+              "_seconds": 1579737600
+            },
+            "flag": "/images/flags/Miurer.jpg",
+            "motto": "Libertas",
+            "capital": "Nueva Hansbruk",
+            "currency": "Marco de Miurer",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Digital",
+              "Fictional"
+            ],
+            "languages": [
+              "Spanish",
+              "German",
+              "French"
+            ],
+            "memberships": [
+              "AoVCbkpqcw3ryI091pLv",
+              "uDRfdkekpniRYxRqLwds"
+            ],
+            "contactInfo": [
+              "estado.miurer@gmail.com"
+            ],
+            "websites": [
+              "https://micronacion-miurer.blogspot.com/",
+              "https://microespacio-miurer.blogspot.com/"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-cTln9nG6Srokg0Z2TAHf"
-    }
+      "links": [
+        {
+          "from": "current-cTln9nG6Srokg0Z2TAHf",
+          "to": "current-Nu8pRehamETnUPbO2uLA",
+          "linkType": "refoundation"
+        }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797015370
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T18:56:11Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
