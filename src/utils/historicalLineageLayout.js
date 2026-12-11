@@ -24,7 +24,7 @@ export function layoutEndSeconds(node) {
   return dateSeconds(node.to ?? node.dissolutionDate ?? node.defunctionDate ?? node.end)
 }
 
-export function buildStateTabMap({ nodes, links, isStaged, hasInMapSovereign = false, inMapSovereignIds = null }) {
+export function buildStateTabMap({ nodes, links, isStaged, hasInMapSovereign = false, inMapSovereignIds = null, sovereignStageIds = null }) {
   const hasSovereignContainer = nodes.some((node) => node.containerKind === 'parent')
   const hasConstituentBranches = nodes.some((node) => node.containerKind === 'constituent')
   const hasSovereignContext = hasSovereignContainer || hasInMapSovereign
@@ -95,9 +95,16 @@ export function buildStateTabMap({ nodes, links, isStaged, hasInMapSovereign = f
       const qualifies = role === 'sovereign'
         ? (groupNodes.get(rootId)?.containerKind !== 'parent' || branchNodes.some((node) => node.containerInside))
         : branchNodes.some((node) => node.containerInside || ownMembershipIsActive(node))
-      const visibleStages = branchNodes
+      // The sovereign tab belongs on the stage the container band actually
+      // wraps (the membership-era stage), not blindly on the earliest stage
+      // of the branch — e.g. a federation stage, not the kingdom that
+      // preceded it.
+      const stagedBranch = branchNodes
         .filter(isStaged)
-        .sort((a, b) => (layoutStartSeconds(a) ?? Infinity) - (layoutStartSeconds(b) ?? Infinity))[0]
+        .sort((a, b) => (layoutStartSeconds(a) ?? Infinity) - (layoutStartSeconds(b) ?? Infinity))
+      const visibleStages = stagedBranch.find((node) =>
+        sovereignStageIds?.has(String(node.lineageId))
+      ) || stagedBranch[0]
       if (!qualifies) continue
       if (role === 'constituent') {
         for (const node of branchNodes.filter(isStaged)) {

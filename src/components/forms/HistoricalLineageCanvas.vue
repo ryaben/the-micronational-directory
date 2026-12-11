@@ -450,7 +450,11 @@ function isFreeAgent(node) {
 const mapNodes = computed(() => allNodes.value.filter(isOnTimeline))
 const timelineRangeNodes = computed(() =>
   mapNodes.value.filter((node) =>
-    !node.containerParent && !node.containerKind && !node.contextOnly
+    // On redirected constituent views the viewed entry's injected stages are
+    // the subject of the profile — they bound the time axis together with
+    // the borrowed sovereign frame.
+    node.isViewedEntry ||
+    (!node.containerParent && !node.containerKind && !node.contextOnly)
   )
 )
 const unstagedNodes = computed(() =>
@@ -653,11 +657,18 @@ const screenGuides = computed(() => {
       }
     }
   }
+  // On redirected constituent views the own (unmarked) nodes are the borrowed
+  // sovereign frame — context, not the subject. Temporal guides then come
+  // only from the viewed entry's injected branch.
+  const hasViewedEntry = allNodes.value.some((node) => node.isViewedEntry)
   const guidedNodeIds = new Set()
   for (const node of allNodes.value) {
     // Externally injected sovereign/constituent stages are partial context —
-    // temporal guides only belong to the map's own historical branches.
-    if (node.containerKind) continue
+    // temporal guides only belong to the map's own historical branches. The
+    // viewed entry of a redirected profile counts as own: its stages are the
+    // subject, not context.
+    if (node.containerKind && !node.isViewedEntry) continue
+    if (hasViewedEntry && !node.isViewedEntry) continue
     const id = String(node.lineageId)
     if (guidedNodeIds.has(id)) continue
     guidedNodeIds.add(id)
@@ -685,7 +696,11 @@ const screenGuides = computed(() => {
     if (!HISTORICAL_LINEAGE_EVENT_GUIDE_RELATIONS.has(relation)) continue
     const source = nodeById.value.get(link.from)
     const target = nodeById.value.get(link.to)
-    if (source?.containerKind || target?.containerKind) continue
+    if (
+      (source?.containerKind && !source?.isViewedEntry) ||
+      (target?.containerKind && !target?.isViewedEntry)
+    ) continue
+    if (hasViewedEntry && !(source?.isViewedEntry && target?.isViewedEntry)) continue
     const targetStart = target ? layoutStartSeconds(target) : null
     const sourceEnd = source ? layoutEndSeconds(source) : null
     const eventSeconds =
@@ -804,6 +819,7 @@ const stateTabById = computed(() => {
     hasContainer: hasContainer.value,
     hasInMapSovereign: inMapSovereignTargetsById.value.size > 0,
     inMapSovereignIds: new Set(inMapSovereignTargetsById.value.keys()),
+    sovereignStageIds: new Set(containerGroups.value.map((group) => String(group.parentId))),
     isStaged: isOnTimeline
   })
 })

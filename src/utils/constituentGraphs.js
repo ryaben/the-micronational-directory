@@ -264,6 +264,45 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
     const childGraph = buildEntryGraph(child, dirs)
     const prefix = `constituent:${child.id || child.name?.main || childIndex}:`
     const childCurrentId = String(childGraph.currentStageId)
+    // Redirected views (a member's profile borrowing the sovereign's map)
+    // keep the viewed entry's whole history: it is the subject of the
+    // profile, so its stages are not clipped to the membership window the
+    // way sibling constituents are.
+    const isViewedEntry = Boolean(restrictToEntry) && isSameDirectoryEntry(child, restrictToEntry)
+    // Strict specs answer to the viewed entry, which is itself an injected
+    // node — their containerParent must point at that entry's node (the
+    // sovereign stage card they nest under), not the base graph's current
+    // stage. The era-correct stage is resolved per member below.
+    const strictSovereignNodes = strict
+      ? nodes.filter((node) =>
+          node.constituentEntry && isSameDirectoryEntry(node.constituentEntry, sovereign)
+        )
+      : []
+    const strictFallbackParent = strictSovereignNodes.find((node) => node.constituentIsCurrent) ||
+      strictSovereignNodes[0]
+    const strictParentFor = (node, relation) => {
+      if (!strictSovereignNodes.length || !relation) {
+        return String((strictFallbackParent || { lineageId: ownGraph.currentStageId }).lineageId)
+      }
+      const range = nodeRangeSeconds(node)
+      let best = null
+      let bestOverlap = 0
+      for (const candidate of strictSovereignNodes) {
+        const candidateRange = nodeRangeSeconds(candidate)
+        const overlap = constituentRelationPhases(relation).reduce((total, phase) => {
+          const memberFrom = Math.max(phase.from ?? -Infinity, range.start ?? -Infinity)
+          const memberTo = Math.min(phase.to ?? Infinity, range.end ?? Infinity)
+          const start = Math.max(memberFrom, candidateRange.start ?? -Infinity)
+          const end = Math.min(memberTo, candidateRange.end ?? Infinity)
+          return total + Math.max(0, end - start)
+        }, 0)
+        if (overlap > bestOverlap) {
+          best = candidate
+          bestOverlap = overlap
+        }
+      }
+      return String((best || strictFallbackParent)?.lineageId || ownGraph.currentStageId)
+    }
     const sovereignRange = entryHistoryRangeSeconds(sovereign)
     const parentStart = sovereignRange.start
     const parentEnd = sovereignRange.end
@@ -316,6 +355,13 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
           ) || null
         : null
       const effectiveRelation = ownRelation || inheritedRelation
+      // An inherited window is bounded by the range of the sibling stage that
+      // declares it: membership declared on a later stage (e.g. a federation
+      // era) must not pull earlier, unrelated stages of the same entry onto
+      // this sovereign's map. Mirrors the `relation.range` bound in
+      // `withParentGraphs`.
+      const declaredStart = inheritedRelation ? inheritedRelation.range?.start ?? -Infinity : -Infinity
+      const declaredEnd = inheritedRelation ? inheritedRelation.range?.end ?? Infinity : Infinity
       let overlapsWindow = false
       if (effectiveRelation) {
         const range = nodeRangeSeconds(node)
@@ -323,8 +369,8 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
           rangesOverlap(
             range.start,
             range.end,
-            Math.max(parentStart ?? -Infinity, phase.from ?? -Infinity),
-            Math.min(parentEnd ?? Infinity, phase.to ?? Infinity)
+            Math.max(parentStart ?? -Infinity, phase.from ?? -Infinity, declaredStart),
+            Math.min(parentEnd ?? Infinity, phase.to ?? Infinity, declaredEnd)
           ) || (range.start == null && parentStart == null && phase.from == null)
         )
       }
@@ -333,8 +379,9 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
       // Only the slice of the constituent's history that overlaps the
       // membership window belongs on the sovereign's map — the rest belongs
       // to other sovereigns' eras and stays visible on the constituent's own
-      // map. Shared nodes already rendered by another child are kept.
-      if (!overlapsWindow && !existing) continue
+      // map. Shared nodes already rendered by another child are kept. The
+      // viewed entry of a redirected profile keeps its full history instead.
+      if (!overlapsWindow && !existing && !isViewedEntry) continue
       idMap.set(originalId, prefixedId)
 
       const candidate = {
@@ -342,7 +389,9 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
         id: prefixedId,
         lineageId: prefixedId,
         current: originalId === childCurrentId,
-        containerParent: ownGraph.currentStageId,
+        containerParent: strict
+          ? strictParentFor(node, ownRelation || effectiveRelation)
+          : ownGraph.currentStageId,
         containerKind: 'constituent',
         containerInside: inside,
         constituentRelation: effectiveRelation,
@@ -422,7 +471,60 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
     }
   })
 
-  return { ...ownGraph, nodes, links }
+  // Redirected constituent views borrow the sovereign's map as a frame, but
+  // the sovereign's own stages are context too: keep only the stages that
+  // overlap the viewed entry's membership window and mark the truncated
+  // edges, mirroring the clipping applied to injected constituents.
+  let finalNodes = nodes
+  let finalLinks = links
+  if (restrictToEntry) {
+    const windowPhases = entryConstituentRelations(restrictToEntry)
+      .filter((relation) => constituentOfMatchesEntry(relation, parentEntry))
+      .flatMap((relation) => constituentRelationPhases(relation))
+    if (windowPhases.length) {
+      const ownIds = new Set(ownGraph.nodes.map((node) => String(node.lineageId)))
+      const dropped = new Set()
+      for (const node of nodes) {
+        const id = String(node.lineageId)
+        if (!ownIds.has(id)) continue
+        const range = nodeRangeSeconds(node)
+        const overlaps = windowPhases.some((phase) =>
+          rangesOverlap(range.start, range.end, phase.from, phase.to)
+        )
+        if (!overlaps && id !== String(ownGraph.currentStageId)) dropped.add(id)
+      }
+      if (dropped.size) {
+        finalNodes = nodes.filter((node) => !dropped.has(String(node.lineageId)))
+        finalLinks = links.filter(
+          (link) => !dropped.has(String(link.from)) && !dropped.has(String(link.to))
+        )
+        const keptOwn = finalNodes.filter((node) => ownIds.has(String(node.lineageId)))
+        const historyRange = entryHistoryRangeSeconds(parentEntry)
+        let minStart = Infinity
+        let maxEnd = -Infinity
+        let hasOpenEnd = false
+        for (const node of keptOwn) {
+          const range = nodeRangeSeconds(node)
+          if (range.start != null && range.start < minStart) minStart = range.start
+          if (range.end == null) hasOpenEnd = true
+          else if (range.end > maxEnd) maxEnd = range.end
+        }
+        const truncatedBefore =
+          historyRange.start != null && Number.isFinite(minStart) && historyRange.start < minStart
+        const truncatedAfter =
+          !hasOpenEnd &&
+          (historyRange.end == null ||
+            (Number.isFinite(maxEnd) && historyRange.end > maxEnd))
+        for (const node of keptOwn) {
+          const range = nodeRangeSeconds(node)
+          node.truncatedBefore = truncatedBefore && range.start === minStart
+          node.truncatedAfter = truncatedAfter && range.end === maxEnd
+        }
+      }
+    }
+  }
+
+  return { ...ownGraph, nodes: finalNodes, links: finalLinks }
 }
 
 export function withParentGraphs(ownGraph, entry, dirs) {
