@@ -51909,21 +51909,30 @@
     "id": "6EiIAAisBVO24EcjO9CA",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-6EiIAAisBVO24EcjO9CA",
       "stages": [
         {
           "id": "current-6EiIAAisBVO24EcjO9CA",
+          "entryId": "6EiIAAisBVO24EcjO9CA",
           "period": {
+            "id": "current-6EiIAAisBVO24EcjO9CA",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Prya",
               "title": "République de"
             },
+            "foundationDate": {
+              "_seconds": 976158000
+            },
             "flag": "/images/flags/Prya.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Prya-enhanced-1797002591703-47p84o.jpg",
             "motto": "",
+            "capital": "Kaora",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital",
               "Fictional"
@@ -51931,12 +51940,6 @@
             "languages": [
               "French"
             ],
-            "capital": "Kaora",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "THQNIRTc8JbWJYL7x3KM",
               "ONA",
@@ -51951,20 +51954,23 @@
               "http://web.archive.org/web/20020204212105/http://www.novaprya.fr.st/",
               "https://liberistant.fandom.com/fr/wiki/Prya",
               "http://scanthel.net/wiki/index.php?title=Prya"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 976158000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "6EiIAAisBVO24EcjO9CA"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-6EiIAAisBVO24EcjO9CA"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797001559
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:06:00Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
