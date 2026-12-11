@@ -55063,21 +55063,30 @@
     "id": "KGS10MyhRvsRlv1sKwVI",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-KGS10MyhRvsRlv1sKwVI",
       "stages": [
         {
           "id": "current-KGS10MyhRvsRlv1sKwVI",
+          "entryId": "KGS10MyhRvsRlv1sKwVI",
           "period": {
+            "id": "current-KGS10MyhRvsRlv1sKwVI",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Saint Valentine",
               "title": "Independent Principality of"
             },
+            "foundationDate": {
+              "_seconds": 957322800
+            },
             "flag": "/images/flags/Saint Valentine.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Saint-Valentine-enhanced-1797002666570-b7htic.png",
             "motto": "Land of Love",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Physical",
               "Digital"
@@ -55085,33 +55094,30 @@
             "languages": [
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "US-Embassy@StValentine.com",
               "http://web.archive.org/web/20010210012857/http://stvalentine.com/contact/online.htm"
             ],
             "websites": [
               "http://web.archive.org/web/20010922014417/http://stvalentine.com/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 957322800,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "KGS10MyhRvsRlv1sKwVI"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-KGS10MyhRvsRlv1sKwVI"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797002252
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T15:17:33Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
