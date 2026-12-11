@@ -1,5 +1,15 @@
 const SNAPSHOT_VERSION = 1
 
+export function downloadLineageSnapshot(snapshot, fileName) {
+  const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'text/plain' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = fileName
+  anchor.click()
+  URL.revokeObjectURL(url)
+}
+
 function reviveDate(value) {
   if (typeof value !== 'string' || !value) return value
   const date = new Date(value)
