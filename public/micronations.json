@@ -53086,21 +53086,75 @@
     "id": "OxA7L1KMnP5wtxLRmdwg",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-OxA7L1KMnP5wtxLRmdwg",
       "stages": [
         {
-          "id": "current-OxA7L1KMnP5wtxLRmdwg",
+          "id": "PscJWSNar4RvWr1HDXfF",
+          "entryId": "5rQoxvhP6hlUOVNHm1lw",
           "period": {
+            "id": "PscJWSNar4RvWr1HDXfF",
+            "uncertain": [
+              "foundationDate",
+              "dissolutionDate"
+            ],
             "name": {
-              "mainAlt": "Remedios de Escalada",
-              "titleAlt": "República Monárquica de",
+              "main": "Remedios de Escalada",
+              "title": "República Monárquica de"
+            },
+            "foundationDate": {
+              "_seconds": 1176136020
+            },
+            "dissolutionDate": {
+              "_seconds": 1262018820
+            },
+            "flag": "/images/flags/Remedios-de-Escalada-PscJWSNar4RvWr1HDXfF-flag-1-1797018998254-8rrbm0.jpg",
+            "motto": "",
+            "capital": "Cuarto de Rama",
+            "currency": "Peso remediense",
+            "location": {
+              "latitude": -34.60420083710092,
+              "longitude": -58.45504944835707
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish",
+              "English"
+            ],
+            "memberships": [
+              "AoVCbkpqcw3ryI091pLv",
+              "MwfnYKES7ZMMX1nu4ZEf"
+            ],
+            "contactInfo": [
+              "rmre@live.com.ar"
+            ],
+            "websites": [
+              "https://remediosdeescalada.es.tl/"
+            ]
+          }
+        },
+        {
+          "id": "current-OxA7L1KMnP5wtxLRmdwg",
+          "entryId": "OxA7L1KMnP5wtxLRmdwg",
+          "period": {
+            "id": "current-OxA7L1KMnP5wtxLRmdwg",
+            "uncertain": [],
+            "name": {
               "main": "Remedios de Escalada",
               "title": "República Democrática de"
             },
+            "foundationDate": {
+              "_seconds": 1262019060
+            },
             "flag": "/images/flags/Remedios de Escalada.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
+            "capital": "Patérnica",
+            "currency": "Peso remediense",
+            "location": {
+              "latitude": -34.60327585802089,
+              "longitude": -58.45430609776285
+            },
             "type": [
               "Physical",
               "Digital"
@@ -53110,12 +53164,6 @@
               "English",
               "Lufterkenter"
             ],
-            "capital": "Cuarto de Rama",
-            "currency": "Peso remediense",
-            "location": {
-              "latitude": -34.60327585802089,
-              "longitude": -58.45430609776285
-            },
             "memberships": [
               "AoVCbkpqcw3ryI091pLv",
               "MwfnYKES7ZMMX1nu4ZEf",
@@ -53127,22 +53175,30 @@
             ],
             "websites": [
               "https://remediosdeescalada.forosactivos.net/",
-              "https://remediosdeescalada.es.tl/",
               "https://omu.fandom.com/es/wiki/Remedios_de_Escalada"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1176076800,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "OxA7L1KMnP5wtxLRmdwg"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-OxA7L1KMnP5wtxLRmdwg"
-    }
+      "links": [
+        {
+          "from": "PscJWSNar4RvWr1HDXfF",
+          "to": "current-OxA7L1KMnP5wtxLRmdwg",
+          "linkType": "continuity"
+        }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797018798
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T19:53:19Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
