@@ -51506,28 +51506,47 @@
         "date": {
           "_seconds": 1793343857
         }
+      },
+      {
+        "author": "edfsYnOVy5cCCjKs4FN0rHkhKrb2",
+        "date": {
+          "_seconds": 1797014244
+        }
       }
     ],
-    "createdAt": "2026-10-30T07:04:18Z",
+    "createdAt": "2026-12-11T18:37:24Z",
     "isEdit": true,
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-USrxkZPGLYr0R5hRDJOj",
       "stages": [
         {
           "id": "current-USrxkZPGLYr0R5hRDJOj",
+          "entryId": "USrxkZPGLYr0R5hRDJOj",
           "period": {
+            "id": "current-USrxkZPGLYr0R5hRDJOj",
+            "uncertain": [],
             "name": {
               "main": "Pontunia",
-              "mainAlt": "",
-              "alt": [],
               "title": "Kingdom of",
-              "titleAlt": ""
+              "alt": [
+                {
+                  "main": "Ponchartrain-Maurepas",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1579127700
             },
             "flag": "/images/flags/Pontunia.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Tu Es Tutes (You are Saved)",
+            "capital": "New Rouen",
+            "currency": "Pontunian Livre",
+            "location": {
+              "latitude": 29.997778,
+              "longitude": -90.1775
+            },
             "type": [
               "Physical"
             ],
@@ -51537,12 +51556,6 @@
               "Kouri-Vini",
               "Latin"
             ],
-            "capital": "New Rouen",
-            "currency": "Pontunian Livre",
-            "location": {
-              "latitude": 29.997778,
-              "longitude": -90.1775
-            },
             "memberships": [
               "UoETIjH9FXNvfJ7LfKaT",
               "xjnkOIAI0Gw5YOupV8IH",
@@ -51550,23 +51563,18 @@
               "TtAngjTlZqrcaKce73Pj"
             ],
             "contactInfo": [
-              "https://twitter.com/pontunia"
+              "https://x.com/pontuniagov",
+              "governmentofpontunia@gmail.com"
             ],
             "websites": [
               "https://micronations.wiki/wiki/Kingdom_of_Pontunia"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1579127700
-            }
-          },
-          "current": true,
-          "entryId": "USrxkZPGLYr0R5hRDJOj"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-USrxkZPGLYr0R5hRDJOj"
-    }
+      "links": []
+    },
+    "pageDisplay": false
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
