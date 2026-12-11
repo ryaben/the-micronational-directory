@@ -51963,21 +51963,29 @@
     "id": "ButD5MeZesauuX2iyZ76",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-ButD5MeZesauuX2iyZ76",
       "stages": [
         {
           "id": "current-ButD5MeZesauuX2iyZ76",
+          "entryId": "ButD5MeZesauuX2iyZ76",
           "period": {
+            "id": "current-ButD5MeZesauuX2iyZ76",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
-              "main": "Purple Bunny Federation",
-              "title": ""
+              "main": "Purple Bunny Federation"
+            },
+            "foundationDate": {
+              "_seconds": 944017200
             },
             "flag": "/images/flags/Purple Bunny Federation.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Purple-Bunny-Federation-enhanced-1797002415093-0i4g8c.jpg",
             "motto": "It's Your Nation",
+            "capital": "Kitchengrad",
+            "currency": "Karrot",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital",
               "Fictional"
@@ -51985,12 +51993,6 @@
             "languages": [
               "English"
             ],
-            "capital": "Kitchengrad",
-            "currency": "Karrot",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "LoM",
               "FnEOQFr4BPaGswFwTMM9",
@@ -52002,20 +52004,23 @@
             "websites": [
               "http://web.archive.org/web/20021129090227/http://www.pbfederation.cjb.net/",
               "https://micras.org/mwiki/Purple_Bunny_Federation"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 944017200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "ButD5MeZesauuX2iyZ76"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-ButD5MeZesauuX2iyZ76"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797001121
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T14:58:42Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
