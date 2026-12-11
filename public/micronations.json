@@ -22104,21 +22104,36 @@
     "id": "BJeKg7gSj2ZrIgykulGz",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-BJeKg7gSj2ZrIgykulGz",
       "stages": [
         {
           "id": "current-BJeKg7gSj2ZrIgykulGz",
+          "entryId": "BJeKg7gSj2ZrIgykulGz",
           "period": {
+            "id": "current-BJeKg7gSj2ZrIgykulGz",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Euskania-Printzerria",
-              "titleAlt": "Principality of",
               "main": "Euskania-Printzerria",
-              "title": "Principado de"
+              "title": "Principado de",
+              "alt": [
+                {
+                  "main": "Euskania-Printzerria",
+                  "title": "Principality of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 941425200
             },
             "flag": "/images/flags/Euskania-Printzerria.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Euskania-Printzerria-enhanced-1797025369066-qzk14q.jpg",
             "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -22126,32 +22141,29 @@
               "Spanish",
               "Basque"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "euskania@hotmail.com"
             ],
             "websites": [
               "http://web.archive.org/web/20041113124234/http://personales.com/espana/bilbao/euskania/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 941425200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "BJeKg7gSj2ZrIgykulGz"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-BJeKg7gSj2ZrIgykulGz"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797025289
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T21:41:30Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
