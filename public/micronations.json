@@ -51137,21 +51137,36 @@
     "id": "V0eye9VcT5oMPoYkvIVr",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-V0eye9VcT5oMPoYkvIVr",
       "stages": [
         {
           "id": "current-V0eye9VcT5oMPoYkvIVr",
+          "entryId": "V0eye9VcT5oMPoYkvIVr",
           "period": {
+            "id": "current-V0eye9VcT5oMPoYkvIVr",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Paurtopie",
-              "titleAlt": "Autorité Souveraine de",
               "main": "Plurtopia",
-              "title": "Sovereign Authority of"
+              "title": "Sovereign Authority of",
+              "alt": [
+                {
+                  "main": "Paurtopie",
+                  "title": "Autorité Souveraine de"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 991364400
             },
             "flag": "/images/flags/Plurtopia.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Plurtopia-enhanced-1797023467325-dy5eus.jpg",
             "motto": "Peace, Love, Unity, Respect",
+            "capital": "Edmonton",
+            "currency": "Canadian Dollar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -51160,32 +51175,29 @@
               "French",
               "Spanish"
             ],
-            "capital": "Edmonton",
-            "currency": "Canadian Dollar",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "plurtopia@hotmail.com"
             ],
             "websites": [
               "http://web.archive.org/web/20020915164505/http://www.angelfire.com:80/ab5/plurtopia/index.html"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 991364400,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "V0eye9VcT5oMPoYkvIVr"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-V0eye9VcT5oMPoYkvIVr"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797023440
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T21:10:41Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
