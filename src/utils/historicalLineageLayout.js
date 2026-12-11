@@ -130,6 +130,75 @@ export function hasHistoricalLineagePath(links, fromId, toId) {
   return false
 }
 
+export const LINEAGE_MINI_STATE_TAB_MIN_WIDTH = 112
+export const LINEAGE_MINI_DUAL_TAB_MIN_WIDTH = 150
+// A sovereign node that is also a constituent shows both state tabs, but only
+// when the card is wide enough to hold them side by side.
+export const LINEAGE_DUAL_STATE_TAB_MIN_WIDTH = 300
+
+export function stateTabRoleFor(stateTabById, node) {
+  return stateTabById.get(String(node.lineageId)) || ''
+}
+
+// A sovereign mini takes its own container color; the constituent parent
+// color only styles the constituent tab/strip.
+export function miniContainerColorFor(node, {
+  role,
+  containerColorById,
+  containerParentName,
+  containerParentColor
+}) {
+  if (role === 'sovereign') {
+    return containerColorById.get(String(node.lineageId)) ||
+      containerColorById.get(String(node.containerParent)) || ''
+  }
+  return containerParentColor(node) ||
+    containerColorById.get(String(node.lineageId)) ||
+    containerColorById.get(String(node.containerParent)) || ''
+}
+
+// Coverage strips are opaque so they fully replace whatever container color
+// the card/mini background carries underneath. Full cards are transparent, so
+// their strips render below the card; minis have an opaque background, so
+// theirs render on top.
+export function coverageLayersFor(node, { isMini, coverages }) {
+  return {
+    under: isMini ? [] : coverages,
+    over: isMini ? coverages : []
+  }
+}
+
+export function miniContainerParentFor(node, {
+  role,
+  containerParentName,
+  containerParentColor,
+  miniWidth
+}) {
+  const name = containerParentName(node)
+  if (!name || role !== 'sovereign') return { name: '', color: '' }
+  return miniWidth >= LINEAGE_MINI_DUAL_TAB_MIN_WIDTH
+    ? { name, color: containerParentColor(node) }
+    : { name: '', color: '' }
+}
+
+export function showMiniStateTabFor(node, { role, miniWidth }) {
+  return Boolean(role && miniWidth >= LINEAGE_MINI_STATE_TAB_MIN_WIDTH)
+}
+
+export function cardContainerParentFor(node, {
+  role,
+  containerParentName,
+  containerParentColor,
+  cardWidth
+}) {
+  const name = containerParentName(node)
+  if (!name) return { name: '', color: '' }
+  if (role === 'sovereign' && cardWidth < LINEAGE_DUAL_STATE_TAB_MIN_WIDTH) {
+    return { name: '', color: '' }
+  }
+  return { name, color: containerParentColor(node) }
+}
+
 export function roundedPolygonPath(points, radius, fmt = (value) => value) {
   const count = points.length
   if (count < 3) return ''

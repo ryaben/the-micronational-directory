@@ -412,6 +412,32 @@ export function expandConnectedHistoricalLineage(entry, directories) {
     }
   }
 
+  // Entries included later can retroactively turn earlier stages into plain
+  // references to that entry's current stage: the root entry is processed
+  // before connected entries are discovered, so a stage whose period.ref is
+  // another entry's id only becomes foldable once that entry joins the graph.
+  // Fold those stages now and retarget their links the same way addStages
+  // does, otherwise they render as duplicate cards with dangling edges.
+  let foldedAny = false
+  for (const [id, stage] of [...stagesById.entries()]) {
+    const ref = isPeriodRef(stage?.period) ? String(stage.period.ref) : ''
+    const refCurrentId = ref ? currentStageIdByEntryId.get(ref) : undefined
+    if (!refCurrentId || refCurrentId === id) continue
+    stagesById.delete(id)
+    foldedStageIds.set(id, refCurrentId)
+    foldedAny = true
+  }
+  if (foldedAny) {
+    for (const [key, link] of [...linksByKey.entries()]) {
+      const from = foldedStageIds.get(link.from) ?? link.from
+      const to = foldedStageIds.get(link.to) ?? link.to
+      if (from === link.from && to === link.to) continue
+      linksByKey.delete(key)
+      const nextKey = `${from} ${to}`
+      linksByKey.set(nextKey, preferExplicitLineageLink(linksByKey.get(nextKey), { ...link, from, to }))
+    }
+  }
+
   if (!expanded) return entry
   return {
     ...entry,

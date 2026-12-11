@@ -2903,7 +2903,6 @@
             },
             "memberships": [
               "FnEOQFr4BPaGswFwTMM9",
-              "Natopia",
               "Ux2aO6CimETm9BFmahCv"
             ],
             "contactInfo": [
@@ -2918,6 +2917,9 @@
             "foundationDate": {
               "_seconds": 1078586760,
               "_nanoseconds": 763000000
+            },
+            "constituentOf": {
+              "id": "WZrkY45y04RTAGyME9iI"
             }
           },
           "current": true,
@@ -3109,8 +3111,7 @@
             },
             "memberships": [
               "Z8av0du6b52ym7pR8m55",
-              "MwfnYKES7ZMMX1nu4ZEf",
-              "Asgaria"
+              "MwfnYKES7ZMMX1nu4ZEf"
             ],
             "contactInfo": [
               "gobiernodealtaria@gmail.com"
@@ -3122,6 +3123,9 @@
             "uncertain": [],
             "foundationDate": {
               "_seconds": 1218585600
+            },
+            "constituentOf": {
+              "id": "P4LMAbm9rQLUQeEJXYDI"
             }
           },
           "current": true,
@@ -5643,8 +5647,7 @@
               "longitude": 0
             },
             "memberships": [
-              "XzYpTbk8Go71bwKKoOcd",
-              "FMI"
+              "XzYpTbk8Go71bwKKoOcd"
             ],
             "contactInfo": [
               "http://web.archive.org/web/20110915201559/https://gobiernodeaquitania.webs.com/"
@@ -5658,6 +5661,9 @@
             "foundationDate": {
               "_seconds": 1191196800,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "6QTojFDUNMu0hAzA90iq"
             }
           },
           "current": true,
@@ -7784,8 +7790,7 @@
             },
             "memberships": [
               "1MEpxELfHbh4MJy38J30",
-              "T23RJXQTgkz4qpFoPxKN",
-              "Atlian Empire"
+              "T23RJXQTgkz4qpFoPxKN"
             ],
             "contactInfo": [
               "gobierno.atlia@gmail.com",
@@ -7799,6 +7804,9 @@
             "foundationDate": {
               "_seconds": 1500951600,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "DAKYoorFmTzdNA96OzKO"
             }
           },
           "current": true,
@@ -14385,7 +14393,6 @@
               "longitude": -78.69783852110194
             },
             "memberships": [
-              "Fámira",
               "daDSdC42FtMIO3uedsr1",
               "COS"
             ],
@@ -14400,6 +14407,9 @@
             "foundationDate": {
               "_seconds": 1488074760,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "Ih6ZVpcCPzxpHeP7Nyu0"
             }
           },
           "current": true,
@@ -16118,8 +16128,7 @@
               "longitude": 0
             },
             "memberships": [
-              "MwfnYKES7ZMMX1nu4ZEf",
-              "Asgaria"
+              "MwfnYKES7ZMMX1nu4ZEf"
             ],
             "contactInfo": [
               "https://reinodecorchea.es.tl/Contacto.htm"
@@ -16132,6 +16141,9 @@
             "foundationDate": {
               "_seconds": 1211673600,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "P4LMAbm9rQLUQeEJXYDI"
             }
           },
           "current": true,
@@ -16179,8 +16191,7 @@
               "longitude": 0
             },
             "memberships": [
-              "2Ujjny1B0IyzJM9UEWbz",
-              "Hiperbórea"
+              "2Ujjny1B0IyzJM9UEWbz"
             ],
             "contactInfo": [
               "gobiernodecordeau@gmail.com"
@@ -16193,6 +16204,9 @@
             "foundationDate": {
               "_seconds": 1222128000,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "lYYQpRumlZtq7BknQrzC"
             }
           },
           "current": true,
@@ -16248,8 +16262,7 @@
               "T23RJXQTgkz4qpFoPxKN",
               "N0E5AXfQJ8EghgXwHZms",
               "Union of Micronational Monarchies",
-              "iOnqPbLXjmjVDqhH0Lqs",
-              "Abeldane Empire"
+              "iOnqPbLXjmjVDqhH0Lqs"
             ],
             "contactInfo": [
               "kingdom-coria@mail.com"
@@ -16263,6 +16276,9 @@
             "foundationDate": {
               "_seconds": 1448932080,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "0VKI3fmD4uXnzWAad15o"
             }
           },
           "current": true,
@@ -17815,8 +17831,7 @@
             },
             "memberships": [
               "XzYpTbk8Go71bwKKoOcd",
-              "MwfnYKES7ZMMX1nu4ZEf",
-              "FMI"
+              "MwfnYKES7ZMMX1nu4ZEf"
             ],
             "contactInfo": [
               "imperiodestroy@gmail.com"
@@ -17829,6 +17844,9 @@
             "foundationDate": {
               "_seconds": 1199059200,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "6QTojFDUNMu0hAzA90iq"
             }
           },
           "current": true,
@@ -21785,7 +21803,6 @@
               "longitude": -90.18900954292593
             },
             "memberships": [
-              "Libertalia",
               "EACO"
             ],
             "contactInfo": [
@@ -21798,6 +21815,9 @@
             "foundationDate": {
               "_seconds": 1607299200,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "7bcTVMu2nAvdV8mFInf9"
             }
           },
           "current": true,
@@ -25763,9 +25783,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "Greater Kaleido"
-            ],
+            "memberships": [],
             "contactInfo": [
               "https://www.facebook.com/grammaria.gr/"
             ],
@@ -25777,6 +25795,9 @@
             "foundationDate": {
               "_seconds": 1446816600,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "C5QGtT0qO7oyt8bV4ND2"
             }
           },
           "current": true,
@@ -29076,7 +29097,6 @@
               "longitude": -79.41926769030883
             },
             "memberships": [
-              "Mediolaurentia",
               "PvcWv06P56GnGEs919Jp"
             ],
             "contactInfo": [
@@ -29090,6 +29110,9 @@
             "foundationDate": {
               "_seconds": 1576337220,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "7nNT9t2CU4rZW7TDqojA"
             }
           },
           "current": true,
@@ -30838,8 +30861,7 @@
             },
             "memberships": [
               "8baXmFgEQFp9OnDXxl8U",
-              "CTU",
-              "Templar Kingdom"
+              "CTU"
             ],
             "contactInfo": [
               "https://micronations.wiki/index.php?title=Talk:Kingdom_of_Jerusalem&action=edit&redlink=1"
@@ -30851,6 +30873,9 @@
             "foundationDate": {
               "_seconds": 1301787720,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "ZU5wc0MBt1ehhFJLmmLx"
             }
           },
           "current": true,
@@ -31278,9 +31303,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "Greater Kaleido"
-            ],
+            "memberships": [],
             "contactInfo": [
               "https://twitter.com/kaleido_gov"
             ],
@@ -31291,6 +31314,9 @@
             "foundationDate": {
               "_seconds": 1325393160,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "C5QGtT0qO7oyt8bV4ND2"
             }
           },
           "current": true,
@@ -31779,8 +31805,7 @@
               "longitude": 0
             },
             "memberships": [
-              "Koroska",
-              "Acadame North"
+              "Koroska"
             ],
             "contactInfo": [
               "https://web.archive.org/web/20061126053521/http://www.karantania.8m.com/about_5.html"
@@ -31793,6 +31818,9 @@
             "foundationDate": {
               "_seconds": 1057036800,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "N9Td8lEH6eJyyiRobEnv"
             }
           },
           "current": true,
@@ -32591,9 +32619,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "FMI"
-            ],
+            "memberships": [],
             "contactInfo": [
               "http://khabir.blogactivo.net/"
             ],
@@ -32605,6 +32631,9 @@
             "foundationDate": {
               "_seconds": 1199577600,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "6QTojFDUNMu0hAzA90iq"
             }
           },
           "current": true,
@@ -32655,7 +32684,6 @@
               "longitude": 0
             },
             "memberships": [
-              "Corollia",
               "fqZrRYuiGNPW2hzM2LY4"
             ],
             "contactInfo": [
@@ -32669,6 +32697,9 @@
             "foundationDate": {
               "_seconds": 1598811180,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "3LKK4p2vrXxiuUPQsP37"
             }
           },
           "current": true,
@@ -33067,7 +33098,6 @@
               "longitude": 0
             },
             "memberships": [
-              "Acadame North",
               "LY8hsGyVhtg5AYR0Lo8c"
             ],
             "contactInfo": [
@@ -33081,6 +33111,9 @@
             "foundationDate": {
               "_seconds": 1163340240,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "N9Td8lEH6eJyyiRobEnv"
             }
           },
           "current": true,
@@ -35348,7 +35381,6 @@
               "longitude": 0
             },
             "memberships": [
-              "Abeldane Empire",
               "8s1Ku0OagZrYT9pSSgL3"
             ],
             "contactInfo": [
@@ -35362,6 +35394,9 @@
             "foundationDate": {
               "_seconds": 1324866000,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "0VKI3fmD4uXnzWAad15o"
             }
           },
           "current": true,
@@ -41714,9 +41749,7 @@
               "longitude": 0
             },
             "memberships": [
-              "Abeldane Empire",
-              "Nedlando-Khorașan",
-              "Austenasia"
+              "Nedlando-Khorașan"
             ],
             "contactInfo": [
               "https://twitter.com/monovish"
@@ -41730,7 +41763,15 @@
             "foundationDate": {
               "_seconds": 1303770180,
               "_nanoseconds": 0
-            }
+            },
+            "constituentOf": [
+              {
+                "id": "0VKI3fmD4uXnzWAad15o"
+              },
+              {
+                "id": "fJtvS3S0inJ18IBL0gt7"
+              }
+            ]
           },
           "current": true,
           "entryId": "CqVQXJJzYixqU2Oa8E6O"
@@ -42399,9 +42440,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "Fámira"
-            ],
+            "memberships": [],
             "contactInfo": [
               "https://wiki.micronaciones.com/index.php/Discusión:Catapeltarado_de_Mosaico",
               "gobiernofamirano@gmail.com"
@@ -42413,6 +42452,9 @@
             "foundationDate": {
               "_seconds": 1522890540,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "Ih6ZVpcCPzxpHeP7Nyu0"
             }
           },
           "current": true,
@@ -45946,7 +45988,6 @@
               "longitude": -83.4386883
             },
             "memberships": [
-              "Mediolaurentia",
               "ca2YHbxJDWjUQkHE3bOR",
               "PvcWv06P56GnGEs919Jp"
             ],
@@ -45965,6 +46006,9 @@
             "foundationDate": {
               "_seconds": 1601389500,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "7nNT9t2CU4rZW7TDqojA"
             }
           },
           "current": true,
@@ -48169,9 +48213,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "FMI"
-            ],
+            "memberships": [],
             "contactInfo": [
               "https://micronaciones.fandom.com/wiki/Discusi%C3%B3n:Emirato_de_Oriente"
             ],
@@ -48182,6 +48224,9 @@
             "foundationDate": {
               "_seconds": 1230847020,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "6QTojFDUNMu0hAzA90iq"
             }
           },
           "current": true,
@@ -49716,9 +49761,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "Gotzborg"
-            ],
+            "memberships": [],
             "contactInfo": [
               "seacar@shaw.ca",
               "chriscayton84@yahoo.com",
@@ -49734,6 +49777,9 @@
             "foundationDate": {
               "_seconds": 1003459260,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "R4Gh7cksHp4PWODzJc45"
             }
           },
           "current": true,
@@ -50453,9 +50499,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "New Hessen"
-            ],
+            "memberships": [],
             "contactInfo": [
               "newhessen.fsec@gmail.com"
             ],
@@ -50466,6 +50510,9 @@
             "foundationDate": {
               "_seconds": 1670466480,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "UMcogRreDWMXle34mmc4"
             }
           },
           "current": true,
@@ -52580,9 +52627,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "Westarctica"
-            ],
+            "memberships": [],
             "contactInfo": [
               "grandemir@raphania.net",
               "https://twitter.com/RaphaniaGov"
@@ -52596,6 +52641,9 @@
             "foundationDate": {
               "_seconds": 1171157820,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "LlCrvh9XN0hKHqe6dSkP"
             }
           },
           "current": true,
@@ -59054,8 +59102,7 @@
               "longitude": 159.2547132000701
             },
             "memberships": [
-              "SPOC",
-              "Atlian Empire"
+              "SPOC"
             ],
             "contactInfo": [
               "southernstar.atlia@gmail.com",
@@ -59071,6 +59118,9 @@
             "foundationDate": {
               "_seconds": 1602115200,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "DAKYoorFmTzdNA96OzKO"
             }
           },
           "current": true,
@@ -60841,7 +60891,6 @@
               "longitude": 0
             },
             "memberships": [
-              "FMI",
               "XzYpTbk8Go71bwKKoOcd"
             ],
             "contactInfo": [
@@ -60855,6 +60904,9 @@
             "foundationDate": {
               "_seconds": 1199404800,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "6QTojFDUNMu0hAzA90iq"
             }
           },
           "current": true,
@@ -62096,8 +62148,7 @@
             "memberships": [
               "AoVCbkpqcw3ryI091pLv",
               "VNR23VNQhYkRcQqoDPbb",
-              "MUE",
-              "FMI"
+              "MUE"
             ],
             "contactInfo": [
               "crstitania@hotmail.com"
@@ -62110,6 +62161,9 @@
             "foundationDate": {
               "_seconds": 1200960000,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "6QTojFDUNMu0hAzA90iq"
             }
           },
           "current": true,
@@ -65092,9 +65146,7 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [
-              "Hiperbórea"
-            ],
+            "memberships": [],
             "contactInfo": [
               "https://micronaciones.fandom.com/es/wiki/Discusi%C3%B3n:Vanglad?action=edit&redlink=1"
             ],
@@ -65105,6 +65157,9 @@
             "foundationDate": {
               "_seconds": 1315351740,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "lYYQpRumlZtq7BknQrzC"
             }
           },
           "current": true,
@@ -66802,8 +66857,7 @@
               "BoRXX7EKX9s5IcNwZXp0",
               "Mundo Digital",
               "wP2jmF3hiCMYtVrTLWdD",
-              "Protocolo de Nueva Gales",
-              "Asgaria"
+              "Protocolo de Nueva Gales"
             ],
             "contactInfo": [
               "waterland_republica@hotmail.com"
@@ -66816,6 +66870,9 @@
             "foundationDate": {
               "_seconds": 1095633600,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "P4LMAbm9rQLUQeEJXYDI"
             }
           },
           "current": true,
@@ -68407,7 +68464,6 @@
               "longitude": 0
             },
             "memberships": [
-              "FMI",
               "XzYpTbk8Go71bwKKoOcd"
             ],
             "contactInfo": [
@@ -68421,6 +68477,9 @@
             "foundationDate": {
               "_seconds": 1191710040,
               "_nanoseconds": 0
+            },
+            "constituentOf": {
+              "id": "6QTojFDUNMu0hAzA90iq"
             }
           },
           "current": true,
@@ -71016,9 +71075,7 @@
               "latitude": 35.27,
               "longitude": -119.95
             },
-            "memberships": [
-              "Westarctica"
-            ],
+            "memberships": [],
             "contactInfo": [
               "calsaharaenvoy@gmail.com"
             ],
@@ -71030,6 +71087,9 @@
             "uncertain": [],
             "foundationDate": {
               "_seconds": 1259020800
+            },
+            "constituentOf": {
+              "id": "LlCrvh9XN0hKHqe6dSkP"
             }
           },
           "current": true,
@@ -79908,7 +79968,12 @@
             },
             "dissolutionDate": {
               "_seconds": 1260748800
-            }
+            },
+            "memberships": [
+              "6E9Z9sTv8se8pE5PzVC9",
+              "EEsHtLuSiHu7KF55EeZT",
+              "Inter-Micronational Union"
+            ]
           },
           "occurrences": [
             {
