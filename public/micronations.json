@@ -59383,21 +59383,81 @@
     "id": "VpwjXZPhbcGH18C5zygD",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-VpwjXZPhbcGH18C5zygD",
       "stages": [
         {
-          "id": "current-VpwjXZPhbcGH18C5zygD",
+          "id": "45lbkwAIIFibtfTxnWD1",
+          "entryId": "eQhtE6mCN15TkRhqVjZP",
           "period": {
+            "id": "45lbkwAIIFibtfTxnWD1",
+            "uncertain": [],
             "name": {
-              "mainAlt": "San Charlie",
-              "titleAlt": "Repubblica Federale di",
               "main": "St.Charlie",
-              "title": "Federal Republic of"
+              "title": "Kingdom of",
+              "alt": [
+                {
+                  "main": "St.Charlie",
+                  "title": "Regno di"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 977780700
+            },
+            "dissolutionDate": {
+              "_seconds": 1226785500
+            },
+            "flag": "/images/flags/St.Charlie-45lbkwAIIFibtfTxnWD1-flag-1-1796950788555-1afct2.png",
+            "motto": "Familia, Scientia et Virtus (Family, Knowledge and Virtue)",
+            "capital": "District",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Italian"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Kingdom_of_St.Charlie"
+            ]
+          }
+        },
+        {
+          "id": "current-VpwjXZPhbcGH18C5zygD",
+          "entryId": "6933999956",
+          "period": {
+            "id": "current-VpwjXZPhbcGH18C5zygD",
+            "uncertain": [],
+            "name": {
+              "main": "St.Charlie",
+              "title": "Federal Republic of",
+              "alt": [
+                {
+                  "main": "San Charlie",
+                  "title": "Repubblica Federale di"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1227405600
+            },
+            "dissolutionDate": {
+              "_seconds": 1485035280
             },
             "flag": "/images/flags/St.Charlie.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Risorti dalla rivoluzione",
+            "capital": "City of Tor Pendente",
+            "currency": "Pianeta",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Physical",
               "Digital"
@@ -59406,12 +59466,6 @@
               "Italian",
               "English"
             ],
-            "capital": "City of Tor Pendente",
-            "currency": "Pianeta",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "EEsHtLuSiHu7KF55EeZT",
               "wP2jmF3hiCMYtVrTLWdD",
@@ -59419,26 +59473,37 @@
               "XWap7dONf8bTV2DH5sou"
             ],
             "contactInfo": [
-              "https://micronations.wiki/wiki/Talk:Federal_Republic_of_St.Charlie"
+              "federalaffairs@outlook.com",
+              "https://www.facebook.com/pages/Federal-Republic-of-StCharlie/221036450448"
             ],
             "websites": [
               "https://micronations.wiki/wiki/Federal_Republic_of_St.Charlie",
               "http://web.archive.org/web/20150731072437/http://repubblica-federale-stcharlie.webs.com/",
-              "http://web.archive.org/web/20200218190300/http://stcharlie.wix.com/official"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1227405600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "VpwjXZPhbcGH18C5zygD"
+              "http://web.archive.org/web/20200218190300/http://stcharlie.wix.com/official",
+              "https://stcharlie.weebly.com/"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-VpwjXZPhbcGH18C5zygD"
-    }
+      "links": [
+        {
+          "from": "45lbkwAIIFibtfTxnWD1",
+          "to": "current-VpwjXZPhbcGH18C5zygD",
+          "linkType": "continuity"
+        }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1796950241
+        }
+      }
+    ],
+    "createdAt": "2026-12-11T00:50:42Z",
+    "isEdit": true
   },
   {
     "author": "n2f3JdbUYFXy5U41nr4TkaagyNE2",
