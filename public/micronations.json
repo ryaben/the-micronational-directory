@@ -5506,21 +5506,30 @@
     "id": "xT3zgTwHngGKkmSNvhgr",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-xT3zgTwHngGKkmSNvhgr",
       "stages": [
         {
           "id": "current-xT3zgTwHngGKkmSNvhgr",
+          "entryId": "xT3zgTwHngGKkmSNvhgr",
           "period": {
+            "id": "current-xT3zgTwHngGKkmSNvhgr",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Aquaria",
               "title": "Royal Isle of"
             },
+            "foundationDate": {
+              "_seconds": 1015815600
+            },
             "flag": "/images/flags/Aquaria.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Aquaria-enhanced-1797086910847-3j9o53.jpg",
             "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Physical",
               "Digital",
@@ -5529,12 +5538,6 @@
             "languages": [
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "FnEOQFr4BPaGswFwTMM9"
             ],
@@ -5543,20 +5546,23 @@
             ],
             "websites": [
               "http://web.archive.org/web/20030207114104/http://www.freeaquaria.tk/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1015815600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "xT3zgTwHngGKkmSNvhgr"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-xT3zgTwHngGKkmSNvhgr"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797083740
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T13:55:41Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
