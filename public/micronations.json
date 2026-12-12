@@ -34531,21 +34531,36 @@
     "id": "X6Q0ZgOqk02yDIG8Qgmn",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-X6Q0ZgOqk02yDIG8Qgmn",
       "stages": [
         {
           "id": "current-X6Q0ZgOqk02yDIG8Qgmn",
+          "entryId": "X6Q0ZgOqk02yDIG8Qgmn",
           "period": {
+            "id": "current-X6Q0ZgOqk02yDIG8Qgmn",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Laputa",
-              "titleAlt": "Free Republic of",
               "main": "Laputa",
-              "title": "Freie Republik"
+              "title": "Freie Republik",
+              "alt": [
+                {
+                  "main": "Laputa",
+                  "title": "Free Republic of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 803358000
             },
             "flag": "/images/flags/Laputa.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Laputa-enhanced-1797087004579-ufgroj.jpg",
             "motto": "",
+            "capital": "Lagado",
+            "currency": "Laputian lobe",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital",
               "Fictional"
@@ -34557,12 +34572,6 @@
               "Italian",
               "Romanian"
             ],
-            "capital": "Lagado",
-            "currency": "Laputian lobe",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "CZ6VXwbHGV18S5KlXWGQ"
             ],
@@ -34572,20 +34581,23 @@
             "websites": [
               "https://www.mn-wiki.de/index.php?title=Laputa",
               "http://web.archive.org/web/20230000000000*/http://www.laputa.de/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 803358000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "X6Q0ZgOqk02yDIG8Qgmn"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-X6Q0ZgOqk02yDIG8Qgmn"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797084167
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T14:02:48Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
