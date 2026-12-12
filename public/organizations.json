@@ -5858,5 +5858,49 @@
     "createdAt": "2026-12-12T21:02:40Z",
     "isEdit": false,
     "id": "deLCTHw0N0PGQPHqK9IB"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "FRrZiWIKHwnlHstGRA2I",
+      "stages": [
+        {
+          "id": "FRrZiWIKHwnlHstGRA2I",
+          "entryId": "TRluWBTAe1ush4eXbVuy",
+          "period": {
+            "id": "FRrZiWIKHwnlHstGRA2I",
+            "uncertain": [
+              "foundationDate",
+              "dissolutionDate"
+            ],
+            "name": {
+              "main": "MicroUnión Europa de Naciones",
+              "mainAlt": "MUE"
+            },
+            "foundationDate": {
+              "_seconds": 1230834360
+            },
+            "logo": "/images/logos/MicroUnión-Europa-de-Naciones-1797111618945-4eaxuf.png",
+            "motto": "",
+            "languages": [
+              "Spanish"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://web.archive.org/web/20100107062514/https://mue-foro.foroactivo.net/forum.htm",
+              "https://asturiesoccidental.jimdofree.com/diplomacia/micro-uni%C3%B3n-europea-m-u-e/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797110789
+    },
+    "createdAt": "2026-12-12T21:26:29Z",
+    "isEdit": false,
+    "id": "TRluWBTAe1ush4eXbVuy"
   }
 ]
