@@ -6375,68 +6375,6 @@
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
     "creationDate": {
-      "_seconds": 1693450800,
-      "_nanoseconds": 0
-    },
-    "id": "nn2FqlyPueOuHmKqcbM0",
-    "historicalLineage": {
-      "version": 2,
-      "stages": [
-        {
-          "id": "current-nn2FqlyPueOuHmKqcbM0",
-          "period": {
-            "name": {
-              "mainAlt": "Fitberland",
-              "titleAlt": "República de",
-              "main": "Arizo",
-              "title": "República Popular de"
-            },
-            "flag": "/images/flags/Arizo.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
-            "motto": "",
-            "type": [
-              "Physical",
-              "Digital"
-            ],
-            "languages": [
-              "Spanish",
-              "English"
-            ],
-            "capital": "Ciudad Autonoma de Cork",
-            "currency": "Dinar Arizense",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": [
-              "AoVCbkpqcw3ryI091pLv"
-            ],
-            "contactInfo": [
-              "https://twitter.com/RFitberland"
-            ],
-            "websites": [
-              "http://web.archive.org/web/20160205134439/http://torresrauldejesus.wix.com/fitberland-oficial",
-              "https://micronations.wiki/wiki/People%27s_Republic_of_Arizo"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1432166400,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "nn2FqlyPueOuHmKqcbM0"
-        }
-      ],
-      "links": [],
-      "currentId": "current-nn2FqlyPueOuHmKqcbM0"
-    }
-  },
-  {
-    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
-    "creationDate": {
       "_seconds": 1719513096,
       "_nanoseconds": 0
     },
@@ -15182,34 +15120,39 @@
     "id": "GeKs8l8cDiZMiq5ztL1k",
     "historicalLineage": {
       "version": 2,
+      "currentId": "ncYXmbWCOhcJdjfeeCQN",
       "stages": [
         {
           "id": "current-GeKs8l8cDiZMiq5ztL1k",
+          "entryId": "GeKs8l8cDiZMiq5ztL1k",
           "period": {
+            "id": "current-GeKs8l8cDiZMiq5ztL1k",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Cherniv",
               "title": "República de"
             },
+            "foundationDate": {
+              "_seconds": 1513464000
+            },
+            "dissolutionDate": {
+              "_seconds": 1532970960
+            },
             "flag": "/images/flags/Cherniv.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
-            "type": [
-              "Digital",
-              "Physical"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "Zaratev",
             "currency": "Peso mexicano",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Physical",
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
             "memberships": [
               "AoVCbkpqcw3ryI091pLv",
               "COIM"
@@ -15220,20 +15163,123 @@
             "websites": [
               "https://chernivgov.weebly.com/",
               "https://micronations.wiki/wiki/Republic_of_Cherniv"
-            ],
+            ]
+          }
+        },
+        {
+          "id": "current-nn2FqlyPueOuHmKqcbM0",
+          "entryId": "wpaeL0LSGZWiyLaxmzKk",
+          "period": {
+            "id": "current-nn2FqlyPueOuHmKqcbM0",
             "uncertain": [],
+            "name": {
+              "main": "Arizo",
+              "title": "República Popular de"
+            },
             "foundationDate": {
-              "_seconds": 1513464000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "GeKs8l8cDiZMiq5ztL1k"
+              "_seconds": 1432166400
+            },
+            "dissolutionDate": {
+              "_seconds": 1513444500
+            },
+            "flag": "/images/flags/Arizo.jpg",
+            "motto": "",
+            "capital": "Ciudad Autonoma de Cork",
+            "currency": "Dinar Arizense",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical",
+              "Digital"
+            ],
+            "languages": [
+              "Spanish",
+              "English"
+            ],
+            "memberships": [
+              "AoVCbkpqcw3ryI091pLv"
+            ],
+            "contactInfo": [
+              "https://twitter.com/RFitberland"
+            ],
+            "websites": [
+              "http://web.archive.org/web/20160205134439/http://torresrauldejesus.wix.com/fitberland-oficial",
+              "https://micronations.wiki/wiki/People%27s_Republic_of_Arizo"
+            ]
+          }
+        },
+        {
+          "id": "ncYXmbWCOhcJdjfeeCQN",
+          "entryId": "myhUYu5rVCHWMfX0ptYk",
+          "period": {
+            "id": "ncYXmbWCOhcJdjfeeCQN",
+            "uncertain": [],
+            "name": {
+              "main": "Cherniv",
+              "title": "Empire of",
+              "alt": [
+                {
+                  "main": "Cherniv",
+                  "title": "Imperio de"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1532908800
+            },
+            "flag": "/images/flags/Cherniv-1797107028996-njujgh.png",
+            "motto": "Ab Ordine Libertas",
+            "capital": "Capital State of Zaratev",
+            "currency": "Chernivian Peso, Mexican Peso",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish",
+              "English"
+            ],
+            "memberships": [
+              "AoVCbkpqcw3ryI091pLv"
+            ],
+            "contactInfo": [
+              "chernivgov@gmail.com"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Empire_of_Cherniv"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-GeKs8l8cDiZMiq5ztL1k"
-    }
+      "links": [
+        {
+          "from": "current-nn2FqlyPueOuHmKqcbM0",
+          "to": "current-GeKs8l8cDiZMiq5ztL1k",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "current-GeKs8l8cDiZMiq5ztL1k",
+          "to": "ncYXmbWCOhcJdjfeeCQN",
+          "linkType": "continuity"
+        }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797106979
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T20:23:01Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
