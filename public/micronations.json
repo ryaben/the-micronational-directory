@@ -22241,21 +22241,30 @@
     "id": "o4pWzcYf2RVRgGKJBtYj",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-o4pWzcYf2RVRgGKJBtYj",
       "stages": [
         {
           "id": "current-o4pWzcYf2RVRgGKJBtYj",
+          "entryId": "o4pWzcYf2RVRgGKJBtYj",
           "period": {
+            "id": "current-o4pWzcYf2RVRgGKJBtYj",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Extasien",
               "title": "Freies Inselreich"
             },
+            "foundationDate": {
+              "_seconds": 979959600
+            },
             "flag": "/images/flags/Extasien.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Extasien-enhanced-1797087302497-y1r51l.jpg",
             "motto": "Alles was trunken macht!",
+            "capital": "Orgastica",
+            "currency": "Presi",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital",
               "Fictional"
@@ -22263,32 +22272,29 @@
             "languages": [
               "German"
             ],
-            "capital": "Orgastica",
-            "currency": "Presi",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "ahuepfer@extasien.net"
             ],
             "websites": [
               "http://web.archive.org/web/20010505084254if_/http://www.extasien.net:80/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 979959600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "o4pWzcYf2RVRgGKJBtYj"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-o4pWzcYf2RVRgGKJBtYj"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797085500
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T14:25:01Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
