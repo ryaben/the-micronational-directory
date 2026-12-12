@@ -58805,21 +58805,30 @@
     "id": "cEL7f7F837zf4SLFvNM9",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-cEL7f7F837zf4SLFvNM9",
       "stages": [
         {
           "id": "current-cEL7f7F837zf4SLFvNM9",
+          "entryId": "cEL7f7F837zf4SLFvNM9",
           "period": {
+            "id": "current-cEL7f7F837zf4SLFvNM9",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Sodarr",
               "title": "Imperium"
             },
+            "foundationDate": {
+              "_seconds": 988513200
+            },
             "flag": "/images/flags/Sodarr.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Sodarr-enhanced-1797087276333-cig6u7.jpg",
             "motto": "",
+            "capital": "Cornflake am Milchh",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital",
               "Fictional"
@@ -58827,33 +58836,30 @@
             "languages": [
               "German"
             ],
-            "capital": "Cornflake am Milchh",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "sodarr@michael-watermann.de"
             ],
             "websites": [
               "http://web.archive.org/web/20011216120933/http://www.michael-watermann.de/Sodarr/sodarr.htm",
               "http://www.sodarr.pfkanien.org/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 988513200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "cEL7f7F837zf4SLFvNM9"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-cEL7f7F837zf4SLFvNM9"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797085280
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T14:21:20Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
