@@ -81178,5 +81178,78 @@
     "createdAt": "2026-12-12T16:31:51Z",
     "isEdit": false,
     "id": "LnZsQylxFtdMvEi40F1a"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "wMaJdeKbxiCqyoCLByX2",
+      "stages": [
+        {
+          "id": "wMaJdeKbxiCqyoCLByX2",
+          "entryId": "QxC0gByO4Y3ECBLMkcs9",
+          "period": {
+            "id": "wMaJdeKbxiCqyoCLByX2",
+            "uncertain": [
+              "foundationDate",
+              "dissolutionDate"
+            ],
+            "name": {
+              "main": "Pontus",
+              "title": "Republic of"
+            },
+            "foundationDate": {
+              "_seconds": 1288569600
+            },
+            "flag": "/images/flags/Pontus-1797111665245-jws5qj.png",
+            "motto": "",
+            "capital": "Thalassapolis",
+            "currency": "Pontus Dollar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Digital",
+              "Fictional"
+            ],
+            "languages": [
+              "English",
+              "Ancient Greek"
+            ],
+            "memberships": [
+              "FnEOQFr4BPaGswFwTMM9"
+            ],
+            "constituentOf": [
+              {
+                "id": "JLkQZ5jE9v5oyGsdUnWL",
+                "from": {
+                  "_seconds": 1291660680
+                },
+                "to": {
+                  "_seconds": 1322764680
+                }
+              }
+            ],
+            "contactInfo": [
+              "info@republicofpontus.net",
+              "https://x.com/pontusgov",
+              "https://www.youtube.com/user/republicofpontus"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Republic_of_Pontus",
+              "https://web.archive.org/web/20181220104225/http://republicofpontus.net/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797111593
+    },
+    "createdAt": "2026-12-12T21:39:53Z",
+    "isEdit": false,
+    "id": "QxC0gByO4Y3ECBLMkcs9"
   }
 ]
