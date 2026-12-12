@@ -80824,5 +80824,58 @@
     "creationDate": {
       "_seconds": 1796838333
     }
+  },
+  {
+    "author": "8UJkrvFBWbRncLSwsCiCQbmIzg92",
+    "creationDate": {
+      "_seconds": 1796406056
+    },
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "xu1uG2YUr8pwqPagVIvO",
+      "stages": [
+        {
+          "id": "xu1uG2YUr8pwqPagVIvO",
+          "entryId": "6797865054",
+          "period": {
+            "id": "xu1uG2YUr8pwqPagVIvO",
+            "uncertain": [],
+            "name": {
+              "main": "Clarkton",
+              "title": "Republic of"
+            },
+            "foundationDate": {
+              "_seconds": 1794418740
+            },
+            "flag": "/images/flags/Clarkton-1797088935893-cc2ufz.png",
+            "motto": "Beyond borders, beyond limits.",
+            "capital": "",
+            "currency": "Clarktonian Pound",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "English",
+              "Welsh"
+            ],
+            "memberships": [],
+            "contactInfo": [
+              "https://whatsapp.com/channel/0029VbET76uEgGfMsAmEUR33"
+            ],
+            "websites": [
+              "https://republic-of-clarkton.my.canva.site/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "createdAt": "2026-12-04T17:40:56Z",
+    "isEdit": false,
+    "id": "xu1uG2YUr8pwqPagVIvO"
   }
 ]
