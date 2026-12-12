@@ -80884,5 +80884,247 @@
     "createdAt": "2026-12-04T17:40:56Z",
     "isEdit": false,
     "id": "xu1uG2YUr8pwqPagVIvO"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "BlRgTWfrF5vQ7cSNfFEo",
+      "stages": [
+        {
+          "id": "mseqInA8sPlzRtCkjR5c",
+          "entryId": "V33YoJ2J0fdGOlhl8WpV",
+          "period": {
+            "id": "mseqInA8sPlzRtCkjR5c",
+            "uncertain": [],
+            "name": {
+              "main": "People's reformed States Republic"
+            },
+            "foundationDate": {
+              "_seconds": 1275350400
+            },
+            "dissolutionDate": {
+              "_seconds": 1289308800
+            },
+            "flag": "/images/flags/Prsänëa-mseqInA8sPlzRtCkjR5c-flag-1-1797093163562-drxc8t.png",
+            "motto": "Never, never, never give up!",
+            "capital": "Georgetown",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "American English",
+              "Prsänëan",
+              "Ënglic"
+            ],
+            "memberships": [
+              "Intermicronational Blue Cross and Blue Crescent Movement",
+              "Micronational Economic Community",
+              "6E9Z9sTv8se8pE5PzVC9",
+              "ZSRSRms3r7HUVu2z0i2Z",
+              "xjnkOIAI0Gw5YOupV8IH",
+              "zfBFzcgR3umE0V4IYzcS"
+            ],
+            "contactInfo": [
+              "prsrgov@oamicro.org"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/People%27s_reformed_States_Republic",
+              "https://prsrgov.wordpress.com/",
+              "https://prsrgov.webnode.page/"
+            ]
+          }
+        },
+        {
+          "id": "fgMv9AqWLFtIOyTK5ixx",
+          "entryId": "V2pHOPgotxlRox5knm8F",
+          "period": {
+            "id": "fgMv9AqWLFtIOyTK5ixx",
+            "uncertain": [],
+            "name": {
+              "main": "Prsänëa People's Republic",
+              "alt": [
+                {
+                  "main": "Repoovplicxh Vagapønatarë Persänëta",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1289260800
+            },
+            "dissolutionDate": {
+              "_seconds": 1342617840
+            },
+            "flag": "/images/flags/Prsänëa-fgMv9AqWLFtIOyTK5ixx-flag-2-1797093165527-a5mske.png",
+            "motto": "Xesnerennye ri (Prosper!)",
+            "capital": "Georgetown",
+            "currency": "Prsänëan Credit",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Prsänëan",
+              "French"
+            ],
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "JLkQZ5jE9v5oyGsdUnWL",
+                "from": {
+                  "_seconds": 1289309160
+                },
+                "to": {
+                  "_seconds": 1342617960
+                }
+              }
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Prs%C3%A4n%C3%ABa_People%27s_Republic",
+              "http://www.fra1.net/forum/forumdisplay.php?fid=43"
+            ]
+          }
+        },
+        {
+          "id": "mLflPoH54rpaoeGoKQsS",
+          "entryId": "LnZsQylxFtdMvEi40F1a",
+          "period": {
+            "id": "mLflPoH54rpaoeGoKQsS",
+            "uncertain": [],
+            "name": {
+              "main": "Royal reformed States of America",
+              "alt": [
+                {
+                  "main": "RrSA",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1241136000
+            },
+            "dissolutionDate": {
+              "_seconds": 1275398340
+            },
+            "flag": "/images/flags/Prsänëa-mLflPoH54rpaoeGoKQsS-flag-3-1797093168761-7ppacl.png",
+            "motto": "Never, Never, Never Give Up",
+            "capital": "Georgetown",
+            "currency": "Royal reformed Dollar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Russian",
+              "English",
+              "Rsainian",
+              "French",
+              "Spanish"
+            ],
+            "memberships": [],
+            "contactInfo": [
+              "rrsagov@aol.com"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Royal_reformed_States_of_America"
+            ]
+          }
+        },
+        {
+          "id": "BlRgTWfrF5vQ7cSNfFEo",
+          "entryId": "dqDAGuK8yVLGSYDgpkrR",
+          "period": {
+            "id": "BlRgTWfrF5vQ7cSNfFEo",
+            "uncertain": [],
+            "name": {
+              "main": "Prsänëa",
+              "title": "Grand Duchy of",
+              "alt": [
+                {
+                  "main": "Voocelanp Granvarë Persänëta",
+                  "title": ""
+                },
+                {
+                  "main": "Persanland",
+                  "title": "Great Aldermanry of"
+                },
+                {
+                  "main": "Persanie",
+                  "title": "Grand-Duché de"
+                },
+                {
+                  "main": "Persejnio",
+                  "title": "Granda Duklando de"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1342569600
+            },
+            "flag": "/images/flags/Prsänëa-1797093161691-n64jmw.png",
+            "motto": "Per reĝa forto - ni prosperos (Through royal strength - we will prosper)",
+            "capital": "Georgetown",
+            "currency": "Prsänëan Credit",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Esperanto",
+              "French",
+              "English",
+              "Prsänëan"
+            ],
+            "memberships": [
+              "T23RJXQTgkz4qpFoPxKN"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Grand_Duchy_of_Prs%C3%A4n%C3%ABa"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "mLflPoH54rpaoeGoKQsS",
+          "to": "mseqInA8sPlzRtCkjR5c",
+          "linkType": "refoundation"
+        },
+        {
+          "from": "mseqInA8sPlzRtCkjR5c",
+          "to": "fgMv9AqWLFtIOyTK5ixx",
+          "linkType": "annexation"
+        },
+        {
+          "from": "fgMv9AqWLFtIOyTK5ixx",
+          "to": "BlRgTWfrF5vQ7cSNfFEo",
+          "linkType": "independence"
+        }
+      ]
+    },
+    "creationDate": {
+      "_seconds": 1797093111
+    },
+    "createdAt": "2026-12-12T16:31:51Z",
+    "isEdit": false,
+    "id": "LnZsQylxFtdMvEi40F1a"
   }
 ]
