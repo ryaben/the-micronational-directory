@@ -78686,7 +78686,8 @@
             "logoEnhanced": "",
             "motto": "Virtus, non copia vincit (Courage, not multitude, wins)",
             "type": [
-              "Digital"
+              "Digital",
+              "Physical"
             ],
             "languages": [
               "Bulgarian",
@@ -78695,8 +78696,8 @@
             "capital": "Wirtland",
             "currency": "International Currency Unit",
             "location": {
-              "latitude": 0,
-              "longitude": 0
+              "latitude": 42.6976942,
+              "longitude": 28.4036035
             },
             "memberships": [],
             "contactInfo": [
