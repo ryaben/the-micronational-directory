@@ -5669,5 +5669,51 @@
     "createdAt": "2026-12-09T02:41:52Z",
     "isEdit": false,
     "id": "IWPUswnCqhyS75jv5dnO"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "dARzPirKBKO1q2If6Ed9",
+      "stages": [
+        {
+          "id": "dARzPirKBKO1q2If6Ed9",
+          "entryId": "ZSRSRms3r7HUVu2z0i2Z",
+          "period": {
+            "id": "dARzPirKBKO1q2If6Ed9",
+            "uncertain": [
+              "languages"
+            ],
+            "name": {
+              "main": "Aegis Alliance"
+            },
+            "foundationDate": {
+              "_seconds": 1269176220
+            },
+            "dissolutionDate": {
+              "_seconds": 1286974800
+            },
+            "logo": "/images/logos/Aegis-Alliance-1797091305516-8gdbaa.png",
+            "motto": "",
+            "languages": [
+              "English"
+            ],
+            "contactInfo": [
+              "https://aegisalliance.forumotion.com/"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Aegis_Alliance"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797091288
+    },
+    "createdAt": "2026-12-12T16:01:28Z",
+    "isEdit": false,
+    "id": "ZSRSRms3r7HUVu2z0i2Z"
   }
 ]
