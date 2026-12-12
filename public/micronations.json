@@ -37192,21 +37192,36 @@
     "id": "JVnygA4aEaNgUOUjSfGo",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-JVnygA4aEaNgUOUjSfGo",
       "stages": [
         {
           "id": "current-JVnygA4aEaNgUOUjSfGo",
+          "entryId": "JVnygA4aEaNgUOUjSfGo",
           "period": {
+            "id": "current-JVnygA4aEaNgUOUjSfGo",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Lomar",
-              "titleAlt": "Republic of",
               "main": "Lomar",
-              "title": "Regency of"
+              "title": "Regency of",
+              "alt": [
+                {
+                  "main": "Lomar",
+                  "title": "Republic of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 852087600
             },
             "flag": "/images/flags/Lomar.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
-            "motto": " Empowering our citizens and partner states through knowledge, technology and development",
+            "flagEnhanced": "/images/flags/Lomar-enhanced-1797086935664-soewy7.jpg",
+            "motto": "Empowering our citizens and partner states through knowledge, technology and development",
+            "capital": "",
+            "currency": "Lomar Currency Unit, Kurant",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -37214,13 +37229,7 @@
               "English",
               "French"
             ],
-            "capital": "",
-            "currency": "Lomar Currency Unit, Kurant",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "foreign.affairs@republic-of-lomar.org",
               "eric.souare@republic-of-lomar.org"
@@ -37229,20 +37238,23 @@
               "http://web.archive.org/web/20010418145648/http://www.republic-of-lomar.org/",
               "http://chiefacoins.com/Database/Micro-Nations/Lomar.htm",
               "https://web.archive.org/web/20160331182030/http://listofmicronations.com/lomwiki/index.php/Republic_of_Lomar"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 852087600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "JVnygA4aEaNgUOUjSfGo"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-JVnygA4aEaNgUOUjSfGo"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797083950
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T13:59:11Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
