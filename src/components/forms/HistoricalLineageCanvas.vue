@@ -101,6 +101,7 @@ const props = defineProps({
   currentEnhancedImage: { type: String, default: '' },
   showEnhancedImage: { type: Boolean, default: false },
   moderationEditor: { type: Boolean, default: false },
+  isPublishedFieldChanged: { type: Function, default: null },
   currentStage: { type: Object, default: null },
   entryType: { type: String, default: 'micronation' },
   inheritedValues: { type: Object, default: () => ({}) },
@@ -325,9 +326,20 @@ const containerGroups = computed(() =>
     currentStageId: props.currentStageId
   })
 )
-const insideContainerNodes = computed(() =>
-  containerGroups.value.filter((group) => group.embedded).flatMap((group) => group.members)
-)
+const insideContainerNodes = computed(() => {
+  // A constituent answering to several stages of the same sovereign appears
+  // in each group's members — dedupe by lineageId for lane packing.
+  const seen = new Set()
+  return containerGroups.value
+    .filter((group) => group.embedded)
+    .flatMap((group) => group.members)
+    .filter((member) => {
+      const id = String(member.lineageId)
+      if (seen.has(id)) return false
+      seen.add(id)
+      return true
+    })
+})
 const hasContainer = computed(() => containerGroups.value.length > 0)
 const containerColorById = computed(() =>
   buildContainerColorById({
@@ -2090,6 +2102,7 @@ defineExpose({ validateGraph })
         :inherited-values="inheritedValues"
         :show-enhanced-image="showEnhancedImage"
         :moderation-editor="moderationEditor"
+        :is-published-field-changed="isPublishedFieldChanged"
         :enhanced-image="
           selectedIsCurrentStage
             ? currentEnhancedImage

@@ -115,6 +115,14 @@ export function buildStateTabMap({ nodes, links, isStaged, hasInMapSovereign = f
         }
       } else if (visibleStages) {
         tabs.set(String(visibleStages.lineageId), role)
+        // A sovereign entry can anchor containers on several of its stages
+        // (consecutive eras covered by one membership) — every anchored stage
+        // in the branch carries the tab, not just the first.
+        for (const node of stagedBranch) {
+          if (sovereignStageIds?.has(String(node.lineageId))) {
+            tabs.set(String(node.lineageId), role)
+          }
+        }
       }
     }
   }

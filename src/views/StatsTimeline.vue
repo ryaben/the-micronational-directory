@@ -602,52 +602,50 @@ onBeforeUnmount(() => {
           <span class="timeline-hint">{{ $t('stats.timelineHint') }}</span>
         </footer>
       </div>
-      <Teleport to="body">
-        <Transition name="event-card">
-          <article
-            v-if="verticalTimeline && activeEvent"
-            class="event-popover mobile-event-popover"
-            @pointerdown.stop
+      <Transition name="event-card">
+        <article
+          v-if="verticalTimeline && activeEvent"
+          class="event-popover mobile-event-popover"
+          @pointerdown.stop
+        >
+          <button
+            class="icon-action-button icon-action-button--danger color-transition event-close"
+            type="button"
+            :aria-label="$t('stats.timelineCloseEvent')"
+            @click.stop="closeActiveEvent"
           >
-            <button
-              class="icon-action-button icon-action-button--danger color-transition event-close"
-              type="button"
-              :aria-label="$t('stats.timelineCloseEvent')"
-              @click.stop="closeActiveEvent"
-            >
-              <CancelIcon />
-            </button>
-            <div class="event-heading">
-              <div class="event-member">
-                <MemberSource
-                  icon="flag"
-                  :flag-source="activeEvent.image || '/images/missing-flag.png'"
-                  :href="activeEvent.href"
-                  :micronation-name="activeEvent.periodName"
-                  :width="46"
-                  :height="32"
-                />
-              </div>
+            <CancelIcon />
+          </button>
+          <div class="event-heading">
+            <div class="event-member">
+              <MemberSource
+                icon="flag"
+                :flag-source="activeEvent.image || '/images/missing-flag.png'"
+                :href="activeEvent.href"
+                :micronation-name="activeEvent.periodName"
+                :width="46"
+                :height="32"
+              />
             </div>
-            <div class="event-copy">
-              <strong>{{ activeEvent.periodName }}</strong>
-              <span>{{
-                $t(
-                  `stats.timeline${
-                    activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'
-                  }Suffix`
-                )
-              }}</span>
-            </div>
-            <div class="event-date-row">
-              <UncertaintyToggle v-if="activeEvent.uncertain" active disabled />
-              <time :datetime="activeEvent.date.toISOString()">{{
-                $formatDate(activeEvent.date)
-              }}</time>
-            </div>
-          </article>
-        </Transition>
-      </Teleport>
+          </div>
+          <div class="event-copy">
+            <strong>{{ activeEvent.periodName }}</strong>
+            <span>{{
+              $t(
+                `stats.timeline${
+                  activeEvent.type === 'dissolved' ? 'Dissolved' : 'Founded'
+                }Suffix`
+              )
+            }}</span>
+          </div>
+          <div class="event-date-row">
+            <UncertaintyToggle v-if="activeEvent.uncertain" active disabled />
+            <time :datetime="activeEvent.date.toISOString()">{{
+              $formatDate(activeEvent.date)
+            }}</time>
+          </div>
+        </article>
+      </Transition>
     </template>
     <div v-else class="timeline-empty-state">
       <p class="timeline-empty">{{ $t('stats.timelineNoEvents') }}</p>

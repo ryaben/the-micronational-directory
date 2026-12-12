@@ -205,6 +205,7 @@ const emit = defineEmits([
               :current-enhanced-image="formPlaceholders.newEntryEnhancedFlag || ''"
               :show-enhanced-image="userIsModerator"
               :moderation-editor="isModerationEditor"
+              :is-published-field-changed="isPublishedFieldChanged"
               :current-stage="unifiedStageForm ? currentStageDraft : null"
               :inherited-values="inheritedPeriodValues"
               :dark="theme === 'dark'"

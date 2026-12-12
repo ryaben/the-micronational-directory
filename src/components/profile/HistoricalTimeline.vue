@@ -47,13 +47,9 @@ const parentEntry = computed(() => {
   const relations = entryConstituentRelations(props.entry)
   if (!relations.length) return null
   const candidates = []
-  const seen = new Set()
   for (const relation of relations) {
     const parent = findEntryByReference(relation, directories.value.micronations || [])
     if (!parent || isSameDirectoryEntry(parent, props.entry)) continue
-    const key = String(parent.id || parent.directoryId || parent.name?.main || '')
-    if (!key || seen.has(key)) continue
-    seen.add(key)
     candidates.push({ parent, relation })
   }
   if (!candidates.length) return null

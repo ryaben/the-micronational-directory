@@ -91,6 +91,17 @@ const lineageDirectories = computed(() => ({
   organizations: props.organizationsDirectory
 }))
 const lineageEntry = computed(() => expandConnectedHistoricalLineage(props.info, lineageDirectories.value))
+// The sovereign state can resolve to a past stage of the parent entry; its
+// preview must show that stage's image, not the entry's current flag.
+const sovereignStageImage = (entry, stage) => {
+  if (!stage?.id) return entry.flag || ''
+  const card = buildStages(entry, lineageDirectories.value)
+    .flatMap((item) => item.cards)
+    .find((item) =>
+      String(item.lineageId || item.period?.id || item.period?.ref || '') === String(stage.id)
+    )
+  return card?.image || entry.flag || ''
+}
 const sovereignStates = computed(() => {
   const relations = []
   // Stage-level `constituentOf` phases that never overlap the displayed
@@ -172,7 +183,7 @@ const sovereignStates = computed(() => {
         : entry.name?.main || ''
     states.push({
       href: '/directory/' + (entry.name?.main || '') + (stage?.id ? `?stage=id:${stage.id}` : ''),
-      logo: entry.flag,
+      logo: sovereignStageImage(entry, stage),
       name: { main: displayName }
     })
   }

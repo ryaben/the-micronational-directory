@@ -154,9 +154,21 @@ export function buildContainerGroups({
   for (const node of displayNodes.filter((item) =>
     item.containerParent && item.containerInside && item.containerKind === 'constituent'
   )) {
-    const key = String(node.containerParent)
-    if (!groups.has(key)) groups.set(key, { members: [], embedded: true })
-    groups.get(key).members.push(node)
+    // A constituent can answer to several stages of the same sovereign entry
+    // across consecutive eras; `containerMemberships` carries one entry per
+    // anchored stage so each gets its own band.
+    const memberships = Array.isArray(node.containerMemberships) && node.containerMemberships.length
+      ? node.containerMemberships
+      : [{ parentId: node.containerParent, relation: node.constituentRelation }]
+    for (const membership of memberships) {
+      const key = String(membership.parentId)
+      if (!groups.has(key)) groups.set(key, { members: [], embedded: true })
+      const group = groups.get(key)
+      if (group.members.some((item) => String(item.lineageId) === String(node.lineageId))) continue
+      group.members.push(membership.relation
+        ? { ...node, constituentRelation: membership.relation }
+        : node)
+    }
   }
   const sovereignNodes = displayNodes.filter((node) =>
     node.containerKind === 'parent' && node.containerInside && node.constituentEntry
@@ -218,6 +230,24 @@ export function buildContainerGroups({
     if (existing) existing.members.push(...members)
     else groups.set(sovereignId, { members, embedded: false })
   }
+  // Groups anchored to stages of the same sovereign entry share one color —
+  // e.g. a constituent answering to two consecutive stages of one micronation
+  // reads as a single sovereign, not two. In-map sovereigns (stages of this
+  // project sovereign over another branch) stay distinct per stage.
+  const sovereignColorKey = (parentId, group) => {
+    const parentNode = nodeById.get(parentId)
+    const entry = parentNode?.constituentEntry
+    if (entry) return `entry:${entry.id || entry.directoryId || parentNode?.constituentEntryName || parentId}`
+    // Embedded groups anchored to own-map stages all belong to the viewed
+    // entry's sovereign; strict (grandchild) groups anchored to injected
+    // nodes resolve through constituentEntry above, and in-map sovereigns
+    // stay distinct per stage.
+    if (group.embedded && parentNode && !parentNode.containerKind && !parentNode.containerParent) {
+      return 'own'
+    }
+    return `node:${parentId}`
+  }
+  const colorByKey = new Map()
   return [...groups.entries()]
     .sort(([a], [b]) =>
       a === String(currentStageId)
@@ -226,11 +256,17 @@ export function buildContainerGroups({
           ? 1
           : a.localeCompare(b)
     )
-    .map(([parentId, group], index) => ({
-      parentId,
-      ...group,
-      color: HISTORICAL_PARENT_CONTAINER_COLORS[index % HISTORICAL_PARENT_CONTAINER_COLORS.length]
-    }))
+    .map(([parentId, group]) => {
+      const colorKey = sovereignColorKey(parentId, group)
+      if (!colorByKey.has(colorKey)) {
+        colorByKey.set(colorKey, HISTORICAL_PARENT_CONTAINER_COLORS[colorByKey.size % HISTORICAL_PARENT_CONTAINER_COLORS.length])
+      }
+      return {
+        parentId,
+        ...group,
+        color: colorByKey.get(colorKey)
+      }
+    })
 }
 
 export function buildContainerColorById({ containerGroups, displayNodes, currentStageId }) {

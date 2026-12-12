@@ -357,6 +357,52 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
       }
       return String((best || strictFallbackParent)?.lineageId || ownGraph.currentStageId)
     }
+    // A constituent stage can answer to several stages of the same sovereign
+    // entry across consecutive eras (e.g. a stage-id relation covering an
+    // early era and an entry-id relation covering the current one). Resolve
+    // each matching relation to the sovereign stage whose era it overlaps so
+    // every anchored stage gets its own container band; `containerParent`
+    // keeps the highest-overlap stage for lane/tab purposes.
+    const resolveContainerMemberships = (node, relations) => {
+      if (!relations.length || !ownGraph.nodes.length) return null
+      const range = nodeRangeSeconds(node)
+      const byParent = new Map()
+      for (const relation of relations) {
+        let best = null
+        let bestOverlap = 0
+        for (const candidateNode of ownGraph.nodes) {
+          if (String(candidateNode.lineageId) === String(node.lineageId)) continue
+          const candidateRange = nodeRangeSeconds(candidateNode)
+          const overlap = constituentRelationPhases(relation).reduce((total, phase) =>
+            total + intervalOverlapSeconds(
+              Math.max(phase.from ?? -Infinity, range.start ?? -Infinity),
+              Math.min(phase.to ?? Infinity, range.end ?? Infinity),
+              candidateRange.start,
+              candidateRange.end
+            ),
+          0)
+          if (overlap > bestOverlap) {
+            best = candidateNode
+            bestOverlap = overlap
+          }
+        }
+        if (!best) {
+          best = ownGraph.nodes.find((item) => String(item.lineageId) === String(ownGraph.currentStageId)) ||
+            ownGraph.nodes[0]
+        }
+        const key = String(best.lineageId)
+        const entry = byParent.get(key) || { parentId: key, phases: [], overlap: 0 }
+        entry.phases.push(...constituentRelationPhases(relation))
+        entry.overlap += bestOverlap
+        byParent.set(key, entry)
+      }
+      return [...byParent.values()]
+        .sort((a, b) => b.overlap - a.overlap)
+        .map(({ parentId, phases }) => ({
+          parentId,
+          relation: { phases: phases.map((phase) => ({ ...phase })) }
+        }))
+    }
     const sovereignRange = entryHistoryRangeSeconds(sovereign)
     const parentStart = sovereignRange.start
     const parentEnd = sovereignRange.end
@@ -429,6 +475,18 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
         )
       }
       const inside = Boolean(ownRelation) && overlapsWindow
+      const membershipRange = !strict && inside ? nodeRangeSeconds(node) : null
+      const membershipRelations = membershipRange
+        ? nodeRelations.filter((relation) =>
+            constituentOfMatchesEntry(relation, sovereign) &&
+            constituentRelationPhases(relation).some((phase) =>
+              rangesOverlap(membershipRange.start, membershipRange.end, phase.from, phase.to)
+            )
+          )
+        : null
+      const containerMemberships = membershipRelations
+        ? resolveContainerMemberships(node, membershipRelations)
+        : null
 
       // Only the slice of the constituent's history that overlaps the
       // membership window belongs on the sovereign's map — the rest belongs
@@ -445,7 +503,8 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
         current: originalId === childCurrentId,
         containerParent: strict
           ? strictParentFor(node, ownRelation || effectiveRelation)
-          : ownGraph.currentStageId,
+          : containerMemberships?.[0]?.parentId || ownGraph.currentStageId,
+        containerMemberships,
         containerKind: 'constituent',
         containerInside: inside,
         constituentRelation: effectiveRelation,
@@ -469,6 +528,7 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
           lineageId: existing.lineageId,
           current: existing.current || candidate.current,
           containerInside: existing.containerInside || candidate.containerInside,
+          containerMemberships: existing.containerMemberships || candidate.containerMemberships,
           constituentIsCurrent: existing.constituentIsCurrent || candidate.constituentIsCurrent,
           constituentRelation:
             preferred.constituentRelation || existing.constituentRelation || candidate.constituentRelation

@@ -1,3 +1,5 @@
+import { projectCurrentStage } from './entryCurrentStage.js'
+
 export function publishedFieldChanged(submittedEntry, publishedEntry, field) {
   if (!publishedEntry) return false
   const read = (entry) => {
@@ -6,7 +8,7 @@ export function publishedFieldChanged(submittedEntry, publishedEntry, field) {
       return field
         .split('.')
         .slice(1)
-        .reduce((value, key) => value?.[key], entry)
+        .reduce((value, key) => value?.[key], entry.name)
     return entry[field]
   }
   const normalize = (value) => {
@@ -24,8 +26,11 @@ export function publishedFieldChanged(submittedEntry, publishedEntry, field) {
     }
     return String(value ?? '').trim()
   }
-  // Compare the raw issue payload when available. convertIssueToEntry adds
-  // fallbacks (including the issue creation date) that are not submitted edits.
-  const submitted = submittedEntry || {}
-  return normalize(read(submitted)) !== normalize(read(publishedEntry))
+  // Issue payloads store editable fields inside the current historical stage
+  // snapshot; project it so raw submissions and published entries share one
+  // shape. convertIssueToEntry adds fallbacks (including the issue creation
+  // date) that are not submitted edits.
+  const submitted = projectCurrentStage(submittedEntry || {})
+  const published = projectCurrentStage(publishedEntry)
+  return normalize(read(submitted)) !== normalize(read(published))
 }

@@ -3,9 +3,11 @@ import { computed } from 'vue'
 import FlagComparison from '../components/maps/FlagComparison.vue'
 import store from '../store'
 
-const entries = computed(() => store.getters.micronations
-  .filter((entry) => entry.flagEnhanced && entry.flag)
-  .sort((a, b) => a.name.main.localeCompare(b.name.main)))
+const entries = computed(() =>
+  store.getters.micronations
+    .filter((entry) => entry.flagEnhanced && entry.flag)
+    .sort((a, b) => a.name.main.localeCompare(b.name.main))
+)
 </script>
 
 <template>
@@ -14,19 +16,24 @@ const entries = computed(() => store.getters.micronations
       <h1>{{ $t('flagRevival.title') }}</h1>
       <p>{{ $t('flagRevival.intro') }}</p>
       <p>{{ $t('flagRevival.method') }}</p>
-      <p>{{ $t('flagRevival.respect') }}</p>
+    </header>
+    <div class="project-demo">
+      <div class="comparison-list" :aria-label="$t('flagRevival.examples')">
+        <FlagComparison
+          v-for="entry in entries"
+          :key="entry.id || entry.name.main"
+          :name="entry.name.main"
+          :entry-id="entry.id"
+          :original="entry.flag"
+          :enhanced="entry.flagEnhanced"
+        />
+        <p v-if="!entries.length" class="empty-project">{{ $t('flagRevival.empty') }}</p>
+      </div>
       <div class="restoration-count-bar" :aria-label="$t('flagRevival.summary')">
         <div class="restoration-count-item">
           <span class="restoration-count-value">{{ entries.length }}</span>
           <span class="restoration-count-label">{{ $t('flagRevival.restored') }}</span>
         </div>
-      </div>
-    </header>
-    <div class="project-demo">
-      <div class="comparison-list" :aria-label="$t('flagRevival.examples')">
-        <FlagComparison v-for="entry in entries" :key="entry.id || entry.name.main" :name="entry.name.main"
-          :entry-id="entry.id" :original="entry.flag" :enhanced="entry.flagEnhanced" />
-        <p v-if="!entries.length" class="empty-project">{{ $t('flagRevival.empty') }}</p>
       </div>
     </div>
   </section>
@@ -34,29 +41,28 @@ const entries = computed(() => store.getters.micronations
 
 <style scoped>
 .flag-revival-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
   gap: clamp(22px, 3vw, 42px);
 }
 
 .project-header {
-  display: block;
-  max-width: 760px;
-  text-align: left;
+  max-width: 960px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .project-header h1 {
-  margin: 4px 0 20px;
+  margin: 0;
   font-size: clamp(30px, 4vw, 44px);
-  letter-spacing: -.03em;
+  letter-spacing: -0.03em;
 }
 
 .project-header p {
   line-height: 1.8;
 }
 
-.project-header p+p {
+.project-header p + p {
   margin-top: 20px;
 }
 
@@ -64,11 +70,9 @@ const entries = computed(() => store.getters.micronations
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 20px;
-  padding: 10px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  padding: 14px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background-soft);
 }
 
 .restoration-count-item {
@@ -91,6 +95,7 @@ const entries = computed(() => store.getters.micronations
 
 .project-demo {
   min-width: 0;
+  overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
@@ -98,7 +103,7 @@ const entries = computed(() => store.getters.micronations
 
 .comparison-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-content: start;
   gap: 18px;
   max-height: min(74vh, 1000px);
@@ -116,19 +121,12 @@ const entries = computed(() => store.getters.micronations
 }
 
 @media (max-width: 1000px) {
-  .flag-revival-page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .project-header {
     max-width: none;
   }
 
-  .restoration-count-bar {
-    margin-top: 16px;
-  }
-
   .comparison-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     max-height: 70vh;
   }
 }

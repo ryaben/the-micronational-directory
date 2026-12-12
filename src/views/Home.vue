@@ -10,6 +10,7 @@ import TimelineIcon from '../components/icons/TimelineIcon.vue'
 import NetworkIcon from '../components/icons/NetworkIcon.vue'
 import MicronationsIcon from '../components/icons/MicronationsIcon.vue'
 import OrganizationsIcon from '../components/icons/OrganizationsIcon.vue'
+import FlagRevivalIcon from '../components/icons/FlagRevivalIcon.vue'
 import {
   animateDirectoryCardEnter,
   animateDirectoryCardLeave,
@@ -76,9 +77,14 @@ const timelineEventCount = computed(() =>
   )
 )
 
+const restoredFlagsCount = computed(
+  () => micronationsDirectory.value.filter((entry) => entry.flagEnhanced && entry.flag).length
+)
+
 const heroCounts = computed(() => ({
   ...directoryCounts.value,
-  timeline: timelineEventCount.value
+  timeline: timelineEventCount.value,
+  flagRevival: restoredFlagsCount.value
 }))
 const heroResources = [
   {
@@ -124,6 +130,15 @@ const heroResources = [
     descriptionKey: 'home.resourceNetworkDesc',
     icon: NetworkIcon,
     image: '/images/home-screenshots/dn.png'
+  },
+  {
+    to: '/info/flag-revival',
+    titleKey: 'nav.flagRevival',
+    descriptionKey: 'home.resourceFlagRevivalDesc',
+    icon: FlagRevivalIcon,
+    image: '/images/home-screenshots/flagrevival.png',
+    countType: 'flagRevival',
+    countLabelKey: 'flagRevival.restored'
   }
 ]
 
@@ -386,7 +401,7 @@ onMounted(async () => {
 
 .hero-resource-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 
