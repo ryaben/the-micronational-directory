@@ -5764,5 +5764,52 @@
     "createdAt": "2026-12-12T20:07:50Z",
     "isEdit": false,
     "id": "DsuS09zDVMBs6mJYX39r"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "75fK1sUfpqvYSpMaAy0H",
+      "stages": [
+        {
+          "id": "75fK1sUfpqvYSpMaAy0H",
+          "entryId": "MCYWzCFnanGlwThaLMCc",
+          "period": {
+            "id": "75fK1sUfpqvYSpMaAy0H",
+            "uncertain": [
+              "languages"
+            ],
+            "name": {
+              "main": "Comité Olímpico Intermicronacional",
+              "mainAlt": "COIM"
+            },
+            "foundationDate": {
+              "_seconds": 1231089960
+            },
+            "logo": "/images/logos/Comité-Olímpico-Intermicronacional-1797107760064-fjgaap.png",
+            "motto": "",
+            "languages": [
+              "Spanish"
+            ],
+            "contactInfo": [
+              "cointermicronacional@gmail.com"
+            ],
+            "websites": [
+              "https://coim.es.tl/",
+              "https://sofopolis09.wordpress.com/",
+              "https://micronations.wiki/wiki/Micronational_Olympic_games#Comit%C3%A9_Ol%C3%ADmpico_Intermicronacional",
+              "https://web.archive.org/web/20260218062114/https://helitania.fandom.com/es/wiki/Juegos_Ol%C3%ADmpicos_Micronacionales"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797107693
+    },
+    "createdAt": "2026-12-12T20:34:53Z",
+    "isEdit": false,
+    "id": "MCYWzCFnanGlwThaLMCc"
   }
 ]
