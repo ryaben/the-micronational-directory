@@ -73737,7 +73737,8 @@
             "logoEnhanced": "",
             "motto": "Live the Life you want!",
             "type": [
-              "Digital"
+              "Digital",
+              "Physical"
             ],
             "languages": [
               "German",
@@ -73746,8 +73747,8 @@
             "capital": "",
             "currency": "Canru",
             "location": {
-              "latitude": 0,
-              "longitude": 0
+              "latitude": 49.3740018,
+              "longitude": 7.0505511
             },
             "memberships": [],
             "contactInfo": [
