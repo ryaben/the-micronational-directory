@@ -72845,14 +72845,18 @@
             "logoEnhanced": "",
             "motto": "",
             "type": [
-              "Digital"
+              "Digital",
+              "Physical"
             ],
             "languages": [
               "English"
             ],
             "capital": "",
             "currency": "",
-            "location": null,
+            "location": {
+              "latitude": 43.7649846,
+              "longitude": 34.1641377
+            },
             "memberships": [],
             "contactInfo": [
               "https://discord.gg/kZwnkecw",
