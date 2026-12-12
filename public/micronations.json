@@ -51088,21 +51088,35 @@
     "id": "J3PmizlDAzBoeu1UfaAR",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-J3PmizlDAzBoeu1UfaAR",
       "stages": [
         {
           "id": "current-J3PmizlDAzBoeu1UfaAR",
+          "entryId": "J3PmizlDAzBoeu1UfaAR",
           "period": {
+            "id": "current-J3PmizlDAzBoeu1UfaAR",
+            "uncertain": [],
             "name": {
               "main": "Pleiso",
-              "title": "Republic of ",
-              "mainAlt": "Pleiso",
-              "titleAlt": "Republik"
+              "title": "Republic of",
+              "alt": [
+                {
+                  "main": "Pleiso",
+                  "title": "Republik"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1606060620
             },
             "flag": "/images/flags/Pleiso.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 53.08214644788302,
+              "longitude": 8.76781127489781
+            },
             "type": [
               "Physical",
               "Digital"
@@ -51111,13 +51125,7 @@
               "English",
               "German"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 53.08214644788302,
-              "longitude": 8.76781127489781
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "https://twitter.com/pleisogov",
               "pleiso.gov@gmail.com",
@@ -51125,20 +51133,23 @@
             ],
             "websites": [
               "https://sites.google.com/view/pleiso"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1680796620,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "J3PmizlDAzBoeu1UfaAR"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-J3PmizlDAzBoeu1UfaAR"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797083022
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T13:43:43Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
