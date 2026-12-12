@@ -51864,53 +51864,59 @@
     "id": "0qAeB3RNHI6pboYIm2oN",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-0qAeB3RNHI6pboYIm2oN",
       "stages": [
         {
           "id": "current-0qAeB3RNHI6pboYIm2oN",
+          "entryId": "0qAeB3RNHI6pboYIm2oN",
           "period": {
+            "id": "current-0qAeB3RNHI6pboYIm2oN",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Promethia",
               "title": "Free State of"
             },
+            "foundationDate": {
+              "_seconds": 1013310000
+            },
             "flag": "/images/flags/Promethia.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Promethia-enhanced-1797086889168-wgcrt5.jpg",
             "motto": "",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "English"
-            ],
             "capital": "",
             "currency": "",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": "",
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "English"
+            ],
+            "memberships": [],
             "contactInfo": [
               "freestateofpromethia@yahoo.com"
             ],
             "websites": [
               "http://web.archive.org/web/20091027153520/http://geocities.com/freestateofpromethia/index2.html"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1013310000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "0qAeB3RNHI6pboYIm2oN"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-0qAeB3RNHI6pboYIm2oN"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797083540
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T13:52:21Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
