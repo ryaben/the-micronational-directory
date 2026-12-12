@@ -57792,21 +57792,30 @@
     "id": "3afhp6KzE3Ie3fSTxoiH",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-3afhp6KzE3Ie3fSTxoiH",
       "stages": [
         {
           "id": "current-3afhp6KzE3Ie3fSTxoiH",
+          "entryId": "3afhp6KzE3Ie3fSTxoiH",
           "period": {
+            "id": "current-3afhp6KzE3Ie3fSTxoiH",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Shitlandia",
               "title": "Empire of"
             },
+            "foundationDate": {
+              "_seconds": 994014720
+            },
             "flag": "/images/flags/Shitlandia.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Shitlandia-enhanced-1797087066393-1j8bfq.jpg",
             "motto": "Vivat Shitlandia!",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -57814,12 +57823,6 @@
               "Czech",
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [],
             "contactInfo": [
               "burkimail@email.cz",
@@ -57828,20 +57831,23 @@
             "websites": [
               "https://web.archive.org/web/20040727112340/http://web.quick.cz/eos/",
               "https://www.themicronationaldirectory.com.ar/other-resources/shitlandia_en.pdf"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 994014720,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "3afhp6KzE3Ie3fSTxoiH"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-3afhp6KzE3Ie3fSTxoiH"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797085065
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T14:17:45Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
