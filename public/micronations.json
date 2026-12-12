@@ -71143,7 +71143,8 @@
             "logoEnhanced": "",
             "motto": "Home of Freedom, voice of the true!",
             "type": [
-              "Digital"
+              "Digital",
+              "Physical"
             ],
             "languages": [
               "English"
@@ -71151,8 +71152,8 @@
             "capital": "Aeternia",
             "currency": "Imperial Note",
             "location": {
-              "latitude": 0,
-              "longitude": 0
+              "latitude": 34.6924726,
+              "longitude": -86.7363724
             },
             "memberships": [],
             "contactInfo": [
