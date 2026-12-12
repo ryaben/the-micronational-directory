@@ -40740,33 +40740,36 @@
     "id": "pzEgq32zRjx4oTJL43rw",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-pzEgq32zRjx4oTJL43rw",
       "stages": [
         {
           "id": "current-pzEgq32zRjx4oTJL43rw",
+          "entryId": "pzEgq32zRjx4oTJL43rw",
           "period": {
+            "id": "current-pzEgq32zRjx4oTJL43rw",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Millbrook",
               "title": "Communist Community of"
             },
+            "foundationDate": {
+              "_seconds": 1074291720
+            },
             "flag": "/images/flags/Millbrook.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Millbrook-enhanced-1797087046974-c8rscb.jpg",
             "motto": "Communism WORKS!",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "English"
-            ],
             "capital": "",
             "currency": "",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "English"
+            ],
             "memberships": [],
             "contactInfo": [
               "noahbb@comcast.net",
@@ -40774,20 +40777,23 @@
             ],
             "websites": [
               "https://web.archive.org/web/20040421044404/http://www.freewebs.com/uccm/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1074291720,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "pzEgq32zRjx4oTJL43rw"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-pzEgq32zRjx4oTJL43rw"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797084919
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T14:15:20Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
