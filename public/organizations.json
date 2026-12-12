@@ -5811,5 +5811,52 @@
     "createdAt": "2026-12-12T20:34:53Z",
     "isEdit": false,
     "id": "MCYWzCFnanGlwThaLMCc"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "OdSw5bwzJ0ZzZI54JQ7D",
+      "stages": [
+        {
+          "id": "OdSw5bwzJ0ZzZI54JQ7D",
+          "entryId": "deLCTHw0N0PGQPHqK9IB",
+          "period": {
+            "id": "OdSw5bwzJ0ZzZI54JQ7D",
+            "uncertain": [],
+            "name": {
+              "main": "League of Christian Micronations",
+              "mainAlt": "LCM"
+            },
+            "foundationDate": {
+              "_seconds": 1498931820
+            },
+            "dissolutionDate": {
+              "_seconds": 1599501420
+            },
+            "logo": "/images/logos/League-of-Christian-Micronations-1797109880283-i1zs60.png",
+            "motto": "",
+            "languages": [
+              "English",
+              "Spanish"
+            ],
+            "contactInfo": [
+              "https://micronations.wiki/wiki/Talk:League_of_Christian_Micronations"
+            ],
+            "websites": [
+              "https://templar-kingdom.jimdofree.com/home-templar-kingdom/goverment-politics/lcm/?preview_sid=655363/",
+              "https://micronations.wiki/wiki/League_of_Christian_Micronations"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797109360
+    },
+    "createdAt": "2026-12-12T21:02:40Z",
+    "isEdit": false,
+    "id": "deLCTHw0N0PGQPHqK9IB"
   }
 ]
