@@ -28224,33 +28224,40 @@
     "id": "5VsQOuDtRcSEZrMhTsgb",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-5VsQOuDtRcSEZrMhTsgb",
       "stages": [
         {
           "id": "current-5VsQOuDtRcSEZrMhTsgb",
+          "entryId": "5VsQOuDtRcSEZrMhTsgb",
           "period": {
+            "id": "current-5VsQOuDtRcSEZrMhTsgb",
+            "uncertain": [],
             "name": {
               "main": "Hicks Empire",
-              "title": "",
-              "titleAlt": "Empire of the",
-              "mainAlt": "Hicks"
+              "alt": [
+                {
+                  "main": "Hicks",
+                  "title": "Empire of the"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 965271600
             },
             "flag": "/images/flags/Hicks Empire.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "English"
-            ],
             "capital": "",
             "currency": "",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "English"
+            ],
             "memberships": [
               "LoM"
             ],
@@ -28258,22 +28265,25 @@
               "snhicks1000@yahoo.com"
             ],
             "websites": [
-              "http://emperor_snhicks.tripod.com/",
-              "http://web.archive.org/web/20010414011451/http://pub21.ezboard.com/bsnhicksempire"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 965271600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "5VsQOuDtRcSEZrMhTsgb"
+              "http://web.archive.org/web/20010414011451/http://pub21.ezboard.com/bsnhicksempire",
+              "https://web.archive.org/web/20251021004600/https://emperor_snhicks.tripod.com/"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-5VsQOuDtRcSEZrMhTsgb"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797084333
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T14:05:34Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
