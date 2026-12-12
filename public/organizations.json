@@ -5715,5 +5715,54 @@
     "createdAt": "2026-12-12T16:01:28Z",
     "isEdit": false,
     "id": "ZSRSRms3r7HUVu2z0i2Z"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "zThmPZzg9hfgnziLCUVy",
+      "stages": [
+        {
+          "id": "zThmPZzg9hfgnziLCUVy",
+          "entryId": "DsuS09zDVMBs6mJYX39r",
+          "period": {
+            "id": "zThmPZzg9hfgnziLCUVy",
+            "uncertain": [
+              "foundationDate",
+              "dissolutionDate",
+              "languages"
+            ],
+            "name": {
+              "main": "Intermicronational Olympic Committee",
+              "mainAlt": "IOC"
+            },
+            "foundationDate": {
+              "_seconds": 969037560
+            },
+            "dissolutionDate": {
+              "_seconds": 1199207160
+            },
+            "logo": "/images/logos/Intermicronational-Olympic-Committee-1797106994074-vi99j2.jpg",
+            "motto": "",
+            "languages": [
+              "English"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Intermicronational_Olympic_Committee",
+              "https://web.archive.org/web/20100730031205/http://imoc.info/forum/",
+              "https://www.molossia.org/olympics/index.html"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797106070
+    },
+    "createdAt": "2026-12-12T20:07:50Z",
+    "isEdit": false,
+    "id": "DsuS09zDVMBs6mJYX39r"
   }
 ]
