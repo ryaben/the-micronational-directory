@@ -65951,33 +65951,36 @@
     "id": "KPnjF95rSrn9UCCixoVZ",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-KPnjF95rSrn9UCCixoVZ",
       "stages": [
         {
           "id": "current-KPnjF95rSrn9UCCixoVZ",
+          "entryId": "KPnjF95rSrn9UCCixoVZ",
           "period": {
+            "id": "current-KPnjF95rSrn9UCCixoVZ",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Veshault",
               "title": "Republic of"
             },
+            "foundationDate": {
+              "_seconds": 915201840
+            },
             "flag": "/images/flags/Veshault.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Veshault-enhanced-1797100481981-zpgj5e.jpg",
             "motto": "Liberty, Justice, Equality, Solidarity",
-            "type": [
-              "Physical"
-            ],
-            "languages": [
-              "English"
-            ],
             "capital": "Nubble Island",
             "currency": "",
             "location": {
               "latitude": 43.76148981933903,
               "longitude": -66.09247810589433
             },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English"
+            ],
             "memberships": [],
             "contactInfo": [
               "alzeller@veshault.org",
@@ -65989,20 +65992,23 @@
               "https://web.archive.org/web/20050313050155/http://veshault.hollosite.com/",
               "https://web.archive.org/web/20020930103239/http://www.veshault.org/",
               "https://web.archive.org/web/20050315200739/http://groups.yahoo.com/group/veshault/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 915201840,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "KPnjF95rSrn9UCCixoVZ"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-KPnjF95rSrn9UCCixoVZ"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797100455
+        }
+      }
+    ],
+    "createdAt": "2026-12-12T18:34:16Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
