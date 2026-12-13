@@ -81431,5 +81431,78 @@
     "createdAt": "2026-12-13T02:09:21Z",
     "isEdit": false,
     "id": "Rm43Z8i8f1ISJ5fLCRLi"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "TtLMZvHVnzSMbLrhiug9",
+      "stages": [
+        {
+          "id": "TtLMZvHVnzSMbLrhiug9",
+          "entryId": "2eKYz5DZjtSMBjE2a2hu",
+          "period": {
+            "id": "TtLMZvHVnzSMbLrhiug9",
+            "uncertain": [],
+            "name": {
+              "main": "Kinsovea",
+              "title": "Republic of"
+            },
+            "foundationDate": {
+              "_seconds": 1309305600
+            },
+            "flag": "/images/flags/Kinsovea-1797128169335-j3sgfz.png",
+            "motto": "",
+            "capital": "Kinsov",
+            "currency": "United States dollar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English"
+            ],
+            "memberships": [
+              "Intermicronational Blue Cross and Blue Crescent Movement",
+              "6E9Z9sTv8se8pE5PzVC9"
+            ],
+            "constituentOf": [
+              {
+                "id": "JLkQZ5jE9v5oyGsdUnWL",
+                "from": {
+                  "_seconds": 1327878720
+                },
+                "to": {
+                  "_seconds": 1337814720
+                }
+              },
+              {
+                "id": "Rm43Z8i8f1ISJ5fLCRLi",
+                "from": {
+                  "_seconds": 1339715580
+                }
+              }
+            ],
+            "contactInfo": [
+              "kinsovea@gmail.com"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Republic_of_Kinsovea",
+              "https://web.archive.org/web/20200218082726/https://kinsoveannationalnews.yolasite.com/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797128100
+    },
+    "createdAt": "2026-12-13T02:15:00Z",
+    "isEdit": false,
+    "id": "2eKYz5DZjtSMBjE2a2hu"
   }
 ]
