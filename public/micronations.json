@@ -35048,21 +35048,29 @@
     "id": "3Q2ig3vEoTH9QBJorMql",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-3Q2ig3vEoTH9QBJorMql",
       "stages": [
         {
           "id": "current-3Q2ig3vEoTH9QBJorMql",
+          "entryId": "3Q2ig3vEoTH9QBJorMql",
           "period": {
+            "id": "current-3Q2ig3vEoTH9QBJorMql",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Laudmeria",
               "title": "República de"
             },
+            "foundationDate": {
+              "_seconds": 1217548800
+            },
             "flag": "/images/flags/Laudmeria.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Laboremus pro patria et pro vita (Trabajemos por la patria y por la vida)",
+            "capital": "Provenza",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Physical",
               "Digital"
@@ -35071,33 +35079,28 @@
               "Catalan",
               "Spanish"
             ],
-            "capital": "Provenza",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
-            "contactInfo": [
-              "www.laudmeria.gov.googlepages.com"
-            ],
+            "memberships": [],
+            "contactInfo": [],
             "websites": [
-              "www.laudmeria.gov.googlepages.com",
-              "http://web.archive.org/web/20081017155437/http://micronaciones.wikia.com/wiki/Laudmeria"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1217548800,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "3Q2ig3vEoTH9QBJorMql"
+              "http://web.archive.org/web/20081017155437/http://micronaciones.wikia.com/wiki/Laudmeria",
+              "http://www.laudmeria.gov.googlepages.com/"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-3Q2ig3vEoTH9QBJorMql"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797204799
+        }
+      }
+    ],
+    "createdAt": "2026-12-13T23:33:20Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
