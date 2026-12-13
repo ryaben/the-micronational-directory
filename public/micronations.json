@@ -81318,5 +81318,62 @@
     "createdAt": "2026-12-12T21:47:56Z",
     "isEdit": false,
     "id": "ISPIp0OfKP0okDsemHcI"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "Fex85sgBwPGUNiBkQRF8",
+      "stages": [
+        {
+          "id": "Fex85sgBwPGUNiBkQRF8",
+          "entryId": "e4AvxHvu5URiBCvdJg6l",
+          "period": {
+            "id": "Fex85sgBwPGUNiBkQRF8",
+            "uncertain": [],
+            "name": {
+              "main": "Dranoria",
+              "title": "Kingdom of"
+            },
+            "foundationDate": {
+              "_seconds": 1297123200
+            },
+            "flag": "/images/flags/Dranoria-1797127061023-bjmfby.png",
+            "motto": "Nunquam iens addo vos",
+            "capital": "Draidon",
+            "currency": "Australian dollar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English"
+            ],
+            "memberships": [
+              "TASPAC",
+              "6E9Z9sTv8se8pE5PzVC9"
+            ],
+            "contactInfo": [
+              "Dranoria@hotmail.com"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Kingdom_of_Dranoria",
+              "https://web.archive.org/web/20200217162248/https://dranoria.freeforums.org/",
+              "https://dranoriaparliament.wordpress.com/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797126882
+    },
+    "createdAt": "2026-12-13T01:54:42Z",
+    "isEdit": false,
+    "id": "e4AvxHvu5URiBCvdJg6l"
   }
 ]
