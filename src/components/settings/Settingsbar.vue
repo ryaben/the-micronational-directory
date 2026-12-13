@@ -52,6 +52,12 @@ defineProps({
     type: Boolean,
     required: false,
     default: false
+  },
+  initialStageScope: {
+    type: String,
+    required: false,
+    default: 'all',
+    validator: (value) => ['all', 'current'].includes(value)
   }
 })
 </script>
@@ -485,7 +491,7 @@ export default {
       entryTypeFilter: this.showUnapproved ? ['normal', 'limited'] : ['normal'],
       favoritesFilter: true,
       nonFavoritesFilter: true,
-      stageScope: 'current',
+      stageScope: ['all', 'current'].includes(this.initialStageScope) ? this.initialStageScope : 'all',
       foundationDateFrom: null,
       foundationDateTo: null,
       entrySorting: 'latestAdded',
@@ -655,13 +661,22 @@ export default {
         micronations: this.storeGetter === 'micronations' ? entries : store.getters.micronations,
         organizations: this.storeGetter === 'organizations' ? entries : store.getters.organizations
       }
+      const nameKey = (name) =>
+        this.normalizeString(
+          [name?.title, name?.main].filter(Boolean).join(' ').toLowerCase()
+        )
       return (entries || []).flatMap((owner) => {
         const stages = buildStages(owner, directories)
+        const ownerKey = nameKey(owner?.name)
         return stages.filter((stage) => !stage.isCurrent).flatMap((stage) =>
           (stage.cards || []).filter((card) => !card.occurrence).map((card) => {
             const resolved = card.resolved || {}
             const stageId = String(card.lineageId || card.period?.id || card.period?.ref || '')
             if (!stageId || currentStageIds.has(stageId) || includedStageIds.has(stageId)) return null
+            // A stage that resolves to the same display name as its owner is
+            // an earlier era of the same micronation — the entry card already
+            // represents it, so emitting it would list a duplicate.
+            if (ownerKey && nameKey(resolved?.name) === ownerKey) return null
             includedStageIds.add(stageId)
             return {
               ...resolved,

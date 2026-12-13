@@ -50,7 +50,8 @@ import {
   buildInMapConstituentSovereignById,
   buildInMapSovereignTargetsById,
   constituentMembershipActive,
-  resolveConstituentParent
+  resolveConstituentParent,
+  resolveConstituentParents
 } from '../../utils/lineageContainers.js'
 import {
   buildLaneBands,
@@ -76,8 +77,8 @@ import { useLineageStageEditing } from '../../composables/useLineageStageEditing
 import { useLineageMapExport } from '../../composables/useLineageMapExport.js'
 import { connectedLineageIds, historicalLineageTerminalIds } from '../../utils/historicalLineageGraph.js'
 import {
+  LINEAGE_DUAL_STATE_TAB_MIN_WIDTH,
   buildStateTabMap,
-  cardContainerParentFor,
   coverageLayersFor,
   dateSeconds,
   layoutEndSeconds,
@@ -1105,13 +1106,14 @@ function containerParentColor(node) {
   return resolveConstituentParent(node, constituentParentContext())?.color || ''
 }
 
-function cardContainerParent(node) {
-  return cardContainerParentFor(node, {
-    role: stateTabRole(node),
-    containerParentName,
-    containerParentColor,
-    cardWidth: cardWidths.value[String(node.lineageId)] ?? cardWidth.value
-  })
+function cardContainerParents(node) {
+  const role = stateTabRole(node)
+  if (role !== 'constituent' && role !== 'sovereign') return []
+  const parents = resolveConstituentParents(node, constituentParentContext())
+  if (role === 'sovereign' && (cardWidths.value[String(node.lineageId)] ?? cardWidth.value) < LINEAGE_DUAL_STATE_TAB_MIN_WIDTH) {
+    return []
+  }
+  return parents
 }
 
 function updateCardPositions() {
@@ -1924,8 +1926,7 @@ defineExpose({ validateGraph })
               containerColorById.get(String(node.containerParent)) ||
               ''
             "
-            :container-parent-name="cardContainerParent(node).name"
-            :container-parent-color="cardContainerParent(node).color"
+            :container-parents="cardContainerParents(node)"
             :embedded="true"
             :removable="true"
             :can-clear-links="effectiveLinks.some((link) => link.from === node.lineageId)"

@@ -13,7 +13,7 @@ import store from '../store.js';
 import { ENTRY_TYPES, SOURCE_LOAD_STATES } from '../constants/entries.js';
 import { WIKI_SOURCE_IDS } from '../constants/wikiSources.js'
 
-const { micronationsDirectory, supranationalMicronations, organizationsDirectory, visibleOrganizations, user } = useDirectoryData();
+const { micronationsDirectory, organizationsDirectory, visibleOrganizations, user } = useDirectoryData();
 </script>
 
 <template>
@@ -103,8 +103,7 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
       <p class="area-title">{{ $t('mediaWikiReader.completeFormHint') }}</p>
       <NewEntryForm class="new-entry-container" :entry-type="ENTRY_TYPES.MICRONATION" :directory-data="micronationsDirectory"
         :form-placeholders="formMicronationData" :micronations-directory="micronationsDirectory"
-        :organizations-directory="organizationsDirectory" :visible-organizations="visibleOrganizations"
-        :supranational-micronations="supranationalMicronations" />
+        :organizations-directory="organizationsDirectory" :visible-organizations="visibleOrganizations" />
     </div>
   </section>
 </template>

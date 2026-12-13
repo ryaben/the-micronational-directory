@@ -297,7 +297,23 @@ export function buildHistoricalProjectPayload(context, primaryEntry, currentImag
     terminalNodes.find((node) => String(node.entryId || '') === String(primaryEntryId)) ||
     terminalNodes[0]
   const primaryTerminalId = String(primaryTerminal?.lineageId || currentStageId)
-  const secondaryTerminals = terminalNodes.filter((node) => String(node.lineageId) !== primaryTerminalId)
+  const secondaryTerminals = terminalNodes.filter((node) => {
+    if (String(node.lineageId) === primaryTerminalId) return false
+    // Occurrences mirror their owning stage's identity — a dead-end
+    // appearance is not a separate micronational branch.
+    if (node.occurrence) return false
+    // Reused, referenced, or foreign-context stages belong to other entries
+    // or shared period definitions: they can appear as ancestors inside a
+    // serialized lineage, but they can never root a new directory entry.
+    if (
+      node.contextOnly ||
+      node.containerParent ||
+      node.sourceEntryId ||
+      node.reusableId ||
+      node.ref
+    ) return false
+    return true
+  })
   const primaryAncestors = historicalAncestors(historyLineage?.links || [], primaryTerminalId, currentStageId)
   const entries = [{
     ...removeProjectedStageFields(primaryEntry),
@@ -324,4 +340,83 @@ export function buildHistoricalProjectPayload(context, primaryEntry, currentImag
     ancestors.forEach((id) => ownedStageIds.add(id))
   }
   return { version: 1, primaryEntryId, entries }
+}
+
+/**
+ * Drops phantom secondary entries from a parsed `historicalProject`. Older
+ * submissions could serialize dead-end occurrences, unlinked reused stages,
+ * or duplicated subtrees as separate publishable entries; they must not
+ * surface during moderation or approval. Returns null when nothing valid
+ * remains beyond the primary entry.
+ */
+export function sanitizeHistoricalProjectEntries(project, directories = {}, primaryLineage = null) {
+  const entries = project?.entries
+  if (!Array.isArray(entries) || entries.length <= 1) return project || null
+  const primaryId = String(project.primaryEntryId || entries[0]?.id || '')
+  const published = [
+    ...(directories.micronations || []),
+    ...(directories.organizations || [])
+  ]
+  const publishedStageOwner = new Map()
+  for (const entry of published) {
+    const ownerId = String(entry?.id || entry?.directoryId || '')
+    for (const stage of entry?.historicalLineage?.stages || []) {
+      if (stage?.id) publishedStageOwner.set(String(stage.id), ownerId)
+      for (const occurrence of stage?.occurrences || []) {
+        if (occurrence?.id) publishedStageOwner.set(String(occurrence.id), ownerId)
+      }
+    }
+  }
+  const stageIdsOf = (entry) => {
+    const ids = []
+    for (const stage of entry?.historicalLineage?.stages || []) {
+      if (stage?.id) ids.push(String(stage.id))
+      for (const occurrence of stage?.occurrences || []) {
+        if (occurrence?.id) ids.push(String(occurrence.id))
+      }
+    }
+    return ids
+  }
+  const isPhantomEntry = (entry, claimedStageIds) => {
+    const lineage = entry?.historicalLineage
+    const stages = Array.isArray(lineage?.stages) ? lineage.stages : []
+    const currentId = String(lineage?.currentId || '')
+    const occurrenceIds = new Set(
+      stages.flatMap((stage) =>
+        (stage?.occurrences || []).map((occurrence) => String(occurrence?.id || ''))
+      )
+    )
+    // An occurrence can terminate a path but can never root an entry.
+    if (currentId && occurrenceIds.has(currentId)) return true
+    const stageIds = stageIdsOf(entry)
+    // A subtree already serialized under another project entry is a duplicate.
+    if (stageIds.length && stageIds.every((id) => claimedStageIds.has(id))) return true
+    const currentStage =
+      stages.find((stage) => String(stage?.id) === currentId) ||
+      stages.find((stage) => stage?.current)
+    const sourceEntryId = String(currentStage?.period?.sourceEntryId || '')
+    if (sourceEntryId) {
+      const stageOwner = publishedStageOwner.get(String(currentStage?.id || ''))
+      // The current stage is a verbatim copy of a published entry's stage.
+      if (stageOwner === sourceEntryId) return true
+      // Current-stage ids follow `current-<entryId>`; a match means the stage
+      // belongs to the source entry even without directory data.
+      if (!stageOwner && String(currentStage?.id || '') === `current-${sourceEntryId}`) {
+        return true
+      }
+    }
+    return false
+  }
+  const claimedStageIds = new Set(stageIdsOf({ historicalLineage: primaryLineage }))
+  const kept = []
+  entries.forEach((entry, index) => {
+    const isPrimary = index === 0 || String(entry?.id || '') === primaryId
+    if (isPrimary || !isPhantomEntry(entry, claimedStageIds)) {
+      kept.push(entry)
+      for (const id of stageIdsOf(entry)) claimedStageIds.add(id)
+    }
+  })
+  if (kept.length === entries.length) return project
+  if (kept.length <= 1) return null
+  return { ...project, entries: kept }
 }

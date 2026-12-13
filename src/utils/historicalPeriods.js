@@ -146,7 +146,7 @@ function normalizePeriodName(name) {
 export function periodDisplayName(period) {
   const name = normalizePeriodName(period?.name)
   if (name?.main) return name.title ? `${name.main}, ${name.title}` : name.main
-  if (typeof period?.name === 'string' && period.name.trim()) return period.name.trim()
+  // if (typeof period?.name === 'string' && period.name.trim()) return period.name.trim()
   return period?.ref || '—'
 }
 

@@ -32,7 +32,6 @@ defineProps({
   micronationsDirectory: { type: Array, default: () => [] },
   organizationsDirectory: { type: Array, default: () => [] },
   visibleOrganizations: { type: Array, default: () => [] },
-  supranationalMicronations: { type: Array, default: () => [] },
   projectPreviewMicronationsDirectory: { type: Array, default: () => [] },
   projectPreviewOrganizationsDirectory: { type: Array, default: () => [] },
   reusableStages: { type: Array, default: () => [] },
@@ -102,7 +101,6 @@ defineExpose({ validateGraph })
             :micronations-directory="projectPreviewMicronationsDirectory"
             :organizations-directory="projectPreviewOrganizationsDirectory"
             :visible-organizations="visibleOrganizations"
-            :supranational-micronations="supranationalMicronations"
             :disable-full-profile-button="true"
             :info="entryPreviewInfo"
           />

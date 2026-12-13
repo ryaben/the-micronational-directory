@@ -10,8 +10,10 @@ import ImageLoadingInput from './ImageLoadingInput.vue'
 import ModerationImageEditor from '../moderation/ModerationImageEditor.vue'
 import AiEntryAssistant from './AiEntryAssistant.vue'
 import { checkIcon } from '../../utils/EntrySourceFunctions'
-import { constituentOfDraftList } from '../../utils/constituentOf.js'
+import { constituentOfDraftList, entryIdentityKeys } from '../../utils/constituentOf.js'
 import { findPeriodById, periodDisplayName, timestampSeconds } from '../../utils/historicalPeriods.js'
+import { micronationMemberOptions, parseMemberRef } from '../../utils/organizationMembers.js'
+import { translate } from '../../i18n.js'
 import { language } from '../../composables/userSettings.js'
 
 const LocationPicker = defineAsyncComponent(() => import('../maps/LocationPicker.vue'))
@@ -76,7 +78,7 @@ const constituentOptions = computed(() => {
     options.push(option)
   }
   ;(props.micronationsDirectory || []).forEach((entry, index) => {
-    if (!entry?.name?.main || entry.supranational) return
+    if (!entry?.name?.main) return
     const ownId = String(props.modelValue.id || props.modelValue.ref || '')
     const entryId = String(entry.id || entry.directoryId || '')
     if (ownId && entryId && ownId === entryId) return
@@ -172,6 +174,34 @@ function copyConstituentRelations(value) {
       phases: (relation.phases || [{ from: relation.from || null, to: relation.to || null }])
         .map((phase) => ({ ...phase }))
     }))
+}
+
+function resolveAiConstituentOf(value) {
+  const relations = constituentOfDraftList(value)
+  if (!relations.length) return relations
+  const optionValues = new Set(constituentOptions.value.map((option) => option.value))
+  const keyToValue = new Map()
+  for (const entry of props.micronationsDirectory || []) {
+    const optionValue = String(entry?.id || entry?.name?.main || '')
+    if (!optionValue) continue
+    for (const key of entryIdentityKeys(entry)) {
+      if (!keyToValue.has(key)) keyToValue.set(key, optionValue)
+    }
+  }
+  const resolved = []
+  const seen = new Set()
+  for (const relation of relations) {
+    let id = String(relation.id || '')
+    if (!optionValues.has(id)) {
+      const match = keyToValue.get(id)
+      if (!match) continue
+      id = match
+    }
+    if (seen.has(id)) continue
+    seen.add(id)
+    resolved.push({ ...relation, id })
+  }
+  return resolved
 }
 
 function update(field, value) {
@@ -294,7 +324,7 @@ function applyAiSuggestion(entry) {
   for (const field of ['motto', 'capital', 'currency', 'location', 'languages', 'memberships', 'constituentOf', 'contactInfo', 'websites']) {
     if (entry[field] !== undefined) {
       next[field] = field === 'constituentOf'
-        ? constituentOfDraftList(entry[field])
+        ? resolveAiConstituentOf(entry[field])
         : entry[field]
       hasAdditional = true
     }
@@ -500,6 +530,64 @@ function removeMembership(value) {
   setList(
     'memberships',
     listOf('memberships').filter((item) => item !== value)
+  )
+}
+
+function memberDateRange(option) {
+  const start = option.from != null ? String(new Date(option.from * 1000).getUTCFullYear()) : ''
+  const end = option.to != null
+    ? String(new Date(option.to * 1000).getUTCFullYear())
+    : start
+      ? translate('directory.present')
+      : ''
+  return [start, end].filter(Boolean).join(' - ')
+}
+
+function memberOptionLabel(option) {
+  const name = option.stageName && option.stageName !== '—'
+    ? option.stageName
+    : option.micronationName
+  const dateRange = memberDateRange(option)
+  return dateRange ? `${name} (${dateRange})` : name
+}
+
+const memberOptions = computed(() =>
+  micronationMemberOptions(props.micronationsDirectory).map((option) => ({
+    key: option.value,
+    value: option.value,
+    label: memberOptionLabel(option),
+    image: option.image
+  }))
+)
+
+const selectedMemberIds = computed(() => {
+  const allowed = new Set(memberOptions.value.map((option) => option.value))
+  return [...new Set(listOf('members').map(String).filter((id) => allowed.has(id)))]
+})
+
+function setMembers(values) {
+  const allowed = new Set(memberOptions.value.map((option) => option.value))
+  const ids = [...new Set((Array.isArray(values) ? values : []).map(String).filter((id) => id && allowed.has(id)))]
+  update('members', ids)
+}
+
+function memberLabel(value) {
+  const option = memberOptions.value.find((item) => item.value === String(value))
+  if (option) return option.label
+  const { micronationId } = parseMemberRef(value)
+  const micronation = (props.micronationsDirectory || []).find(
+    (entry) => String(entry.id || entry.directoryId || '') === micronationId
+  )
+  if (micronation?.name?.main) {
+    return micronation.name.title ? `${micronation.name.main}, ${micronation.name.title}` : micronation.name.main
+  }
+  return value
+}
+
+function removeMember(value) {
+  update(
+    'members',
+    listOf('members').filter((item) => String(item) !== String(value))
   )
 }
 
@@ -1236,6 +1324,44 @@ const refLabel = computed(() => {
                   :key="i"
                   :element-text="language"
                   @remove-element="removeLanguage"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="isCurrentStage && entryType === 'organization'" class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.members') }}</span>
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(20, 'Members', $event)"
+            />
+          </label>
+          <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="false" disabled />
+            <div class="new-entry-option-container">
+              <MultiSelectDropdown
+                teleport
+                :options="memberOptions"
+                :model-value="selectedMemberIds"
+                :placeholder="$t('entryForm.selectMicronation')"
+                :searchable="true"
+                :search-placeholder="$t('entryForm.selectMicronation')"
+                :selected-count-label="$t('entryForm.selectedCount')"
+                :no-options-label="$t('entryForm.noResults')"
+                @update:model-value="setMembers"
+              />
+              <div class="selected-elements-container">
+                <SelectedElement
+                  class="selection margin-top"
+                  v-for="(member, i) in listOf('members')"
+                  :key="i"
+                  :element-text="memberLabel(member)"
+                  :value="member"
+                  @remove-element="removeMember"
                 />
               </div>
             </div>

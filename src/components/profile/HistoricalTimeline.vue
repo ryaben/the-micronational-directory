@@ -53,6 +53,18 @@ const parentEntry = computed(() => {
     candidates.push({ parent, relation })
   }
   if (!candidates.length) return null
+  // Entries that answered to several distinct sovereigns across their history
+  // (e.g. an early-era constituent later absorbed by a federation) keep their
+  // own map: borrowing one parent's lineage would hide the other sovereign
+  // eras. `withParentGraphs` already injects every parent clipped to its
+  // membership phases.
+  const distinctParents = []
+  for (const { parent } of candidates) {
+    if (!distinctParents.some((item) => isSameDirectoryEntry(item, parent))) {
+      distinctParents.push(parent)
+    }
+  }
+  if (distinctParents.length > 1) return null
   // Only follow the parent when the membership still covers the entry's
   // present (or its dissolution, for defunct entries). A relation that ended
   // in the past belongs to the entry's own history — the profile should show

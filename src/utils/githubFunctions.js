@@ -3,6 +3,7 @@
  */
 import { auth } from '../firebase/auth.js'
 import { dedupeHistoricalProjectPrimaryLineage, projectCurrentStage } from './entryCurrentStage.js'
+import { sanitizeHistoricalProjectEntries } from './entryLineagePayloads.js'
 
 async function githubServerRequest(action, payload = {}) {
   const token = await auth.currentUser?.getIdToken()
@@ -130,13 +131,22 @@ export function parseAiReviewFromIssueBody(body) {
  * @param {Object} issue The GitHub issue object
  * @returns {Object} The formatted entry data
  */
-export function convertIssueToEntry(issue) {
+export function convertIssueToEntry(issue, directories = {}) {
   if (!issue || !issue.body) {
     return null
   }
   const entryData = parseIssueBody(issue.body)
   if (!entryData) {
     return null
+  }
+  if (entryData.historicalProject) {
+    const sanitizedProject = sanitizeHistoricalProjectEntries(
+      entryData.historicalProject,
+      directories,
+      entryData.historicalLineage
+    )
+    if (sanitizedProject) entryData.historicalProject = sanitizedProject
+    else delete entryData.historicalProject
   }
 
   // Determine entry type from issue labels, title, or entryData

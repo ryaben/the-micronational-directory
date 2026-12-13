@@ -1,6 +1,6 @@
 <script setup>
 import DirectoryEntry from '../components/directory/DirectoryEntry.vue'
-import XPostCard from '../components/shared/XPostCard.vue'
+import VueTweet from 'vue-tweet'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useDirectoryData } from '../composables/useDirectoryData.js'
 import DiceIcon from '../components/icons/DiceIcon.vue'
@@ -16,6 +16,7 @@ import {
   animateDirectoryCardLeave,
   positionLeavingDirectoryCard
 } from '../utils/directoryCardTransitions.js'
+import { buildStages, resolveCurrentStageId } from '../utils/historicalPeriods.js'
 import { version } from '../../package.json'
 
 const props = defineProps({ theme: { type: String, default: 'dark' } })
@@ -26,12 +27,36 @@ const {
   organizationsApprovedDirectory,
   physicalMicronationsDirectory,
   visibleOrganizations,
-  supranationalMicronations,
   directoryCountsLoaded
 } = useDirectoryData()
+const directoryStageCount = (entries) => {
+  const directories = {
+    micronations: micronationsDirectory.value,
+    organizations: organizationsDirectory.value
+  }
+  const currentStageIds = new Set((entries || []).map((entry) => resolveCurrentStageId(entry)))
+  const includedStageIds = new Set()
+  const historicalCount = (entries || []).reduce((sum, owner) => {
+    const cards = buildStages(owner, directories)
+      .filter((stage) => !stage.isCurrent)
+      .flatMap((stage) => stage.cards || [])
+      .filter((card) => !card.occurrence)
+    return (
+      sum +
+      cards.filter((card) => {
+        const stageId = String(card.lineageId || card.period?.id || card.period?.ref || '')
+        if (!stageId || currentStageIds.has(stageId) || includedStageIds.has(stageId)) return false
+        includedStageIds.add(stageId)
+        return true
+      }).length
+    )
+  }, 0)
+  return (entries || []).length + historicalCount
+}
+
 const directoryCounts = computed(() => ({
-  micronations: micronationsDirectory.value.length,
-  organizations: organizationsDirectory.value.length,
+  micronations: directoryStageCount(micronationsDirectory.value),
+  organizations: directoryStageCount(organizationsDirectory.value),
   map: physicalMicronationsDirectory.value.length
 }))
 
@@ -168,21 +193,19 @@ watch(
   { immediate: true }
 )
 
-const posts = ref([])
-const postsLoading = ref(true)
+const recentTweetIds = ref([])
+const tweetsLoaded = ref(false)
 
 onMounted(async () => {
   try {
-    const response = await fetch('/api/x-posts')
-    if (!response.ok) throw new Error('Could not load X posts')
-    const loadedPosts = await response.json()
-    if (!Array.isArray(loadedPosts) || !loadedPosts.length)
-      throw new Error('No X post previews were returned')
-    posts.value = loadedPosts
+    const response = await fetch('/api/x-timeline')
+    if (!response.ok) throw new Error('Could not load X timeline')
+    const ids = await response.json()
+    if (Array.isArray(ids)) recentTweetIds.value = ids
   } catch {
-    posts.value = []
+    recentTweetIds.value = []
   } finally {
-    postsLoading.value = false
+    tweetsLoaded.value = true
   }
 })
 </script>
@@ -256,13 +279,18 @@ onMounted(async () => {
           <h2>{{ $t('home.latestUpdates') }}</h2>
         </div>
         <div class="social-feed">
-          <p v-if="postsLoading" class="posts-status posts-status--loading" role="status">
+          <p v-if="!tweetsLoaded" class="posts-status posts-status--loading" role="status">
             <LoadingSpinner :size="18" :label="$t('home.loadingUpdates')" />
             <span>{{ $t('home.loadingUpdates') }}</span>
           </p>
-          <XPostCard v-for="post in posts" :key="post.id" :post="post" />
+          <VueTweet
+            v-for="tweetId in recentTweetIds"
+            :key="tweetId"
+            :tweet-id="tweetId"
+            :theme="props.theme === 'light' ? 'light' : 'dark'"
+          />
           <a
-            v-if="!postsLoading && !posts.length"
+            v-if="tweetsLoaded && !recentTweetIds.length"
             class="posts-status posts-unavailable"
             href="https://x.com/the_micro_direc"
             target="_blank"
@@ -302,7 +330,6 @@ onMounted(async () => {
             :organizations-directory="organizationsDirectory"
             :always-expanded="true"
             :visible-organizations="visibleOrganizations"
-            :supranational-micronations="supranationalMicronations"
             :info="{
               id: randomEntry.id,
               name: randomEntry.name,
@@ -586,6 +613,8 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
 }
 
 .posts-status {
@@ -599,6 +628,14 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.posts-unavailable {
+  display: block;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
 }
 
 .section-heading {
@@ -677,17 +714,8 @@ onMounted(async () => {
   height: 18px;
 }
 
-.social-feed:deep(div:first-of-type .twitter-tweet-rendered) {
-  margin-top: 0 !important;
-}
-
-.social-feed:deep(div:last-of-type .twitter-tweet-rendered) {
-  margin-bottom: 0 !important;
-}
-
-.social-feed:deep(div .twitter-tweet-rendered) {
-  margin-top: 2px !important;
-  margin-bottom: 2px !important;
+.social-feed :deep(iframe) {
+  max-width: 100%;
 }
 
 @media (max-width: 1200px) {

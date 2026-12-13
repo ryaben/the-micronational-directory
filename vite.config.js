@@ -5,9 +5,9 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 const require = createRequire(import.meta.url)
-const xPostsHandler = require('./api/x-posts.js')
 const aiAssistantHandler = require('./api/ai-assistant.js')
 const sourceResearchHandler = require('./api/source-research.js')
+const xTimelineHandler = require('./api/x-timeline.js')
 function githubDevApi() {
   return {
     name: 'github-dev-api',
@@ -29,10 +29,12 @@ function githubDevApi() {
           const apiResponse = {
             status(code) {
               response.statusCode = code
-              return { json(data) {
-                response.setHeader('Content-Type', 'application/json; charset=utf-8')
-                response.end(JSON.stringify(data))
-              } }
+              return {
+                json(data) {
+                  response.setHeader('Content-Type', 'application/json; charset=utf-8')
+                  response.end(JSON.stringify(data))
+                }
+              }
             }
           }
           const githubApiPath = require.resolve('./api/github.js')
@@ -43,7 +45,11 @@ function githubDevApi() {
         } catch (error) {
           response.statusCode = 400
           response.setHeader('Content-Type', 'application/json; charset=utf-8')
-          response.end(JSON.stringify({ error: error instanceof SyntaxError ? 'Invalid JSON request.' : error.message }))
+          response.end(
+            JSON.stringify({
+              error: error instanceof SyntaxError ? 'Invalid JSON request.' : error.message
+            })
+          )
         }
       })
     }
@@ -68,17 +74,23 @@ function sourceResearchDevApi() {
             setHeader: (name, value) => response.setHeader(name, value),
             status(code) {
               response.statusCode = code
-              return { json(data) {
-                response.setHeader('Content-Type', 'application/json; charset=utf-8')
-                response.end(JSON.stringify(data))
-              } }
+              return {
+                json(data) {
+                  response.setHeader('Content-Type', 'application/json; charset=utf-8')
+                  response.end(JSON.stringify(data))
+                }
+              }
             }
           }
           await sourceResearchHandler(request, apiResponse)
         } catch (error) {
           response.statusCode = 400
           response.setHeader('Content-Type', 'application/json; charset=utf-8')
-          response.end(JSON.stringify({ error: error instanceof SyntaxError ? 'Invalid JSON request.' : error.message }))
+          response.end(
+            JSON.stringify({
+              error: error instanceof SyntaxError ? 'Invalid JSON request.' : error.message
+            })
+          )
         }
       })
     }
@@ -104,7 +116,11 @@ function aiAssistantDevApi() {
             size += chunk.length
             if (size > 4.4 * 1024 * 1024) {
               response.statusCode = 413
-              response.end(JSON.stringify({ error: 'Request is too large. Files must be no larger than 3 MB.' }))
+              response.end(
+                JSON.stringify({
+                  error: 'Request is too large. Files must be no larger than 3 MB.'
+                })
+              )
               return
             }
             chunks.push(chunk)
@@ -126,18 +142,25 @@ function aiAssistantDevApi() {
         } catch (error) {
           response.statusCode = 400
           response.setHeader('Content-Type', 'application/json; charset=utf-8')
-          response.end(JSON.stringify({ error: error instanceof SyntaxError ? 'Invalid JSON request.' : 'AI assistant request failed.' }))
+          response.end(
+            JSON.stringify({
+              error:
+                error instanceof SyntaxError
+                  ? 'Invalid JSON request.'
+                  : 'AI assistant request failed.'
+            })
+          )
         }
       })
     }
   }
 }
 
-function xPostsDevApi() {
+function xTimelineDevApi() {
   return {
-    name: 'x-posts-dev-api',
+    name: 'x-timeline-dev-api',
     configureServer(server) {
-      server.middlewares.use('/api/x-posts', (request, response) => {
+      server.middlewares.use('/api/x-timeline', (request, response) => {
         const apiResponse = {
           setHeader: (name, value) => response.setHeader(name, value),
           status(code) {
@@ -151,7 +174,7 @@ function xPostsDevApi() {
           }
         }
 
-        xPostsHandler(request, apiResponse)
+        xTimelineHandler(request, apiResponse)
       })
     }
   }
@@ -162,12 +185,23 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   if (env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = env.GEMINI_API_KEY
   if (env.GROQ_API_KEY) process.env.GROQ_API_KEY = env.GROQ_API_KEY
-  for (const key of ['GITHUB_WORKFLOW_TOKEN', 'GITHUB_WORKFLOW_REF', 'ZOHO_EMAIL', 'ZOHO_APP_PASSWORD']) {
+  for (const key of [
+    'GITHUB_WORKFLOW_TOKEN',
+    'GITHUB_WORKFLOW_REF',
+    'ZOHO_EMAIL',
+    'ZOHO_APP_PASSWORD'
+  ]) {
     if (env[key]) process.env[key] = env[key]
   }
 
   return {
-    plugins: [vue(), xPostsDevApi(), aiAssistantDevApi(), sourceResearchDevApi(), githubDevApi()],
+    plugins: [
+      vue(),
+      aiAssistantDevApi(),
+      sourceResearchDevApi(),
+      githubDevApi(),
+      xTimelineDevApi()
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url))

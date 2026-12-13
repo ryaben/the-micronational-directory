@@ -1,8 +1,7 @@
 /**
  * Constituent-state ("part of") relations.
  *
- * `memberships` stays reserved for simultaneous belonging to organizations
- * and supranational micronations. A sovereign micronation that is a
+ * `memberships` stays reserved for simultaneous belonging to organizations.
  * constituent state of another micronation (federations, empires, unions)
  * declares it on the CHILD entry through `constituentOf`:
  *

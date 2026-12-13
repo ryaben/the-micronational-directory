@@ -68,11 +68,6 @@ const props = defineProps({
     required: false,
     default: store.getters.organizations
   },
-  supranationalMicronations: {
-    type: Array,
-    required: false,
-    default: store.getters.micronations.filter((element) => element.supranational)
-  },
   preview: {
     type: Boolean,
     default: false
@@ -596,9 +591,6 @@ export default {
       const orgQuery = this.visibleOrganizations.find(
         (org) => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name
       ) || store.getters.organizations.find((org) => String(org.id) === String(name))
-      const supranationalQuery = this.supranationalMicronations.find(
-        (org) => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name
-      )
       const micronationQuery = this.micronationsDirectory.find(
         (micronation) => micronation.name.main === name || micronation.name.mainAlt === name
       )
@@ -610,28 +602,20 @@ export default {
             logo: micronationQuery.flag,
             name: { main: micronationQuery.name.main }
           }
-        } else if (supranationalQuery === undefined) {
-          return {
-            href: '/organizations/' + name,
-            logo: '/images/missing-flag.png',
-            name: {
-              main: name,
-              mainAlt: name
-            }
-          }
-        } else {
-          return {
-            href: '/directory/' + supranationalQuery.name.main,
-            logo: supranationalQuery.flag,
-            name: { main: supranationalQuery.name.main }
-          }
         }
-      } else {
         return {
-          href: '/organizations/' + orgQuery.name.main,
-          logo: orgQuery.logo,
-          name: { main: orgQuery.name.main }
+          href: '/organizations/' + name,
+          logo: '/images/missing-flag.png',
+          name: {
+            main: name,
+            mainAlt: name
+          }
         }
+      }
+      return {
+        href: '/organizations/' + orgQuery.name.main,
+        logo: orgQuery.logo,
+        name: { main: orgQuery.name.main }
       }
     }
   }

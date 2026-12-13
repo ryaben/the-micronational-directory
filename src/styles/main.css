@@ -474,7 +474,7 @@ textarea.login-input {
   width: 48px;
   height: 48px;
   right: 18px;
-  bottom: 18px;
+  bottom: 86px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   font-size: 22px;
@@ -597,7 +597,7 @@ div.directory-entry-container.selected {
     width: 42px;
     height: 42px;
     right: 10px;
-    bottom: 10px;
+    bottom: 78px;
   }
 }
 @media (max-width: 760px) {

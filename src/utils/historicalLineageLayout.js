@@ -200,20 +200,6 @@ export function showMiniStateTabFor(node, { role, miniWidth }) {
   return Boolean(role && miniWidth >= LINEAGE_MINI_STATE_TAB_MIN_WIDTH)
 }
 
-export function cardContainerParentFor(node, {
-  role,
-  containerParentName,
-  containerParentColor,
-  cardWidth
-}) {
-  const name = containerParentName(node)
-  if (!name) return { name: '', color: '' }
-  if (role === 'sovereign' && cardWidth < LINEAGE_DUAL_STATE_TAB_MIN_WIDTH) {
-    return { name: '', color: '' }
-  }
-  return { name, color: containerParentColor(node) }
-}
-
 export function roundedPolygonPath(points, radius, fmt = (value) => value) {
   const count = points.length
   if (count < 3) return ''

@@ -4,6 +4,7 @@ import { onMounted, watch } from 'vue'
 import SiteFooter from './components/navigation/SiteFooter.vue'
 import SiteHeader from './components/navigation/SiteHeader.vue'
 import Navbar from './components/navigation/Navbar.vue'
+import AssistantChat from './components/navigation/AssistantChat.vue'
 import store from './store'
 import { auth } from './firebase/auth.js'
 import { db } from './firebase/firestore.js'
@@ -61,6 +62,7 @@ onMounted(() => {
     @update:theme="setTheme"
     @update:language="setLanguage"
   />
+  <AssistantChat />
   <notifications position="top right" width="350px" speed="700" :pause-on-hover="true" />
 </template>
 

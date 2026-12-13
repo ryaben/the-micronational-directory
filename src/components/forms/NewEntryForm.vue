@@ -57,6 +57,7 @@ defineProps({
       newEntryCurrency: '',
       newEntryLanguages: [],
       newEntryMemberships: [],
+      newEntryMembers: [],
       newEntryEmails: [],
       newEntryWebsites: []
     })
@@ -77,11 +78,6 @@ defineProps({
     default: store.getters.organizations.filter(
       (element) => element.searchDisplay && element.filterDisplay
     )
-  },
-  supranationalMicronations: {
-    type: Array,
-    required: false,
-    default: store.getters.micronations.filter((element) => element.supranational)
   }
 })
 const emit = defineEmits([
@@ -212,7 +208,6 @@ const emit = defineEmits([
               :micronations-directory="micronationsDirectory"
               :organizations-directory="organizationsDirectory"
               :visible-organizations="visibleOrganizations"
-              :supranational-micronations="supranationalMicronations"
               :project-preview-micronations-directory="projectPreviewMicronationsDirectory"
               :project-preview-organizations-directory="projectPreviewOrganizationsDirectory"
               :reusable-stages="reusableStageOptions"
@@ -339,6 +334,7 @@ import {
   TOOLTIP_TITLE_KEYS,
   TOOLTIP_WIDTH
 } from '../../constants/entryForm.js'
+import { getOrganizationMembers, organizationMembershipAliases } from '../../utils/organizationMembers.js'
 
 export default {
   name: 'NewEntryForm',
@@ -351,6 +347,15 @@ export default {
     const dissolutionSeconds = dissolutionDate?._seconds ?? dissolutionDate?.seconds
     const entryId = entry.id || this.editTargetId || createFirestoreStyleId()
     const currentStageId = resolveCurrentStageId(entry, '', createFirestoreStyleId())
+    const organizationId = String(this.editTargetId || entry.directoryEntryId || entry.id || entryId)
+    const submittedMembers = Array.isArray(entry.members) ? entry.members.map(String) : null
+    const organizationAliases = this.entryType === ENTRY_TYPE_VALUES.ORGANIZATION
+      ? organizationMembershipAliases(entry)
+      : []
+    const initialMembers = this.entryType === ENTRY_TYPE_VALUES.ORGANIZATION
+      ? submittedMembers ?? getOrganizationMembers(organizationId, this.micronationsDirectory || [], organizationAliases)
+      : []
+    if (this.formPlaceholders) this.formPlaceholders.newEntryMembers = [...initialMembers]
     const snapshotStage = this.initialLineage?.currentStage || null
     if (snapshotStage && this.formPlaceholders) {
       const placeholders = this.formPlaceholders
@@ -454,7 +459,8 @@ export default {
             inheritAdditional: false,
             uncertain: Array.isArray(snapshotStage.uncertain)
               ? [...snapshotStage.uncertain]
-              : []
+              : [],
+            members: [...(this.formPlaceholders?.newEntryMembers || [])]
           }
         : {
         ...blankPeriodDraft(),
@@ -473,6 +479,7 @@ export default {
         currency: this.formPlaceholders?.newEntryCurrency || '',
         languages: [...(this.formPlaceholders?.newEntryLanguages || [])],
         memberships: [...(this.formPlaceholders?.newEntryMemberships || [])],
+        members: [...(this.formPlaceholders?.newEntryMembers || [])],
         constituentOf: constituentOfDraftList(entry.constituentOf),
         contactInfo: [...(this.formPlaceholders?.newEntryEmails || [])],
         websites: [...(this.formPlaceholders?.newEntryWebsites || [])],
@@ -487,34 +494,14 @@ export default {
   watch: {
     organizationsDirectory: {
       immediate: true,
-      handler(directory) {
-        if (this.entryType !== ENTRY_TYPE_VALUES.MICRONATION || !directory?.length) return
-        const byName = new Map()
-        for (const organization of directory) {
-          for (const name of [organization.name?.main, organization.name?.mainAlt]) {
-            if (name) byName.set(name, [...(byName.get(name) || []), organization.id])
-          }
-        }
-        const otmu = directory.find(organization => organization.name?.main === 'Organización Transcontinental de Micronaciones Unidas')
-        if (otmu) byName.set('OMENU', [otmu.id])
-        const oam = directory.find(organization => organization.name?.main === 'Organisation of Active Micronations')
-        if (oam) byName.set('OAM', [oam.id])
-        const umOrganizations = directory.filter(organization => /^United Micronations \((2004|2015)\)$/.test(organization.name?.main || ''))
-        const entryYear = this.foundationDate instanceof Date && !Number.isNaN(this.foundationDate.getTime())
-          ? this.foundationDate.getUTCFullYear()
-          : null
-        const memberships = this.formPlaceholders.newEntryMemberships.map(value => {
-          const matches = byName.get(value)
-          if (value === 'UM' && entryYear && umOrganizations.length) {
-            return umOrganizations.reduce((closest, organization) => {
-              const year = Number(organization.name.main.match(/\((\d{4})\)$/)?.[1])
-              const closestYear = Number(closest.name.main.match(/\((\d{4})\)$/)?.[1])
-              return Math.abs(year - entryYear) < Math.abs(closestYear - entryYear) ? organization : closest
-            }).id
-          }
-          return matches?.length === 1 ? matches[0] : value
-        })
-        this.formPlaceholders.newEntryMemberships.splice(0, this.formPlaceholders.newEntryMemberships.length, ...new Set(memberships))
+      handler() {
+        this.resolveMembershipNames()
+      }
+    },
+    'formPlaceholders.newEntryMemberships': {
+      deep: true,
+      handler() {
+        this.resolveMembershipNames()
       }
     },
     limited(newValue, oldValue) {
@@ -565,6 +552,7 @@ export default {
           location: { latitude: Number(this.locationPickerMarkerPosition?.[1] ?? 0), longitude: Number(this.locationPickerMarkerPosition?.[0] ?? 0) },
           languages: [...(this.formPlaceholders.newEntryLanguages || [])],
           memberships: [...(this.formPlaceholders.newEntryMemberships || [])],
+          members: [...(this.formPlaceholders.newEntryMembers || [])],
           constituentOf: this.currentStageDraft?.constituentOf || null,
           contactInfo: [...(this.formPlaceholders.newEntryEmails || [])],
           websites: [...(this.formPlaceholders.newEntryWebsites || [])],
@@ -964,6 +952,40 @@ export default {
       this.editImageValue = String(change?.url || '').trim()
       this.$emit('edit-image-change', change)
     },
+    resolveMembershipNames() {
+      const directory = this.organizationsDirectory
+      if (this.entryType !== ENTRY_TYPE_VALUES.MICRONATION || !directory?.length) return
+      const memberships = this.formPlaceholders.newEntryMemberships
+      if (!Array.isArray(memberships)) return
+      const byName = new Map()
+      for (const organization of directory) {
+        for (const name of [organization.name?.main, organization.name?.mainAlt]) {
+          if (name) byName.set(name, [...(byName.get(name) || []), organization.id])
+        }
+      }
+      const otmu = directory.find(organization => organization.name?.main === 'Organización Transcontinental de Micronaciones Unidas')
+      if (otmu) byName.set('OMENU', [otmu.id])
+      const oam = directory.find(organization => organization.name?.main === 'Organisation of Active Micronations')
+      if (oam) byName.set('OAM', [oam.id])
+      const umOrganizations = directory.filter(organization => /^United Micronations \((2004|2015)\)$/.test(organization.name?.main || ''))
+      const entryYear = this.foundationDate instanceof Date && !Number.isNaN(this.foundationDate.getTime())
+        ? this.foundationDate.getUTCFullYear()
+        : null
+      const resolved = memberships.map(value => {
+        const matches = byName.get(value)
+        if (value === 'UM' && entryYear && umOrganizations.length) {
+          return umOrganizations.reduce((closest, organization) => {
+            const year = Number(organization.name.main.match(/\((\d{4})\)$/)?.[1])
+            const closestYear = Number(closest.name.main.match(/\((\d{4})\)$/)?.[1])
+            return Math.abs(year - entryYear) < Math.abs(closestYear - entryYear) ? organization : closest
+          }).id
+        }
+        return matches?.length === 1 ? matches[0] : value
+      })
+      const next = [...new Set(resolved)]
+      if (next.length === memberships.length && next.every((value, index) => value === memberships[index])) return
+      memberships.splice(0, memberships.length, ...next)
+    },
     setPlaceholderField(key, value) {
       this.formPlaceholders[key] = value
     },
@@ -985,6 +1007,7 @@ export default {
       placeholders.newEntryCurrency = value.currency || ''
       placeholders.newEntryLanguages = [...(value.languages || [])]
       placeholders.newEntryMemberships = [...(value.memberships || [])]
+      placeholders.newEntryMembers = [...(value.members || [])]
       placeholders.newEntryEmails = [...(value.contactInfo || [])]
       placeholders.newEntryWebsites = [...(value.websites || [])]
       placeholders.newEntryTypePhysical = Boolean(value.typePhysical)
@@ -1263,6 +1286,9 @@ export default {
             }
           : null
       }
+      if (this.entryType === ENTRY_TYPE_VALUES.ORGANIZATION) {
+        entryData.members = [...this.formPlaceholders.newEntryMembers]
+      }
       if (this.userIsModerator) {
         const enhancedField = ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField === 'flag' ? 'flagEnhanced' : 'logoEnhanced'
         entryData[enhancedField] = this.formPlaceholders.newEntryEnhancedFlag?.trim() || ''
@@ -1322,6 +1348,9 @@ export default {
           : null
 
       }
+      if (this.entryType === ENTRY_TYPE_VALUES.ORGANIZATION) {
+        entryData.members = [...this.formPlaceholders.newEntryMembers]
+      }
       const imageValue = String(this.formPlaceholders.newEntryFlag || '').trim()
       if (imageValue) {
         entryData[ENTRY_TYPE_CONFIG_VALUES[this.entryType].imageField] = imageValue
@@ -1351,6 +1380,8 @@ export default {
     },
     async attachAiReview(entryData) {
       // Add an optional AI triage note; it never makes the moderation decision.
+      // Moderators don't need automated triage on their own submissions.
+      if (this.userIsModerator) return
       const reviewEntry = { ...entryData }
       delete reviewEntry.author
       delete reviewEntry.flagFile

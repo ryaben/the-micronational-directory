@@ -8,7 +8,7 @@ import Settingsbar from '../components/settings/Settingsbar.vue';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 import { animateDirectoryCardEnter, animateDirectoryCardLeave, positionLeavingDirectoryCard } from '../utils/directoryCardTransitions.js';
 
-const { micronationsDirectory, supranationalMicronations, organizationsDirectory, visibleOrganizations } = useDirectoryData();
+const { micronationsDirectory, organizationsDirectory, visibleOrganizations } = useDirectoryData();
 </script>
 
 <template>
@@ -33,7 +33,7 @@ const { micronationsDirectory, supranationalMicronations, organizationsDirectory
               :flag-height="entryWidth * 0.6" :view-mode="viewMode" :micronations-directory="micronationsDirectory"
               :show-stage-navigation="stageScope === 'current'"
               :organizations-directory="organizationsDirectory" :visible-organizations="visibleOrganizations"
-              :supranational-micronations="supranationalMicronations" :info="{
+              :info="{
           id: item.id,
           historicalEntryOwnerId: item.historicalEntryOwnerId,
           historicalStageId: item.historicalStageId,
@@ -75,7 +75,7 @@ export default {
       viewMode: 'micronations',
       fixedHeight: false,
       fixedHeightValue: 400,
-      stageScope: 'current'
+      stageScope: 'all'
     };
   },
   components: {

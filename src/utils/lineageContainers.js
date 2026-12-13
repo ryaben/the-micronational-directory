@@ -283,13 +283,20 @@ export function buildContainerColorById({ containerGroups, displayNodes, current
   }
   for (const node of displayNodes) {
     if (node.containerKind === 'parent' && node.constituentEntry) {
-      const relationGroup = containerGroups.find((group) =>
-        group.members.some((member) =>
-          normalizeConstituentOfList(member.constituentOf).some((relation) =>
-            constituentOfMatchesEntry(relation, node.constituentEntry)
-          )
-        )
-      )
+      // Match the group by its anchor's sovereign entry, not by scanning the
+      // members' raw `constituentOf`: a member answering to several sovereigns
+      // declares every relation on each group, so the first group would steal
+      // the color of all the others.
+      const nodeKeys = entryIdentityKeys(node.constituentEntry)
+      const relationGroup = containerGroups.find((group) => {
+        const anchor = displayNodes.find((item) => String(item.lineageId) === String(group.parentId))
+        const anchorKeys = entryIdentityKeys(anchor?.constituentEntry)
+        if (!anchorKeys.size) return false
+        for (const key of nodeKeys) {
+          if (anchorKeys.has(key)) return true
+        }
+        return false
+      })
       if (relationGroup) map.set(String(node.lineageId), relationGroup.color)
     }
   }
@@ -546,4 +553,45 @@ export function resolveConstituentParent(node, {
         color: containerColorById.get(sovereignId) || ''
       }
     : null
+}
+
+// Every sovereign a node is constituent of, one entry per sovereign entry —
+// a member can answer to several across its history (e.g. an early-era
+// sovereign later replaced by a federation) and each gets its own tab.
+export function resolveConstituentParents(node, context) {
+  const { nodeById, allNodes, inMapConstituentSovereignById, containerColorById } = context
+  if (node.containerKind || node.containerParent) {
+    const single = resolveConstituentParent(node, context)
+    return single ? [single] : []
+  }
+  if (!constituentMembershipActive(node)) return []
+  const relationIds = new Set(normalizeConstituentOfList(node.constituentOf).map((relation) => relation.id))
+  if (!relationIds.size) return []
+  const parents = []
+  const seen = new Set()
+  for (const candidate of allNodes) {
+    if (candidate.containerKind !== 'parent' || !candidate.constituentEntry) continue
+    const candidateKeys = entryIdentityKeys(candidate.constituentEntry)
+    let matched = false
+    for (const key of relationIds) {
+      if (candidateKeys.has(key)) { matched = true; break }
+    }
+    if (!matched) continue
+    const entryKey = String(candidate.constituentEntry.id || candidate.constituentEntryName || candidate.lineageId)
+    if (seen.has(entryKey)) continue
+    seen.add(entryKey)
+    parents.push({
+      name: [candidate.nameMain, candidate.nameTitle].filter(Boolean).join(', '),
+      color: containerColorById.get(String(candidate.lineageId)) || ''
+    })
+  }
+  if (parents.length) return parents
+  const sovereignId = inMapConstituentSovereignById.get(String(node.lineageId))
+  const sovereign = sovereignId ? nodeById.get(sovereignId) : null
+  return sovereign
+    ? [{
+        name: [sovereign.nameMain, sovereign.nameTitle].filter(Boolean).join(', '),
+        color: containerColorById.get(sovereignId) || ''
+      }]
+    : []
 }

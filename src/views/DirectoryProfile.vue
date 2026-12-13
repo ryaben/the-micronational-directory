@@ -6,7 +6,7 @@ import store from '../store';
 import { useDirectoryData } from '../composables/useDirectoryData.js';
 
 defineProps({ micronationName: String, entryId: String });
-const { micronationsDirectory, organizationsDirectory, supranationalMicronations, visibleOrganizations } = useDirectoryData();
+const { micronationsDirectory, organizationsDirectory, visibleOrganizations } = useDirectoryData();
 </script>
 
 <template>
@@ -18,7 +18,7 @@ const { micronationsDirectory, organizationsDirectory, supranationalMicronations
 
         <LimitedDirectoryArticle v-if="requestedMicronation.info?.limited" entry-type="micronation" :entry="requestedMicronation.info" />
         <DirectoryArticle v-else-if="requestedMicronation.info !== undefined" id="entryPreview" class="info-displayed"
-            :visible-organizations="visibleOrganizations" :organizations-directory="organizationsDirectory" :micronations-directory="micronationsDirectory" :supranational-micronations="supranationalMicronations" :info="{
+            :visible-organizations="visibleOrganizations" :organizations-directory="organizationsDirectory" :micronations-directory="micronationsDirectory" :info="{
             id: requestedMicronation.info.id,
             name: requestedMicronation.info.name,
             flag: requestedMicronation.info.flag,

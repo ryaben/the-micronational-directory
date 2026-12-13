@@ -463,16 +463,37 @@ export function withConstituentGraphs(ownGraph, parentEntry, dirs, restrictToEnt
       const declaredStart = inheritedRelation ? inheritedRelation.range?.start ?? -Infinity : -Infinity
       const declaredEnd = inheritedRelation ? inheritedRelation.range?.end ?? Infinity : Infinity
       let overlapsWindow = false
+      let windowOverlapSeconds = 0
       if (effectiveRelation) {
         const range = nodeRangeSeconds(node)
-        overlapsWindow = constituentRelationPhases(effectiveRelation).some((phase) =>
-          rangesOverlap(
-            range.start,
-            range.end,
-            Math.max(parentStart ?? -Infinity, phase.from ?? -Infinity, declaredStart),
-            Math.min(parentEnd ?? Infinity, phase.to ?? Infinity, declaredEnd)
-          ) || (range.start == null && parentStart == null && phase.from == null)
+        windowOverlapSeconds = constituentRelationPhases(effectiveRelation).reduce(
+          (total, phase) =>
+            total +
+            intervalOverlapSeconds(
+              range.start,
+              range.end,
+              Math.max(parentStart ?? -Infinity, phase.from ?? -Infinity, declaredStart),
+              Math.min(parentEnd ?? Infinity, phase.to ?? Infinity, declaredEnd)
+            ),
+          0
         )
+        overlapsWindow =
+          windowOverlapSeconds > 0 ||
+          constituentRelationPhases(effectiveRelation).some(
+            (phase) => range.start == null && parentStart == null && phase.from == null
+          )
+      }
+      // A stage that only inherits a sibling's membership window must sit
+      // meaningfully inside it. Consecutive stages of the same entry often
+      // overlap by hours from date-precision noise; a sliver that small would
+      // pull the successor era onto the sovereign's map as if it still were a
+      // constituent.
+      if (
+        !ownRelation &&
+        overlapsWindow &&
+        windowOverlapSeconds < 24 * 60 * 60
+      ) {
+        overlapsWindow = false
       }
       const inside = Boolean(ownRelation) && overlapsWindow
       const membershipRange = !strict && inside ? nodeRangeSeconds(node) : null
