@@ -48528,21 +48528,35 @@
     "id": "L7BOxgnBOmr9sAh1qy5n",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-L7BOxgnBOmr9sAh1qy5n",
       "stages": [
         {
           "id": "current-L7BOxgnBOmr9sAh1qy5n",
+          "entryId": "6983685914",
           "period": {
+            "id": "current-L7BOxgnBOmr9sAh1qy5n",
+            "uncertain": [],
             "name": {
               "main": "Orrie",
               "title": "Grand Republic of",
-              "titleAlt": "Μεγάλη Δημοκρατία του",
-              "mainAlt": "ΟΡΡΙΕ"
+              "alt": [
+                {
+                  "main": "ΟΡΡΙΕ",
+                  "title": "Μεγάλη Δημοκρατία του"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1576800000
             },
             "flag": "/images/flags/Orrie.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "The people's love is my strength",
+            "capital": "Panemorfi City, Orrie City",
+            "currency": "Orrian Drachma",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Physical",
               "Digital"
@@ -48558,39 +48572,36 @@
               "Korean",
               "Farsi"
             ],
-            "capital": "Panemorfi City, Orrie City",
-            "currency": "Orrian Liba",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
-              "LHN",
-              "TtAngjTlZqrcaKce73Pj"
+              "TtAngjTlZqrcaKce73Pj",
+              "jRXwRStOfUPAkxhQhJ9F"
             ],
             "contactInfo": [
               "orriemicronationgov@gmail.com",
-              "OrrieGov12@mail.com",
               "https://twitter.com/GovOrrie",
-              "https://www.youtube.com/channel/UClpI7PzuaHF7RwZ2KkeKN5Q"
+              "https://youtube.com/@govorrie?si=4iCJ556CCc89qC_f",
+              "https://discord.gg/c8deH6dYMz"
             ],
             "websites": [
               "https://orriemicronationgo.wixsite.com/orriegovweb",
-              "https://micronations.wiki/wiki/Grand_Republic_of_Orrie"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1576800000,
-              "_nanoseconds": 393000000
-            }
-          },
-          "current": true,
-          "entryId": "L7BOxgnBOmr9sAh1qy5n"
+              "https://micronations.wiki/wiki/Draft:Grand_Republic_of_Orrie"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-L7BOxgnBOmr9sAh1qy5n"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "pQ0KhDra1GhYlXqoIwNaEQkNEFV2",
+        "date": {
+          "_seconds": 1797181404
+        }
+      }
+    ],
+    "createdAt": "2026-12-13T17:03:24Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
