@@ -43291,21 +43291,30 @@
     "id": "Gjfxxt3HqG3hAggU2PRy",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-Gjfxxt3HqG3hAggU2PRy",
       "stages": [
         {
           "id": "current-Gjfxxt3HqG3hAggU2PRy",
+          "entryId": "Gjfxxt3HqG3hAggU2PRy",
           "period": {
+            "id": "current-Gjfxxt3HqG3hAggU2PRy",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Narapul",
               "title": "Königreich"
             },
+            "foundationDate": {
+              "_seconds": 975985200
+            },
             "flag": "/images/flags/Narapul.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Narapul-enhanced-1797194211468-kl3of9.jpg",
             "motto": "",
+            "capital": "Citta-della-Reya",
+            "currency": "Gold-Narapul",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital",
               "Fictional"
@@ -43313,12 +43322,6 @@
             "languages": [
               "German"
             ],
-            "capital": "Citta-della-Reya",
-            "currency": "Gold-Narapul",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "YlaBX5EJF39ecyB32WEJ"
             ],
@@ -43328,20 +43331,23 @@
             "websites": [
               "http://web.archive.org/web/20070307051254/http://narapul.mnforen.net/",
               "https://www.mn-wiki.de/index.php?title=Narapul"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 975985200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "Gjfxxt3HqG3hAggU2PRy"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-Gjfxxt3HqG3hAggU2PRy"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797194174
+        }
+      }
+    ],
+    "createdAt": "2026-12-13T20:36:15Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
