@@ -24775,7 +24775,9 @@
               "latitude": 45.67023873191309,
               "longitude": 18.96101389456956
             },
-            "memberships": "",
+            "memberships": [
+              "v8XRK6xRvmWh8OuEgBbK"
+            ],
             "contactInfo": [
               "contact@gaplagov.org",
               "https://twitter.com/@GaplaOfficial"
@@ -30940,21 +30942,29 @@
     "id": "4mS1b9dptpI1vsfPZP7g",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-4mS1b9dptpI1vsfPZP7g",
       "stages": [
         {
           "id": "current-4mS1b9dptpI1vsfPZP7g",
+          "entryId": "4mS1b9dptpI1vsfPZP7g",
           "period": {
+            "id": "current-4mS1b9dptpI1vsfPZP7g",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Jerusalem",
               "title": "Kingdom of"
             },
+            "foundationDate": {
+              "_seconds": 1301787720
+            },
             "flag": "/images/flags/Jerusalem.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Ad eundum quo nemo ante iit",
+            "capital": "Jerusalem",
+            "currency": "Sovereign Templar Crown",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -30962,39 +30972,41 @@
               "English",
               "Latin"
             ],
-            "capital": "Jerusalem",
-            "currency": "Sovereign Templar Crown",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "8baXmFgEQFp9OnDXxl8U",
               "CTU",
               "deLCTHw0N0PGQPHqK9IB"
+            ],
+            "constituentOf": [
+              {
+                "id": "ZU5wc0MBt1ehhFJLmmLx",
+                "from": {
+                  "_seconds": 1546303920
+                }
+              }
             ],
             "contactInfo": [
               "https://micronations.wiki/index.php?title=Talk:Kingdom_of_Jerusalem&action=edit&redlink=1"
             ],
             "websites": [
               "https://micronations.wiki/wiki/Kingdom_of_Jerusalem"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1301787720,
-              "_nanoseconds": 0
-            },
-            "constituentOf": {
-              "id": "ZU5wc0MBt1ehhFJLmmLx"
-            }
-          },
-          "current": true,
-          "entryId": "4mS1b9dptpI1vsfPZP7g"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-4mS1b9dptpI1vsfPZP7g"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797133969
+        }
+      }
+    ],
+    "createdAt": "2026-12-13T03:52:50Z",
+    "isEdit": true
   },
   {
     "author": "qxWHYompCoPnWLOn4R4j8Qs3pfH2",
@@ -51700,7 +51712,8 @@
               "UoETIjH9FXNvfJ7LfKaT",
               "xjnkOIAI0Gw5YOupV8IH",
               "T23RJXQTgkz4qpFoPxKN",
-              "TtAngjTlZqrcaKce73Pj"
+              "TtAngjTlZqrcaKce73Pj",
+              "v8XRK6xRvmWh8OuEgBbK"
             ],
             "contactInfo": [
               "https://x.com/pontuniagov",
