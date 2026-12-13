@@ -10727,7 +10727,9 @@
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": "",
+            "memberships": [
+              "deLCTHw0N0PGQPHqK9IB"
+            ],
             "contactInfo": [
               "https://discord.gg/pPG9TB3AS5",
               "http://twitter.com/begon_gov",
@@ -14547,7 +14549,8 @@
               "longitude": -77.40844010609312
             },
             "memberships": [
-              "Christian Theocratic Union"
+              "Christian Theocratic Union",
+              "deLCTHw0N0PGQPHqK9IB"
             ],
             "contactInfo": [
               "https://discord.com/invite/7jEm2f4BFf"
@@ -30971,7 +30974,8 @@
             },
             "memberships": [
               "8baXmFgEQFp9OnDXxl8U",
-              "CTU"
+              "CTU",
+              "deLCTHw0N0PGQPHqK9IB"
             ],
             "contactInfo": [
               "https://micronations.wiki/index.php?title=Talk:Kingdom_of_Jerusalem&action=edit&redlink=1"
@@ -61514,7 +61518,8 @@
             "memberships": [
               "AMAC",
               "iOnqPbLXjmjVDqhH0Lqs",
-              "Z6KbpCiH6DspvKF9m5jy"
+              "Z6KbpCiH6DspvKF9m5jy",
+              "deLCTHw0N0PGQPHqK9IB"
             ],
             "contactInfo": [
               "ginoscorpio@hotmail.com",
