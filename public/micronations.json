@@ -55553,59 +55553,113 @@
     "id": "GNlzzhayxexQ1RqSCejQ",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-GNlzzhayxexQ1RqSCejQ",
       "stages": [
         {
-          "id": "current-GNlzzhayxexQ1RqSCejQ",
+          "id": "D5zclkC4NLRYsdKRuxJ5",
+          "entryId": "nKUEMzwVdQlYgjer0WUg",
           "period": {
+            "id": "D5zclkC4NLRYsdKRuxJ5",
+            "uncertain": [
+              "foundationDate",
+              "dissolutionDate"
+            ],
             "name": {
-              "mainAlt": "Salieri",
-              "titleAlt": "República Vertical de",
               "main": "Salieri",
-              "title": "República de"
+              "title": "República Vertical de"
             },
-            "flag": "/images/flags/Salieri.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
-            "motto": "Indivisa Manent",
+            "foundationDate": {
+              "_seconds": 1223398860
+            },
+            "dissolutionDate": {
+              "_seconds": 1238605260
+            },
+            "flag": "/images/flags/Salieri-D5zclkC4NLRYsdKRuxJ5-flag-1-1797192664709-iz67sm.webp",
+            "motto": "Indivisa Manent (Unidos nos Mantenemos)",
+            "capital": "Annwyn",
+            "currency": "Mónico",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
             "languages": [
               "Spanish"
             ],
+            "memberships": [
+              "Z8av0du6b52ym7pR8m55",
+              "AoVCbkpqcw3ryI091pLv",
+              "5Z0XSzzU6TMOtMVHn1QI"
+            ],
+            "contactInfo": [
+              "https://rvds.forosactivos.net/"
+            ],
+            "websites": [
+              "https://omu.fandom.com/es/wiki/Salieri"
+            ]
+          }
+        },
+        {
+          "id": "current-GNlzzhayxexQ1RqSCejQ",
+          "entryId": "6985970854",
+          "period": {
+            "id": "current-GNlzzhayxexQ1RqSCejQ",
+            "uncertain": [],
+            "name": {
+              "main": "Salieri",
+              "title": "República de"
+            },
+            "foundationDate": {
+              "_seconds": 1238544000
+            },
+            "flag": "/images/flags/Salieri.jpg",
+            "motto": "Indivisa Manent (Unidos nos Mantenemos)",
             "capital": "Nueva Medina",
             "currency": "Módico",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
             "memberships": [
               "Declaración de Mimiria",
               "Z8av0du6b52ym7pR8m55",
               "AoVCbkpqcw3ryI091pLv"
             ],
-            "contactInfo": [
-              "https://rvds.forosactivos.net/"
-            ],
+            "contactInfo": [],
             "websites": [
-              "https://rvds.forosactivos.net/",
               "https://micronaciones.fandom.com/wiki/Rep%C3%BAblica_de_Salieri",
-              "https://omu.fandom.com/es/wiki/Salieri"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1223337600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "GNlzzhayxexQ1RqSCejQ"
+              "https://web.archive.org/web/20100426153610/http://gobsalieri.wordpress.com/"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-GNlzzhayxexQ1RqSCejQ"
-    }
+      "links": [
+        {
+          "from": "D5zclkC4NLRYsdKRuxJ5",
+          "to": "current-GNlzzhayxexQ1RqSCejQ",
+          "linkType": "continuity"
+        }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797192433
+        }
+      }
+    ],
+    "createdAt": "2026-12-13T20:07:14Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
