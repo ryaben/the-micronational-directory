@@ -81504,5 +81504,67 @@
     "createdAt": "2026-12-13T02:15:00Z",
     "isEdit": false,
     "id": "2eKYz5DZjtSMBjE2a2hu"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "kGKhGyLEW3gVQCDPsirT",
+      "stages": [
+        {
+          "id": "kGKhGyLEW3gVQCDPsirT",
+          "entryId": "4ZD1bOpzMNC94ZwFaG3W",
+          "period": {
+            "id": "kGKhGyLEW3gVQCDPsirT",
+            "uncertain": [],
+            "name": {
+              "main": "Optima",
+              "title": "Principality of"
+            },
+            "foundationDate": {
+              "_seconds": 1224460800
+            },
+            "flag": "/images/flags/Optima-1797129906840-q98799.png",
+            "motto": "De unueco venas komikeco (From unity comes hilarity)",
+            "capital": "Prima",
+            "currency": "Australian dollar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English"
+            ],
+            "memberships": [
+              "6E9Z9sTv8se8pE5PzVC9"
+            ],
+            "constituentOf": [
+              {
+                "id": "e4AvxHvu5URiBCvdJg6l",
+                "from": {
+                  "_seconds": 1297208640
+                }
+              }
+            ],
+            "contactInfo": [
+              "https://web.archive.org/web/20200217162148/http://optima.46.forumer.com/"
+            ],
+            "websites": [
+              "https://micronations.wiki/wiki/Principality_of_Optima"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797129868
+    },
+    "createdAt": "2026-12-13T02:44:28Z",
+    "isEdit": false,
+    "id": "4ZD1bOpzMNC94ZwFaG3W"
   }
 ]
