@@ -49323,7 +49323,9 @@
               "latitude": -6.7712040592064255,
               "longitude": -43.01622340852239
             },
-            "memberships": "",
+            "memberships": [
+              "IWPUswnCqhyS75jv5dnO"
+            ],
             "contactInfo": [
               "https://micronations.wiki/wiki/Kingdom_of_Pannonia"
             ],
@@ -72752,7 +72754,8 @@
               "FnEOQFr4BPaGswFwTMM9",
               "OV3g03QOojx7rPcjAPjx",
               "UYZS7E9s7A5IdoXZMNUg",
-              "9fxz7or7Kf42fj1ZRLu1"
+              "9fxz7or7Kf42fj1ZRLu1",
+              "IWPUswnCqhyS75jv5dnO"
             ],
             "contactInfo": [
               "federalrepublicoflbp@gmail.com"
