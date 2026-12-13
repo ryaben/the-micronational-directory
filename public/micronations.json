@@ -24778,7 +24778,9 @@
               "latitude": 45.67023873191309,
               "longitude": 18.96101389456956
             },
-            "memberships": "",
+            "memberships": [
+              "v8XRK6xRvmWh8OuEgBbK"
+            ],
             "contactInfo": [
               "contact@gaplagov.org",
               "https://twitter.com/@GaplaOfficial"
@@ -51716,7 +51718,8 @@
               "UoETIjH9FXNvfJ7LfKaT",
               "xjnkOIAI0Gw5YOupV8IH",
               "T23RJXQTgkz4qpFoPxKN",
-              "TtAngjTlZqrcaKce73Pj"
+              "TtAngjTlZqrcaKce73Pj",
+              "v8XRK6xRvmWh8OuEgBbK"
             ],
             "contactInfo": [
               "https://x.com/pontuniagov",
