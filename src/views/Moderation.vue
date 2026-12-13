@@ -29,8 +29,10 @@ import {
   getPublicAssetPath,
   stableStringify
 } from '../utils/githubFunctions.js'
+import { organizationMembershipAliases, syncOrganizationMemberships } from '../utils/organizationMembers.js'
+import { sanitizeHistoricalProjectEntries } from '../utils/entryLineagePayloads.js'
 
-const { micronationsDirectory, supranationalMicronations, organizationsDirectory, visibleOrganizations, userIsModerator } = useDirectoryData()
+const { micronationsDirectory, organizationsDirectory, visibleOrganizations, userIsModerator } = useDirectoryData()
 const authReady = computed(() => store.getters.authReady)
 const findPublishedEntry = (entry) => {
   if (!entry?.isEdit) return null
@@ -56,7 +58,6 @@ const findPublishedEntry = (entry) => {
           micronationsModerationDirectory.length + organizationsModerationDirectory.length
         }}</strong>
         <span class="summary-label">{{ $t('moderation.waitingForReview') }}</span>
-        <span v-if="loadingIssues" class="summary-status">{{ $t('moderation.refreshing') }}</span>
       </template>
 
       <template #main>
@@ -103,7 +104,6 @@ const findPublishedEntry = (entry) => {
               :micronations-directory="micronationsDirectory"
               :organizations-directory="organizationsDirectory"
               :visible-organizations="visibleOrganizations"
-              :supranational-micronations="supranationalMicronations"
               :inline-profile-preview="true"
               :show-favorite="false"
               :moderation-label="item.isEdit ? 'Edit' : 'New'"
@@ -213,7 +213,7 @@ const findPublishedEntry = (entry) => {
                         v-if="selectedProfileEntry.entryType === 'micronation'"
                         :width="entryWidth" :flag-height="entryWidth * 0.6" :micronations-directory="projectMicronationsDirectory"
                         :organizations-directory="projectOrganizationsDirectory" :visible-organizations="visibleOrganizations"
-                        :supranational-micronations="supranationalMicronations" :show-favorite="false" :inline-profile-preview="true"
+                        :show-favorite="false" :inline-profile-preview="true"
                         :info="projectEntry"
                       />
                       <OrganizationEntry
@@ -457,9 +457,15 @@ export default {
       const directory = Array.isArray(store.getters.organizations) ? store.getters.organizations : []
       return [...directory, ...entries.filter((entry) => entry.logo && !entry.flag)]
     },
+    issueDirectories() {
+      return {
+        micronations: store.getters.micronations || [],
+        organizations: store.getters.organizations || []
+      }
+    },
     micronationsModerationDirectory() {
       return this.githubIssues
-        .map((issue) => convertIssueToEntry(issue))
+        .map((issue) => convertIssueToEntry(issue, this.issueDirectories))
         .filter((entry) => entry && entry.entryType === 'micronation' && !entry.approved)
         .map((entry) => {
           const rest = { ...entry }
@@ -469,7 +475,7 @@ export default {
     },
     organizationsModerationDirectory() {
       return this.githubIssues
-        .map((issue) => convertIssueToEntry(issue))
+        .map((issue) => convertIssueToEntry(issue, this.issueDirectories))
         .filter((entry) => entry && entry.entryType === 'organization' && !entry.approved)
         .map((entry) => {
           const rest = { ...entry }
@@ -516,8 +522,20 @@ export default {
     findFullIssueEntry(item) {
       // Find the full entry data with issueBody from the original issues
       return this.githubIssues
-        .map((issue) => convertIssueToEntry(issue))
+        .map((issue) => convertIssueToEntry(issue, this.issueDirectories))
         .find((entry) => entry && entry.id === item.id)
+    },
+    sanitizeSubmissionDraft(draft) {
+      if (draft?.historicalProject) {
+        const sanitized = sanitizeHistoricalProjectEntries(
+          draft.historicalProject,
+          this.issueDirectories,
+          draft.historicalLineage
+        )
+        if (sanitized) draft.historicalProject = sanitized
+        else delete draft.historicalProject
+      }
+      return draft
     },
     authorUser(author) {
       const uid = typeof author === 'string' ? author : author?.uid || author?.id
@@ -623,7 +641,9 @@ export default {
         newEntryEmails: [...this.profileDraft.contactInfo],
         newEntryWebsites: [...this.profileDraft.websites]
       }
-      this.profileSubmissionDraft = parseIssueBody(this.selectedEntry?.issueBody)
+      this.profileSubmissionDraft = this.sanitizeSubmissionDraft(
+        parseIssueBody(this.selectedEntry?.issueBody)
+      )
       if (publishedLocation && !this.profileSubmissionDraft?.location) {
         this.profileSubmissionDraft.location = { ...publishedLocation }
       }
@@ -659,6 +679,7 @@ export default {
         const updatedData = JSON.parse(JSON.stringify(this.profileSubmissionDraft))
         Object.assign(updatedData, formData)
         if (updatedData.historicalLineage?.version === 2) delete updatedData.periods
+        if (!updatedData.historicalProject) delete updatedData.historicalProject
         const imageField = this.selectedProfileEntry.entryType === 'micronation' ? 'flag' : 'logo'
         if (this.profileMediaDraft?.mode === 'upload') {
           updatedData[imageField] = this.profileMediaDraft.path
@@ -677,12 +698,12 @@ export default {
         this.githubIssues = this.githubIssues.map((issue) =>
           issue.number === updatedIssue.number ? updatedIssue : issue
         )
-        const updatedEntry = projectCurrentStage(convertIssueToEntry(updatedIssue))
+        const updatedEntry = projectCurrentStage(convertIssueToEntry(updatedIssue, this.issueDirectories))
         this.selectedEntry = updatedEntry
         this.selectedProfileEntry = updatedEntry
         this.selectedEntryName = updatedEntry.name.main
         this.profileDraft = JSON.parse(JSON.stringify(updatedEntry))
-        this.profileSubmissionDraft = parseIssueBody(updatedIssue.body)
+        this.profileSubmissionDraft = this.sanitizeSubmissionDraft(parseIssueBody(updatedIssue.body))
         this.profileImageMode = extractFileMetadata(updatedIssue.body) ? 'file' : 'url'
         this.profileMediaDraft = null
         notify({
@@ -712,7 +733,7 @@ export default {
         const issues = await fetchGitHubIssues(['new-entry', 'edit-entry', 'review-required'])
         this.githubIssues = issues
         const authorIds = [...new Set(issues
-          .map((issue) => convertIssueToEntry(issue)?.author)
+          .map((issue) => convertIssueToEntry(issue, this.issueDirectories)?.author)
           .map((author) => typeof author === 'string' ? author : author?.uid || author?.id)
           .filter(Boolean))]
         if (authorIds.length && store.getters.user?.isModerator === true) {
@@ -879,6 +900,9 @@ export default {
         delete entryForJson.logoFile
         // AI triage belongs to the GitHub review issue, not the public directory data.
         delete entryForJson.aiReview
+        // Organization member lists are applied to micronations.json on approval
+        // and are not persisted on the organization entry itself.
+        delete entryForJson.members
         delete entryForJson.historicalProject
         delete entryForJson.searchDisplay
         delete entryForJson.filterDisplay
@@ -1015,6 +1039,7 @@ export default {
           delete secondary.directoryId
           delete secondary.editTargetId
           delete secondary.directoryEntryId
+          delete secondary.members
           secondary.author = this.resolveAuthorId(secondary.author || entry.author)
           secondary.creationDate = entry.createdAt
             ? { _seconds: Math.floor(new Date(entry.createdAt).getTime() / 1000) }
@@ -1094,6 +1119,28 @@ export default {
           currentSha,
           `${entry.isEdit ? 'Edit approved' : 'Add approved'} ${entryTypeName}: ${entry.name.main}`
         )
+
+        // Organization submissions can carry a `members` list of micronation
+        // ids. Apply the diff to micronations.json so members are managed from
+        // the organization entry instead of editing each micronation by hand.
+        if (!isMicronation && Array.isArray(entry.members)) {
+          const { content: micronationsData, sha: micronationsSha } = await fetchRepoFile('public/micronations.json')
+          const aliases = organizationMembershipAliases(entry)
+          const syncedMicronations = syncOrganizationMemberships(
+            micronationsData,
+            String(persistedEntry.id || ''),
+            entry.members,
+            aliases
+          )
+          if (stableStringify(syncedMicronations) !== stableStringify(micronationsData)) {
+            await updateRepoFile(
+              'public/micronations.json',
+              JSON.stringify(syncedMicronations, null, 2),
+              micronationsSha,
+              `${entry.isEdit ? 'Update' : 'Add'} organization members: ${entry.name.main}`
+            )
+          }
+        }
 
         // Add approval comment to the GitHub issue
         const localeMarker = `<!-- TMD_EMAIL_LOCALE:${language.value === 'es' ? 'es' : 'en'} -->`
@@ -1567,12 +1614,6 @@ export default {
 
 .summary-label {
   margin-left: 8px;
-}
-
-.summary-status {
-  margin-left: auto;
-  color: var(--color-muted);
-  font-size: 13px;
 }
 
 @media (max-width: 520px) {

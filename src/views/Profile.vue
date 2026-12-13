@@ -162,7 +162,10 @@ const authoredEntries = computed(() => {
   const issueEntries = issueSubmissions.value
     .map((issue) => {
       if ((issue.labels || []).some(({ name }) => ['approved', 'rejected'].includes(name?.toLowerCase()))) return null
-      const entry = convertIssueToEntry(issue)
+      const entry = convertIssueToEntry(issue, {
+        micronations: micronationsDirectory.value || [],
+        organizations: organizationsDirectory.value || []
+      })
       return entry ? { ...entry, creationDate: issue.created_at } : null
     })
     .filter((entry) => isCurrentUserAuthor(entry?.author))
@@ -625,6 +628,7 @@ onAuthStateChanged(auth, async (authUser) => {
           </div>
           <Settingsbar v-if="authoredEntries.length" view-mode="micronations" store-getter="micronations"
             :elements-directory="settingsEntries" :show-unapproved="true" :hidden-subcontainers="['Display', 'Flags']"
+            initial-stage-scope="current"
             @loaded-directory="updatePagedEntries" @stage-scope-changed="updateStageScope" />
           <p v-if="loadingIssueSubmissions && !authoredEntries.length" class="empty-state" role="status">
             <LoadingSpinner :label="$t('profile.loadingEntries')" />

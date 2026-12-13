@@ -50,6 +50,7 @@ function setFormValues(item) {
     newEntryCurrency: item.currency || '',
     newEntryLanguages: [...(item.languages || [])],
     newEntryMemberships: [...(item.memberships || [])],
+    newEntryMembers: [...(item.members || [])],
     newEntryEmails: [...(item.contactInfo || [])],
     newEntryWebsites: [...(item.websites || [])]
   }

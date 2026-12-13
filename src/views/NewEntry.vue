@@ -143,6 +143,7 @@ export default {
         newEntryCurrency: '',
         newEntryLanguages: [],
         newEntryMemberships: [],
+        newEntryMembers: [],
         newEntryEmails: [],
         newEntryWebsites: []
       }
@@ -198,6 +199,7 @@ export default {
         newEntryCurrency: '',
         newEntryLanguages: [],
         newEntryMemberships: [],
+        newEntryMembers: [],
         newEntryEmails: [],
         newEntryWebsites: []
       }

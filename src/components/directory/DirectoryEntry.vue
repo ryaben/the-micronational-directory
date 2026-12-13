@@ -6,6 +6,7 @@ import store from '../../store';
 import FavoriteToggle from '../settings/FavoriteToggle.vue';
 import ModerationKindChip from '../moderation/ModerationKindChip.vue';
 import { buildStages } from '../../utils/historicalPeriods.js';
+import { pickStageCardForEntry } from '../../utils/stageCardSelection.js';
 
 defineProps({
     width: {
@@ -83,11 +84,6 @@ defineProps({
         type: Array,
         required: false,
         default: store.getters.organizations.filter(element => element.searchDisplay && element.filterDisplay)
-    },
-    supranationalMicronations: {
-        type: Array,
-        required: false,
-        default: store.getters.micronations.filter(element => element.supranational)
     }
 })
 const emit = defineEmits(['open-profile'])
@@ -209,7 +205,10 @@ export default {
             return Math.max(0, this.stageIndex);
         },
         activeStageCard() {
-            return this.historyStages[this.activeStageIndex]?.cards?.[0] || null;
+            return pickStageCardForEntry(
+                this.historyStages[this.activeStageIndex]?.cards,
+                this.info
+            );
         },
         displayInfo() {
             return this.activeStageCard?.resolved || this.info;
@@ -276,32 +275,21 @@ export default {
         findOrg(name) {
             const orgQuery = this.visibleOrganizations.find(org => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name)
                 || store.getters.organizations.find(org => String(org.id) === String(name));
-            const supranationalQuery = this.supranationalMicronations.find(org => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name);
 
             if (orgQuery === undefined) {
-                if (supranationalQuery === undefined) {
-                    return {
-                        href: null,
-                        logo: '/images/missing-flag.png',
-                        name: {
-                            main: name,
-                            mainAlt: name
-                        }
-                    }
-                } else {
-                    return {
-                        href: `/directory/${supranationalQuery.name.main}`,
-                        logo: supranationalQuery.flag,
-                        name: { main: supranationalQuery.name.main }
-                    }
-                }
-
-            } else {
                 return {
-                    href: `/organizations/${orgQuery.name.main}`,
-                    logo: orgQuery.logo,
-                    name: { main: orgQuery.name.main }
+                    href: null,
+                    logo: '/images/missing-flag.png',
+                    name: {
+                        main: name,
+                        mainAlt: name
+                    }
                 }
+            }
+            return {
+                href: `/organizations/${orgQuery.name.main}`,
+                logo: orgQuery.logo,
+                name: { main: orgQuery.name.main }
             }
         },
     }
@@ -400,6 +388,7 @@ export default {
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
+    min-height: 3.3em;
 }
 
 .entry-text.entry-name.expanded {

@@ -6,6 +6,7 @@ import FavoriteToggle from '../settings/FavoriteToggle.vue';
 import store from '../../store';
 import ModerationKindChip from '../moderation/ModerationKindChip.vue';
 import { buildStages } from '../../utils/historicalPeriods.js';
+import { pickStageCardForEntry } from '../../utils/stageCardSelection.js';
 
 defineProps({
     width: {
@@ -168,7 +169,10 @@ export default {
             return Math.max(0, this.stageIndex);
         },
         activeStageCard() {
-            return this.historyStages[this.activeStageIndex]?.cards?.[0] || null;
+            return pickStageCardForEntry(
+                this.historyStages[this.activeStageIndex]?.cards,
+                this.info
+            );
         },
         displayInfo() {
             return this.activeStageCard?.resolved || this.info;
@@ -315,6 +319,7 @@ export default {
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
+    min-height: 3.3em;
 }
 
 .entry-text.entry-name.expanded {

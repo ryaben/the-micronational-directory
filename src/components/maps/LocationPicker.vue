@@ -45,7 +45,7 @@ defineProps({
 <template>
     <div class="mapbox-container" :style="visible ? 'display: none;' : 'display: flex;'">
         <MapboxMap :style="{ 'height': height, 'width': width }" :access-token="mapboxToken" ref="mapbox"
-            map-style="mapbox://styles/ramayaben/clldsj3t701e101mf8buwfsad"
+            map-style="mapbox://styles/ramayaben/clldsj3t701e101mf8buwfsad" projection="globe"
             @mb-created="initializeMap">
             <MapboxMarker v-if="mode === 'picker'" id="mapboxMarker" :lng-lat="markerPosition" popup draggable
                 @mb-dragend="updatePosition">
@@ -72,6 +72,34 @@ defineProps({
 </template>
 
 <script>
+class FullscreenControl {
+    onAdd(map) {
+        this._map = map;
+        this._container = document.createElement('div');
+        this._container.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'mapboxgl-ctrl-icon mapbox-gl-fullscreen';
+        button.setAttribute('aria-label', 'Toggle fullscreen');
+        button.title = 'Toggle fullscreen';
+        button.innerHTML = '<span aria-hidden="true"></span>';
+        button.addEventListener('click', () => this._toggle());
+        this._container.appendChild(button);
+        return this._container;
+    }
+    _toggle() {
+        if (document.fullscreenElement) {
+            document.exitFullscreen();
+        } else {
+            this._map.getContainer()?.requestFullscreen?.();
+        }
+    }
+    onRemove() {
+        this._container?.remove();
+        this._container = null;
+    }
+}
+
 export default {
     name: 'LocationPicker',
     data() {
@@ -108,6 +136,7 @@ export default {
                 mapboxInstance.setZoom(4);
             }
             if (this.mode === 'locationMap') {
+                mapboxInstance.addControl(new FullscreenControl(), 'top-right');
                 const addLocationLayers = () => this.addLocationLayers();
                 if (mapboxInstance.isStyleLoaded()) addLocationLayers();
                 else mapboxInstance.once('load', addLocationLayers);
@@ -187,23 +216,7 @@ export default {
                 if (!event.result.properties?.micronation) return;
                 const { name, title, flag } = event.result.properties;
                 if (!name) return;
-                const content = document.createElement('div');
-                content.style.cssText = 'display: flex; flex-direction: column; align-items: center;';
-                const label = document.createElement('p');
-                label.textContent = title ? `${name}, ${title}` : name;
-                label.style.cssText = 'color: black; font-size: 12px; text-align: center; margin: 0 0 8px;';
-                content.appendChild(label);
-                const link = document.createElement('a');
-                link.href = `/directory/${encodeURIComponent(name)}`;
-                link.setAttribute('aria-label', name);
-                const image = document.createElement('img');
-                image.src = flag;
-                image.alt = '';
-                image.width = 60;
-                image.height = 40;
-                image.style.cssText = 'display: block; object-fit: contain; border: 1px solid black;';
-                link.appendChild(image);
-                content.appendChild(link);
+                const content = this.micronationPopupContent(name, title, flag);
                 new mapboxgl.Popup().setLngLat(event.result.center).setDOMContent(content).addTo(this.map);
             });
             this.map.addControl(geocoder, 'top-left');
@@ -266,30 +279,38 @@ export default {
                 const feature = this.map.queryRenderedFeatures(event.point, { layers: ['micronation-points'] })[0];
                 if (!feature) return;
                 const { name, title, flag } = feature.properties;
-                const content = document.createElement('div');
-                content.style.cssText = 'display: flex; flex-direction: column; align-items: center;';
-                const label = document.createElement('p');
-                label.textContent = title ? `${name}, ${title}` : name;
-                label.style.cssText = 'color: black; font-size: 12px; text-align: center; margin: 0 0 8px;';
-                content.appendChild(label);
-
-                const link = document.createElement('a');
-                link.href = `/directory/${encodeURIComponent(name)}`;
-                link.setAttribute('aria-label', name);
-                const image = document.createElement('img');
-                image.src = flag;
-                image.alt = '';
-                image.width = 60;
-                image.height = 40;
-                image.style.cssText = 'display: block; object-fit: contain; border: 1px solid black;';
-                link.appendChild(image);
-                content.appendChild(link);
+                const content = this.micronationPopupContent(name, title, flag);
                 new mapboxgl.Popup().setLngLat(feature.geometry.coordinates).setDOMContent(content).addTo(this.map);
             });
             for (const layer of ['micronation-clusters', 'micronation-points']) {
                 this.map.on('mouseenter', layer, () => { this.map.getCanvas().style.cursor = 'pointer'; });
                 this.map.on('mouseleave', layer, () => { this.map.getCanvas().style.cursor = ''; });
             }
+        },
+        micronationPopupContent(name, title, flag) {
+            const content = document.createElement('div');
+            content.style.cssText = 'display: flex; flex-direction: column; align-items: center;';
+            const label = document.createElement('p');
+            label.textContent = title ? `${name}, ${title}` : name;
+            label.style.cssText = 'color: black; font-size: 12px; text-align: center; margin: 0 0 8px;';
+            content.appendChild(label);
+            const link = document.createElement('a');
+            const href = `/directory/${encodeURIComponent(name)}`;
+            link.href = href;
+            link.setAttribute('aria-label', name);
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                this.$router.push(href);
+            });
+            const image = document.createElement('img');
+            image.src = flag;
+            image.alt = '';
+            image.width = 60;
+            image.height = 40;
+            image.style.cssText = 'display: block; object-fit: contain; border: 1px solid black;';
+            link.appendChild(image);
+            content.appendChild(link);
+            return content;
         },
         updatePosition(e) {
             this.markerPosition = [e.target._lngLat.lng, e.target._lngLat.lat];
@@ -317,6 +338,13 @@ export default {
 .mapbox-container {
     display: flex;
     justify-content: center;
+}
+
+:global(.mapbox-gl-fullscreen) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z' fill='%23333'/%3E%3C/svg%3E");
+    background-size: 22px;
+    background-repeat: no-repeat;
+    background-position: center;
 }
 
 :global(.mapboxgl-ctrl-geocoder) {

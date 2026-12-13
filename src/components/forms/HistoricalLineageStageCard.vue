@@ -13,8 +13,7 @@ const props = defineProps({
   readOnly: { type: Boolean, default: false },
   parentState: { type: Boolean, default: false },
   containerColor: { type: String, default: '' },
-  containerParentName: { type: String, default: '' },
-  containerParentColor: { type: String, default: '' },
+  containerParents: { type: Array, default: () => [] },
   canClearLinks: { type: Boolean, default: false },
   canAddOccurrence: { type: Boolean, default: false },
   contextOnly: { type: Boolean, default: false },
@@ -47,7 +46,7 @@ function chooseLink(type) {
     @keydown.enter.prevent="(readOnly || contextOnly) && emit('select')"
     @keydown.space.prevent="(readOnly || contextOnly) && emit('select')"
   >
-    <div v-if="parentState || containerParentName" class="lineage-state-tabs">
+    <div v-if="parentState || containerParents.length" class="lineage-state-tabs">
       <span
         v-if="parentState"
         class="lineage-state-tab"
@@ -55,10 +54,11 @@ function chooseLink(type) {
         :title="$t('entryForm.periods.sovereignLabel')"
       ><span class="lineage-state-tab-label">{{ $t('entryForm.periods.sovereignLabel') }}</span></span>
       <span
-        v-if="containerParentName"
+        v-for="parent in containerParents"
+        :key="`${parent.name}-${parent.color}`"
         class="lineage-state-tab"
-        :style="{ '--container-color': containerParentColor || '#8b5cf6' }"
-        :title="$t('entryForm.periods.constituentOf', { name: containerParentName })"
+        :style="{ '--container-color': parent.color || '#8b5cf6' }"
+        :title="$t('entryForm.periods.constituentOf', { name: parent.name })"
       ><span class="lineage-state-tab-label">{{ $t('entryForm.periods.constituentLabel') }}</span></span>
     </div>
     <div class="lineage-card-content">

@@ -12,7 +12,6 @@ export function useDirectoryData() {
     visibleMicronations: computed(() => micronationsDirectory.value.filter(
       (entry) => entry.searchDisplay && entry.filterDisplay
     )),
-    supranationalMicronations: computed(() => micronationsDirectory.value.filter((entry) => entry.supranational)),
     micronationsApprovedDirectory: micronationsDirectory,
     physicalMicronationsDirectory: computed(() => store.getters.physicalMicronations),
     organizationsDirectory,

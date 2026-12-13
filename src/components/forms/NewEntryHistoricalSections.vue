@@ -25,13 +25,13 @@ defineProps({
   currentEnhancedImage: { type: String, default: '' },
   showEnhancedImage: { type: Boolean, default: false },
   moderationEditor: { type: Boolean, default: false },
+  isPublishedFieldChanged: { type: Function, default: null },
   currentStage: { type: Object, default: null },
   inheritedValues: { type: Object, default: () => ({}) },
   dark: { type: Boolean, default: true },
   micronationsDirectory: { type: Array, default: () => [] },
   organizationsDirectory: { type: Array, default: () => [] },
   visibleOrganizations: { type: Array, default: () => [] },
-  supranationalMicronations: { type: Array, default: () => [] },
   projectPreviewMicronationsDirectory: { type: Array, default: () => [] },
   projectPreviewOrganizationsDirectory: { type: Array, default: () => [] },
   reusableStages: { type: Array, default: () => [] },
@@ -65,6 +65,7 @@ defineExpose({ validateGraph })
       :current-enhanced-image="currentEnhancedImage"
       :show-enhanced-image="showEnhancedImage"
       :moderation-editor="moderationEditor"
+      :is-published-field-changed="isPublishedFieldChanged"
       :current-stage="currentStage"
       :entry-type="entryType"
       :inherited-values="inheritedValues"
@@ -100,7 +101,6 @@ defineExpose({ validateGraph })
             :micronations-directory="projectPreviewMicronationsDirectory"
             :organizations-directory="projectPreviewOrganizationsDirectory"
             :visible-organizations="visibleOrganizations"
-            :supranational-micronations="supranationalMicronations"
             :disable-full-profile-button="true"
             :info="entryPreviewInfo"
           />
@@ -140,6 +140,8 @@ defineExpose({ validateGraph })
           :current-image="currentImage"
           :current-enhanced-image="currentEnhancedImage"
           :show-enhanced-image="showEnhancedImage"
+          :moderation-editor="moderationEditor"
+          :is-published-field-changed="isPublishedFieldChanged"
           :entry-type="entryType"
           :inherited-values="inheritedValues"
           :dark="dark"

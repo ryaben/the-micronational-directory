@@ -17,7 +17,8 @@
       "currency": "Enumera las monedas adoptadas o declaradas, incluidas las físicas, digitales o macronacionales. No agregues símbolos monetarios entre paréntesis.",
       "foundationDate": "Usa la fecha completa cuando haya respaldo. Si solo se conoce el año, usa el 1 de enero; si se conoce el mes y el año, usa el primer día del mes. Marca foundationDate como incierta cuando falte precisión de día o mes.",
       "location": "Para reclamaciones físicas, ubica un punto en el territorio reclamado, la capital o la ubicación aproximada del líder cuando haya evidencia. No inventes coordenadas. Si no hay una ubicación defendible, deja el punto predeterminado (0, 0) y marca el campo como incierto.",
-      "memberships": "Incluye membresías actuales e históricas en organizaciones supramicronacionales, sin importar el estado de membresía. Incluye también naciones constituyentes cuando corresponda. Usa los nombres canónicos del directorio cuando se puedan identificar.",
+      "memberships": "Incluye membresías actuales e históricas en organizaciones supramicronacionales, sin importar el estado de membresía. No incluyas micronaciones aquí; las relaciones de estado constituyente corresponden a constituentOf. Usa los nombres canónicos del directorio cuando se puedan identificar.",
+      "constituentOf": "Enumera los nombres de las micronaciones de las que esta entrada es estado constituyente, como los miembros de una federación, imperio o unión. Incluye relaciones actuales e históricas. Usa los nombres canónicos del directorio cuando se puedan identificar. Déjalo vacío para micronaciones soberanas.",
       "contactInfo": "Incluye canales públicos de comunicación, como correo electrónico, perfiles sociales con URL completa, foros y enlaces de invitación a chats o grupos. No trates un artículo informativo como medio de contacto.",
       "websites": "Incluye fuentes que respalden la entrada: sitios oficiales cuando existan y páginas pertinentes de wikis, noticias u otras fuentes informativas. Para un sitio inactivo, usa una URL de Wayback solo si se encontró una captura. Conserva las fuentes aunque no haya un sitio oficial.",
       "flag": "Usa una URL directa de imagen solo cuando claramente sea la bandera nacional, estatal o civil vigente y predominante. No infieras una bandera a partir de imágenes no relacionadas. Déjalo vacío si la imagen o su vigencia no están claras."
@@ -99,8 +100,7 @@
   "flagRevival": {
     "title": "Proyecto Flag Revival",
     "intro": "Muchas micronaciones antiguas tienen poca información disponible en línea y algunas de sus banderas solo se conservan en archivos pequeños o de baja calidad. Flag Revival es un esfuerzo continuo para que estos símbolos históricos puedan apreciarse y conservarse mejor en el Directorio.",
-    "method": "Para cada bandera seleccionada, intentamos reconstruir una versión más clara y de mayor resolución a partir de las referencias conservadas. El trabajo se guía por la imagen original y la evidencia disponible: es una restauración visual, no una afirmación sobre un diseño nuevo ni oficial.",
-    "respect": "La bandera original sigue siendo la referencia y siempre está disponible junto a la imagen mejorada. Tratamos los símbolos nacionales con respeto: la versión mejorada es una ayuda visual no oficial que permite apreciar mejor el diseño original, no sustituirlo ni reinterpretarlo.",
+    "method": "Para cada bandera seleccionada, intentamos reconstruir una versión más clara y de mayor resolución a partir de las referencias conservadas, guiados por la imagen original y la evidencia disponible: es una restauración visual, no una afirmación sobre un diseño nuevo ni oficial. La bandera original sigue siendo la referencia y siempre está disponible junto a la imagen mejorada. Tratamos los símbolos nacionales con respeto: la versión mejorada es una ayuda visual no oficial que permite apreciar mejor el diseño original, no sustituirlo ni reinterpretarlo.",
     "examples": "Comparaciones de restauración de banderas",
     "summary": "Resumen de banderas restauradas",
     "restored": "Banderas restauradas",
@@ -244,15 +244,15 @@
     "exploreOrganizations": "Explorar organizaciones",
     "viewMap": "Ver mapa mundial",
     "latestUpdates": "Últimas novedades",
-    "loadingUpdates": "Cargando novedades…",
     "smallNations": "Naciones pequeñas. Grandes historias.",
     "featured": "Entrada destacada",
     "randomEntry": "Cargado aleatorio",
     "heroCopy": "Descubre las micronaciones y organizaciones que dan forma a nuestra comunidad, en todo el mundo y a lo largo de la historia.",
-    "micronationsCountLabel": "micronaciones",
-    "organizationsCountLabel": "organizaciones",
+    "micronationsCountLabel": "entradas de micronaciones",
+    "organizationsCountLabel": "entradas de organizaciones",
     "version": "Versión {version}",
     "heroTagline": "De la forma que siempre debió ser.",
+    "loadingUpdates": "Cargando novedades…",
     "postsUnavailable": "No se pudieron cargar las novedades. Ver la cuenta en X ↗",
     "mapCountLabel": "en el mapa",
     "timelineCountLabel": "eventos",
@@ -261,6 +261,7 @@
     "resourceMapDesc": "Consulta las micronaciones en un mapa mundial interactivo.",
     "resourceTimelineDesc": "Sigue la historia de las micronaciones y organizaciones a lo largo del tiempo.",
     "resourceNetworkDesc": "Visualiza las relaciones diplomáticas entre micronaciones.",
+    "resourceFlagRevivalDesc": "Compara las versiones original y restaurada de las banderas micronacionales.",
     "introContent": "<p>Las <a href=\"https://en.wikipedia.org/wiki/Micronation\" target=\"_blank\"><b>micronaciones</b></a> son fenómenos políticos particulares que existen desde hace décadas y, posiblemente, siglos. Pueden fundarse por muchos motivos y aspirar a tener una actividad duradera y un legado. Algunos casos se relacionan con conflictos étnicos o sociales; otros expresan debates y experimentación política. También existen estafas, ejercicios de imaginación o ambición, e incluso bromas. Sin importar su origen, comparten una raíz: sus fundadores y ciudadanos <em>\"[...] afirman pertenecer a una nación independiente o un Estado soberano, pero carecen del reconocimiento legal de gobiernos u organizaciones internacionales importantes [...]\"</em>, según Wikipedia.</p><p>Estas pequeñas entidades políticas están dispersas por todo el mundo: no solo en la Tierra, sino también en espacios digitales y, a veces, con pretensiones territoriales sobre otros planetas y el espacio. También abarcan distintas épocas: algunas se fundaron en el siglo XIX, mientras que hoy las redes sociales dan lugar a numerosas micronaciones virtuales.</p><p>El objetivo del equipo de <b>The Micronational Directory</b> es construir <a href=\"/directory\">la lista de micronaciones más completa y unificada posible</a>: una base de datos común que reúna entradas sin importar sus características o criterios. Este sitio no busca profundizar en debates ni describir cada caso; ya existen otras plataformas reconocidas para eso, como <a href=\"https://micronations.wiki/wiki/Main_Page\" target=\"_blank\">MicroWiki</a> y <a href=\"https://sites.google.com/view/micro-flag-archive\" target=\"_blank\">Micro Flag Archive</a>. Construyamos esto en conjunto y creemos el espacio que nuestra comunidad merece.</p>"
   },
   "common": {
@@ -724,6 +725,7 @@
     "location": "Ubicación",
     "locationNote": "Arrastra el marcador hasta la ubicación de la micronación. Si la desconoces, déjalo en la ubicación predeterminada (0, 0).",
     "memberships": "Membresías",
+    "members": "Miembros",
     "constituentOf": "Estado del que forma parte",
     "selectConstituentState": "Selecciona los estados de los que forma o formó parte",
     "constituentPhases": "Períodos de membresía",
@@ -754,6 +756,7 @@
     "submitEdit": "Enviar edición para su aprobación",
     "addEntry": "Agregar entrada",
     "selectOrganization": "Selecciona una organización",
+    "selectMicronation": "Selecciona micronaciones",
     "localFile": "Archivo local",
     "externalUrl": "URL externa",
     "clearImage": "Quitar imagen seleccionada",
@@ -912,6 +915,7 @@
       "period": "Período histórico",
       "location": "Ubicación",
       "memberships": "Membresías",
+      "members": "Miembros",
       "constituentState": "Estado constituyente",
       "contact": "Medios de contacto",
       "sources": "Fuentes de información",
@@ -969,7 +973,6 @@
     "noAccess": "No tienes permisos suficientes para acceder a las herramientas de moderación.",
     "description": "Revisa las entradas sin publicar que enviaron los usuarios. Aprueba las que cumplan los requisitos para publicarlas en el directorio o recházalas. También puedes enviar al autor un correo con los comentarios de la incidencia sin resolverla.",
     "waitingForReview": "entradas esperan revisión",
-    "refreshing": "Actualizando…",
     "loadingPending": "Cargando entradas pendientes desde GitHub…",
     "noPending": "No hay entradas pendientes.",
     "fullProfileFor": "Perfil completo de {name}",
@@ -1041,6 +1044,21 @@
     "edit": "Edición",
     "new": "Nuevo"
   },
+  "assistant": {
+    "title": "Asistente del directorio",
+    "subtitle": "Preguntá cómo usar el sitio",
+    "open": "Abrir asistente",
+    "close": "Cerrar asistente",
+    "welcome": "¡Hola! Puedo ayudarte a orientarte en el directorio, explicarte funciones como el mapa, las estadísticas o cómo enviar una nueva entrada.",
+    "placeholder": "Escribí tu pregunta…",
+    "send": "Enviar mensaje",
+    "suggestionSearch": "¿Cómo busco en el directorio?",
+    "suggestionSubmit": "¿Cómo envío una nueva micronación?",
+    "suggestionStats": "¿Qué muestran las páginas de estadísticas?",
+    "errorTitle": "Error del asistente",
+    "errorText": "El asistente no pudo responder ahora. Intentá de nuevo.",
+    "errorReply": "Lo siento, no pude procesar esa solicitud. Intentá de nuevo en un momento."
+  },
   "entryTooltips": [
     "Usa el nombre propio más común y breve, preferentemente en un idioma oficial o en inglés. Ejemplos: Sealand, Hutt River y Dinamarca.",
     "Agrega aquí la parte descriptiva del nombre completo, separada del nombre principal. Ejemplos: Principado de o República de. Déjalo vacío si no corresponde. No incluyas un artículo inicial como el.",
@@ -1061,6 +1079,7 @@
     "Las entradas normales recopilan información detallada en todo el formulario, como idiomas, tipo, ubicación, membresías, contactos y fuentes. Las entradas limitadas permiten enviar una versión breve con el nombre, una imagen opcional y datos concisos acompañados por sus enlaces a las fuentes, y están especialmente diseñadas para micronaciones u organizaciones que apenas presentan datos en línea y son principalmente de terceros. En la gran mayoría de los casos, vas a crear entradas normales.",
     "Opcional. Solo completa este campo cuando la entrada haya dejado de existir definitivamente en su estado actual (disuelta, desbandada o extinta). Déjalo vacío mientras la entidad siga existiendo, aunque esté inactiva.",
     "Opcional. Una versión mejorada o alternativa de la bandera, usada donde se admite. Indicá una URL directa: se importa al repositorio durante la moderación igual que la bandera principal, así que usá un alojamiento temporal si la fuente no permite enlazarla. Consultá Flag Revival para las pautas de diseño.",
-    "Selecciona cada micronación de la que esta entrada es un estado constituyente, como los miembros de una federación, imperio o unión. Se admiten selecciones múltiples y cada estado tiene su propio período de membresía: elige una fecha de inicio y una de fin por estado. Si dejas la fecha de fin vacía, la relación continúa hasta el presente."
+    "Selecciona cada micronación de la que esta entrada es un estado constituyente, como los miembros de una federación, imperio o unión. Se admiten selecciones múltiples y cada estado tiene su propio período de membresía: elige una fecha de inicio y una de fin por estado. Si dejas la fecha de fin vacía, la relación continúa hasta el presente.",
+    "Selecciona cada micronación que es miembro actual de esta organización. Los cambios realizados aquí se aplican a las membresías de cada micronación cuando se aprueba la entrada, por lo que no necesitas editar cada micronación por separado. Si quitas una micronación aquí, se elimina esta organización de las membresías de esa micronación."
   ]
 }

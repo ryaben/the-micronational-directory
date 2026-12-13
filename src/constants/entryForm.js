@@ -29,6 +29,7 @@ export const TOOLTIP_TITLE_KEYS = Object.freeze({
   'Contact media': 'contact',
   'Info sources': 'sources',
   Flag: 'flag',
+  Members: 'members',
   'Entry mode': 'mode'
 })
 

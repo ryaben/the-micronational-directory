@@ -87,6 +87,13 @@
   flex: 0 1 auto;
   min-width: 0;
 }
+.new-entry-form-text:has(+ .uncertainty-field-control.moderation-field-changed) {
+  padding: 2px 6px;
+  border: 1px solid rgb(245 200 74 / 35%);
+  border-radius: 4px;
+  background: rgb(245 200 74 / 14%);
+  color: var(--color-heading);
+}
 .tooltip-activator {
   display: inline-block;
   flex: 0 0 16px;

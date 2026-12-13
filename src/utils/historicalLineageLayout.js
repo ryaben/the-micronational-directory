@@ -115,6 +115,14 @@ export function buildStateTabMap({ nodes, links, isStaged, hasInMapSovereign = f
         }
       } else if (visibleStages) {
         tabs.set(String(visibleStages.lineageId), role)
+        // A sovereign entry can anchor containers on several of its stages
+        // (consecutive eras covered by one membership) — every anchored stage
+        // in the branch carries the tab, not just the first.
+        for (const node of stagedBranch) {
+          if (sovereignStageIds?.has(String(node.lineageId))) {
+            tabs.set(String(node.lineageId), role)
+          }
+        }
       }
     }
   }
@@ -190,20 +198,6 @@ export function miniContainerParentFor(node, {
 
 export function showMiniStateTabFor(node, { role, miniWidth }) {
   return Boolean(role && miniWidth >= LINEAGE_MINI_STATE_TAB_MIN_WIDTH)
-}
-
-export function cardContainerParentFor(node, {
-  role,
-  containerParentName,
-  containerParentColor,
-  cardWidth
-}) {
-  const name = containerParentName(node)
-  if (!name) return { name: '', color: '' }
-  if (role === 'sovereign' && cardWidth < LINEAGE_DUAL_STATE_TAB_MIN_WIDTH) {
-    return { name: '', color: '' }
-  }
-  return { name, color: containerParentColor(node) }
 }
 
 export function roundedPolygonPath(points, radius, fmt = (value) => value) {

@@ -69,6 +69,18 @@ export function buildLaneIndexById({
   // Inside-container members take part in lane packing like any other node:
   // overlapping constituents get their own lane instead of stacking in a
   // single column inside the container box.
+  // Constituent stages of different entries are different micronations: they
+  // must not share a lane just because their eras happen to be sequential.
+  // Stages of the same entry keep packing together as usual.
+  const constituentKeyOf = (node) =>
+    node?.containerKind === 'constituent'
+      ? String(
+          node.constituentEntry?.id ||
+            node.constituentEntry?.directoryId ||
+            node.constituentEntryName ||
+            ''
+        )
+      : ''
   const items = [...layoutNodes, ...insideContainerNodes]
     .map((node) => {
       const id = String(node.lineageId)
@@ -76,7 +88,7 @@ export function buildLaneIndexById({
       const rawEnd = layoutEndSeconds(node)
       const start = rawStart ?? axis.axisMin
       const end = rawEnd == null ? axis.now : Math.max(rawEnd, start)
-      return { node, id, start, end }
+      return { node, id, start, end, constituentKey: constituentKeyOf(node) }
     })
     .sort((a, b) => a.start - b.start || a.end - b.end || a.id.localeCompare(b.id))
   const infoById = new Map(items.map((item) => [item.id, item]))
@@ -149,7 +161,10 @@ export function buildLaneIndexById({
       }
     }
     const laneFits = (laneIndex) =>
-      lanes[laneIndex].lastEnd <= item.start + HISTORICAL_LINEAGE_LAYOUT.laneSuccessionToleranceSeconds
+      lanes[laneIndex].lastEnd <= item.start + HISTORICAL_LINEAGE_LAYOUT.laneSuccessionToleranceSeconds &&
+      (!item.constituentKey ||
+        !lanes[laneIndex].constituentKey ||
+        lanes[laneIndex].constituentKey === item.constituentKey)
     let lane =
       occurrenceLane != null && (occurrenceLaneIsSovereign || laneFits(occurrenceLane))
         ? occurrenceLane
@@ -176,6 +191,9 @@ export function buildLaneIndexById({
       }
     }
     lanes[lane].lastEnd = Math.max(lanes[lane].lastEnd, item.end)
+    if (item.constituentKey && !lanes[lane].constituentKey) {
+      lanes[lane].constituentKey = item.constituentKey
+    }
     laneOf.set(item.id, lane)
   }
 

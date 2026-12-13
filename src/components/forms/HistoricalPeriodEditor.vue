@@ -10,8 +10,10 @@ import ImageLoadingInput from './ImageLoadingInput.vue'
 import ModerationImageEditor from '../moderation/ModerationImageEditor.vue'
 import AiEntryAssistant from './AiEntryAssistant.vue'
 import { checkIcon } from '../../utils/EntrySourceFunctions'
-import { constituentOfDraftList } from '../../utils/constituentOf.js'
+import { constituentOfDraftList, entryIdentityKeys } from '../../utils/constituentOf.js'
 import { findPeriodById, periodDisplayName, timestampSeconds } from '../../utils/historicalPeriods.js'
+import { micronationMemberOptions, parseMemberRef } from '../../utils/organizationMembers.js'
+import { translate } from '../../i18n.js'
 import { language } from '../../composables/userSettings.js'
 
 const LocationPicker = defineAsyncComponent(() => import('../maps/LocationPicker.vue'))
@@ -32,6 +34,7 @@ const props = defineProps({
   inheritedValues: { type: Object, default: () => ({}) },
   showEnhancedImage: { type: Boolean, default: false },
   moderationEditor: { type: Boolean, default: false },
+  isPublishedFieldChanged: { type: Function, default: null },
   enhancedImage: { type: String, default: '' }
 })
 const emit = defineEmits([
@@ -75,7 +78,7 @@ const constituentOptions = computed(() => {
     options.push(option)
   }
   ;(props.micronationsDirectory || []).forEach((entry, index) => {
-    if (!entry?.name?.main || entry.supranational) return
+    if (!entry?.name?.main) return
     const ownId = String(props.modelValue.id || props.modelValue.ref || '')
     const entryId = String(entry.id || entry.directoryId || '')
     if (ownId && entryId && ownId === entryId) return
@@ -173,8 +176,48 @@ function copyConstituentRelations(value) {
     }))
 }
 
+function resolveAiConstituentOf(value) {
+  const relations = constituentOfDraftList(value)
+  if (!relations.length) return relations
+  const optionValues = new Set(constituentOptions.value.map((option) => option.value))
+  const keyToValue = new Map()
+  for (const entry of props.micronationsDirectory || []) {
+    const optionValue = String(entry?.id || entry?.name?.main || '')
+    if (!optionValue) continue
+    for (const key of entryIdentityKeys(entry)) {
+      if (!keyToValue.has(key)) keyToValue.set(key, optionValue)
+    }
+  }
+  const resolved = []
+  const seen = new Set()
+  for (const relation of relations) {
+    let id = String(relation.id || '')
+    if (!optionValues.has(id)) {
+      const match = keyToValue.get(id)
+      if (!match) continue
+      id = match
+    }
+    if (seen.has(id)) continue
+    seen.add(id)
+    resolved.push({ ...relation, id })
+  }
+  return resolved
+}
+
 function update(field, value) {
   emit('update:modelValue', { ...props.modelValue, [field]: value })
+}
+
+function isStageFieldChanged(field) {
+  return Boolean(
+    props.isCurrentStage &&
+      props.moderationEditor &&
+      props.isPublishedFieldChanged?.(field)
+  )
+}
+
+function isPublishedPeriodChanged() {
+  return isStageFieldChanged('foundationDate') || isStageFieldChanged('dissolutionDate')
 }
 
 const PERIOD_RANGE_FIELDS = ['foundationDate', 'dissolutionDate']
@@ -281,7 +324,7 @@ function applyAiSuggestion(entry) {
   for (const field of ['motto', 'capital', 'currency', 'location', 'languages', 'memberships', 'constituentOf', 'contactInfo', 'websites']) {
     if (entry[field] !== undefined) {
       next[field] = field === 'constituentOf'
-        ? constituentOfDraftList(entry[field])
+        ? resolveAiConstituentOf(entry[field])
         : entry[field]
       hasAdditional = true
     }
@@ -490,6 +533,64 @@ function removeMembership(value) {
   )
 }
 
+function memberDateRange(option) {
+  const start = option.from != null ? String(new Date(option.from * 1000).getUTCFullYear()) : ''
+  const end = option.to != null
+    ? String(new Date(option.to * 1000).getUTCFullYear())
+    : start
+      ? translate('directory.present')
+      : ''
+  return [start, end].filter(Boolean).join(' - ')
+}
+
+function memberOptionLabel(option) {
+  const name = option.stageName && option.stageName !== '—'
+    ? option.stageName
+    : option.micronationName
+  const dateRange = memberDateRange(option)
+  return dateRange ? `${name} (${dateRange})` : name
+}
+
+const memberOptions = computed(() =>
+  micronationMemberOptions(props.micronationsDirectory).map((option) => ({
+    key: option.value,
+    value: option.value,
+    label: memberOptionLabel(option),
+    image: option.image
+  }))
+)
+
+const selectedMemberIds = computed(() => {
+  const allowed = new Set(memberOptions.value.map((option) => option.value))
+  return [...new Set(listOf('members').map(String).filter((id) => allowed.has(id)))]
+})
+
+function setMembers(values) {
+  const allowed = new Set(memberOptions.value.map((option) => option.value))
+  const ids = [...new Set((Array.isArray(values) ? values : []).map(String).filter((id) => id && allowed.has(id)))]
+  update('members', ids)
+}
+
+function memberLabel(value) {
+  const option = memberOptions.value.find((item) => item.value === String(value))
+  if (option) return option.label
+  const { micronationId } = parseMemberRef(value)
+  const micronation = (props.micronationsDirectory || []).find(
+    (entry) => String(entry.id || entry.directoryId || '') === micronationId
+  )
+  if (micronation?.name?.main) {
+    return micronation.name.title ? `${micronation.name.main}, ${micronation.name.title}` : micronation.name.main
+  }
+  return value
+}
+
+function removeMember(value) {
+  update(
+    'members',
+    listOf('members').filter((item) => String(item) !== String(value))
+  )
+}
+
 function addContact() {
   const value = currentContact.value.trim()
   if (value && !listOf('contactInfo').includes(value)) {
@@ -612,7 +713,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(11, 'Memberships', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('memberships') }"
+          >
             <UncertaintyToggle :active="isUncertain('memberships')" @toggle="toggleUncertain('memberships')" />
             <div class="new-entry-option-container">
               <MultiSelectDropdown
@@ -650,7 +754,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(19, 'Constituent state', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('constituentOf') }"
+          >
             <UncertaintyToggle :active="isUncertain('constituentOf')" @toggle="toggleUncertain('constituentOf')" />
             <MultiSelectDropdown
               teleport
@@ -746,7 +853,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(0, 'Name', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('name.main') }"
+          >
             <UncertaintyToggle :active="isUncertain('name.main')" @toggle="toggleUncertain('name.main')" />
             <input
               :id="'periodNameMain-' + modelValue._key"
@@ -773,7 +883,14 @@ const refLabel = computed(() => {
               @click="activateTooltip(1, 'Title', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{
+              'moderation-field-changed': isStageFieldChanged(
+                entryType === 'micronation' ? 'name.title' : 'name.mainAlt'
+              )
+            }"
+          >
             <UncertaintyToggle :active="isUncertain(entryType === 'micronation' ? 'name.title' : 'name.mainAlt')" @toggle="toggleUncertain(entryType === 'micronation' ? 'name.title' : 'name.mainAlt')" />
             <input
               :id="'periodNameTitle-' + modelValue._key"
@@ -794,7 +911,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(2, 'Alternative name', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('name.mainAlt') }"
+          >
             <input
               :id="'periodNameAlt-' + modelValue._key"
               type="text"
@@ -816,7 +936,10 @@ const refLabel = computed(() => {
             @click="activateTooltip(2, 'Other names', $event)"
           />
         </label>
-        <div class="uncertainty-field-control">
+        <div
+          class="uncertainty-field-control"
+          :class="{ 'moderation-field-changed': isStageFieldChanged('name.alt') }"
+        >
           <UncertaintyToggle :active="isUncertain('name.alt')" @toggle="toggleUncertain('name.alt')" />
           <div class="new-entry-option-container history-alternative-name-fields">
             <div class="history-alternative-name-inputs">
@@ -863,7 +986,10 @@ const refLabel = computed(() => {
             @click="activateTooltip(9, 'Historical period', $event)"
           />
         </label>
-        <div class="uncertainty-field-control">
+        <div
+          class="uncertainty-field-control"
+          :class="{ 'moderation-field-changed': isPublishedPeriodChanged() }"
+        >
           <UncertaintyToggle :active="periodUncertain" @toggle="togglePeriodUncertain" />
           <VueDatePicker
             :model-value="periodRangeValue"
@@ -897,7 +1023,14 @@ const refLabel = computed(() => {
             @click="activateTooltip(14, 'Flag', $event)"
           />
         </label>
-        <div class="uncertainty-field-control">
+        <div
+          class="uncertainty-field-control"
+          :class="{
+            'moderation-field-changed': isStageFieldChanged(
+              entryType === 'micronation' ? 'flag' : 'logo'
+            )
+          }"
+        >
           <UncertaintyToggle :active="isUncertain(entryType === 'micronation' ? 'flag' : 'logo')" @toggle="toggleUncertain(entryType === 'micronation' ? 'flag' : 'logo')" />
           <div class="new-entry-option-container">
               <div v-if="!isCurrentStage" class="history-flag-modes">
@@ -965,7 +1098,14 @@ const refLabel = computed(() => {
         <label class="new-entry-form-text">
           <span class="new-entry-label-content">{{ $t(entryType === 'micronation' ? 'entryForm.flagEnhanced' : 'entryForm.logoEnhanced') }}</span>
         </label>
-        <div class="uncertainty-field-control">
+        <div
+          class="uncertainty-field-control"
+          :class="{
+            'moderation-field-changed': isStageFieldChanged(
+              entryType === 'micronation' ? 'flagEnhanced' : 'logoEnhanced'
+            )
+          }"
+        >
           <UncertaintyToggle :active="false" disabled />
           <div class="new-entry-option-container">
             <ImageLoadingInput :model-value="enhancedImage" type="text" inputmode="url" :placeholder="$t('entryForm.imageUrlPlaceholder')" :clear-label="$t('entryForm.clearImageUrl')" :loading-label="$t('entryForm.processingImage')" @input="emit('update:enhanced-image', $event)" @clear="emit('update:enhanced-image', '')" />
@@ -1004,7 +1144,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(4, 'Motto', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('motto') }"
+          >
             <UncertaintyToggle :active="isUncertain('motto')" @toggle="toggleUncertain('motto')" />
             <input
               type="text"
@@ -1026,7 +1169,10 @@ const refLabel = computed(() => {
                 @click="activateTooltip(7, 'Capital', $event)"
               />
             </label>
-            <div class="uncertainty-field-control">
+            <div
+              class="uncertainty-field-control"
+              :class="{ 'moderation-field-changed': isStageFieldChanged('capital') }"
+            >
               <UncertaintyToggle :active="isUncertain('capital')" @toggle="toggleUncertain('capital')" />
               <input
                 type="text"
@@ -1046,7 +1192,10 @@ const refLabel = computed(() => {
                 @click="activateTooltip(8, 'Currency', $event)"
               />
             </label>
-            <div class="uncertainty-field-control">
+            <div
+              class="uncertainty-field-control"
+              :class="{ 'moderation-field-changed': isStageFieldChanged('currency') }"
+            >
               <UncertaintyToggle :active="isUncertain('currency')" @toggle="toggleUncertain('currency')" />
               <input
                 type="text"
@@ -1068,7 +1217,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(5, 'Type', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('type') }"
+          >
             <UncertaintyToggle :active="isUncertain('type')" @toggle="toggleUncertain('type')" />
             <div class="new-entry-type">
               <input
@@ -1106,7 +1258,10 @@ const refLabel = computed(() => {
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.location') }}</span>
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('location') }"
+          >
             <UncertaintyToggle :active="isUncertain('location')" @toggle="toggleUncertain('location')" />
             <div class="new-entry-option-container">
               <p class="new-entry-location-note">{{ $t('entryForm.locationNote') }}</p>
@@ -1134,7 +1289,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(6, 'Official languages', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('languages') }"
+          >
             <UncertaintyToggle :active="isUncertain('languages')" @toggle="toggleUncertain('languages')" />
             <div class="new-entry-option-container">
               <div class="new-entry-select-controls">
@@ -1172,6 +1330,44 @@ const refLabel = computed(() => {
           </div>
         </div>
 
+        <div v-if="isCurrentStage && entryType === 'organization'" class="history-field">
+          <label class="new-entry-form-text">
+            <span class="new-entry-label-content">{{ $t('entryForm.members') }}</span>
+            <img
+              src="/images/info.png"
+              :alt="$t('entryForm.info')"
+              class="tooltip-activator"
+              @click="activateTooltip(20, 'Members', $event)"
+            />
+          </label>
+          <div class="uncertainty-field-control">
+            <UncertaintyToggle :active="false" disabled />
+            <div class="new-entry-option-container">
+              <MultiSelectDropdown
+                teleport
+                :options="memberOptions"
+                :model-value="selectedMemberIds"
+                :placeholder="$t('entryForm.selectMicronation')"
+                :searchable="true"
+                :search-placeholder="$t('entryForm.selectMicronation')"
+                :selected-count-label="$t('entryForm.selectedCount')"
+                :no-options-label="$t('entryForm.noResults')"
+                @update:model-value="setMembers"
+              />
+              <div class="selected-elements-container">
+                <SelectedElement
+                  class="selection margin-top"
+                  v-for="(member, i) in listOf('members')"
+                  :key="i"
+                  :element-text="memberLabel(member)"
+                  :value="member"
+                  @remove-element="removeMember"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div v-if="entryType === 'micronation'" class="history-field">
           <label class="new-entry-form-text">
             <span class="new-entry-label-content">{{ $t('entryForm.memberships') }}</span>
@@ -1182,7 +1378,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(11, 'Memberships', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('memberships') }"
+          >
             <UncertaintyToggle :active="isUncertain('memberships')" @toggle="toggleUncertain('memberships')" />
             <div class="new-entry-option-container">
               <MultiSelectDropdown
@@ -1220,7 +1419,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(19, 'Constituent state', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('constituentOf') }"
+          >
             <UncertaintyToggle :active="isUncertain('constituentOf')" @toggle="toggleUncertain('constituentOf')" />
             <MultiSelectDropdown
               teleport
@@ -1285,7 +1487,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(12, 'Contact media', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('contactInfo') }"
+          >
             <UncertaintyToggle :active="isUncertain('contactInfo')" @toggle="toggleUncertain('contactInfo')" />
             <div class="new-entry-option-container">
               <div class="history-add-row">
@@ -1327,7 +1532,10 @@ const refLabel = computed(() => {
               @click="activateTooltip(13, 'Info sources', $event)"
             />
           </label>
-          <div class="uncertainty-field-control">
+          <div
+            class="uncertainty-field-control"
+            :class="{ 'moderation-field-changed': isStageFieldChanged('websites') }"
+          >
             <UncertaintyToggle :active="isUncertain('websites')" @toggle="toggleUncertain('websites')" />
             <div class="new-entry-option-container">
               <div class="history-add-row">

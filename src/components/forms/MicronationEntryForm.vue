@@ -6,7 +6,6 @@ defineProps({
   micronationsDirectory: { type: Array, default: () => [] },
   organizationsDirectory: { type: Array, default: () => [] },
   visibleOrganizations: { type: Array, default: () => [] },
-  supranationalMicronations: { type: Array, default: () => [] },
   formPlaceholders: { type: Object, default: undefined },
   theme: { type: String, default: 'dark' },
   isModerationEditor: { type: Boolean, default: false },

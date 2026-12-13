@@ -68,11 +68,6 @@ const props = defineProps({
     required: false,
     default: store.getters.organizations
   },
-  supranationalMicronations: {
-    type: Array,
-    required: false,
-    default: store.getters.micronations.filter((element) => element.supranational)
-  },
   preview: {
     type: Boolean,
     default: false
@@ -91,6 +86,17 @@ const lineageDirectories = computed(() => ({
   organizations: props.organizationsDirectory
 }))
 const lineageEntry = computed(() => expandConnectedHistoricalLineage(props.info, lineageDirectories.value))
+// The sovereign state can resolve to a past stage of the parent entry; its
+// preview must show that stage's image, not the entry's current flag.
+const sovereignStageImage = (entry, stage) => {
+  if (!stage?.id) return entry.flag || ''
+  const card = buildStages(entry, lineageDirectories.value)
+    .flatMap((item) => item.cards)
+    .find((item) =>
+      String(item.lineageId || item.period?.id || item.period?.ref || '') === String(stage.id)
+    )
+  return card?.image || entry.flag || ''
+}
 const sovereignStates = computed(() => {
   const relations = []
   // Stage-level `constituentOf` phases that never overlap the displayed
@@ -172,7 +178,7 @@ const sovereignStates = computed(() => {
         : entry.name?.main || ''
     states.push({
       href: '/directory/' + (entry.name?.main || '') + (stage?.id ? `?stage=id:${stage.id}` : ''),
-      logo: entry.flag,
+      logo: sovereignStageImage(entry, stage),
       name: { main: displayName }
     })
   }
@@ -585,9 +591,6 @@ export default {
       const orgQuery = this.visibleOrganizations.find(
         (org) => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name
       ) || store.getters.organizations.find((org) => String(org.id) === String(name))
-      const supranationalQuery = this.supranationalMicronations.find(
-        (org) => String(org.id) === String(name) || org.name.main === name || org.name.mainAlt === name
-      )
       const micronationQuery = this.micronationsDirectory.find(
         (micronation) => micronation.name.main === name || micronation.name.mainAlt === name
       )
@@ -599,28 +602,20 @@ export default {
             logo: micronationQuery.flag,
             name: { main: micronationQuery.name.main }
           }
-        } else if (supranationalQuery === undefined) {
-          return {
-            href: '/organizations/' + name,
-            logo: '/images/missing-flag.png',
-            name: {
-              main: name,
-              mainAlt: name
-            }
-          }
-        } else {
-          return {
-            href: '/directory/' + supranationalQuery.name.main,
-            logo: supranationalQuery.flag,
-            name: { main: supranationalQuery.name.main }
-          }
         }
-      } else {
         return {
-          href: '/organizations/' + orgQuery.name.main,
-          logo: orgQuery.logo,
-          name: { main: orgQuery.name.main }
+          href: '/organizations/' + name,
+          logo: '/images/missing-flag.png',
+          name: {
+            main: name,
+            mainAlt: name
+          }
         }
+      }
+      return {
+        href: '/organizations/' + orgQuery.name.main,
+        logo: orgQuery.logo,
+        name: { main: orgQuery.name.main }
       }
     }
   }
