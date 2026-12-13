@@ -12795,21 +12795,30 @@
     "id": "Sgcm0iHCy72JJ3Zh7vhj",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-Sgcm0iHCy72JJ3Zh7vhj",
       "stages": [
         {
           "id": "current-Sgcm0iHCy72JJ3Zh7vhj",
+          "entryId": "Sgcm0iHCy72JJ3Zh7vhj",
           "period": {
+            "id": "current-Sgcm0iHCy72JJ3Zh7vhj",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Brunão",
               "title": "Monarquia Hereditária de"
             },
+            "foundationDate": {
+              "_seconds": 844916400
+            },
             "flag": "/images/flags/Brunão.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Brunão-enhanced-1797170464290-ebl40a.jpg",
             "motto": "Um País Dentro Do Brasil",
+            "capital": "Foz do Iguaçu",
+            "currency": "Rup brunaíno",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -12817,33 +12826,30 @@
               "Portuguese",
               "Brunaíno"
             ],
-            "capital": "Foz do Iguaçu",
-            "currency": "Rup brunaíno",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "brunao@ineparnet.com.br",
               "rmq@ineparnet.com.br"
             ],
             "websites": [
               "http://web.archive.org/web/20071216230816/http://maxpages.com/brunancountry"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 844916400,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "Sgcm0iHCy72JJ3Zh7vhj"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-Sgcm0iHCy72JJ3Zh7vhj"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797170430
+        }
+      }
+    ],
+    "createdAt": "2026-12-13T14:00:31Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
