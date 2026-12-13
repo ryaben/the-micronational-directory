@@ -81581,5 +81581,64 @@
     "createdAt": "2026-12-13T02:44:28Z",
     "isEdit": false,
     "id": "4ZD1bOpzMNC94ZwFaG3W"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "x5zIPpFzbtvj5NbT26b6",
+      "stages": [
+        {
+          "id": "x5zIPpFzbtvj5NbT26b6",
+          "entryId": "XMbjUfPUAU0asWDJZKuR",
+          "period": {
+            "id": "x5zIPpFzbtvj5NbT26b6",
+            "uncertain": [],
+            "name": {
+              "main": "Anduerga",
+              "title": "Ciudad Autonoma Jacobina d’"
+            },
+            "foundationDate": {
+              "_seconds": 1199713140
+            },
+            "flag": "/images/flags/Anduerga-1797192479361-rv0cym.jpg",
+            "motto": "",
+            "capital": "Anduerga la Vieja",
+            "currency": "Euro Destroyano",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish",
+              "Asturian"
+            ],
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "xcFk0k6rZuRxvzV1JuHL",
+                "from": {
+                  "_seconds": 1199713500
+                }
+              }
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://anduerga.wordpress.com/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797180367
+    },
+    "createdAt": "2026-12-13T16:46:07Z",
+    "isEdit": false,
+    "id": "XMbjUfPUAU0asWDJZKuR"
   }
 ]
