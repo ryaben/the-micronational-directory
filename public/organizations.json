@@ -5330,11 +5330,12 @@
     "creationDate": {
       "_seconds": 1795044278
     },
-    "createdAt": "2026-11-18T23:24:38Z",
-    "isEdit": false,
+    "createdAt": "2026-12-13T03:35:30Z",
+    "isEdit": true,
     "id": "1uFSPMaoBqORYrO0GmUf",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-1uFSPMaoBqORYrO0GmUf",
       "stages": [
         {
           "id": "4pzKEE6oDpFDDdwaBl9c",
@@ -5364,62 +5365,37 @@
             "websites": [
               "https://www.dovearchives.wiki/wiki/Euro-Atlantic_Cooperation_Organisation",
               "https://web.archive.org/web/20250620214012/https://eaco.dovesites.org/home"
-            ],
-            "flag": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
-            "type": [],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": []
+            ]
           }
         },
         {
           "id": "current-1uFSPMaoBqORYrO0GmUf",
+          "entryId": "1uFSPMaoBqORYrO0GmUf",
           "period": {
+            "id": "current-1uFSPMaoBqORYrO0GmUf",
+            "uncertain": [
+              "languages"
+            ],
             "name": {
               "main": "Euro-Atlantic Cooperation Organisation",
-              "mainAlt": "EACO",
-              "alt": [],
-              "title": "",
-              "titleAlt": ""
+              "mainAlt": "EACO"
             },
-            "flag": "",
+            "foundationDate": {
+              "_seconds": 1683750120
+            },
             "logo": "/images/logos/Euro-Atlantic-Cooperation-Organisation-1795044937608-rl63vl.png",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
-            "type": [],
             "languages": [
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": [],
             "contactInfo": [
               "https://x.com/EuroAtlanticCO?s=20"
             ],
             "websites": [
               "https://www.dovearchives.wiki/wiki/Euro-Atlantic_Cooperation_Organisation",
               "https://web.archive.org/web/20250620214012/https://eaco.dovesites.org/home"
-            ],
-            "uncertain": [
-              "languages"
-            ],
-            "foundationDate": {
-              "_seconds": 1683750120
-            }
-          },
-          "current": true,
-          "entryId": "1uFSPMaoBqORYrO0GmUf"
+            ]
+          }
         }
       ],
       "links": [
@@ -5428,9 +5404,17 @@
           "to": "current-1uFSPMaoBqORYrO0GmUf",
           "linkType": "continuity"
         }
-      ],
-      "currentId": "current-1uFSPMaoBqORYrO0GmUf"
-    }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797132928
+        }
+      }
+    ]
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
