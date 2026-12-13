@@ -81375,5 +81375,61 @@
     "createdAt": "2026-12-13T01:54:42Z",
     "isEdit": false,
     "id": "e4AvxHvu5URiBCvdJg6l"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "cCYUMClB4jX7HYwXch4Q",
+      "stages": [
+        {
+          "id": "cCYUMClB4jX7HYwXch4Q",
+          "entryId": "Rm43Z8i8f1ISJ5fLCRLi",
+          "period": {
+            "id": "cCYUMClB4jX7HYwXch4Q",
+            "uncertain": [],
+            "name": {
+              "main": "Eran Federation"
+            },
+            "foundationDate": {
+              "_seconds": 1337731200
+            },
+            "flag": "/images/flags/Eran-Federation-1797127793182-dr5kgg.png",
+            "motto": "Once United We Shall Never Fall",
+            "capital": "Byzantium",
+            "currency": "Eran Simoleon",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "English",
+              "Bulgarian",
+              "Dutch",
+              "ǂƿǂ፥ˠ፥Ꮩƪ (Secundomian)"
+            ],
+            "memberships": [
+              "EEsHtLuSiHu7KF55EeZT"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Eran_Federation",
+              "https://erherald.wordpress.com/",
+              "https://web.archive.org/web/20200217220652/https://eran.freeforums.org/index.php"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797127761
+    },
+    "createdAt": "2026-12-13T02:09:21Z",
+    "isEdit": false,
+    "id": "Rm43Z8i8f1ISJ5fLCRLi"
   }
 ]
