@@ -5904,5 +5904,44 @@
         }
       }
     ]
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "NTX5mGDlYgNN6JWUa4ip",
+      "stages": [
+        {
+          "id": "NTX5mGDlYgNN6JWUa4ip",
+          "entryId": "v8XRK6xRvmWh8OuEgBbK",
+          "period": {
+            "id": "NTX5mGDlYgNN6JWUa4ip",
+            "uncertain": [],
+            "name": {
+              "main": "Aequitas Pact"
+            },
+            "foundationDate": {
+              "_seconds": 1686355200
+            },
+            "logo": "/images/logos/Aequitas-Pact-1797134340376-r2tk8w.png",
+            "motto": "",
+            "languages": [
+              "English"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/Aequitas_Pact"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797134320
+    },
+    "createdAt": "2026-12-13T03:58:40Z",
+    "isEdit": false,
+    "id": "v8XRK6xRvmWh8OuEgBbK"
   }
 ]
