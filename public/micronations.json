@@ -66021,21 +66021,30 @@
     "id": "wFwP68JZjXaTTeVV7uwv",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-wFwP68JZjXaTTeVV7uwv",
       "stages": [
         {
           "id": "current-wFwP68JZjXaTTeVV7uwv",
+          "entryId": "wFwP68JZjXaTTeVV7uwv",
           "period": {
+            "id": "current-wFwP68JZjXaTTeVV7uwv",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Verdoleania",
               "title": "Kingdom of"
             },
+            "foundationDate": {
+              "_seconds": 1436544960
+            },
             "flag": "/images/flags/Verdoleania.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
+            "flagEnhanced": "/images/flags/Verdoleania-enhanced-1797279662069-mngk14.jpg",
             "motto": "Un pour tous, et tous pour un (One For all, All for one)",
+            "capital": "Stolwijk",
+            "currency": "Euro",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -66044,12 +66053,6 @@
               "German",
               "English"
             ],
-            "capital": "Stolwijk",
-            "currency": "Euro",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
             "memberships": [
               "UDM"
             ],
@@ -66061,20 +66064,23 @@
               "http://verdoleania.weebly.com/",
               "https://kingdomverdoleania.webnode.page/",
               "https://micronations.wiki/wiki/Kingdom_of_Verdoleania"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1436544960,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "wFwP68JZjXaTTeVV7uwv"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-wFwP68JZjXaTTeVV7uwv"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797279643
+        }
+      }
+    ],
+    "createdAt": "2026-12-14T20:20:44Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
