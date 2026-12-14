@@ -82154,5 +82154,72 @@
     "createdAt": "2026-12-14T16:10:14Z",
     "isEdit": false,
     "id": "sgm8jL9HVdO6zvQeWLuK"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "nTz6iDk49WOYSxdCt53A",
+      "stages": [
+        {
+          "id": "nTz6iDk49WOYSxdCt53A",
+          "entryId": "WGRkhyfWCNcBBUl9OGrp",
+          "period": {
+            "id": "nTz6iDk49WOYSxdCt53A",
+            "uncertain": [],
+            "name": {
+              "main": "Navarra",
+              "title": "Reino Digital de",
+              "alt": [
+                {
+                  "main": "Navarra",
+                  "title": "República de"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 894758400
+            },
+            "flag": "/images/flags/Navarra-1797272273470-gew7dv.webp",
+            "motto": "Ad usque fidelis",
+            "capital": "Nueva Pamplona",
+            "currency": "Euro",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish",
+              "Basque"
+            ],
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "6QTojFDUNMu0hAzA90iq",
+                "from": {
+                  "_seconds": 1171552380
+                }
+              }
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronaciones.fandom.com/wiki/Navarra",
+              "https://micronaciones.fandom.com/es/wiki/Nabarra",
+              "http://www.navarramicronacion.blogspot.com/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797272192
+    },
+    "createdAt": "2026-12-14T18:16:32Z",
+    "isEdit": false,
+    "id": "WGRkhyfWCNcBBUl9OGrp"
   }
 ]
