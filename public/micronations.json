@@ -81720,5 +81720,58 @@
     "createdAt": "2026-12-13T16:46:07Z",
     "isEdit": false,
     "id": "XMbjUfPUAU0asWDJZKuR"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "20fPcr5YeKdg2PnfST2b",
+      "stages": [
+        {
+          "id": "20fPcr5YeKdg2PnfST2b",
+          "entryId": "7P6FKihobZrlAHNy8Trb",
+          "period": {
+            "id": "20fPcr5YeKdg2PnfST2b",
+            "uncertain": [
+              "type"
+            ],
+            "name": {
+              "main": "Aruvele",
+              "title": "Reino de"
+            },
+            "foundationDate": {
+              "_seconds": 1230718620
+            },
+            "flag": "/images/flags/Aruvele-1797255922102-li5mfa.png",
+            "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=12",
+              "http://www.aruvelegov.blogspot.com/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797254327
+    },
+    "createdAt": "2026-12-14T13:18:47Z",
+    "isEdit": false,
+    "id": "7P6FKihobZrlAHNy8Trb"
   }
 ]
