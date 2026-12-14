@@ -81773,5 +81773,61 @@
     "createdAt": "2026-12-14T13:18:47Z",
     "isEdit": false,
     "id": "7P6FKihobZrlAHNy8Trb"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "r7HHMioxCTmGOsv57asd",
+      "stages": [
+        {
+          "id": "r7HHMioxCTmGOsv57asd",
+          "entryId": "Ar38frhiM9H7KN63MJxs",
+          "period": {
+            "id": "r7HHMioxCTmGOsv57asd",
+            "uncertain": [],
+            "name": {
+              "main": "Dacovia",
+              "title": "República de",
+              "alt": [
+                {
+                  "main": "Gonzalia",
+                  "title": "Imperio de"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1218625680
+            },
+            "flag": "/images/flags/Dacovia-1797257395447-r9lg47.png",
+            "motto": "",
+            "capital": "Brandsen",
+            "currency": "Dinar",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=31"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797257362
+    },
+    "createdAt": "2026-12-14T14:09:22Z",
+    "isEdit": false,
+    "id": "Ar38frhiM9H7KN63MJxs"
   }
 ]
