@@ -82037,5 +82037,67 @@
     "createdAt": "2026-12-14T14:25:45Z",
     "isEdit": false,
     "id": "lhaSTQwqAARUBCXW9X5r"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "diWXr1yiE40qVq827XB5",
+      "stages": [
+        {
+          "id": "diWXr1yiE40qVq827XB5",
+          "entryId": "VozwnDiglKr9Npme4NDf",
+          "period": {
+            "id": "diWXr1yiE40qVq827XB5",
+            "uncertain": [],
+            "name": {
+              "main": "Hispania",
+              "title": "Imperio de"
+            },
+            "foundationDate": {
+              "_seconds": 1231718400
+            },
+            "flag": "/images/flags/Hispania-1797263177015-ygmb78.gif",
+            "motto": "Gloria Dei urbi et orbi (Gloria a Dios en la ciudad y el mundo)",
+            "capital": "Ciudad Santander, Ciudad de San Juan Bautista de México",
+            "currency": "Peso Hispanio",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish",
+              "French",
+              "English",
+              "Portuguese",
+              "Italian"
+            ],
+            "memberships": [],
+            "contactInfo": [
+              "ministeriodeestado@yahoo.com.mx",
+              "https://twitter.com/ImperioHispania",
+              "https://es-es.facebook.com/people/Imperio-De-Hispania/100000526283729"
+            ],
+            "websites": [
+              "http://www.oficialimperiodehispania.blogspot.com/",
+              "http://imperiodehispania.foroactivo.com",
+              "http://www.imperiodehispania.blogspot.com/",
+              "http://www.ministerioedohispania.blogspot.com/",
+              "http://www.defensahispania.blogspot.com/"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797263145
+    },
+    "createdAt": "2026-12-14T15:45:45Z",
+    "isEdit": false,
+    "id": "VozwnDiglKr9Npme4NDf"
   }
 ]
