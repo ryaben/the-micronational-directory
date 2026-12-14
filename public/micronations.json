@@ -81933,5 +81933,57 @@
     "createdAt": "2026-12-14T14:43:35Z",
     "isEdit": false,
     "id": "ZnEXrejvuTrZa7SvUdTw"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "CmJkkgEVgRsmWRn5zGGl",
+      "stages": [
+        {
+          "id": "CmJkkgEVgRsmWRn5zGGl",
+          "entryId": "lhaSTQwqAARUBCXW9X5r",
+          "period": {
+            "id": "CmJkkgEVgRsmWRn5zGGl",
+            "uncertain": [],
+            "name": {
+              "main": "República de los Césares"
+            },
+            "foundationDate": {
+              "_seconds": 1225019760
+            },
+            "flag": "/images/flags/República-de-los-Césares-1797262199539-t6r1tr.png",
+            "flagEnhanced": "/images/flags/República-de-los-Césares-enhanced-1797262201889-d06kx4.jpg",
+            "motto": "",
+            "capital": "Isla de Los Césares",
+            "currency": "",
+            "location": {
+              "latitude": -40.313275306078395,
+              "longitude": -62.331582298747946
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish",
+              "English"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "http://www.republicadeloscesares.blogspot.com/",
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=32"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797258345
+    },
+    "createdAt": "2026-12-14T14:25:45Z",
+    "isEdit": false,
+    "id": "lhaSTQwqAARUBCXW9X5r"
   }
 ]
