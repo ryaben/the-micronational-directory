@@ -28197,56 +28197,105 @@
     "id": "51CZZHslOBi2UxuaVdIS",
     "historicalLineage": {
       "version": 2,
+      "currentId": "6FIyPp1Xste8Z8HIz48X",
       "stages": [
         {
           "id": "current-51CZZHslOBi2UxuaVdIS",
+          "entryId": "51CZZHslOBi2UxuaVdIS",
           "period": {
+            "id": "current-51CZZHslOBi2UxuaVdIS",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Hevadne",
               "title": "República de"
             },
+            "foundationDate": {
+              "_seconds": 1249171200
+            },
+            "dissolutionDate": {
+              "_seconds": 1258911780
+            },
             "flag": "/images/flags/Hevadne.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "",
             "currency": "",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
             "memberships": [
               "AoVCbkpqcw3ryI091pLv",
               "TRluWBTAe1ush4eXbVuy"
             ],
-            "contactInfo": [
-              "http://web.archive.org/web/20160207090750/https://hevadne.wordpress.com/"
-            ],
+            "contactInfo": [],
             "websites": [
-              "http://web.archive.org/web/20160207090750/https://hevadne.wordpress.com/"
-            ],
+              "http://web.archive.org/web/20160207090750/https://hevadne.wordpress.com/",
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=47"
+            ]
+          }
+        },
+        {
+          "id": "6FIyPp1Xste8Z8HIz48X",
+          "entryId": "y9YzSGmefIiVtxZymA3o",
+          "period": {
+            "id": "6FIyPp1Xste8Z8HIz48X",
             "uncertain": [],
+            "name": {
+              "main": "Hevadne",
+              "title": "Nación de"
+            },
             "foundationDate": {
-              "_seconds": 1249171200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "51CZZHslOBi2UxuaVdIS"
+              "_seconds": 1258848000
+            },
+            "flag": "/images/flags/Hevadne-1797281356644-loa7h5.jpg",
+            "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish",
+              "French"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://naciondehevadne.es.tl/",
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=46"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-51CZZHslOBi2UxuaVdIS"
-    }
+      "links": [
+        {
+          "from": "current-51CZZHslOBi2UxuaVdIS",
+          "to": "6FIyPp1Xste8Z8HIz48X",
+          "linkType": "refoundation"
+        }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797281308
+        }
+      }
+    ],
+    "createdAt": "2026-12-14T20:48:29Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
