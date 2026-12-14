@@ -20006,21 +20006,32 @@
     "id": "7aFnujOEd4iqHndzUWf4",
     "historicalLineage": {
       "version": 2,
+      "currentId": "CjMGGQsBVgrEqSAdiin3",
       "stages": [
         {
           "id": "current-7aFnujOEd4iqHndzUWf4",
+          "entryId": "7aFnujOEd4iqHndzUWf4",
           "period": {
+            "id": "current-7aFnujOEd4iqHndzUWf4",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "El Simar",
               "title": "República Cantonalista de"
             },
+            "foundationDate": {
+              "_seconds": 712627200
+            },
+            "dissolutionDate": {
+              "_seconds": 873202320
+            },
             "flag": "/images/flags/El Simar.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Noster Sanguis, Nostra Patria (Nuestra Sangre es Nuestra Patria)",
+            "capital": "Torre de El Simar",
+            "currency": "Simarín",
+            "location": {
+              "latitude": 41.83096978333572,
+              "longitude": -0.8032530049884201
+            },
             "type": [
               "Physical",
               "Digital"
@@ -20028,12 +20039,6 @@
             "languages": [
               "Spanish"
             ],
-            "capital": "Torre de El Simar",
-            "currency": "Simarín",
-            "location": {
-              "latitude": 41.83096978333572,
-              "longitude": -0.8032530049884201
-            },
             "memberships": [
               "AoVCbkpqcw3ryI091pLv",
               "VNR23VNQhYkRcQqoDPbb"
@@ -20044,20 +20049,67 @@
             "websites": [
               "http://elpueblosimariense.blogspot.com/",
               "https://omu.fandom.com/es/wiki/Rep%C3%BAblica_Cantonalista_de_El_Simar"
-            ],
+            ]
+          }
+        },
+        {
+          "id": "CjMGGQsBVgrEqSAdiin3",
+          "entryId": "7004315427",
+          "period": {
+            "id": "CjMGGQsBVgrEqSAdiin3",
             "uncertain": [],
+            "name": {
+              "main": "El Pueblo Simariense"
+            },
             "foundationDate": {
-              "_seconds": 712627200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "7aFnujOEd4iqHndzUWf4"
+              "_seconds": 883612800
+            },
+            "flag": "/images/flags/El-Pueblo-Simariense-1797262372583-8bzk15.webp",
+            "motto": "Noster Sanguis, Nostra Patria (Nuestra Sangre es Nuestra Patria)",
+            "capital": "Sede Oficial del Gobierno en el Exilio (Domicilio de los ex-presidentes de la República Cantonalista de El Simar)",
+            "currency": "Simarín, Euro",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [
+              "AoVCbkpqcw3ryI091pLv",
+              "VNR23VNQhYkRcQqoDPbb"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://omu.fandom.com/es/wiki/El_Pueblo_Simariense",
+              "http://elpueblosimariense.blogspot.com",
+              "http://oficinaexterioressimariense.blogspot.com/"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-7aFnujOEd4iqHndzUWf4"
-    }
+      "links": [
+        {
+          "from": "current-7aFnujOEd4iqHndzUWf4",
+          "to": "CjMGGQsBVgrEqSAdiin3",
+          "linkType": "continuity"
+        }
+      ]
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797261859
+        }
+      }
+    ],
+    "createdAt": "2026-12-14T15:24:20Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
