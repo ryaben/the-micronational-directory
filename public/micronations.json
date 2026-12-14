@@ -76514,40 +76514,53 @@
     "creationDate": {
       "_seconds": 1762103063
     },
-    "createdAt": "2026-11-02T14:36:01Z",
-    "isEdit": false,
+    "createdAt": "2026-12-14T20:39:44Z",
+    "isEdit": true,
     "id": "ndPjPPJmR2N09IX3qjhL",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-ndPjPPJmR2N09IX3qjhL",
       "stages": [
         {
           "id": "current-ndPjPPJmR2N09IX3qjhL",
+          "entryId": "ndPjPPJmR2N09IX3qjhL",
           "period": {
+            "id": "current-ndPjPPJmR2N09IX3qjhL",
+            "uncertain": [
+              "foundationDate"
+            ],
             "name": {
               "main": "Villalta",
-              "mainAlt": "",
-              "alt": [],
-              "title": "Reino de",
-              "titleAlt": ""
+              "title": "Reino de"
+            },
+            "foundationDate": {
+              "_seconds": 1264982400
             },
             "flag": "/images/flags/Villalta.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
-            "type": [
-              "Physical"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "Villalta",
             "currency": "Corona de Villalta",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
-            "memberships": [],
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [
+              "GpGAuzcXlzfLoqrYA9Y3"
+            ],
+            "constituentOf": [
+              {
+                "id": "eCJRpOWaIXsRlvIZv79i",
+                "from": {
+                  "_seconds": 1266428100
+                }
+              }
+            ],
             "contactInfo": [
               "https://gobierno-villalta.activo.mx/"
             ],
@@ -76555,23 +76568,21 @@
               "https://reino-villalta.blogspot.com/",
               "https://www.reino-villalta-gobierno.blogspot.com",
               "http://www.reinodevillalta.webs.com/"
-            ],
-            "uncertain": [
-              "foundationDate"
-            ],
-            "constituentOf": "eCJRpOWaIXsRlvIZv79i",
-            "foundationDate": {
-              "seconds": 1264982400,
-              "_seconds": 1264982400
-            }
-          },
-          "current": true,
-          "entryId": "ndPjPPJmR2N09IX3qjhL"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-ndPjPPJmR2N09IX3qjhL"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797280783
+        }
+      }
+    ]
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
