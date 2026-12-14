@@ -1,7 +1,10 @@
 const ACCOUNT = 'the_micro_direc'
 
 async function fetchJson(url) {
-  const result = await fetch(url, { headers: { Accept: 'application/json' } })
+  const result = await fetch(url, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(10000)
+  })
   if (!result.ok) throw new Error(`FxTwitter responded ${result.status}`)
   return result.json()
 }
@@ -20,20 +23,24 @@ module.exports = async function handler(request, response) {
       .map((item) => String(item.id))
       .slice(0, 10)
 
-  try {
-    let payload
-    try {
-      payload = await fetchJson(
-        `https://api.fxtwitter.com/2/profile/${ACCOUNT}/statuses?count=10`
-      )
-    } catch {
-      payload = await fetchJson(
-        `https://api.fxtwitter.com/2/profile/${ACCOUNT}/media?count=10`
-      )
-    }
+  const endpoints = [
+    `https://api.fxtwitter.com/2/profile/${ACCOUNT}/media?count=10`,
+    `https://api.fxtwitter.com/2/profile/${ACCOUNT}/statuses?count=10`
+  ]
 
-    return response.status(200).json(toIds(payload))
-  } catch {
-    return response.status(502).json({ error: 'Could not load X timeline' })
+  let lastError
+  for (const url of endpoints) {
+    try {
+      const payload = await fetchJson(url)
+      const ids = toIds(payload)
+      if (ids.length) return response.status(200).json(ids)
+      lastError = new Error('FxTwitter returned no statuses')
+    } catch (error) {
+      lastError = error
+      console.warn(`x-timeline: ${url} failed:`, error.message)
+    }
   }
+
+  console.error('x-timeline: all FxTwitter endpoints failed:', lastError?.message)
+  return response.status(502).json({ error: 'Could not load X timeline' })
 }
