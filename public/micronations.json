@@ -2274,21 +2274,29 @@
     "id": "pscqEihaK8dotlcDEt4T",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-pscqEihaK8dotlcDEt4T",
       "stages": [
         {
           "id": "current-pscqEihaK8dotlcDEt4T",
+          "entryId": "pscqEihaK8dotlcDEt4T",
           "period": {
+            "id": "current-pscqEihaK8dotlcDEt4T",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Aldavie",
               "title": "Principado de"
             },
+            "foundationDate": {
+              "_seconds": 1219795200
+            },
             "flag": "/images/flags/Aldavie.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
+            "capital": "Vila de Alda",
+            "currency": "Maravedí",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Physical",
               "Digital"
@@ -2298,32 +2306,30 @@
               "Galician",
               "Portuguese"
             ],
-            "capital": "Vila de Alda",
-            "currency": "Maravedí",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "aldavie.rex@gmail.com"
             ],
             "websites": [
-              "https://micronaciones.fandom.com/wiki/Aldavie"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1219795200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "pscqEihaK8dotlcDEt4T"
+              "https://micronaciones.fandom.com/wiki/Aldavie",
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=5"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-pscqEihaK8dotlcDEt4T"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797254072
+        }
+      }
+    ],
+    "createdAt": "2026-12-14T13:14:33Z",
+    "isEdit": true
   },
   {
     "author": "8kxBKLTx80hprCtEn8aVsFhmEtq2",
