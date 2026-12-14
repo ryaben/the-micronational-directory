@@ -82221,5 +82221,72 @@
     "createdAt": "2026-12-14T18:16:32Z",
     "isEdit": false,
     "id": "WGRkhyfWCNcBBUl9OGrp"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "6FpFKqfyK6QdEjoYNiWd",
+      "stages": [
+        {
+          "id": "6FpFKqfyK6QdEjoYNiWd",
+          "entryId": "yCpM30LpOuhEePyl2TTr",
+          "period": {
+            "id": "6FpFKqfyK6QdEjoYNiWd",
+            "uncertain": [
+              "foundationDate",
+              "dissolutionDate"
+            ],
+            "name": {
+              "main": "Valaria",
+              "title": "República Islámica de"
+            },
+            "foundationDate": {
+              "_seconds": 1101859200
+            },
+            "flag": "/images/flags/Valaria-1797273967907-myehbk.png",
+            "motto": "",
+            "capital": "Kiriliyah",
+            "currency": "ECU",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [
+              "XzYpTbk8Go71bwKKoOcd"
+            ],
+            "constituentOf": [
+              {
+                "id": "6QTojFDUNMu0hAzA90iq",
+                "from": {
+                  "_seconds": 1191253260
+                },
+                "to": {
+                  "_seconds": 1203954060
+                }
+              }
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://www.valaria.wordpress.com",
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=97"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797273955
+    },
+    "createdAt": "2026-12-14T18:45:55Z",
+    "isEdit": false,
+    "id": "yCpM30LpOuhEePyl2TTr"
   }
 ]
