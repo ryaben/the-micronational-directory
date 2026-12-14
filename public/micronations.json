@@ -81829,5 +81829,109 @@
     "createdAt": "2026-12-14T14:09:22Z",
     "isEdit": false,
     "id": "Ar38frhiM9H7KN63MJxs"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "NUBFyL7ZeXCMWhLTJa71",
+      "stages": [
+        {
+          "id": "uYVE72GUpQ2tWQS8Q0Md",
+          "entryId": "ZnEXrejvuTrZa7SvUdTw",
+          "period": {
+            "id": "uYVE72GUpQ2tWQS8Q0Md",
+            "uncertain": [],
+            "name": {
+              "main": "Ebro",
+              "title": "República Democrática del"
+            },
+            "foundationDate": {
+              "_seconds": 1179487980
+            },
+            "dissolutionDate": {
+              "_seconds": 1351855980
+            },
+            "flag": "/images/flags/Ebro-uYVE72GUpQ2tWQS8Q0Md-flag-1-1797262180906-9cwz3z.png",
+            "motto": "",
+            "capital": "Ebro",
+            "currency": "ECU, Peseta ibérica",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [
+              "XzYpTbk8Go71bwKKoOcd"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=37",
+              "http://www.republicadelebro.blogspot.com/"
+            ]
+          }
+        },
+        {
+          "id": "NUBFyL7ZeXCMWhLTJa71",
+          "entryId": "7003381512",
+          "period": {
+            "id": "NUBFyL7ZeXCMWhLTJa71",
+            "uncertain": [],
+            "name": {
+              "main": "Ebro",
+              "title": "Principado protectorado de"
+            },
+            "foundationDate": {
+              "_seconds": 1353369600
+            },
+            "flag": "/images/flags/Ebro-1797262178138-41mufp.webp",
+            "motto": "",
+            "capital": "Ebro",
+            "currency": "Corona Soberano Templario",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "ZU5wc0MBt1ehhFJLmmLx",
+                "from": {
+                  "_seconds": 1353411660
+                }
+              }
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://micronaciones.fandom.com/wiki/Principado_protectorado_de_Ebro"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "uYVE72GUpQ2tWQS8Q0Md",
+          "to": "NUBFyL7ZeXCMWhLTJa71",
+          "linkType": "annexation"
+        }
+      ]
+    },
+    "creationDate": {
+      "_seconds": 1797259415
+    },
+    "createdAt": "2026-12-14T14:43:35Z",
+    "isEdit": false,
+    "id": "ZnEXrejvuTrZa7SvUdTw"
   }
 ]
