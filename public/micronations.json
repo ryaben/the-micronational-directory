@@ -82099,5 +82099,60 @@
     "createdAt": "2026-12-14T15:45:45Z",
     "isEdit": false,
     "id": "VozwnDiglKr9Npme4NDf"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "zX1zvIWBPishijii4PRe",
+      "stages": [
+        {
+          "id": "zX1zvIWBPishijii4PRe",
+          "entryId": "sgm8jL9HVdO6zvQeWLuK",
+          "period": {
+            "id": "zX1zvIWBPishijii4PRe",
+            "uncertain": [
+              "foundationDate",
+              "dissolutionDate"
+            ],
+            "name": {
+              "main": "Napontus",
+              "title": "República de"
+            },
+            "foundationDate": {
+              "_seconds": 1199145600
+            },
+            "flag": "/images/flags/Napontus-1797265788874-k5be1q.png",
+            "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical",
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://www.napontus.blogspot.com",
+              "https://www.themicronationaldirectory.com.ar/other-resources/Lista_de_las_Micronaciones.pdf#page=65"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797264614
+    },
+    "createdAt": "2026-12-14T16:10:14Z",
+    "isEdit": false,
+    "id": "sgm8jL9HVdO6zvQeWLuK"
   }
 ]
