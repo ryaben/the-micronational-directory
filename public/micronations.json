@@ -82412,5 +82412,64 @@
     "createdAt": "2026-12-14T21:44:03Z",
     "isEdit": false,
     "id": "6u6vYfxJllTPU6XUkACZ"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "OiGJy0UICVn8a9QncCVB",
+      "stages": [
+        {
+          "id": "OiGJy0UICVn8a9QncCVB",
+          "entryId": "8hvAPNoDNFTDP4uJUyMC",
+          "period": {
+            "id": "OiGJy0UICVn8a9QncCVB",
+            "uncertain": [
+              "type"
+            ],
+            "name": {
+              "main": "Jalovaalea",
+              "title": "People’s Imperial Republic of",
+              "alt": [
+                {
+                  "main": "Jalovaalean keisarillinen kansantasavalta",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1167609600
+            },
+            "flag": "/images/flags/Jalovaalea-1797378312849-irbp05.png",
+            "motto": "",
+            "capital": "Vapaus",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Finnish",
+              "English"
+            ],
+            "memberships": [],
+            "contactInfo": [],
+            "websites": [
+              "https://micronations.wiki/wiki/People%27s_Imperial_Republic_of_Jalovaalea"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797378248
+    },
+    "createdAt": "2026-12-15T23:44:08Z",
+    "isEdit": false,
+    "id": "8hvAPNoDNFTDP4uJUyMC"
   }
 ]
