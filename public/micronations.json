@@ -82354,5 +82354,63 @@
     "createdAt": "2026-12-14T18:45:55Z",
     "isEdit": false,
     "id": "yCpM30LpOuhEePyl2TTr"
+  },
+  {
+    "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "bYOJ5pAJ2wU3ULLfhMbH",
+      "stages": [
+        {
+          "id": "bYOJ5pAJ2wU3ULLfhMbH",
+          "entryId": "7012089411",
+          "period": {
+            "id": "bYOJ5pAJ2wU3ULLfhMbH",
+            "uncertain": [],
+            "name": {
+              "main": "l'Île Verte",
+              "title": "Principauté de",
+              "alt": [
+                {
+                  "main": "Green Island",
+                  "title": "Principality of"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1386441600
+            },
+            "flag": "/images/flags/l-Île-Verte-1797349764256-rnotfy.png",
+            "motto": "",
+            "capital": "Mont Briand",
+            "currency": "LYS",
+            "location": {
+              "latitude": 46.879167,
+              "longitude": -56.088889
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "French"
+            ],
+            "memberships": [
+              "rlzc2JmD7La14sjdg65Q"
+            ],
+            "contactInfo": [],
+            "websites": [
+              "https://web.archive.org/web/20200217195054/https://micronations.wiki/wiki/Principality_of_l%27Ile_Verte"
+            ]
+          }
+        }
+      ],
+      "links": []
+    },
+    "creationDate": {
+      "_seconds": 1797284643
+    },
+    "createdAt": "2026-12-14T21:44:03Z",
+    "isEdit": false,
+    "id": "6u6vYfxJllTPU6XUkACZ"
   }
 ]
