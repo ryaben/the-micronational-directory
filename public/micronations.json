@@ -8790,21 +8790,35 @@
     "id": "F9Scr6BKVKL3Wb5eCOyO",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-F9Scr6BKVKL3Wb5eCOyO",
       "stages": [
         {
           "id": "current-F9Scr6BKVKL3Wb5eCOyO",
+          "entryId": "F9Scr6BKVKL3Wb5eCOyO",
           "period": {
+            "id": "current-F9Scr6BKVKL3Wb5eCOyO",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Avinyonet",
-              "titleAlt": "Principado de",
               "main": "Avinyonet",
-              "title": "Principat d'"
+              "title": "Principat d'",
+              "alt": [
+                {
+                  "main": "Avinyonet",
+                  "title": "Principado de"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1227571200
             },
             "flag": "/images/flags/Avinyonet.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "",
+            "capital": "Avinyonet Poble",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -8812,32 +8826,37 @@
               "Catalan",
               "Spanish"
             ],
-            "capital": "Avinyonet Poble",
-            "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
-            "memberships": "",
+            "memberships": [],
+            "constituentOf": [
+              {
+                "id": "P4LMAbm9rQLUQeEJXYDI",
+                "from": {
+                  "_seconds": 1232533860
+                }
+              }
+            ],
             "contactInfo": [
               "info.avinyonet@gmail.com"
             ],
             "websites": [
               "http://principatavinyonet.blogspot.com/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1227571200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "F9Scr6BKVKL3Wb5eCOyO"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-F9Scr6BKVKL3Wb5eCOyO"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797427911
+        }
+      }
+    ],
+    "createdAt": "2026-12-16T13:31:52Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
