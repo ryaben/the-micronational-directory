@@ -67464,33 +67464,35 @@
     "id": "ENwREPe6bwtynZAdWfQs",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-ENwREPe6bwtynZAdWfQs",
       "stages": [
         {
           "id": "current-ENwREPe6bwtynZAdWfQs",
+          "entryId": "ENwREPe6bwtynZAdWfQs",
           "period": {
+            "id": "current-ENwREPe6bwtynZAdWfQs",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Waterland",
               "title": "República Unitaria de"
             },
+            "foundationDate": {
+              "_seconds": 1095633600
+            },
             "flag": "/images/flags/Waterland.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Un lugar, un pueblo, un destino (One Place, One People, One Destinity)",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "Nueva Gales",
             "currency": "Landes, Microdolar",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
             "memberships": [
               "Z8av0du6b52ym7pR8m55",
               "XzYpTbk8Go71bwKKoOcd",
@@ -67499,29 +67501,37 @@
               "wP2jmF3hiCMYtVrTLWdD",
               "Protocolo de Nueva Gales"
             ],
+            "constituentOf": [
+              {
+                "id": "P4LMAbm9rQLUQeEJXYDI",
+                "from": {
+                  "_seconds": 1230028380
+                }
+              }
+            ],
             "contactInfo": [
               "waterland_republica@hotmail.com"
             ],
             "websites": [
               "https://micronaciones.fandom.com/wiki/Waterland",
               "https://republicadewaterland.es.tl/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1095633600,
-              "_nanoseconds": 0
-            },
-            "constituentOf": {
-              "id": "P4LMAbm9rQLUQeEJXYDI"
-            }
-          },
-          "current": true,
-          "entryId": "ENwREPe6bwtynZAdWfQs"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-ENwREPe6bwtynZAdWfQs"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797428007
+        }
+      }
+    ],
+    "createdAt": "2026-12-16T13:33:28Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
