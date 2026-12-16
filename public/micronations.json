@@ -6906,34 +6906,43 @@
     "id": "P4LMAbm9rQLUQeEJXYDI",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-P4LMAbm9rQLUQeEJXYDI",
       "stages": [
         {
           "id": "current-P4LMAbm9rQLUQeEJXYDI",
+          "entryId": "P4LMAbm9rQLUQeEJXYDI",
           "period": {
+            "id": "current-P4LMAbm9rQLUQeEJXYDI",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Asgarie",
-              "titleAlt": "Federasie Stades v'Asgarei; Federasei",
               "main": "Asgaria",
-              "title": "Estados Federados Asgarios o Federación"
+              "title": "Estados Federados Asgarios o Federación",
+              "alt": [
+                {
+                  "main": "Asgarie",
+                  "title": "Federasie Stades v'Asgarei; Federasei"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1229990400
             },
             "flag": "/images/flags/Asgaria.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Justicia, Libertad y Soberanía",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish",
-              "Asgarie"
-            ],
             "capital": "",
             "currency": "Dragario",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital",
+              "Fictional"
+            ],
+            "languages": [
+              "Spanish",
+              "Asgarie"
+            ],
             "memberships": [
               "AoVCbkpqcw3ryI091pLv",
               "wP2jmF3hiCMYtVrTLWdD",
@@ -6952,20 +6961,23 @@
               "https://asgaria.fandom.com/es/",
               "http://asgaria.blogspot.com/",
               "https://micronaciones.fandom.com/wiki/Asgaria"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1229990400,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "P4LMAbm9rQLUQeEJXYDI"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-P4LMAbm9rQLUQeEJXYDI"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797427769
+        }
+      }
+    ],
+    "createdAt": "2026-12-16T13:29:30Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
