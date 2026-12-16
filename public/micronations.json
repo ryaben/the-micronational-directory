@@ -3086,48 +3086,64 @@
         "date": {
           "_seconds": 1794494762
         }
+      },
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797428086
+        }
       }
     ],
-    "createdAt": "2026-11-12T14:46:03Z",
+    "createdAt": "2026-12-16T13:34:47Z",
     "isEdit": true,
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-mrHlrKcFEdq5LzqYQDBA",
       "stages": [
         {
           "id": "current-mrHlrKcFEdq5LzqYQDBA",
+          "entryId": "mrHlrKcFEdq5LzqYQDBA",
           "period": {
+            "id": "current-mrHlrKcFEdq5LzqYQDBA",
+            "uncertain": [],
             "name": {
               "main": "Altaria",
-              "mainAlt": "",
+              "title": "República de",
               "alt": [
                 {
                   "main": "Altaria",
                   "title": "Confederación de; Imperio de"
                 }
-              ],
-              "title": "República de",
-              "titleAlt": "Confederación de; Imperio de"
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1218585600
             },
             "flag": "/images/flags/Altaria.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Paz, Orden y Progreso",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "Nievpoles",
             "currency": "",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
             "memberships": [
               "Z8av0du6b52ym7pR8m55",
               "MwfnYKES7ZMMX1nu4ZEf"
+            ],
+            "constituentOf": [
+              {
+                "id": "P4LMAbm9rQLUQeEJXYDI",
+                "from": {
+                  "_seconds": 1232620440
+                }
+              }
             ],
             "contactInfo": [
               "gobiernodealtaria@gmail.com"
@@ -3135,22 +3151,13 @@
             "websites": [
               "http://web.archive.org/web/20081113105858/http://www.everyoneweb.es/republicadealtaria/",
               "https://micronaciones.fandom.com/wiki/Altaria"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1218585600
-            },
-            "constituentOf": {
-              "id": "P4LMAbm9rQLUQeEJXYDI"
-            }
-          },
-          "current": true,
-          "entryId": "mrHlrKcFEdq5LzqYQDBA"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-mrHlrKcFEdq5LzqYQDBA"
-    }
+      "links": []
+    },
+    "pageDisplay": false
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
