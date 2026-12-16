@@ -16204,35 +16204,45 @@
     "id": "OV2Swq15GZwQJSeAfkLf",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-OV2Swq15GZwQJSeAfkLf",
       "stages": [
         {
           "id": "current-OV2Swq15GZwQJSeAfkLf",
+          "entryId": "OV2Swq15GZwQJSeAfkLf",
           "period": {
+            "id": "current-OV2Swq15GZwQJSeAfkLf",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Corchea",
               "title": "Reino de"
             },
+            "foundationDate": {
+              "_seconds": 1211673600
+            },
             "flag": "/images/flags/Corchea.jpg",
-            "logo": "",
-            "flagEnhanced": "",
-            "logoEnhanced": "",
             "motto": "Summa Cum Laude",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "Ciudad de Corchea",
             "currency": "Microdólar",
             "location": {
               "latitude": 0,
               "longitude": 0
             },
+            "type": [
+              "Digital"
+            ],
+            "languages": [
+              "Spanish"
+            ],
             "memberships": [
               "MwfnYKES7ZMMX1nu4ZEf"
+            ],
+            "constituentOf": [
+              {
+                "id": "P4LMAbm9rQLUQeEJXYDI",
+                "from": {
+                  "_seconds": 1230028320
+                }
+              }
             ],
             "contactInfo": [
               "https://reinodecorchea.es.tl/Contacto.htm"
@@ -16240,23 +16250,23 @@
             "websites": [
               "https://reinodecorchea.es.tl/",
               "http://reinodecorchea.blogspot.com/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1211673600,
-              "_nanoseconds": 0
-            },
-            "constituentOf": {
-              "id": "P4LMAbm9rQLUQeEJXYDI"
-            }
-          },
-          "current": true,
-          "entryId": "OV2Swq15GZwQJSeAfkLf"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-OV2Swq15GZwQJSeAfkLf"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797427964
+        }
+      }
+    ],
+    "createdAt": "2026-12-16T13:32:44Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
