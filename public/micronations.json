@@ -3000,37 +3000,42 @@
         "date": {
           "_seconds": 1794494762
         }
+      },
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797428086
+        }
       }
     ],
-    "createdAt": "2026-11-12T14:46:03Z",
+    "createdAt": "2026-12-16T13:34:47Z",
     "isEdit": true,
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-mrHlrKcFEdq5LzqYQDBA",
       "stages": [
         {
           "id": "current-mrHlrKcFEdq5LzqYQDBA",
+          "entryId": "mrHlrKcFEdq5LzqYQDBA",
           "period": {
+            "id": "current-mrHlrKcFEdq5LzqYQDBA",
+            "uncertain": [],
             "name": {
               "main": "Altaria",
-              "mainAlt": "",
+              "title": "República de",
               "alt": [
                 {
                   "main": "Altaria",
                   "title": "Confederación de; Imperio de"
                 }
-              ],
-              "title": "República de",
-              "titleAlt": "Confederación de; Imperio de"
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1218585600
             },
             "flag": "/images/flags/Altaria.jpg",
             "flagEnhanced": "",
             "motto": "Paz, Orden y Progreso",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "Nievpoles",
             "currency": "",
             "location": {},
@@ -3038,28 +3043,27 @@
               "Z8av0du6b52ym7pR8m55",
               "MwfnYKES7ZMMX1nu4ZEf"
             ],
+            "constituentOf": [
+              {
+                "id": "P4LMAbm9rQLUQeEJXYDI",
+                "from": {
+                  "_seconds": 1232620440
+                }
+              }
+            ],
             "contactInfo": [
               "gobiernodealtaria@gmail.com"
             ],
             "websites": [
               "http://web.archive.org/web/20081113105858/http://www.everyoneweb.es/republicadealtaria/",
               "https://micronaciones.fandom.com/wiki/Altaria"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1218585600
-            },
-            "constituentOf": {
-              "id": "P4LMAbm9rQLUQeEJXYDI"
-            }
-          },
-          "current": true,
-          "entryId": "mrHlrKcFEdq5LzqYQDBA"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-mrHlrKcFEdq5LzqYQDBA"
-    }
+      "links": []
+    },
+    "pageDisplay": false
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -6637,26 +6641,30 @@
     "id": "P4LMAbm9rQLUQeEJXYDI",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-P4LMAbm9rQLUQeEJXYDI",
       "stages": [
         {
           "id": "current-P4LMAbm9rQLUQeEJXYDI",
+          "entryId": "P4LMAbm9rQLUQeEJXYDI",
           "period": {
+            "id": "current-P4LMAbm9rQLUQeEJXYDI",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Asgarie",
-              "titleAlt": "Federasie Stades v'Asgarei; Federasei",
               "main": "Asgaria",
-              "title": "Estados Federados Asgarios o Federación"
+              "title": "Estados Federados Asgarios o Federación",
+              "alt": [
+                {
+                  "main": "Asgarie",
+                  "title": "Federasie Stades v'Asgarei; Federasei"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1229990400
             },
             "flag": "/images/flags/Asgaria.jpg",
             "flagEnhanced": "",
             "motto": "Justicia, Libertad y Soberanía",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish",
-              "Asgarie"
-            ],
             "capital": "",
             "currency": "Dragario",
             "location": {},
@@ -6678,20 +6686,23 @@
               "https://asgaria.fandom.com/es/",
               "http://asgaria.blogspot.com/",
               "https://micronaciones.fandom.com/wiki/Asgaria"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1229990400,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "P4LMAbm9rQLUQeEJXYDI"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-P4LMAbm9rQLUQeEJXYDI"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797427769
+        }
+      }
+    ],
+    "createdAt": "2026-12-16T13:29:30Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -8431,19 +8442,36 @@
     "id": "F9Scr6BKVKL3Wb5eCOyO",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-F9Scr6BKVKL3Wb5eCOyO",
       "stages": [
         {
           "id": "current-F9Scr6BKVKL3Wb5eCOyO",
+          "entryId": "F9Scr6BKVKL3Wb5eCOyO",
           "period": {
+            "id": "current-F9Scr6BKVKL3Wb5eCOyO",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Avinyonet",
-              "titleAlt": "Principado de",
               "main": "Avinyonet",
-              "title": "Principat d'"
+              "title": "Principat d'",
+              "alt": [
+                {
+                  "main": "Avinyonet",
+                  "title": "Principado de"
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1227571200
             },
             "flag": "/images/flags/Avinyonet.jpg",
             "flagEnhanced": "",
             "motto": "",
+            "capital": "Avinyonet Poble",
+            "currency": "",
+            "location": {
+              "latitude": 0,
+              "longitude": 0
+            },
             "type": [
               "Digital"
             ],
@@ -8460,20 +8488,23 @@
             ],
             "websites": [
               "http://principatavinyonet.blogspot.com/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1227571200,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "F9Scr6BKVKL3Wb5eCOyO"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-F9Scr6BKVKL3Wb5eCOyO"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797427911
+        }
+      }
+    ],
+    "createdAt": "2026-12-16T13:31:52Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -15546,30 +15577,37 @@
     "id": "OV2Swq15GZwQJSeAfkLf",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-OV2Swq15GZwQJSeAfkLf",
       "stages": [
         {
           "id": "current-OV2Swq15GZwQJSeAfkLf",
+          "entryId": "OV2Swq15GZwQJSeAfkLf",
           "period": {
+            "id": "current-OV2Swq15GZwQJSeAfkLf",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Corchea",
               "title": "Reino de"
+            },
+            "foundationDate": {
+              "_seconds": 1211673600
             },
             "flag": "/images/flags/Corchea.jpg",
             "flagEnhanced": "",
             "motto": "Summa Cum Laude",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "Ciudad de Corchea",
             "currency": "Microdólar",
             "location": {},
             "memberships": [
               "MwfnYKES7ZMMX1nu4ZEf"
+            ],
+            "constituentOf": [
+              {
+                "id": "P4LMAbm9rQLUQeEJXYDI",
+                "from": {
+                  "_seconds": 1230028320
+                }
+              }
             ],
             "contactInfo": [
               "https://reinodecorchea.es.tl/Contacto.htm"
@@ -15577,23 +15615,23 @@
             "websites": [
               "https://reinodecorchea.es.tl/",
               "http://reinodecorchea.blogspot.com/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1211673600,
-              "_nanoseconds": 0
-            },
-            "constituentOf": {
-              "id": "P4LMAbm9rQLUQeEJXYDI"
-            }
-          },
-          "current": true,
-          "entryId": "OV2Swq15GZwQJSeAfkLf"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-OV2Swq15GZwQJSeAfkLf"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797427964
+        }
+      }
+    ],
+    "createdAt": "2026-12-16T13:32:44Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -65244,25 +65282,24 @@
     "id": "ENwREPe6bwtynZAdWfQs",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-ENwREPe6bwtynZAdWfQs",
       "stages": [
         {
           "id": "current-ENwREPe6bwtynZAdWfQs",
+          "entryId": "ENwREPe6bwtynZAdWfQs",
           "period": {
+            "id": "current-ENwREPe6bwtynZAdWfQs",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Waterland",
               "title": "República Unitaria de"
+            },
+            "foundationDate": {
+              "_seconds": 1095633600
             },
             "flag": "/images/flags/Waterland.jpg",
             "flagEnhanced": "",
             "motto": "Un lugar, un pueblo, un destino (One Place, One People, One Destinity)",
-            "type": [
-              "Digital"
-            ],
-            "languages": [
-              "Spanish"
-            ],
             "capital": "Nueva Gales",
             "currency": "Landes, Microdolar",
             "location": {},
@@ -65274,29 +65311,37 @@
               "wP2jmF3hiCMYtVrTLWdD",
               "Protocolo de Nueva Gales"
             ],
+            "constituentOf": [
+              {
+                "id": "P4LMAbm9rQLUQeEJXYDI",
+                "from": {
+                  "_seconds": 1230028380
+                }
+              }
+            ],
             "contactInfo": [
               "waterland_republica@hotmail.com"
             ],
             "websites": [
               "https://micronaciones.fandom.com/wiki/Waterland",
               "https://republicadewaterland.es.tl/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1095633600,
-              "_nanoseconds": 0
-            },
-            "constituentOf": {
-              "id": "P4LMAbm9rQLUQeEJXYDI"
-            }
-          },
-          "current": true,
-          "entryId": "ENwREPe6bwtynZAdWfQs"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-ENwREPe6bwtynZAdWfQs"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797428007
+        }
+      }
+    ],
+    "createdAt": "2026-12-16T13:33:28Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
@@ -79712,5 +79757,110 @@
     "createdAt": "2026-12-15T23:44:08Z",
     "isEdit": false,
     "id": "8hvAPNoDNFTDP4uJUyMC"
+  },
+  {
+    "author": "V4NXLfJmTBYfMZNys8IFZ6IJf6i2",
+    "historicalLineage": {
+      "version": 2,
+      "currentId": "0i1gHh6nZmqB4vzSKQ7N",
+      "stages": [
+        {
+          "id": "current-Ih6ZVpcCPzxpHeP7Nyu0",
+          "period": {
+            "id": "current-Ih6ZVpcCPzxpHeP7Nyu0",
+            "uncertain": [],
+            "name": {
+              "main": "Fámira",
+              "title": "Most Serene Kingdom of"
+            },
+            "foundationDate": {
+              "_seconds": 1498410600
+            },
+            "dissolutionDate": {
+              "_seconds": 1661454240
+            },
+            "flag": "/images/flags/Fámira.jpg",
+            "motto": "Pax, Partia et Peractorum",
+            "capital": "Axis Envirola-Sacarta",
+            "currency": "Fámiran Bural",
+            "location": {
+              "latitude": -0.9369635488230301,
+              "longitude": -78.67739380902981
+            },
+            "type": [
+              "Physical"
+            ],
+            "languages": [
+              "Spanish",
+              "Interlingua"
+            ],
+            "memberships": [
+              "g5a13L0d6qRrrcBGLszh",
+              "daDSdC42FtMIO3uedsr1",
+              "5QMZbmtcp1yxcZAAks8g"
+            ],
+            "contactInfo": [
+              "gobiernofamirano@gmail.com"
+            ],
+            "websites": [
+              "https://sites.google.com/view/reino-de-famira/inicio",
+              "https://reinodefamira.blogspot.com/"
+            ]
+          }
+        },
+        {
+          "id": "0i1gHh6nZmqB4vzSKQ7N",
+          "entryId": "6973145156",
+          "period": {
+            "id": "0i1gHh6nZmqB4vzSKQ7N",
+            "uncertain": [],
+            "name": {
+              "main": "Fámira",
+              "title": "Gran República de"
+            },
+            "foundationDate": {
+              "_seconds": 1796150340
+            },
+            "flag": "/images/flags/Fámira-1797521094482-9libza.png",
+            "motto": "En tus dulces campos, permaneceremos",
+            "capital": "Sacarta",
+            "currency": "Bural Fámirano",
+            "location": {
+              "latitude": -0.980613755463807,
+              "longitude": -78.70692892490784
+            },
+            "type": [
+              "Physical",
+              "Digital"
+            ],
+            "languages": [
+              "Interlingua",
+              "Spanish"
+            ],
+            "memberships": [],
+            "contactInfo": [
+              "gobiernofamirano@gmail.com"
+            ],
+            "websites": [
+              "https://micronaciones.com/directorio/famira/",
+              "https://micronaciones.com/famira-aprueba-constitucion-y-convoca-elecciones/"
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "current-Ih6ZVpcCPzxpHeP7Nyu0",
+          "to": "0i1gHh6nZmqB4vzSKQ7N",
+          "linkType": "refoundation"
+        }
+      ]
+    },
+    "creationDate": {
+      "_seconds": 1797120617
+    },
+    "createdAt": "2026-12-13T00:10:17Z",
+    "isEdit": false,
+    "id": "RWm3HeJDiEDXvmVgubFR"
   }
 ]
