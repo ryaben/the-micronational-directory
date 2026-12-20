@@ -33830,48 +33830,55 @@
     "id": "LSScnLjEqnPA8zn4fDuP",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-LSScnLjEqnPA8zn4fDuP",
       "stages": [
         {
           "id": "current-LSScnLjEqnPA8zn4fDuP",
+          "entryId": "LSScnLjEqnPA8zn4fDuP",
           "period": {
+            "id": "current-LSScnLjEqnPA8zn4fDuP",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
-              "main": "Latveria",
-              "title": ""
+              "main": "Latveria"
+            },
+            "foundationDate": {
+              "_seconds": 1009854000
             },
             "flag": "/images/flags/Latveria.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Latveria-enhanced-1797735586013-repr8o.jpg",
             "motto": "",
+            "capital": "Capitol City",
+            "currency": "",
+            "location": {},
             "type": [
               "Digital"
             ],
             "languages": [
               "English"
             ],
-            "capital": "Capitol City",
-            "currency": "",
-            "location": {},
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "toadsky413@hotmail.com"
             ],
             "websites": [
               "http://web.archive.org/web/20080206211117/http://www.geocities.com:80/toadsky413/latveria/latveria.html"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1009854000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "LSScnLjEqnPA8zn4fDuP"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-LSScnLjEqnPA8zn4fDuP"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797734995
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:49:56Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
