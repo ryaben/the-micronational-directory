@@ -8110,48 +8110,56 @@
     "id": "vxU5J6VZdOccB5LrMoth",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-vxU5J6VZdOccB5LrMoth",
       "stages": [
         {
           "id": "current-vxU5J6VZdOccB5LrMoth",
+          "entryId": "vxU5J6VZdOccB5LrMoth",
           "period": {
+            "id": "current-vxU5J6VZdOccB5LrMoth",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Avallonia",
               "title": "Micronation of"
             },
+            "foundationDate": {
+              "_seconds": 883623600
+            },
             "flag": "/images/flags/Avallonia.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Avallonia-enhanced-1797735759766-gm0s8z.jpg",
             "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {},
             "type": [
               "Digital"
             ],
             "languages": [
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {},
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "http://web.archive.org/web/20010825230948/http://www.geocities.com/CapitolHill/Congress/1774/xform.html#1"
             ],
             "websites": [
               "http://web.archive.org/web/20010825230948/http://www.geocities.com/CapitolHill/Congress/1774/index.html#1"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 883623600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "vxU5J6VZdOccB5LrMoth"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-vxU5J6VZdOccB5LrMoth"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797735133
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:52:14Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
