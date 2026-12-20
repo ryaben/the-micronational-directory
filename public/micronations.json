@@ -28737,26 +28737,39 @@
         "date": {
           "_seconds": 1793674729
         }
+      },
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797735045
+        }
       }
     ],
-    "createdAt": "2026-11-03T02:58:48Z",
+    "createdAt": "2026-12-20T02:50:46Z",
     "isEdit": true,
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-7y8wRPykdpFUj6ASyKLQ",
       "stages": [
         {
           "id": "current-7y8wRPykdpFUj6ASyKLQ",
+          "entryId": "7y8wRPykdpFUj6ASyKLQ",
           "period": {
+            "id": "current-7y8wRPykdpFUj6ASyKLQ",
+            "uncertain": [],
             "name": {
               "main": "Identitem de Lati",
-              "mainAlt": "",
-              "alt": [],
-              "title": "Empire of",
-              "titleAlt": ""
+              "title": "Empire of"
+            },
+            "foundationDate": {
+              "_seconds": 830055600
             },
             "flag": "/images/flags/Identitem de Lati.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Identitem-de-Lati-enhanced-1797735646625-arxm2c.jpg",
             "motto": "Semper Fortis, Semper Placatus",
+            "capital": "",
+            "currency": "",
+            "location": {},
             "type": [
               "Physical"
             ],
@@ -28766,9 +28779,6 @@
               "German",
               "Spanish"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {},
             "memberships": [
               "LUN"
             ],
@@ -28778,19 +28788,13 @@
             "websites": [
               "http://web.archive.org/web/20011029205739/http://www.geocities.com/CapitolHill/Senate/1551/",
               "https://paisessinestado.blogspot.com/2008/12/identidem-de-lati.html"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 830055600
-            }
-          },
-          "current": true,
-          "entryId": "7y8wRPykdpFUj6ASyKLQ"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-7y8wRPykdpFUj6ASyKLQ"
-    }
+      "links": []
+    },
+    "pageDisplay": false
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
