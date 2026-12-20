@@ -898,28 +898,30 @@
     "id": "qR1Z7R6BGEJiNSm9XgbY",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-qR1Z7R6BGEJiNSm9XgbY",
       "stages": [
         {
           "id": "current-qR1Z7R6BGEJiNSm9XgbY",
+          "entryId": "qR1Z7R6BGEJiNSm9XgbY",
           "period": {
+            "id": "current-qR1Z7R6BGEJiNSm9XgbY",
+            "uncertain": [],
             "name": {
-              "mainAlt": "Aeldarian Empire",
-              "titleAlt": "",
               "main": "Aeldaria",
-              "title": "Empire of"
+              "title": "Empire of",
+              "alt": [
+                {
+                  "main": "Aeldarian Empire",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 824958000
             },
             "flag": "/images/flags/Aeldaria.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Aeldaria-enhanced-1797735822636-lejtdv.jpg",
             "motto": "",
-            "type": [
-              "Physical",
-              "Digital"
-            ],
-            "languages": [
-              "English",
-              "Ældarspragc",
-              "Latin"
-            ],
             "capital": "",
             "currency": "",
             "location": {
@@ -931,6 +933,15 @@
                 }
               ]
             },
+            "type": [
+              "Physical",
+              "Digital"
+            ],
+            "languages": [
+              "English",
+              "Ældarspragc",
+              "Latin"
+            ],
             "memberships": [
               "wP2jmF3hiCMYtVrTLWdD"
             ],
@@ -940,20 +951,23 @@
             ],
             "websites": [
               "http://web.archive.org/web/20011203172814/http://www.geocities.com/CapitolHill/2710/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 824958000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "qR1Z7R6BGEJiNSm9XgbY"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-qR1Z7R6BGEJiNSm9XgbY"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797735237
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:53:58Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
