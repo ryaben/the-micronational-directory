@@ -57617,49 +57617,63 @@
     "id": "bp6EiD2pWMgsIyeBxiFh",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-bp6EiD2pWMgsIyeBxiFh",
       "stages": [
         {
           "id": "current-bp6EiD2pWMgsIyeBxiFh",
+          "entryId": "bp6EiD2pWMgsIyeBxiFh",
           "period": {
+            "id": "current-bp6EiD2pWMgsIyeBxiFh",
+            "uncertain": [],
             "name": {
-              "mainAlt": "The Order of the Greenmen",
-              "titleAlt": "",
               "main": "Southern Valley",
-              "title": "Kingdom of the"
+              "title": "Kingdom of the",
+              "alt": [
+                {
+                  "main": "The Order of the Greenmen",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 872391600
             },
             "flag": "/images/flags/Southern Valley.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Southern-Valley-enhanced-1797735422056-7c6fej.jpg",
             "motto": "",
+            "capital": "",
+            "currency": "",
+            "location": {},
             "type": [
               "Digital"
             ],
             "languages": [
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {},
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "eltotonaco@yahoo.com",
               "JonAofG@collegeclub.com"
             ],
             "websites": [
               "http://web.archive.org/web/20021003134630/http://www.geocities.com/eltotonaco/index.html"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 872391600,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "bp6EiD2pWMgsIyeBxiFh"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-bp6EiD2pWMgsIyeBxiFh"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797734817
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:46:58Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
