@@ -8468,10 +8468,7 @@
             "motto": "",
             "capital": "Avinyonet Poble",
             "currency": "",
-            "location": {
-              "latitude": 0,
-              "longitude": 0
-            },
+            "location": {},
             "type": [
               "Digital"
             ],
@@ -8479,9 +8476,6 @@
               "Catalan",
               "Spanish"
             ],
-            "capital": "Avinyonet Poble",
-            "currency": "",
-            "location": {},
             "memberships": "",
             "contactInfo": [
               "info.avinyonet@gmail.com"
@@ -57676,19 +57670,27 @@
     "id": "oeJ6d1Dp3D35KbPMtKnc",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-oeJ6d1Dp3D35KbPMtKnc",
       "stages": [
         {
           "id": "current-oeJ6d1Dp3D35KbPMtKnc",
+          "entryId": "oeJ6d1Dp3D35KbPMtKnc",
           "period": {
+            "id": "current-oeJ6d1Dp3D35KbPMtKnc",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Southumberland",
               "title": "Principality of"
             },
+            "foundationDate": {
+              "_seconds": 965358000
+            },
             "flag": "/images/flags/Southumberland.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Southumberland-enhanced-1797735396325-zkbjh1.jpg",
             "motto": "A Sovereign Micro-State",
+            "capital": "Capital District",
+            "currency": "",
+            "location": {},
             "type": [
               "Physical",
               "Digital"
@@ -57696,10 +57698,7 @@
             "languages": [
               "English"
             ],
-            "capital": "Capital District",
-            "currency": "",
-            "location": {},
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "contact@southumberland.org",
               "mprincipality@southumberland.org"
@@ -57707,20 +57706,23 @@
             "websites": [
               "http://web.archive.org/web/20021130132711/http://southumberland.org:80/",
               "http://web.archive.org/web/20011204173655/http://www.southumberland.f2s.com/main.html"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 965358000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "oeJ6d1Dp3D35KbPMtKnc"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-oeJ6d1Dp3D35KbPMtKnc"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797734772
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:46:14Z",
+    "isEdit": true
   },
   {
     "author": "MihvHa2uuigH5EfwTpYgWMHgkla2",
