@@ -37977,27 +37977,30 @@
     "id": "Gd1TBTbcS4blBqVEHrYV",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-Gd1TBTbcS4blBqVEHrYV",
       "stages": [
         {
           "id": "current-Gd1TBTbcS4blBqVEHrYV",
+          "entryId": "Gd1TBTbcS4blBqVEHrYV",
           "period": {
+            "id": "current-Gd1TBTbcS4blBqVEHrYV",
+            "uncertain": [],
             "name": {
-              "titleAlt": "",
               "main": "Marie",
               "title": "Estado de",
-              "mainAlt": "Marie State"
+              "alt": [
+                {
+                  "main": "Marie State",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 1215043200
             },
             "flag": "/images/flags/Marie.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Marie-enhanced-1797735472467-i02cqc.jpg",
             "motto": "Modernidad con Sabiduría (Wisdom with Modernity)",
-            "type": [
-              "Physical",
-              "Digital"
-            ],
-            "languages": [
-              "Spanish",
-              "English"
-            ],
             "capital": "Thurston Bay",
             "currency": "US Dollar",
             "location": {
@@ -38009,6 +38012,14 @@
                 }
               ]
             },
+            "type": [
+              "Physical",
+              "Digital"
+            ],
+            "languages": [
+              "Spanish",
+              "English"
+            ],
             "memberships": [
               "AoVCbkpqcw3ryI091pLv",
               "zfBFzcgR3umE0V4IYzcS"
@@ -38020,20 +38031,23 @@
               "http://web.archive.org/web/20091011111103/http://edm.net46.net/",
               "http://web.archive.org/web/20091013092204/http://micronaciones.wikia.com/wiki/Estado_de_Marie",
               "https://web.archive.org/web/20160430051653/http://mw.micronation.org/wiki/Marie_State"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 1215043200,
-              "_nanoseconds": 246000000
-            }
-          },
-          "current": true,
-          "entryId": "Gd1TBTbcS4blBqVEHrYV"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-Gd1TBTbcS4blBqVEHrYV"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797734955
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:49:16Z",
+    "isEdit": true
   },
   {
     "author": "MihvHa2uuigH5EfwTpYgWMHgkla2",
