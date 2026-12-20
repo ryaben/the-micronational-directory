@@ -11196,49 +11196,62 @@
     "id": "EGU1D2bsMRhdzS5HRvJF",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-EGU1D2bsMRhdzS5HRvJF",
       "stages": [
         {
           "id": "current-EGU1D2bsMRhdzS5HRvJF",
+          "entryId": "EGU1D2bsMRhdzS5HRvJF",
           "period": {
+            "id": "current-EGU1D2bsMRhdzS5HRvJF",
+            "uncertain": [],
             "name": {
-              "mainAlt": "BFS",
-              "titleAlt": "",
               "main": "Blue Free State",
-              "title": ""
+              "alt": [
+                {
+                  "main": "BFS",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 987044400
             },
             "flag": "/images/flags/Blue Free State.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Blue-Free-State-enhanced-1797735732600-qztos6.jpg",
             "motto": "A micronation on the WWW",
+            "capital": "",
+            "currency": "",
+            "location": {},
             "type": [
               "Digital"
             ],
             "languages": [
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {},
-            "memberships": "",
+            "memberships": [],
             "contactInfo": [
               "pkrembs@yahoo.com"
             ],
             "websites": [
               "http://web.archive.org/web/20010612170430/http://www.geocities.com/pkrembs/bluefreestate/",
               "http://web.archive.org/web/20010612170430/http://pub57.ezboard.com/bbluefreestate"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 987044400,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "EGU1D2bsMRhdzS5HRvJF"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-EGU1D2bsMRhdzS5HRvJF"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797735100
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:51:41Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
