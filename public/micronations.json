@@ -5116,19 +5116,27 @@
     "id": "wknZzeSBF9f5DJ9injLJ",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-wknZzeSBF9f5DJ9injLJ",
       "stages": [
         {
           "id": "current-wknZzeSBF9f5DJ9injLJ",
+          "entryId": "wknZzeSBF9f5DJ9injLJ",
           "period": {
+            "id": "current-wknZzeSBF9f5DJ9injLJ",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Anáhuac",
               "title": "Nuevo Imperio de"
             },
+            "foundationDate": {
+              "_seconds": 963630000
+            },
             "flag": "/images/flags/Anáhuac.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Anáhuac-enhanced-1797735788457-tgthuk.jpg",
             "motto": "Axcana Toselti Titztoque",
+            "capital": "Tenochtitilan",
+            "currency": "",
+            "location": {},
             "type": [
               "Digital"
             ],
@@ -5137,9 +5145,6 @@
               "English",
               "Native-Mexican languages"
             ],
-            "capital": "Tenochtitilan",
-            "currency": "",
-            "location": {},
             "memberships": [
               "p925vdRRPVqwaEQtt5do"
             ],
@@ -5148,20 +5153,23 @@
             ],
             "websites": [
               "http://web.archive.org/web/20021129170529/http://www.geocities.com/nuevoanahuac/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 963630000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "wknZzeSBF9f5DJ9injLJ"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-wknZzeSBF9f5DJ9injLJ"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797735185
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:53:06Z",
+    "isEdit": true
   },
   {
     "author": "8kxBKLTx80hprCtEn8aVsFhmEtq2",
