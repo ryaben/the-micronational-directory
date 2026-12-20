@@ -43446,28 +43446,38 @@
     "id": "RtVii8DFBXgoLoJuz55N",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-RtVii8DFBXgoLoJuz55N",
       "stages": [
         {
           "id": "current-RtVii8DFBXgoLoJuz55N",
+          "entryId": "RtVii8DFBXgoLoJuz55N",
           "period": {
+            "id": "current-RtVii8DFBXgoLoJuz55N",
+            "uncertain": [],
             "name": {
-              "mainAlt": "NWK",
-              "titleAlt": "",
               "main": "New Worcester Kingdom",
-              "title": ""
+              "alt": [
+                {
+                  "main": "NWK",
+                  "title": ""
+                }
+              ]
+            },
+            "foundationDate": {
+              "_seconds": 902026800
             },
             "flag": "/images/flags/New Worcester Kingdom.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/New-Worcester-Kingdom-enhanced-1797735455656-w87c0u.jpg",
             "motto": "A Great King of a Great People",
+            "capital": "",
+            "currency": "",
+            "location": {},
             "type": [
               "Digital"
             ],
             "languages": [
               "English"
             ],
-            "capital": "",
-            "currency": "",
-            "location": {},
             "memberships": [
               "wP2jmF3hiCMYtVrTLWdD",
               "LoM",
@@ -43480,20 +43490,23 @@
             "websites": [
               "http://web.archive.org/web/20080719030557/http://klausjames.tripod.com/index_eng.html",
               "https://micronations.wiki/wiki/New_Worcester_Kingdom"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 902026800,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "RtVii8DFBXgoLoJuz55N"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-RtVii8DFBXgoLoJuz55N"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797734914
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:48:35Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
