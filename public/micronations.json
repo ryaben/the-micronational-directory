@@ -56449,19 +56449,27 @@
     "id": "ecC5BjTLXG8TowVLxGwD",
     "historicalLineage": {
       "version": 2,
+      "currentId": "current-ecC5BjTLXG8TowVLxGwD",
       "stages": [
         {
           "id": "current-ecC5BjTLXG8TowVLxGwD",
+          "entryId": "ecC5BjTLXG8TowVLxGwD",
           "period": {
+            "id": "current-ecC5BjTLXG8TowVLxGwD",
+            "uncertain": [],
             "name": {
-              "mainAlt": "",
-              "titleAlt": "",
               "main": "Skerry Isles",
               "title": "Democratic Republic of the"
             },
+            "foundationDate": {
+              "_seconds": 993438000
+            },
             "flag": "/images/flags/Skerry Isles.jpg",
-            "flagEnhanced": "",
+            "flagEnhanced": "/images/flags/Skerry-Isles-enhanced-1797735438926-aobma0.jpg",
             "motto": "",
+            "capital": "Lighthouse",
+            "currency": "",
+            "location": {},
             "type": [
               "Digital",
               "Fictional"
@@ -56470,9 +56478,6 @@
               "English",
               "Welsh"
             ],
-            "capital": "Lighthouse",
-            "currency": "",
-            "location": {},
             "memberships": [
               "FnEOQFr4BPaGswFwTMM9"
             ],
@@ -56481,20 +56486,23 @@
             ],
             "websites": [
               "http://web.archive.org/web/20010808003108/http://www.geocities.com/rebel_guerrilla/"
-            ],
-            "uncertain": [],
-            "foundationDate": {
-              "_seconds": 993438000,
-              "_nanoseconds": 0
-            }
-          },
-          "current": true,
-          "entryId": "ecC5BjTLXG8TowVLxGwD"
+            ]
+          }
         }
       ],
-      "links": [],
-      "currentId": "current-ecC5BjTLXG8TowVLxGwD"
-    }
+      "links": []
+    },
+    "pageDisplay": false,
+    "editHistory": [
+      {
+        "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
+        "date": {
+          "_seconds": 1797734862
+        }
+      }
+    ],
+    "createdAt": "2026-12-20T02:47:43Z",
+    "isEdit": true
   },
   {
     "author": "5JLhb5qx24e7oCXjDZfa9Qj3Au83",
